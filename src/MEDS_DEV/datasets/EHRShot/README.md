@@ -17,10 +17,38 @@ Taken from [Stanford Shah Lab website](https://shahlab.stanford.edu/doku.php?id=
 
 ## Supported Tasks
 
-EHRSHOT includes 15 classification tasks organized into three categories as the benchmark dataset itself. However, here we use ACES-defined values to extract tasks from the dataset.
+EHRSHOT defines 15 tasks (Wornow et al., 2023). Their MEDS-DEV counterparts:
 
-No MEDS-DEV task lists EHRShot in its `supported_datasets` yet. The current tasks exclude stays with a discharge
-shortly after admission, which this release can't express (see below), so they can't be enabled for it as is.
+| EHRSHOT task                              | MEDS-DEV task                                                        | Extractable from this release          |
+| ----------------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
+| Long length of stay (`guo_los`)           | `length_of_stay/hospital/shorter_than_7d_after_24h` (inverted label) | no: needs discharges                   |
+| 30-day readmission (`guo_readmission`)    | `readmission/hospital/30d`                                           | no: needs discharges                   |
+| ICU transfer (`guo_icu`)                  | `icu_transfer/in_hospital/first_24h`                                 | no: needs discharges                   |
+| Thrombocytopenia (`lab_thrombocytopenia`) | `abnormal_lab/cbc/thrombocytopenia/next_result_*`                    | yes                                    |
+| Hyperkalemia (`lab_hyperkalemia`)         | `abnormal_lab/blood_chemistry/hyperkalemia/next_result_*`            | yes                                    |
+| Hypoglycemia (`lab_hypoglycemia`)         | `abnormal_lab/blood_chemistry/hypoglycemia/next_result_*`            | yes                                    |
+| Hyponatremia (`lab_hyponatremia`)         | `abnormal_lab/blood_chemistry/hyponatremia/next_result_*`            | yes                                    |
+| Anemia (`lab_anemia`)                     | `abnormal_lab/cbc/anemia/next_result_*`                              | yes                                    |
+| Hypertension (`new_hypertension`)         | `new_diagnosis/after_discharge/essential_hypertension_1y`            | no: needs discharges                   |
+| Hyperlipidemia (`new_hyperlipidemia`)     | `new_diagnosis/after_discharge/hyperlipidemia_1y`                    | no: needs discharges                   |
+| Pancreatic cancer (`new_pancan`)          | `new_diagnosis/after_discharge/pancreatic_cancer_1y`                 | no: needs discharges                   |
+| Celiac disease (`new_celiac`)             | `new_diagnosis/after_discharge/celiac_disease_1y`                    | no: needs discharges                   |
+| Lupus (`new_lupus`)                       | `new_diagnosis/after_discharge/systemic_lupus_erythematosus_1y`      | no: needs discharges                   |
+| Acute MI (`new_acutemi`)                  | `new_diagnosis/after_discharge/acute_myocardial_infarction_1y`       | no: needs discharges                   |
+| Chest X-ray findings (`chexpert`)         | none                                                                 | no: labels come from radiology reports |
+
+- **Lab tasks.** EHRSHOT's four classes (normal, mild, moderate, severe) become three binary tasks per lab
+    (`next_result_mild_or_worse`, `next_result_moderate_or_worse`, `next_result_severe`). Extracted from this release with
+    the predicates here, they reproduce every original EHRSHOT label time and label for thrombocytopenia and
+    hyponatremia; for the other three labs, ACES adds 0.1-1.3% of label times, the results without a unit that EHRSHOT
+    skips (ACES predicates can't filter on units).
+- **Discharge-based tasks.** EHRSHOT predicts at 23:59 on the day of admission or discharge; MEDS-DEV predicts 24 hours
+    after admission, or at discharge. With visit ends taken from the EHRSHOT OMOP release, these tasks reproduce about 95%
+    of EHRSHOT's admissions and discharges, with the same label for over 99% of them. EHRSHOT only counts `Visit/IP` as
+    an admission; the `hospital_admission` predicate here also includes `Visit/ERIP`.
+- **Diagnoses.** As in EHRSHOT, each diagnosis predicate is a root SNOMED concept and its descendants.
+- **CheXpert.** The labels are 14 findings that the CheXpert labeler extracted from radiology reports, which are not in
+    this release; they can't be expressed with ACES predicates.
 
 ## MEDS-transformation
 
@@ -37,6 +65,9 @@ Notable properties of the official MEDS release:
 
 - **No discharge events.** Visits are recorded only at their start (`Visit/IP`, `Visit/ER`, `Visit/ERIP`, ...),
     so `hospital_discharge` and `icu_discharge` are deliberately left undefined.
+- **Most `Visit/IP` events are not hospital stays.** About three quarters of them are same-day inpatient appointments
+    (imaging, anesthesia) that EHRSHOT does not count as admissions. Only the visit end tells them apart, so
+    `hospital_admission` over-counts admissions in this release.
 - **ICU stays can't be verified.** ICU care sites use the release's own care-site IDs, which differ from the
     OMOP `care_site` IDs, so the `icu_admission` IDs can't be checked against care-site names.
 - **Birth and death** are `SNOMED/3950001` and `Condition Type/OMOP4822053` rather than `MEDS_BIRTH` and
