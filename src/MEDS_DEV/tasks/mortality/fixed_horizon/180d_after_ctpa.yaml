@@ -1,0 +1,45 @@
+metadata:
+  description:
+    "Death within 180 days of a CT pulmonary angiogram (CTPA), predicted at the CTPA (6-month mortality in the INSPECT
+    benchmark). Patients who die in the first day after the CTPA are excluded, so deaths count from day 1 to day 180.
+    INSPECT counts deaths from one minute after the study; the first day is skipped here because the CTPA is often
+    recorded by date only, and a date-only death can't be ordered against it. A record that ends before
+    the 180 days are over is labelled negative, where INSPECT drops it as censored. Other horizons (30, 365 days) differ only in
+    the end of the target window. Source literature: Huang et al. (2023). INSPECT: A Multimodal Dataset for Pulmonary
+    Embolism Diagnosis and Prognosis."
+  links:
+    - https://arxiv.org/pdf/2311.10798v1#page=7
+    - https://github.com/som-shahlab/INSPECT_public/blob/01f58306a08453619afac6ab7ca5e158be697d07/ehr/2_generate_labels_and_features.py#L251-L257
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT
+predicates:
+  ct_pulmonary_angiography: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: ct_pulmonary_angiography
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 179d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

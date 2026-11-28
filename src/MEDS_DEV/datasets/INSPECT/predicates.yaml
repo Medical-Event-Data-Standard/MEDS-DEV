@@ -31,6 +31,29 @@ predicates:
   # only from `discharged_to_concept_id`, for which this conversion has no events. Tasks that exclude early
   # discharges therefore can't be extracted faithfully (see README.md).
 
+  # --- CT pulmonary angiography (CTPA) ---
+  # The INSPECT benchmark predicts at its CTPA studies. Its cohort file, which holds the study times, is distributed with
+  # the images rather than with the EHR tables. INSPECT selected its studies from timed CTPA order rows of the
+  # `procedure_occurrence` table; in this release such rows have no concept (procedure concept 0), so `meds_etl` drops
+  # them. The CTPA is in the EHR as the billing code CPT 71275
+  # ("Computed tomographic angiography, chest (noncoronary)"), recorded by date only (at midnight), usually twice per
+  # study. It is found for about 80% of the subjects, with about as many subject-days as INSPECT has studies; a CTPA
+  # billed under another code, or not billed at Stanford, is missed. CPT 71260 (CT chest with contrast) is not included:
+  # it is not specific to CTPA, and it is billed on about as many subject-days as 71275 but almost never on the same day.
+  ct_pulmonary_angiography:
+    code: CPT4/71275
+
+  # Pulmonary hypertension as defined by INSPECT (Table 12 of the paper, and `PH_codes` in its label code): ICD-10-CM
+  # I27.0, I27.1, I27.2, I27.20-I27.24, I27.29, I27.81-I27.83, I27.89, I27.9 and ICD-9-CM 416, 416.0-416.2, 416.8,
+  # 416.9. The paper's WHO ICD-10 codes are the same codes, which this release records as ICD-10-CM, and its
+  # STANFORD_CONDITION codes (Epic diagnosis IDs) are not in this release. Broader than `pulmonary_hypertension` (I27.2
+  # and its children): it adds primary pulmonary hypertension (I27.0), kyphoscoliotic heart disease (I27.1), chronic
+  # pulmonary embolism (I27.82), Eisenmenger's syndrome (I27.83), cor pulmonale (I27.81) and the ICD-9-CM codes.
+  # I27.82 is kept because INSPECT lists it; in this PE cohort it is a large part of the label (see README.md).
+  pulmonary_hypertension_i27_416:
+    code:
+      regex: "^(ICD10CM/I27[.](0|1|2|2[0-4]|29|8[1239]|9)|ICD9CM/416([.][01289])?)$"
+
   # --- Labs and vitals ---
   # Codes are LOINC concepts. Only codes measuring the analyte directly in blood, serum or plasma on the task's
   # scale are used; units in this release are case variants or equivalents of the task units (mmol/L == mEq/L for

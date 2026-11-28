@@ -1,0 +1,50 @@
+metadata:
+  description:
+    "Hospital admission between day 1 and day 30 after a CT pulmonary angiogram (CTPA), predicted at the CTPA (1-month
+    readmission in the INSPECT benchmark). Admissions that start in the first day after the CTPA are not counted, since
+    they are mostly the stay in which it was done (the CTPA is often recorded by date only); patients who die in that day
+    are excluded. Any later admission counts, planned or not, including admissions through the emergency department.
+    INSPECT's labels count only visits with the OMOP concept Visit/IP that are not single points in time, which leaves
+    out emergency-room-and-inpatient (ERIP) visits, so its labels are positive far less often. A record that ends before
+    the 30 days are over is labelled negative, where INSPECT drops it as censored. Other horizons (180, 365 days) differ only in
+    the end of the target window. Source literature: Huang et al. (2023). INSPECT: A Multimodal Dataset for Pulmonary
+    Embolism Diagnosis and Prognosis."
+  links:
+    - https://arxiv.org/pdf/2311.10798v1#page=7
+    - https://github.com/som-shahlab/INSPECT_public/blob/01f58306a08453619afac6ab7ca5e158be697d07/ehr/2_generate_labels_and_features.py#L265-L270
+    - https://github.com/som-shahlab/femr/blob/51a43019095c033eeffa653ec46cc4c6c6a60f5a/src/femr/labelers/omop_inpatient_admissions.py#L75-L104
+    - https://github.com/som-shahlab/femr/blob/51a43019095c033eeffa653ec46cc4c6c6a60f5a/src/femr/labelers/omop.py#L204-L218
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT
+predicates:
+  ct_pulmonary_angiography: ???
+  hospital_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: ct_pulmonary_angiography
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 29d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission

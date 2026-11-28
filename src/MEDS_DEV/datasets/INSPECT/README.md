@@ -21,8 +21,46 @@ Taken from the [INSPECT website](https://som-shahlab.github.io/inspect-website/)
 
 ## Supported Tasks
 
-No MEDS-DEV task lists INSPECT in its `supported_datasets` yet. Every current task excludes stays with a
-hospital or ICU discharge shortly after admission, and this conversion has no discharge events (see below), so
+INSPECT defines one diagnostic and seven prognostic tasks, all predicted at a CTPA study.[2][4] Their MEDS-DEV
+counterparts:
+
+| INSPECT task                                    | MEDS-DEV task                                          | Extractable from this release            |
+| ----------------------------------------------- | ------------------------------------------------------ | ---------------------------------------- |
+| PE diagnosis (`pe_positive_nlp`)                | none                                                   | no: labels come from the CTPA reports    |
+| 1-month mortality (`1_month_mortality`)         | `mortality/fixed_horizon/30d_after_ctpa`               | yes                                      |
+| 6-month mortality (`6_month_mortality`)         | `mortality/fixed_horizon/180d_after_ctpa`              | yes                                      |
+| 12-month mortality (`12_month_mortality`)       | `mortality/fixed_horizon/365d_after_ctpa`              | yes                                      |
+| 1-month readmission (`1_month_readmission`)     | `readmission/after_ctpa/30d`                           | yes, with a broader admission definition |
+| 6-month readmission (`6_month_readmission`)     | `readmission/after_ctpa/180d`                          | yes, with a broader admission definition |
+| 12-month readmission (`12_month_readmission`)   | `readmission/after_ctpa/365d`                          | yes, with a broader admission definition |
+| 12-month pulmonary hypertension (`12_month_PH`) | `new_diagnosis/after_ctpa/pulmonary_hypertension_365d` | yes                                      |
+
+- **Prediction times.** INSPECT predicts at the time of each CTPA study, taken from its cohort file
+    (`inspect_cohort.csv`), which is distributed with the images, not with the EHR tables. This conversion only has
+    the CTPA's billing code, CPT 71275 (`ct_pulmonary_angiography`), recorded by date. The tasks therefore predict
+    at the start of the CTPA day and skip the first day after it. The code is found for about 80% of the subjects,
+    with about as many subject-days as INSPECT has studies; subjects without it get no labels. These dates have not
+    yet been matched against the cohort file.
+- **Censoring.** INSPECT drops a case whose record ends before the horizon as censored (5-18% of the cases per task).
+    MEDS-DEV tasks can't express that, and label such cases negative.
+- **Readmission.** INSPECT counts only visits with the standard concept `Visit/IP` that are not single points in
+    time, which leaves out emergency-room-and-inpatient visits (`Inpatient|Emergency|Hospital Encounter`), the most
+    common way in. The tasks use `hospital_admission`, which includes them, so their positive rates are about three
+    times INSPECT's: 13.5%, 29.8% and 36.0% at 30, 180 and 365 days, against 3.7%, 9.4% and 12.2% in Table 4 of the
+    paper. Counting only the hospital encounters whose standard concept is `Visit/IP` gives 4.6%, 11.6% and 14.7%.
+- **Pulmonary hypertension** uses INSPECT's ICD code list (`pulmonary_hypertension_i27_416`), including chronic
+    pulmonary embolism (I27.82), which gives 12.0% positives (Table 4: 11.7%); without I27.82 it would be 9.1%. As in
+    INSPECT, an earlier diagnosis doesn't exclude a patient; about two thirds of the positives already had one.
+- **Agreement with the paper.** On this conversion, the mortality and pulmonary hypertension tasks have positive
+    rates within one percentage point of Table 4 of the paper (mortality 5.4%, 11.2% and 13.5% at 30, 180 and 365
+    days, against 5.2%, 10.3% and 12.5%; 23,598 samples in 15,576 subjects, against 23,248 studies), and, when records ending before the horizon are set
+    aside as INSPECT does, censoring rates within about three percentage points.
+- **PE diagnosis.** The labels come from an NLP model applied to the impressions of the CTPA reports, which are not
+    in the EHR release (its note table has no text). They can't be expressed with ACES predicates; a PE diagnosis
+    code after the CTPA is a different label.
+
+The other MEDS-DEV tasks that list INSPECT need no discharge events. Tasks that exclude stays with a hospital or ICU
+discharge shortly after admission can't be extracted: this conversion has no discharge events (see below), so
 `predicates.yaml` leaves `hospital_discharge` and `icu_discharge` undefined rather than approximating them.
 
 ## MEDS Transformation
