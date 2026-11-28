@@ -75,8 +75,9 @@ Notable properties of the official MEDS release:
 - **WBC:** `LOINC/6690-2` holds erythrocyte-scale values (MIL/uL); white-cell counts are under `LOINC/20584-9`.
 - **Bicarbonate** uses total CO2 (`LOINC/2028-9`) and `LOINC/1959-6`; `LOINC/2021-4` is venous pCO2.
 
-The OMOP-derived conversion has visit-end events, `MEDS_DEATH`, and care-site names, so it could support the
-discharge- and ICU-based tasks, but it needs its own predicates and a reproducible build.
+EHRSHOT's OMOP release, converted with OMOP_MEDS, is the separate dataset [`EHRShot-OMOP`](../EHRShot-OMOP/README.md),
+with its own predicates. It has visit-end events and `MEDS_DEATH`, but no ICU events, and its inpatient visits
+include same-day appointments, so its discharge-based tasks are definable but not yet listed.
 
 ## Sources
 
