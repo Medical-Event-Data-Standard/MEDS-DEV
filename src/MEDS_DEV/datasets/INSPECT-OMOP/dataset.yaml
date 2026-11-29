@@ -1,0 +1,34 @@
+metadata:
+  description: >-
+    INSPECT from Stanford Medicine, converted to MEDS with OMOP_MEDS 0.6.0 (source concepts preferred) from its
+    OMOP CDM 5.3 tables (Redivis shahlab/inspect_ehr, v1.2). Unlike the `INSPECT` meds_etl release, it has
+    visit-end events, so tasks that predict at or after a hospital discharge can be extracted.
+  links:
+    - https://som-shahlab.github.io/inspect-website/
+    - https://doi.org/10.71718/aqrb-et67
+    - https://arxiv.org/abs/2311.10798
+    - https://github.com/rvandewater/OMOP_MEDS
+  contacts:
+    - name: "Robin P. van de Water"
+      github_username: "rvandewater"
+  access_policy: public_with_approval
+  access_details: >-
+    The de-identified dataset is available for non-commercial research use under the INSPECT data use
+    agreement. The EHR tables are distributed through Stanford's Redivis platform and the CT images through
+    the Stanford AIMI shared datasets portal.
+
+# The OMOP tables can only be downloaded after accepting the data use agreement, so pass them as `raw_input_dir`
+# (see README.md). Without them, the check below stops the build with instructions. `prefer_source=true` keeps the
+# source concepts (STANFORD_VISIT, ICD10CM, CPT4) that `predicates.yaml` uses.
+commands:
+  build_full: >-
+    if ! ls -d "{raw_input_dir}"/person* >/dev/null 2>&1; then
+    echo "INSPECT-OMOP is built from the INSPECT OMOP CDM 5.3 tables (Redivis shahlab/inspect_ehr, version v1.2),
+    which must be downloaded after accepting the INSPECT data use agreement. Pass the folder holding them as
+    raw_input_dir (see src/MEDS_DEV/datasets/INSPECT-OMOP/README.md)." >&2; exit 1; fi;
+    OMOP_VERSION=5.3 meds-extract-run spec=OMOP
+    input_dir="{raw_input_dir}"
+    output_dir="{output_dir}"
+    do_download=false
+    dataset_version=v1.2
+    "overrides=['etl_metadata.dataset_name=INSPECT','++stage_cfg.prefer_source=true']"
