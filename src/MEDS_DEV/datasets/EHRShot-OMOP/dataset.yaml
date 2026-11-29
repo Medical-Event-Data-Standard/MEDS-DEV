@@ -1,6 +1,6 @@
 metadata:
   description: >-
-    EHRSHOT from Stanford Medicine, converted to MEDS with OMOP_MEDS 0.6.0 from its OMOP CDM 5.4 release (v3.2).
+    EHRSHOT from Stanford Medicine, converted to MEDS with OMOP_MEDS 0.6.0 from its OMOP CDM 5.3 release (v3.2).
     Unlike the `EHRShot` MEDS release, it has visit-end events and standard OMOP codes.
   links:
     - https://som-shahlab.github.io/ehrshot-website/docs/
@@ -19,10 +19,10 @@ metadata:
 commands:
   build_full: >-
     if ! ls -d "{raw_input_dir}"/person* >/dev/null 2>&1; then
-    echo "EHRShot-OMOP is built from the EHRSHOT OMOP CDM 5.4 tables (Redivis 53gc-8rhx41kgt, version v3.2), which
+    echo "EHRShot-OMOP is built from the EHRSHOT OMOP CDM 5.3 tables (Redivis 53gc-8rhx41kgt, version v3.2), which
     must be downloaded after signing the EHRSHOT data use agreement. Pass the folder holding them as raw_input_dir
     (see src/MEDS_DEV/datasets/EHRShot-OMOP/README.md)." >&2; exit 1; fi;
-    OMOP_VERSION=5.4 meds-extract-run spec=OMOP
+    OMOP_VERSION=5.3 meds-extract-run spec=OMOP
     input_dir="{raw_input_dir}"
     output_dir="{output_dir}"
     do_download=false

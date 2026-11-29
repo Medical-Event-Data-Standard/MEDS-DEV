@@ -4,8 +4,9 @@
 
 [EHRSHOT](https://som-shahlab.github.io/ehrshot-website/docs/) is a benchmark dataset of de-identified, longitudinal
 structured EHR data of 6,739 patients from Stanford Medicine (Wornow et al., 2023).[1][2] Besides its MEDS release,
-which MEDS-DEV supports as [`EHRShot`](../EHRShot/README.md), EHRSHOT is distributed as OMOP CDM 5.4 tables of the
-same patients.
+which MEDS-DEV supports as [`EHRShot`](../EHRShot/README.md), EHRSHOT is distributed as OMOP CDM 5.3 tables of the
+same patients. (Its `cdm_source` table says `v5.3.1`, and `visit_occurrence` and `visit_detail` use the 5.3 column
+names, so convert it as 5.3.)
 
 `EHRShot-OMOP` is that OMOP release (Redivis dataset `53gc-8rhx41kgt`, version v3.2) converted to MEDS with
 [OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.6.0, with its default settings (standard OMOP concepts). The
@@ -19,7 +20,7 @@ subject protection and HIPAA.[3] The tables are distributed through [Redivis](ht
 
 ## Building the dataset
 
-The build is pinned to **OMOP_MEDS 0.6.0** (MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.4**, and **EHRSHOT v3.2**.
+The build is pinned to **OMOP_MEDS 0.6.0** (MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**, and **EHRSHOT v3.2**.
 
 1. Download the OMOP tables of version v3.2 (the "Tables" tab of the Redivis dataset) into a folder `$OMOP_DIR`. The
     tables include the OMOP vocabulary (`concept`, `concept_relationship`, ...), which the conversion needs. Either
@@ -55,7 +56,7 @@ The build is pinned to **OMOP_MEDS 0.6.0** (MEDS-Extract 0.9, MEDS 0.4.1), **OMO
     This is the same as running, with OMOP_MEDS 0.6.0 installed:
 
     ```bash
-    OMOP_VERSION=5.4 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
+    OMOP_VERSION=5.3 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
     	dataset_version=v3.2 "overrides=['etl_metadata.dataset_name=EHRSHOT']"
     ```
 
@@ -125,7 +126,7 @@ and hypoglycemia labels are reproduced because some of the codes in EHRSHOT's co
 
 |                     | `EHRShot` (EHRSHOT MEDS release)                  | `EHRShot-OMOP` (this dataset)                                                    |
 | ------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.4 tables, v3.2, converted with OMOP_MEDS 0.6.0 (MEDS 0.4.1) |
+| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS 0.6.0 (MEDS 0.4.1) |
 | Codes               | `LOINC/2951-2`, `SNOMED/59621000`, `Visit/IP`     | `LOINC//2951-2`, `SNOMED//59621000//start`, `Visit//IP//start`                   |
 | Visit ends          | none                                              | `Visit//<type>//end` for every visit                                             |
 | ICU                 | `CARE_SITE/<id>` events                           | none                                                                             |
