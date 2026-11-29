@@ -25,6 +25,32 @@ predicates:
         regex: "^STANFORD_VISIT//(Inpatient|Private [(]Gen/Acute[)] [(]I[)]|Ward [(]Gen/Acute[)] [(]I[)]|Intensive Care [(]IC[)]|Surgery Admit)[|][^|]*[|]Hospital Encounter//end$",
       }
 
+  # Hospital encounters of `hospital_admission` whose standard visit concept is Inpatient Visit (`Visit/IP`, the parent
+  # code in `codes.parquet`), for the INSPECT readmission tasks. INSPECT's labeler counts only `Visit/IP` visits, which
+  # leaves out emergency-room-and-inpatient admissions (`Visit/ERIP`, e.g. `Inpatient|Emergency|Hospital Encounter`)
+  # and the encounters mapped to `Visit/ER` and other concepts that `hospital_admission` includes. It also counts inpatient-class
+  # appointments, anesthesia records and historical encounters mapped to `Visit/IP`; those are contacts during a stay
+  # or of unknown time resolution, not admissions, so they are left out here as in `hospital_admission`. Listed
+  # exactly, from the OMOP vocabulary (`Maps to`); `hospital_admission` is unchanged. The list is the same as for
+  # `INSPECT`; `Inpatient|Outpatient|Hospital Encounter` does not occur in this build.
+  visit_ip_admission:
+    code:
+      any:
+        - "STANFORD_VISIT//Inpatient|Elective|Hospital Encounter//start"
+        - "STANFORD_VISIT//Inpatient|Emergent|Hospital Encounter//start"
+        - "STANFORD_VISIT//Inpatient|Newborn|Hospital Encounter//start"
+        - "STANFORD_VISIT//Inpatient|Outpatient|Hospital Encounter//start"
+        - "STANFORD_VISIT//Inpatient|Urgent|Hospital Encounter//start"
+        - "STANFORD_VISIT//Inpatient||Hospital Encounter//start"
+        - "STANFORD_VISIT//Intensive Care (IC)|Elective|Hospital Encounter//start"
+        - "STANFORD_VISIT//Intensive Care (IC)|Urgent|Hospital Encounter//start"
+        - "STANFORD_VISIT//Private (Gen/Acute) (I)|Elective|Hospital Encounter//start"
+        - "STANFORD_VISIT//Private (Gen/Acute) (I)|Urgent|Hospital Encounter//start"
+        - "STANFORD_VISIT//Surgery Admit|Elective|Hospital Encounter//start"
+        - "STANFORD_VISIT//Surgery Admit|Urgent|Hospital Encounter//start"
+        - "STANFORD_VISIT//Ward (Gen/Acute) (I)|Elective|Hospital Encounter//start"
+        - "STANFORD_VISIT//Ward (Gen/Acute) (I)|Urgent|Hospital Encounter//start"
+
   # `icu_admission` and `icu_discharge` are deliberately undefined: OMOP_MEDS 0.6.0 emits no `visit_detail` events
   # (OMOP_MEDS issue #47), and INSPECT's ICU concept (`Visit/OMOP4822460`) is only in `visit_detail`.
 

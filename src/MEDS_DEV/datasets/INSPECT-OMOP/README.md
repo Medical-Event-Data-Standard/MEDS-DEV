@@ -119,7 +119,11 @@ need diagnosis groups that the predicates don't define, as for `INSPECT`.
 | `codes.parquet`     | 386 codes described                                       | nearly every code described, with parent codes                             |
 
 - **Predicates** are those of `INSPECT` with `V/c` written as `V//c`, plus `hospital_discharge` from the visit end
-    events of the same visits. `icu_admission` and `icu_discharge` are left undefined.
+    events of the same visits. `icu_admission` and `icu_discharge` are left undefined. `visit_ip_admission`, which the
+    CTPA readmission tasks use, lists the same source visit codes as in `INSPECT`: the hospital encounters whose
+    standard visit concept is Inpatient Visit (`Visit//IP` in `codes.parquet`). This build has no `Visit//IP` events
+    of its own, since `prefer_source=true` codes visits with their source concept, so the predicate is the list of
+    source codes that map to it.
 - **Hospital stays** are the same 51,582 admissions in 13,591 subjects on both conversions. Every one has a
     discharge event, with the same length-of-stay distribution as the `end` column of the `INSPECT` conversion. No
     discharge comes before its admission, 1.1% are at the
