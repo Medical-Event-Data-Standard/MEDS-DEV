@@ -1,10 +1,13 @@
 predicates:
-  # Codes are those of INSPECT's OMOP CDM 5.3 tables (Redivis `shahlab/inspect_ehr` v1.2) converted with OMOP_MEDS
-  # 0.6.0 and `prefer_source=true`, which codes events with their source concepts, as `meds_etl` does for `INSPECT`:
-  # `<vocabulary>//<concept_code>` for measurements, `<vocabulary>//<concept_code>//start` for condition and procedure
-  # onsets, and `STANFORD_VISIT//<visit>//start` and `//end` for visits. Each predicate is the `INSPECT` predicate of the
-  # same name with `V/c` written as `V//c`: an exact code becomes the regex `^V//c(//start)?$`, and an open (prefix)
-  # regex is closed with `[^/]*(//start)?$`, so `//end` events never match a predicate except `hospital_discharge`.
+  # Codes are those of INSPECT's OMOP CDM 5.3 tables (Redivis `shahlab/inspect_ehr` v1.2) converted with OMOP_MEDS at
+  # the commit pinned in `requirements.txt` (0.7.0 once released), `prefer_source=true` and
+  # `midnight_is_unknown_time=auto`. `prefer_source` codes events with their source concepts, as `meds_etl` does for
+  # `INSPECT`: `<vocabulary>//<concept_code>` for measurements, `<vocabulary>//<concept_code>//start` for condition and
+  # procedure onsets, `STANFORD_VISIT//<visit>//start` and `//end` for visits, and
+  # `VISIT_DETAIL//<vocabulary>//<concept_code>//start` and `//end` for `visit_detail` segments. Each predicate is the
+  # `INSPECT` predicate of the same name with `V/c` written as `V//c`: an exact code becomes the regex
+  # `^V//c(//start)?$`, and an open (prefix) regex is closed with `[^/]*(//start)?$`, so `//end` events never match a
+  # predicate except `hospital_discharge` and `icu_discharge`.
   # OMOP_MEDS writes `MEDS_BIRTH` and `MEDS_DEATH`, so the tasks' default `birth` and `death` predicates apply.
   # Rationale for each code list: see the comments in `../INSPECT/predicates.yaml`.
 
@@ -51,8 +54,13 @@ predicates:
         - "STANFORD_VISIT//Ward (Gen/Acute) (I)|Elective|Hospital Encounter//start"
         - "STANFORD_VISIT//Ward (Gen/Acute) (I)|Urgent|Hospital Encounter//start"
 
-  # `icu_admission` and `icu_discharge` are deliberately undefined: OMOP_MEDS 0.6.0 emits no `visit_detail` events
-  # (OMOP_MEDS issue #47), and INSPECT's ICU concept (`Visit/OMOP4822460`) is only in `visit_detail`.
+  # ICU stays: `visit_detail` segments whose visit concept is Intensive Care (OMOP concept 32037, `Visit/OMOP4822460`),
+  # the concept of `INSPECT`'s `icu_admission`. OMOP_MEDS writes them with a `VISIT_DETAIL//` prefix, and with their
+  # standard concept even with `prefer_source=true`, since INSPECT's `visit_detail_source_concept_id` is always 0.
+  icu_admission:
+    code: "VISIT_DETAIL//Visit//OMOP4822460//start"
+  icu_discharge:
+    code: "VISIT_DETAIL//Visit//OMOP4822460//end"
 
   # --- CT pulmonary angiography (CTPA) ---
   # The billing code CPT 71275 ("Computed tomographic angiography, chest (noncoronary)"), recorded by date only (at

@@ -1,8 +1,9 @@
 metadata:
   description: >-
-    INSPECT from Stanford Medicine, converted to MEDS with OMOP_MEDS 0.6.0 (source concepts preferred) from its
-    OMOP CDM 5.3 tables (Redivis shahlab/inspect_ehr, v1.2). Unlike the `INSPECT` meds_etl release, it has
-    visit-end events, so tasks that predict at or after a hospital discharge can be extracted.
+    INSPECT from Stanford Medicine, converted to MEDS with OMOP_MEDS (pinned commit, to be released as 0.7.0;
+    source concepts preferred) from its OMOP CDM 5.3 tables (Redivis shahlab/inspect_ehr, v1.2). Unlike the
+    `INSPECT` meds_etl release, it has visit-end and ICU-end events, so tasks that predict at or after a hospital or
+    ICU discharge can be extracted.
   links:
     - https://som-shahlab.github.io/inspect-website/
     - https://doi.org/10.71718/aqrb-et67
@@ -19,7 +20,9 @@ metadata:
 
 # The OMOP tables can only be downloaded after accepting the data use agreement, so pass them as `raw_input_dir`
 # (see README.md). Without them, the check below stops the build with instructions. `prefer_source=true` keeps the
-# source concepts (STANFORD_VISIT, ICD10CM, CPT4) that `predicates.yaml` uses.
+# source concepts (STANFORD_VISIT, ICD10CM, CPT4) that `predicates.yaml` uses. `midnight_is_unknown_time=auto`
+# times STARR's date-only rows (stored at 00:00:00) at the end of their day, as OMOP_MEDS' pre-check recommends for
+# this export (see README.md).
 commands:
   build_full: >-
     if ! ls -d "{raw_input_dir}"/person* >/dev/null 2>&1; then
@@ -31,4 +34,4 @@ commands:
     output_dir="{output_dir}"
     do_download=false
     dataset_version=v1.2
-    "overrides=['etl_metadata.dataset_name=INSPECT','++stage_cfg.prefer_source=true']"
+    "overrides=['etl_metadata.dataset_name=INSPECT','++stage_cfg.prefer_source=true','++stage_cfg.midnight_is_unknown_time=auto']"

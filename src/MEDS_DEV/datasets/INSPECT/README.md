@@ -100,8 +100,8 @@ value statistics), without inspecting patient-level data. Notable properties of 
     and mean blood pressure `LOINC/8478-0`. `LOINC/6690-2` (leukocytes) is excluded because part of its values
     are reported per uL rather than 10^3/uL.
 
-[`INSPECT-OMOP`](../INSPECT-OMOP/README.md), the same OMOP tables converted with OMOP_MEDS, has visit-end events
-and supports the discharge-based tasks, with its own predicates.
+[`INSPECT-OMOP`](../INSPECT-OMOP/README.md), the same OMOP tables converted with OMOP_MEDS, has visit-end and
+ICU-end events and supports the discharge-based and ICU tasks, with its own predicates.
 
 ## Sources
 
