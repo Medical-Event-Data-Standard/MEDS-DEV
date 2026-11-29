@@ -76,8 +76,8 @@ Notable properties of the official MEDS release:
 - **Bicarbonate** uses total CO2 (`LOINC/2028-9`) and `LOINC/1959-6`; `LOINC/2021-4` is venous pCO2.
 
 EHRSHOT's OMOP release, converted with OMOP_MEDS, is the separate dataset [`EHRShot-OMOP`](../EHRShot-OMOP/README.md),
-with its own predicates. It has visit-end events and `MEDS_DEATH`, but no ICU events, and its inpatient visits
-include same-day appointments, so its discharge-based tasks are definable but not yet listed.
+with its own predicates. It has visit-end events, `MEDS_DEATH` and ICU stays from `visit_detail`, but its inpatient
+visits include same-day appointments, so its discharge-based tasks are definable but not yet listed.
 
 ## Sources
 

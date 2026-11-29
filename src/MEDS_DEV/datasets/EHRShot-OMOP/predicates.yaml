@@ -1,14 +1,16 @@
 predicates:
-  # Codes are those of EHRSHOT's OMOP CDM 5.3 release (v3.2) converted with OMOP_MEDS 0.6.0 (default, standard
-  # concepts): `<vocabulary>//<concept_code>` for measurements, `<vocabulary>//<concept_code>//start` for condition
-  # onsets, `Visit//<type>//start` and `Visit//<type>//end` for visits. OMOP_MEDS writes `MEDS_BIRTH` and `MEDS_DEATH`,
-  # so the tasks' own `birth` and `death` predicates apply. `//end` events never match a predicate except
-  # `hospital_discharge`.
+  # Codes are those of EHRSHOT's OMOP CDM 5.3 release (v3.2) converted with OMOP_MEDS at the commit pinned in
+  # `requirements.txt` (0.7.0 once released; default, standard concepts, `midnight_is_unknown_time=auto`):
+  # `<vocabulary>//<concept_code>` for measurements, `<vocabulary>//<concept_code>//start` for condition onsets,
+  # `Visit//<type>//start` and `Visit//<type>//end` for visits, and `VISIT_DETAIL//<vocabulary>//<concept_code>//start`
+  # and `//end` for `visit_detail` segments. OMOP_MEDS writes `MEDS_BIRTH` and `MEDS_DEATH`, so the tasks' own `birth`
+  # and `death` predicates apply. `//end` events never match a predicate except `hospital_discharge` and
+  # `icu_discharge`.
   #
   # Inpatient (`Visit//IP`) and ER-to-inpatient (`Visit//ERIP`) visits, as for `EHRShot`; EHRSHOT's own labelers count
   # `Visit/IP` only. About 80% of the `Visit//IP` visits are same-day inpatient appointments (imaging, anesthesia),
-  # not hospital stays, and most of them end at midnight, at or before their start. Standard visit concepts can't
-  # tell them apart, so no task that uses these two predicates lists this dataset (see README).
+  # not hospital stays. Standard visit concepts can't tell them apart, so no task that uses these two predicates
+  # lists this dataset (see README).
   hospital_admission:
     code:
       any:
@@ -20,12 +22,17 @@ predicates:
         - "Visit//IP//end"
         - "Visit//ERIP//end"
 
-  # `icu_admission` and `icu_discharge` are deliberately undefined: OMOP_MEDS 0.6.0 emits no `visit_detail` events
-  # (OMOP_MEDS issue #47), and the `CARE_SITE/<id>` codes of the `EHRShot` predicates are not OMOP care-site IDs.
+  # ICU stays: `visit_detail` segments whose visit concept is Intensive Care (OMOP concept 32037, `Visit/OMOP4822460`),
+  # which OMOP_MEDS writes with a `VISIT_DETAIL//` prefix. The `CARE_SITE/<id>` codes of the `EHRShot` predicates are
+  # not OMOP care-site IDs, so they are not used.
+  icu_admission:
+    code: "VISIT_DETAIL//Visit//OMOP4822460//start"
+  icu_discharge:
+    code: "VISIT_DETAIL//Visit//OMOP4822460//end"
 
   # EHRSHOT's new-diagnosis concepts. As in EHRSHOT's labelers, each is a root SNOMED concept with its descendants
   # (OMOP `concept_ancestor`); only the descendants that occur in this build are listed. Condition onsets only
-  # (`condition_occurrence`); `condition_era` codes end in the OMOP concept ID and are not used.
+  # (`condition_occurrence`); `condition_era` events are not used.
   # SNOMED 372003004 (primary malignant neoplasm of pancreas)
   pancreatic_cancer:
     code:

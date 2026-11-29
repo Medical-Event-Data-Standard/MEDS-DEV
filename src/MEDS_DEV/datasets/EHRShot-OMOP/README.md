@@ -9,8 +9,10 @@ same patients. (Its `cdm_source` table says `v5.3.1`, and `visit_occurrence` and
 names, so convert it as 5.3.)
 
 `EHRShot-OMOP` is that OMOP release (Redivis dataset `53gc-8rhx41kgt`, version v3.2) converted to MEDS with
-[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.6.0, with its default settings (standard OMOP concepts). The
-conversion has 6,731 subjects (the OMOP `person` table) and about 59 M events.
+[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) at commit
+[`93bae2c`](https://github.com/rvandewater/OMOP_MEDS/commit/93bae2c676089a5c3d49c99957a9826d4cd10a28) of its main
+branch, which becomes release 0.7.0, with standard OMOP concepts (the default) and `midnight_is_unknown_time=auto`.
+The conversion has 6,731 subjects (the OMOP `person` table) and about 61 M events.
 
 ## Access Requirements
 
@@ -20,7 +22,11 @@ subject protection and HIPAA.[3] The tables are distributed through [Redivis](ht
 
 ## Building the dataset
 
-The build is pinned to **OMOP_MEDS 0.6.0** (MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**, and **EHRSHOT v3.2**.
+The build is pinned to **OMOP_MEDS commit `93bae2c`** (MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
+**EHRSHOT v3.2** and **`midnight_is_unknown_time=auto`**. OMOP_MEDS 0.7.0 is not released yet; `requirements.txt`
+pins the commit and becomes `OMOP_MEDS==0.7.0` once it is. The predicates need it: OMOP_MEDS 0.6.0 emits no ICU
+(`visit_detail`) events, and its codes and times differ (see
+[Changes from OMOP_MEDS 0.6.0](#changes-from-omop_meds-060)).
 
 1. Download the OMOP tables of version v3.2 (the "Tables" tab of the Redivis dataset) into a folder `$OMOP_DIR`. The
     tables include the OMOP vocabulary (`concept`, `concept_relationship`, ...), which the conversion needs. Either
@@ -42,80 +48,126 @@ The build is pinned to **OMOP_MEDS 0.6.0** (MEDS-Extract 0.9, MEDS 0.4.1), **OMO
     ```
 
     ```bash
-    pip install 'OMOP_MEDS[redivis]==0.6.0'
+    pip install 'OMOP_MEDS[redivis] @ git+https://github.com/rvandewater/OMOP_MEDS@93bae2c676089a5c3d49c99957a9826d4cd10a28'
     export REDIVIS_API_TOKEN=...
     meds-extract-download spec=ehrshot_download.yaml output_dir=$OMOP_DIR
     ```
 
-2. Convert the tables. `meds-dev-dataset` installs OMOP_MEDS 0.6.0 (`requirements.txt`) and runs the conversion:
+2. Convert the tables. `meds-dev-dataset` installs the pinned OMOP_MEDS (`requirements.txt`) and runs the
+    conversion:
 
     ```bash
     meds-dev-dataset dataset=EHRShot-OMOP output_dir=$MEDS_DIR raw_input_dir=$OMOP_DIR
     ```
 
-    This is the same as running, with OMOP_MEDS 0.6.0 installed:
+    This is the same as running, with the pinned OMOP_MEDS installed:
 
     ```bash
     OMOP_VERSION=5.3 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
-    	dataset_version=v3.2 "overrides=['etl_metadata.dataset_name=EHRSHOT']"
+    	dataset_version=v3.2 "overrides=['etl_metadata.dataset_name=EHRSHOT','++stage_cfg.midnight_is_unknown_time=auto']"
     ```
+
+### Midnight times: `midnight_is_unknown_time=auto`
+
+STARR-OMOP stores an unknown time of day as 00:00:00. With `auto`, OMOP_MEDS decides per datetime column and type
+concept whether its midnights are unknown times: they are when 00:00:00 is at least 5 times as common as the other
+whole hours. It then times those events at 23:59:59 of their day, so a date-only diagnosis, billing code or order no
+longer sorts before the timed events of its day. Visit, `visit_detail` and observation-period starts with an unknown
+time stay at 00:00. OMOP_MEDS' pre-check (`omop-meds-precheck`) recommends `auto` for this export: encounter,
+billing and problem-list diagnoses, billing procedures, medication orders, patient-reported observations and visit
+times are date-only, while lab results, medication administrations and `visit_detail` segments are timed. The
+decisions are recorded in `metadata/dataset.json` (`omop_meds.midnight_decisions`).
+
+- Events at 00:00:00 drop from 16.1% to 1.9%; 16.3% of the events are now at 23:59:59.
+- `false`, the OMOP_MEDS default, reproduces 0.6.0's times (and `meds_etl`'s), but leaks a date-only event into
+    predictions made earlier the same day. EHRSHOT's own MEDS release moves these times to 23:59 as well.
 
 The conversion splits subjects at random 80/10/10 into `train`, `tuning` and `held_out`. These are **not** EHRSHOT's
 official splits; to use those, replace `metadata/subject_splits.parquet` with the splits of the EHRSHOT release.
 
 ## Supported Tasks
 
-`EHRShot-OMOP` supports 41 tasks:
+`EHRShot-OMOP` supports 52 tasks:
 
 - the 15 EHRSHOT lab tasks, `abnormal_lab/{cbc,blood_chemistry}/<lab>/next_result_*` (thrombocytopenia,
     hyperkalemia, hypoglycemia, hyponatremia, anemia);
 - the 26 `disease_progression/*` tasks that `EHRShot` supports. All have both classes, though six have fewer than
-    11 positive labels.
+    11 positive labels;
+- 11 ICU tasks that use only ICU stays, not hospital stays: the 7
+    `mortality/fixed_horizon/*_after_first_24h_of_icu` tasks (which `EHRShot` also supports),
+    `length_of_stay/icu/{shorter_than_3d_after_24h,discharge_in_2h_to_24h_hourly}`,
+    `mortality/decompensation/icu_hourly_24h` and `readmission/icu/30d`. Each has at least 11 positive and 11
+    negative samples.
 
 `disease_progression/barrett_esophagus_to_esophageal_cancer_1825d` has no positive label.
 
+| ICU task (ACES 0.8.2)                                 | Samples | Subjects | Positives |  Rate |
+| ----------------------------------------------------- | ------: | -------: | --------: | ----: |
+| `length_of_stay/icu/discharge_in_2h_to_24h_hourly`    |  43,999 |      630 |    12,656 | 28.8% |
+| `length_of_stay/icu/shorter_than_3d_after_24h`        |     709 |      501 |       400 | 56.4% |
+| `mortality/decompensation/icu_hourly_24h`             |  80,522 |      639 |     1,025 |  1.3% |
+| `mortality/fixed_horizon/1d_after_first_24h_of_icu`   |     987 |      633 |        12 |  1.2% |
+| `mortality/fixed_horizon/2d_after_first_24h_of_icu`   |     987 |      633 |        24 |  2.4% |
+| `mortality/fixed_horizon/3d_after_first_24h_of_icu`   |     987 |      633 |        39 |  4.0% |
+| `mortality/fixed_horizon/7d_after_first_24h_of_icu`   |     987 |      633 |        69 |  7.0% |
+| `mortality/fixed_horizon/28d_after_first_24h_of_icu`  |     987 |      633 |       123 | 12.5% |
+| `mortality/fixed_horizon/90d_after_first_24h_of_icu`  |     987 |      633 |       178 | 18.0% |
+| `mortality/fixed_horizon/365d_after_first_24h_of_icu` |     987 |      633 |       240 | 24.3% |
+| `readmission/icu/30d`                                 |     993 |      636 |       214 | 21.6% |
+
+### ICU stays
+
+ICU stays are the `visit_detail` segments with the Intensive Care visit concept (OMOP concept 32037),
+`VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`: 997 segments of 639 subjects. Their times are real (none at
+midnight), none ends before it starts, the median stay is 44 h, and 1.5% start within an hour after another ICU
+segment of the same subject ended (unit transfers). Most other `visit_detail` segments are clinic and department
+types (`NUCC`, `CMS Place of Service`) or have no concept.
+
+The five `mortality/in_icu/*` tasks have fewer than 11 positive samples and are not listed: deaths have a date only,
+are placed at 23:59:59, and so come after an ICU discharge on the same day.
+
 ### Definable but not supported: tasks that use hospital stays
 
-The conversion has visit-end events, so the 67 tasks that use `hospital_admission` or `hospital_discharge` (length of
-stay, readmission, in-hospital and post-discharge mortality, new diagnosis after discharge, in-stay lab tasks) are
-definable on it. None lists this dataset, because the standard visit concept can't separate hospital stays from
-same-day inpatient appointments:
+The conversion has visit-end events, so the tasks that use `hospital_admission` or `hospital_discharge` (length of
+stay, hospital readmission, in-hospital and post-discharge mortality, new diagnosis after discharge, in-stay lab
+tasks, ICU transfer, in-hospital mortality after an ICU admission) are definable on it. None lists this dataset,
+because the standard visit concept can't separate hospital stays from same-day inpatient appointments:
 
 - About 80% of the `Visit//IP` visits (inpatient visit, OMOP concept 9201) start and end on the same day. They are
     inpatient-class appointments, such as imaging and anesthesia, not stays. Only the source visit values tell them
     apart, and the default conversion doesn't keep those.
-- 88% of these same-day visits end at or before their start, at 00:00:00 of their day, because STARR records a
-    date-only visit end as midnight. A readmission task triggered at such an end counts the visit's own start as the
-    readmission.
+- STARR records a date-only visit end as 00:00:00. With OMOP_MEDS 0.6.0, 53% of the `Visit//IP` visits therefore
+    ended before their start, and 21% at it. With `midnight_is_unknown_time=auto` such an end is placed at 23:59:59:
+    0.4% end before their start and 3.3% at it, but a same-day appointment now seems to last the whole day (median
+    `Visit//IP` length 22 h).
 
-On EHRSHOT's own cohorts, the discharge-triggered tasks work well: they reproduce 95.6–99.7% of EHRSHOT's labels,
-and the new-diagnosis labels agree with EHRSHOT's for 99.4–100% of them (see below). But the extracted cohorts are
-2.2 to 4.3 times larger than EHRSHOT's, only 23–37% of the extracted samples are EHRSHOT samples, and readmission
-has a prevalence of 66% (EHRSHOT: 13%). These tasks need visits that are hospital stays, such as a conversion that keeps the
-source visit types (OMOP_MEDS' `prefer_source` option) or flags same-day inpatient visits.
+On EHRSHOT's own cohorts, the discharge-triggered tasks worked well with OMOP_MEDS 0.6.0: they reproduced
+95.6–99.7% of EHRSHOT's labels, and the new-diagnosis labels agreed with EHRSHOT's for 99.4–100% of them (see
+below). But the extracted cohorts are 2.2 to 4.3 times larger than EHRSHOT's, and readmission has a prevalence of
+56% (0.6.0: 66%; EHRSHOT: 13%). These tasks need visits that are hospital stays, such as a conversion that keeps the source
+visit types (OMOP_MEDS' `prefer_source` option) or flags same-day inpatient visits.
 
-ICU tasks are not definable: OMOP_MEDS 0.6.0 emits no `visit_detail` events (OMOP_MEDS issue #47), and the
-`CARE_SITE/<id>` codes of `EHRShot`'s `icu_admission` are not OMOP care-site IDs. The other undefined tasks need
-diagnosis groups that the `EHRShot` predicates don't define either.
+The other undefined tasks need diagnosis groups that the `EHRShot` predicates don't define either.
 
 ### Validation against the original EHRSHOT labels
 
-Labels were extracted with ACES 0.8.2, the version `meds-dev-task` uses, and compared with EHRSHOT's released
-labels: lab tasks by subject and prediction minute, discharge tasks by subject and discharge date, admission tasks by
+Labels were extracted with ACES 0.8.2, the version `meds-dev-task` uses, from the OMOP_MEDS 0.6.0 conversion and
+compared with EHRSHOT's released labels. The pinned conversion gives the same lab-task labels, sample for sample. Labels
+were compared lab tasks by subject and prediction minute, discharge tasks by subject and discharge date, admission tasks by
 subject and admission date. "Reproduced" is the share of EHRSHOT's labels that ACES also extracts; "agreement" is the share of
 those with the same label.
 
-| EHRSHOT task                                                                                      | MEDS-DEV task                                                  | Reproduced    | Agreement   |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------- | ----------- |
-| Thrombocytopenia                                                                                  | `abnormal_lab/cbc/thrombocytopenia/next_result_*`              | 99.6%         | 100.0%      |
-| Hyperkalemia                                                                                      | `abnormal_lab/blood_chemistry/hyperkalemia/next_result_*`      | 99.3%         | 100.0%      |
-| Hypoglycemia                                                                                      | `abnormal_lab/blood_chemistry/hypoglycemia/next_result_*`      | 95.6%         | 100.0%      |
-| Hyponatremia                                                                                      | `abnormal_lab/blood_chemistry/hyponatremia/next_result_*`      | 91.0%         | 99.9–100.0% |
-| Anemia                                                                                            | `abnormal_lab/cbc/anemia/next_result_*`                        | 99.5%         | 100.0%      |
-| New hypertension, hyperlipidemia, pancreatic cancer, celiac disease, lupus, acute MI (not listed) | `new_diagnosis/after_discharge/*_1y`                           | 95.6–99.5%    | 99.4–100.0% |
-| Long length of stay (not listed)                                                                  | `length_of_stay/hospital/shorter_than_7d_after_24h` (inverted) | 80.9%         | 92.9%       |
-| 30-day readmission (not listed)                                                                   | `readmission/hospital/30d`                                     | 99.7%         | 85.7%       |
-| ICU transfer                                                                                      | `icu_transfer/in_hospital/first_24h`                           | not definable | —           |
+| EHRSHOT task                                                                                      | MEDS-DEV task                                                  | Reproduced   | Agreement   |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------------ | ----------- |
+| Thrombocytopenia                                                                                  | `abnormal_lab/cbc/thrombocytopenia/next_result_*`              | 99.6%        | 100.0%      |
+| Hyperkalemia                                                                                      | `abnormal_lab/blood_chemistry/hyperkalemia/next_result_*`      | 99.3%        | 100.0%      |
+| Hypoglycemia                                                                                      | `abnormal_lab/blood_chemistry/hypoglycemia/next_result_*`      | 95.6%        | 100.0%      |
+| Hyponatremia                                                                                      | `abnormal_lab/blood_chemistry/hyponatremia/next_result_*`      | 91.0%        | 99.9–100.0% |
+| Anemia                                                                                            | `abnormal_lab/cbc/anemia/next_result_*`                        | 99.5%        | 100.0%      |
+| New hypertension, hyperlipidemia, pancreatic cancer, celiac disease, lupus, acute MI (not listed) | `new_diagnosis/after_discharge/*_1y`                           | 95.6–99.5%   | 99.4–100.0% |
+| Long length of stay (not listed)                                                                  | `length_of_stay/hospital/shorter_than_7d_after_24h` (inverted) | 80.9%        | 92.9%       |
+| 30-day readmission (not listed)                                                                   | `readmission/hospital/30d`                                     | 99.7%        | 85.7%       |
+| ICU transfer (not listed)                                                                         | `icu_transfer/in_hospital/first_24h`                           | not compared | —           |
 
 For the lab tasks, 96.5–99.2% of the extracted labels are EHRSHOT labels; the rest are results without a unit, which
 EHRSHOT skips and ACES can't (as on `EHRShot`), and results that only one of the two releases has. Fewer hyponatremia
@@ -124,31 +176,57 @@ and hypoglycemia labels are reproduced because some of the codes in EHRSHOT's co
 
 ## How it differs from `EHRShot`
 
-|                     | `EHRShot` (EHRSHOT MEDS release)                  | `EHRShot-OMOP` (this dataset)                                                    |
-| ------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS 0.6.0 (MEDS 0.4.1) |
-| Codes               | `LOINC/2951-2`, `SNOMED/59621000`, `Visit/IP`     | `LOINC//2951-2`, `SNOMED//59621000//start`, `Visit//IP//start`                   |
-| Visit ends          | none                                              | `Visit//<type>//end` for every visit                                             |
-| ICU                 | `CARE_SITE/<id>` events                           | none                                                                             |
-| Birth and death     | `SNOMED/3950001`, `Condition Type/OMOP4822053`    | `MEDS_BIRTH`, `MEDS_DEATH`                                                       |
-| Unknown time of day | 23:59                                             | 00:00:00                                                                         |
-| Drug codes          | `RxNorm/<concept_code>`                           | `<vocabulary>//<concept_id>//start` and `//end`                                  |
-| Splits              | EHRSHOT's official splits                         | random 80/10/10                                                                  |
-| `codes.parquet`     | descriptions, no parent codes                     | descriptions and parent codes                                                    |
+|                     | `EHRShot` (EHRSHOT MEDS release)                  | `EHRShot-OMOP` (this dataset)                                                                |
+| ------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS `93bae2c` (0.7.0) (MEDS 0.4.1) |
+| Codes               | `LOINC/2951-2`, `SNOMED/59621000`, `Visit/IP`     | `LOINC//2951-2`, `SNOMED//59621000//start`, `Visit//IP//start`                               |
+| Visit ends          | none                                              | `Visit//<type>//end` for every visit                                                         |
+| ICU                 | `CARE_SITE/<id>` events                           | `VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`                                        |
+| Birth and death     | `SNOMED/3950001`, `Condition Type/OMOP4822053`    | `MEDS_BIRTH`, `MEDS_DEATH`                                                                   |
+| Unknown time of day | 23:59                                             | 23:59:59; 00:00 for visit, `visit_detail` and observation-period starts                      |
+| Drug codes          | `RxNorm/<concept_code>`                           | `RxNorm//<concept_code>//start` and `//end`                                                  |
+| Units               | strings                                           | strings (`unit` column)                                                                      |
+| Provider specialty  | none                                              | `VISIT_SPECIALTY//<specialty>` at a visit's start                                            |
+| Splits              | EHRSHOT's official splits                         | random 80/10/10                                                                              |
+| `codes.parquet`     | descriptions, no parent codes                     | one row per code, with descriptions and parent codes                                         |
+
+## Changes from OMOP_MEDS 0.6.0
+
+This dataset was first built with OMOP_MEDS 0.6.0. The pinned commit changes the conversion as follows (see the
+[OMOP_MEDS documentation](https://rvandewater.github.io/OMOP_MEDS/)):
+
+- **Codes** end in the `concept_code`, never the `concept_id`: drug exposures and drug eras are now
+    `RxNorm//<code>//start`, and condition eras use the same codes as condition onsets. Notes are coded by note class.
+- **ICU stays**: `visit_detail` segments become `VISIT_DETAIL//<vocabulary>//<code>//start` and `//end` events, which
+    define `icu_admission` and `icu_discharge` here.
+- **Midnights**: `midnight_is_unknown_time=auto` times date-only events at 23:59:59 (see above). In 0.6.0 they
+    stayed at 00:00:00.
+- **Gender** comes from `gender_concept_id`: `GENDER//Female` and `GENDER//Male`.
+- **Provider specialty events**, `VISIT_SPECIALTY//<specialty>`, at the start of a visit with a provider.
+- **Categorical results** become `text_value`, **units** are strings, and `codes.parquet` has one row per code.
+
+What this changes for the tasks (ACES 0.8.2, both conversions):
+
+- The 15 lab tasks give the same labels, sample for sample.
+- The 26 `disease_progression` tasks keep their labels: no sample found in both conversions changes its label.
+    Their prediction times move from 00:00 to 23:59:59 of the diagnosis day. Compared by subject and day, 11 of them
+    differ by a few samples, fewer than 11 in nine tasks and about 1% in the two hypertension tasks, because
+    condition eras now share the condition onset codes (`SNOMED//<code>//start`). The diagnosis predicates' event
+    counts grow by 5–57% through the eras, but their subjects barely change (at most 2 more per predicate). Restricted
+    to `condition_occurrence`, the predicates reproduce 0.6.0's samples exactly.
+- 24 ICU tasks become definable, and 11 of them are listed (see above).
+- The tasks that use hospital stays change most, through the visit ends (see above), and stay unlisted.
 
 ## Caveats
 
-- **Midnight times (temporal leakage).** STARR-OMOP fills an unknown time of day with 00:00:00, for example for 74%
-    of the condition start times; OMOP_MEDS keeps them, so about 16% of the events are at midnight. EHRSHOT's MEDS
-    release moves them to 23:59 instead. With a prediction time during the day, such as the lab tasks' (one minute
-    before a result), a date-only event of the same day, such as a diagnosis coded that evening, is in the input.
+- **Midnight times.** With `auto`, a date-only event is placed at 23:59:59, after every timed event of its day. A
+    prediction made during the day no longer sees a diagnosis coded that day, but a prediction at 23:59:59 can sit
+    next to events of the same second. Visit starts with an unknown time stay at 00:00.
 - **Hospital stays.** `hospital_admission` and `hospital_discharge` include same-day inpatient appointments (see
     above).
-- **No ICU stays**, as above.
-- **Drug codes** end in the OMOP concept ID rather than the concept code (OMOP_MEDS issue #48), and drug and
-    condition eras are extra events. No predicate here uses them, but models see them.
-- **Categorical results** (`value_as_concept_id`) are not in the conversion (OMOP_MEDS issue #50).
-- **Units** are OMOP unit concept IDs (integers) in the `unit` column.
+- **Condition eras** share the codes of condition onsets, so a diagnosis predicate also matches the era's start,
+    timed at 23:59:59 of its first day. They add no subjects and barely change the labels (see above).
+- **Provider specialty** (`VISIT_SPECIALTY//...`) is the visit provider's specialty, written at the visit start.
 
 ## Sources
 
