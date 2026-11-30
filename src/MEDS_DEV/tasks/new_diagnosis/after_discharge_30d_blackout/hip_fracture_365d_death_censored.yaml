@@ -1,0 +1,57 @@
+metadata:
+  description:
+    "First diagnosis of hip fracture (ICD-10 S72) within 365 days of a hospital discharge, predicted at discharge.
+    Patients with the outcome before the discharge or in the 30 days after it are excluded. The source draws one discharge
+    per patient at random after the first five visits; here every discharge is a row. A record that ends before the target
+    window is over is labelled negative. Source literature: Zhang et al. (2026). A multimodal and temporal foundation model
+    for virtual patient representations at healthcare system scale.
+    Variant with deaths censored: patients who die inside the target window are excluded instead of counting as
+    outcome-free. ACES cannot condition on the label, so a patient who dies after the outcome is excluded too."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=56
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - INSPIRE
+    - MC-MED
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_discharge: ???
+  hip_fracture: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  hip_fracture_history:
+    expr: or(hip_fracture, hip_fracture)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      hip_fracture_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hip_fracture: (None, 0)
+  target:
+    start: gap.end
+    end: start + 335d
+    start_inclusive: false
+    end_inclusive: true
+    label: hip_fracture
+    has:
+      # Audit 2026-11: deaths inside the target window are censored (excluded), not outcome-free.
+      death: (None, 0)

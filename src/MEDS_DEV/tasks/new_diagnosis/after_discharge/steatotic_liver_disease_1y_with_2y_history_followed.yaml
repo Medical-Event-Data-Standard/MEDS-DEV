@@ -18,6 +18,9 @@ metadata:
 predicates:
   hospital_discharge: ???
   steatotic_liver_disease: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
 trigger: hospital_discharge
 windows:
   history:
@@ -33,6 +36,10 @@ windows:
     start_inclusive: true
     end_inclusive: true
     index_timestamp: end
+    has:
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
   target:
     start: trigger
     end: start + 365d

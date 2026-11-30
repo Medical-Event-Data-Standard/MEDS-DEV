@@ -22,6 +22,9 @@ metadata:
 predicates:
   chronic_kidney_disease_stage_3: ???
   chronic_kidney_disease_stage_4_or_higher: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
 trigger: chronic_kidney_disease_stage_3
 windows:
   first:
@@ -39,6 +42,9 @@ windows:
     index_timestamp: end
     has:
       chronic_kidney_disease_stage_4_or_higher: (None, 0)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
   blackout:
     start: trigger
     end: start + 30d

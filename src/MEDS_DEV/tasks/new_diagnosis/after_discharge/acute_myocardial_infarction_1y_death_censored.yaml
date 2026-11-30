@@ -1,0 +1,56 @@
+metadata:
+  description:
+    "First-ever diagnosis of acute myocardial infarction between day 1 and day 365 after a hospital discharge,
+    predicted at discharge. Patients with an earlier diagnosis, or one on the first day after discharge, are excluded. A record
+    that ends before the target window is over is labelled negative. Source literature: Wornow et al. (2023). EHRSHOT: An
+    EHR Benchmark for Few-Shot Evaluation of Foundation Models.
+    Variant with deaths censored: patients who die inside the target window are excluded instead of counting as
+    outcome-free. ACES cannot condition on the label, so a patient who dies after the outcome is excluded too."
+  links:
+    - https://github.com/som-shahlab/ehrshot-benchmark/blob/main/ehrshot/labelers/ehrshot.py#L697
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - INSPIRE
+    - MC-MED
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_discharge: ???
+  acute_myocardial_infarction: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  acute_myocardial_infarction_history:
+    expr: or(acute_myocardial_infarction, acute_myocardial_infarction)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      acute_myocardial_infarction_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      acute_myocardial_infarction: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: acute_myocardial_infarction
+    has:
+      # Audit 2026-11: deaths inside the target window are censored (excluded), not outcome-free.
+      death: (None, 0)

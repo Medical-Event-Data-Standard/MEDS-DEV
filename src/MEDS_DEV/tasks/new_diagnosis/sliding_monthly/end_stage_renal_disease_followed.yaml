@@ -26,6 +26,9 @@ predicates:
   # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
   end_stage_renal_disease_history:
     expr: or(end_stage_renal_disease, end_stage_renal_disease)
+  death:
+    code:
+      regex: MEDS_DEATH.*
 trigger:
   predicate: _RECORD_START
   every: 30d
@@ -38,6 +41,9 @@ windows:
     index_timestamp: end
     has:
       _ANY_EVENT: (1, None)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
   no_prior:
     start: null
     end: trigger + 90d
