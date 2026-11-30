@@ -90,7 +90,12 @@ cleaned up between models.
 
 ### CI Tiers
 
-CI uses a tiered, change-aware strategy (see `.github/workflows/tests.yaml`):
+> **CI is paused (#396).** `tests.yaml`, `code-quality-pr.yaml` and `code-quality-main.yaml` only run when
+> started by hand (`workflow_dispatch`). Their original triggers are commented out at the top of each file;
+> uncomment them to turn CI back on. Until then, check changes locally with `scripts/smoke_test.py`
+> (end-to-end, on a demo or local dataset) and the fast checks below.
+
+When enabled, CI uses a tiered, change-aware strategy (see `.github/workflows/tests.yaml`):
 
 1. **Fast checks** — always run (lint + doctests + unit/registry tests)
 2. **Affected integration lanes** — run only for changed datasets, tasks, or models

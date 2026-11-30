@@ -519,6 +519,29 @@ step can read any number of earlier outputs. `meds-dev-model` no longer takes `d
 it runs every step by default, and `steps` selects some of them. The predictions of a run are now under
 `<output_dir>/<dataset_name>/<task_name>/predict/`.
 
+## Quick Local Check of a Model, Dataset, or Task
+
+> [!NOTE]
+> The automated CI is paused for now (#396), so please check your changes locally before opening a pull
+> request.
+
+`scripts/smoke_test.py` checks that a model, dataset, or task works end to end. It runs
+`meds-dev-dataset`, then `meds-dev-task`, `meds-dev-model` and `meds-dev-evaluation`, but only as much of
+that chain as your arguments need. By default it builds a demo dataset (MIMIC-IV or eICU). With
+`--dataset_dir` it uses any MEDS dataset you already have on disk instead:
+
+```bash
+python scripts/smoke_test.py                                                  # MIMIC-IV demo, mortality/in_icu/first_24h, random_predictor
+python scripts/smoke_test.py --model meds_tab/tiny --task readmission/icu/30d # a model on a task
+python scripts/smoke_test.py --dataset eICU --task readmission/icu/30d        # a task (dataset + labels)
+python scripts/smoke_test.py --dataset eICU                                   # a dataset (its demo build)
+python scripts/smoke_test.py --dataset MIMIC-IV --dataset_dir /path/to/MEDS --model random_predictor
+```
+
+For a dataset that is not registered in MEDS-DEV, also pass `--predicates_path`. The outputs go to
+`./smoke_test` (`--work_dir`) and finished steps are reused, so reruns are quick. Use `--overwrite` to redo
+them and `--dry_run` to only print the commands. Run `python scripts/smoke_test.py --help` for all options.
+
 ## Efficient Testing
 
 To make testing more efficient during model / task development, you can use a local, persistent cache dir to

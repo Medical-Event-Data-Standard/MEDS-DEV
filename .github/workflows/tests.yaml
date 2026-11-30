@@ -1,14 +1,16 @@
 name: Tests
 
+# CI is paused (#396): this workflow only runs when started by hand from the Actions tab. To turn it back
+# on, uncomment the triggers below.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main, "release/*", "dev"]
-    types: [opened, synchronize, reopened, labeled]
-  schedule:
-    # Weekly full regression on Sundays at 03:00 UTC
-    - cron: "0 3 * * 0"
+  # push:
+  #   branches: [main]
+  # pull_request:
+  #   branches: [main, "release/*", "dev"]
+  #   types: [opened, synchronize, reopened, labeled]
+  # schedule:
+  #   # Weekly full regression on Sundays at 03:00 UTC
+  #   - cron: "0 3 * * 0"
   workflow_dispatch:
     inputs:
       scope:
