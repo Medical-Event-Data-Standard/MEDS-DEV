@@ -3,7 +3,8 @@ metadata:
     "Urinary retention (ICD-10 R33) within 1095 days of a patient's first diagnosis of benign prostatic hyperplasia
     (ICD-10 N40), predicted at that diagnosis. Patients with the outcome before the diagnosis or in the 30 days after it are
     excluded. A record that ends before the target window is over is labelled negative. Source literature: Zhang et al. (2026).
-    A multimodal and temporal foundation model for virtual patient representations at healthcare system scale."
+    A multimodal and temporal foundation model for virtual patient representations at healthcare system scale.
+    Only male patients are included."
   links:
     - https://arxiv.org/pdf/2604.18570v2#page=67
   contacts:
@@ -19,6 +20,12 @@ metadata:
 predicates:
   benign_prostatic_hyperplasia: ???
   urinary_retention: ???
+# Audit 2026-11: the outcome is male-specific; with both sexes the model mostly learned sex (AUROC unrestricted ->
+# restricted: measured on the cohort: both sexes present). Sex codes are untimed, so this is a patient_demographics
+# literal, not a dataset predicate.
+patient_demographics:
+  male:
+    code: { regex: "^(GENDER|SEX)//(M|MALE|Male|male)$" }
 trigger: benign_prostatic_hyperplasia
 windows:
   first:

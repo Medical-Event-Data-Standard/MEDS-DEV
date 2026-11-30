@@ -19,6 +19,10 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  primary_hyperparathyroidism_history:
+    expr: or(primary_hyperparathyroidism, primary_hyperparathyroidism)
 trigger: hospital_discharge
 windows:
   input:
@@ -28,7 +32,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      primary_hyperparathyroidism: (None, 0)
+      primary_hyperparathyroidism_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

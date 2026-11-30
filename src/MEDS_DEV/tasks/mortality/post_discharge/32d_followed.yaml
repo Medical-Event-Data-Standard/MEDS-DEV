@@ -1,0 +1,54 @@
+metadata:
+  description:
+    "Death within 32 days of a hospital discharge, predicted at discharge. Discharges at which the patient is already
+    dead are excluded. A record that ends before the 32 days are over is labelled negative. Source literature: Fallahpour
+    et al. (2025). EHRMamba: Towards Generalizable and Scalable Foundation Models for Electronic Health Records.
+    Variant of the task with follow-up required (Option 1 of MEDS-DEV issue #9): only patients with at least one
+    record after the target window are included, so a negative was observed for the whole horizon. Positives
+    need a later record too, so patients who die or leave care after the outcome are excluded."
+  links:
+    - https://github.com/VectorInstitute/odyssey/blob/a45fc62693ab011be119f7830c03196447204752/odyssey/data/processor.py#L233-L255
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Audit 2026-11: MC-MED removed: the dataset records deaths after discharge for 0 days, shorter than the 32.0-day
+  # horizon
+  # Audit 2026-11: PICdb removed: the dataset records deaths after discharge for 0 days, shorter than the 32.0-day
+  # horizon
+  supported_datasets:
+    - AUMCdb
+    - INSPIRE
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+    - Zigong
+predicates:
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: input.end
+    end: start + 32d
+    start_inclusive: false
+    end_inclusive: true
+    label: death
+# Audit 2026-11: Option 1 of MEDS-DEV #9. A record that ends before the horizon is no longer a negative: at least
+# one event (ACES's _ANY_EVENT) must follow the target window.
+  followed:
+    start: target.end
+    end: null
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)

@@ -1,0 +1,65 @@
+metadata:
+  description:
+    "First diagnosis of kidney cancer (ICD-10 C64, C65) within 1825 days of a hospital discharge, predicted at
+    discharge. Patients with the outcome before the discharge or in the 30 days after it are excluded. The source draws one
+    discharge per patient at random after the first five visits; here every discharge is a row. A record that ends before
+    the target window is over is labelled negative. Source literature: Zhang et al. (2026). A multimodal and temporal foundation
+    model for virtual patient representations at healthcare system scale.
+    Variant of the task with follow-up required (Option 1 of MEDS-DEV issue #9): only patients with at least one
+    record after the target window are included, so a negative was observed for the whole horizon. Positives
+    need a later record too, so patients who die or leave care after the outcome are excluded."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=56
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - INSPIRE
+    - MC-MED
+    - NWICU
+    - PICdb
+    - SICdb
+predicates:
+  hospital_discharge: ???
+  kidney_cancer: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  kidney_cancer_history:
+    expr: or(kidney_cancer, kidney_cancer)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      kidney_cancer_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      kidney_cancer: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1795d
+    start_inclusive: false
+    end_inclusive: true
+    label: kidney_cancer
+# Audit 2026-11: Option 1 of MEDS-DEV #9. A record that ends before the horizon is no longer a negative: at least
+# one event (ACES's _ANY_EVENT) must follow the target window.
+  followed:
+    start: target.end
+    end: null
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)

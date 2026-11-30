@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "ICU readmission within 30 days of an ICU discharge, predicted at ICU discharge. Discharges at which the patient
+    is already dead are excluded. Readmissions during the same hospital stay count. Source literature: McDermott et al. (2021).
+    A comprehensive EHR timeseries pre-training benchmark.
+    Variant of the task with follow-up required (Option 1 of MEDS-DEV issue #9): only patients with at least one
+    record after the target window are included, so a negative was observed for the whole horizon. Positives
+    need a later record too, so patients who die or leave care after the outcome are excluded."
+  links:
+    - https://github.com/mmcdermott/comprehensive_MTL_EHR/blob/95bf1f6cea37299f6275df3a9066e19031173b3e/latent_patient_trajectories/representation_learner/extractors.py#L444-L464
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - AUMCdb
+    - INSPIRE
+    - MIMIC-IV
+    - NWICU
+    - PICdb
+    - SICdb
+    - eICU
+predicates:
+  icu_discharge: ???
+  icu_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: icu_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: input.end
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: icu_admission
+# Audit 2026-11: Option 1 of MEDS-DEV #9. A record that ends before the horizon is no longer a negative: at least
+# one event (ACES's _ANY_EVENT) must follow the target window.
+  followed:
+    start: target.end
+    end: null
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
