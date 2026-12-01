@@ -1,16 +1,14 @@
 name: Tests
 
-# The tests are paused (#396): this workflow only runs when started by hand from the Actions tab. To turn
-# it back on, uncomment the triggers below. The code-quality workflows still run as usual.
 on:
-  # push:
-  #   branches: [main]
-  # pull_request:
-  #   branches: [main, "release/*", "dev"]
-  #   types: [opened, synchronize, reopened, labeled]
-  # schedule:
-  #   # Weekly full regression on Sundays at 03:00 UTC
-  #   - cron: "0 3 * * 0"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, "release/*", "dev"]
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    # Weekly full regression on Sundays at 03:00 UTC
+    - cron: "0 3 * * 0"
   workflow_dispatch:
     inputs:
       scope:
@@ -21,6 +19,12 @@ on:
         options:
           - fast
           - full
+
+# A new push or label on a PR supersedes that PR's earlier run. Pushes to main, the schedule and manual runs
+# each get their own group, so they are never cancelled.
+concurrency:
+  group: tests-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -42,6 +46,8 @@ jobs:
 
       - name: Determine test scope
         id: scope
+        env:
+          HAS_INTEGRATION_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'integration') }}
         run: |
           # Manual dispatch overrides (only fast or full — no affected, since there's no PR diff context).
           # Lanes skip naturally when the changed_* outputs are all empty, so we don't conflate
@@ -110,7 +116,25 @@ jobs:
             HEAD_REF="${{ github.sha }}"
           fi
 
-          python .github/scripts/select_test_scope.py "$BASE_REF" "$HEAD_REF"
+          SCOPE_FILE="$(mktemp)"
+          GITHUB_OUTPUT="$SCOPE_FILE" python .github/scripts/select_test_scope.py "$BASE_REF" "$HEAD_REF"
+
+          # On PRs the integration lanes are opt-in (#396): without the `integration` label only the fast checks
+          # run. The label runs the lanes this change needs (`full-ci`, handled above, always runs everything).
+          if [[ "${{ github.event_name }}" == "pull_request" && "$HAS_INTEGRATION_LABEL" != "true" ]]; then
+            WOULD_RUN="$(grep -E '^(run_full|changed_datasets|changed_tasks|changed_models)=' "$SCOPE_FILE" \
+              | tr -d '"' | tr '\n' ' ')"
+            grep '^docs_only=' "$SCOPE_FILE" >> "$GITHUB_OUTPUT"
+            {
+              echo "run_full=false"
+              echo "changed_datasets=[]"
+              echo "changed_tasks=[]"
+              echo "changed_models=[]"
+              echo "reason=integration lanes are opt-in; add the integration label to run them (would run: ${WOULD_RUN% })"
+            } >> "$GITHUB_OUTPUT"
+          else
+            cat "$SCOPE_FILE" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Print scope summary
         run: |
