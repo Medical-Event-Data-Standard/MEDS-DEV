@@ -12,14 +12,13 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Audit 2026-11: datasets without at least 10 positives and 10 negatives in the held-out split once follow-up is
+  # required are not listed: ALOTT (empty cohort); INSPIRE (3 positives, 36 negatives held out); MC-MED (empty
+  # cohort); NWICU (0 positives, 0 negatives held out).
   supported_datasets:
-    - ALOTT
     - EHRShot
     - INSPECT
-    - INSPIRE
-    - MC-MED
     - MIMIC-IV
-    - NWICU
 predicates:
   atrial_fibrillation: ???
   ischemic_stroke: ???
