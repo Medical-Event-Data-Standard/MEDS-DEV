@@ -6,12 +6,9 @@
 
 name: Code Quality PR
 
-# CI is paused (#396): this workflow only runs when started by hand from the Actions tab. To turn it back
-# on, uncomment the trigger below and remove `workflow_dispatch:`.
 on:
-  # pull_request:
-  #   branches: [main, "release/*", "dev"]
-  workflow_dispatch:
+  pull_request:
+    branches: [main, "release/*", "dev"]
 
 jobs:
   code-quality:

@@ -522,8 +522,8 @@ it runs every step by default, and `steps` selects some of them. The predictions
 ## Quick Local Check of a Model, Dataset, or Task
 
 > [!NOTE]
-> The automated CI is paused for now (#396), so please check your changes locally before opening a pull
-> request.
+> The automated tests are paused for now (#396); only the code-quality checks run on pull requests. Please
+> check your changes locally before opening a pull request.
 
 `scripts/smoke_test.py` checks that a model, dataset, or task works end to end. It runs
 `meds-dev-dataset`, then `meds-dev-task`, `meds-dev-model` and `meds-dev-evaluation`, but only as much of

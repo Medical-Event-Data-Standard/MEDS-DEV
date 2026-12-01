@@ -90,10 +90,11 @@ cleaned up between models.
 
 ### CI Tiers
 
-> **CI is paused (#396).** `tests.yaml`, `code-quality-pr.yaml` and `code-quality-main.yaml` only run when
-> started by hand (`workflow_dispatch`). Their original triggers are commented out at the top of each file;
-> uncomment them to turn CI back on. Until then, check changes locally with `scripts/smoke_test.py`
-> (end-to-end, on a demo or local dataset) and the fast checks below.
+> **The test workflow is paused (#396).** `tests.yaml` only runs when started by hand (`workflow_dispatch`);
+> its original triggers are commented out at the top of the file, so uncomment them to turn it back on. The
+> code-quality workflows (`code-quality-pr.yaml`, `code-quality-main.yaml`) still run as usual. Until the
+> tests are back, check changes locally with `scripts/smoke_test.py` (end-to-end, on a demo or local
+> dataset) and the fast checks below.
 
 When enabled, CI uses a tiered, change-aware strategy (see `.github/workflows/tests.yaml`):
 
