@@ -2,7 +2,9 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    # Pushes to dev run the lanes their changes affect, after the merge, so PRs into dev (whose lanes are
+    # opt-in) still get integration coverage without anyone waiting on it.
+    branches: [main, dev]
   pull_request:
     branches: [main, "release/*", "dev"]
     types: [opened, synchronize, reopened, labeled]
@@ -20,8 +22,8 @@ on:
           - fast
           - full
 
-# A new push or label on a PR supersedes that PR's earlier run. Pushes to main, the schedule and manual runs
-# each get their own group, so they are never cancelled.
+# A new push or label on a PR supersedes that PR's earlier run. Pushes to main and dev, the schedule and manual
+# runs each get their own group, so they are never cancelled (each dev push tests only its own changes).
 concurrency:
   group: tests-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -107,13 +109,17 @@ jobs:
             fi
           fi
 
-          # PR: detect affected components
+          # PR, or push to dev: detect affected components
           BASE_REF="${{ github.event.pull_request.base.sha }}"
           HEAD_REF="${{ github.event.pull_request.head.sha }}"
 
           if [[ -z "$BASE_REF" ]]; then
             BASE_REF="${{ github.event.before }}"
             HEAD_REF="${{ github.sha }}"
+            # A new branch (all-zero `before`) or a force push (unreachable `before`): diff the last commit.
+            if [[ "$BASE_REF" =~ ^0+$ ]] || ! git cat-file -e "${BASE_REF}^{commit}" 2>/dev/null; then
+              BASE_REF="${HEAD_REF}~1"
+            fi
           fi
 
           SCOPE_FILE="$(mktemp)"
@@ -137,14 +143,25 @@ jobs:
           fi
 
       - name: Print scope summary
+        # The outputs come from changed file paths, so they reach the shell as data (env), never as script text:
+        # a quote, backtick or `$` in a file name would otherwise break this step and fail the required check.
+        env:
+          RUN_FULL: ${{ steps.scope.outputs.run_full }}
+          DOCS_ONLY: ${{ steps.scope.outputs.docs_only }}
+          CHANGED_DATASETS: ${{ steps.scope.outputs.changed_datasets }}
+          CHANGED_TASKS: ${{ steps.scope.outputs.changed_tasks }}
+          CHANGED_MODELS: ${{ steps.scope.outputs.changed_models }}
+          REASON: ${{ steps.scope.outputs.reason }}
         run: |
-          echo "### Test Scope" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **run_full**: ${{ steps.scope.outputs.run_full }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **docs_only**: ${{ steps.scope.outputs.docs_only }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **datasets**: ${{ steps.scope.outputs.changed_datasets }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **tasks**: ${{ steps.scope.outputs.changed_tasks }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **models**: ${{ steps.scope.outputs.changed_models }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **reason**: ${{ steps.scope.outputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Test Scope"
+            printf -- '- **run_full**: %s\n' "$RUN_FULL"
+            printf -- '- **docs_only**: %s\n' "$DOCS_ONLY"
+            printf -- '- **datasets**: %s\n' "$CHANGED_DATASETS"
+            printf -- '- **tasks**: %s\n' "$CHANGED_TASKS"
+            printf -- '- **models**: %s\n' "$CHANGED_MODELS"
+            printf -- '- **reason**: %s\n' "$REASON"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # Job 2: Fast checks — always run, on every supported Python version. Integration lanes run on 3.11 only:
@@ -547,6 +564,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Write summary
+        env:
+          SCOPE_REASON: ${{ needs.determine-scope.outputs.reason }}
         run: |
           echo "### CI Results" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -559,7 +578,7 @@ jobs:
           echo "| demo-datasets | ${{ needs.demo-datasets.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| full-integration | ${{ needs.full-integration.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Scope reason**: ${{ needs.determine-scope.outputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+          printf -- '**Scope reason**: %s\n' "$SCOPE_REASON" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Generate full-integration matrix report
         if: ${{ always() && needs.full-integration-setup.result == 'success' }}

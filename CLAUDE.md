@@ -95,9 +95,10 @@ CI uses a tiered, change-aware strategy (see `.github/workflows/tests.yaml`):
 1. **Fast checks** — always run (lint + doctests + unit/registry tests)
 2. **Affected integration lanes** — run only for changed datasets, tasks, or models. **On PRs they are
     opt-in (#396):** they run only with the `integration` label; without it, `determine-scope` reports what
-    the label would run but schedules no lanes
+    the label would run but schedules no lanes. After a merge, the push to `dev` runs the lanes that merge
+    affects, so nobody waits on them but regressions still show up on `dev` before a release
 3. **Full integration** — runs on push to `main`, weekly schedule, `full-ci` PR label, or
-    when shared/core files change (on PRs, only with the `integration` label). It runs as one parallel job
+    when shared/core files change (on PRs, only with the `integration` label; always on pushes to `dev`). It runs as one parallel job
     per model × dataset × task that pytest collects (so new components are picked up automatically). A
     `full-integration-setup` job lists them and caches the raw demo downloads, and a `demo-datasets` job
     builds each demo dataset once per run and hands it to the combination jobs as an artifact

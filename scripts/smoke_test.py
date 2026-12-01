@@ -39,7 +39,9 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
 import json
+import re
 import shlex
 import shutil
 import subprocess
@@ -117,6 +119,40 @@ def safe_name(name: str) -> str:
     return name.replace("/", "__")
 
 
+def check_dataset_name(name: str) -> None:
+    """Exit unless `name` can be used as a single folder name (it becomes part of the output paths).
+
+    Examples:
+        >>> check_dataset_name("MIMIC-IV")
+        >>> check_dataset_name("my_site.v2")
+        >>> check_dataset_name("../elsewhere")
+        Traceback (most recent call last):
+            ...
+        SystemExit: Dataset name '../elsewhere' must be letters, digits, '.', '_' or '-' (no paths).
+        >>> check_dataset_name("/abs")
+        Traceback (most recent call last):
+            ...
+        SystemExit: Dataset name '/abs' must be letters, digits, '.', '_' or '-' (no paths).
+    """
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) or ".." in name:
+        raise SystemExit(f"Dataset name {name!r} must be letters, digits, '.', '_' or '-' (no paths).")
+
+
+def local_source(dataset_dir: Path) -> str:
+    """The work-folder suffix for a local dataset: its folder name plus a digest of its full path.
+
+    The digest keeps two datasets whose folders share a name (e.g. `/data/v1/MEDS` and `/data/v2/MEDS`) from
+    sharing a work folder, where the second run would reuse the first one's finished steps.
+
+    Examples:
+        >>> local_source(Path("/data/v1/MEDS"))
+        'MEDS-fb5ec986'
+        >>> local_source(Path("/data/v2/MEDS")) != local_source(Path("/data/v1/MEDS"))
+        True
+    """
+    return f"{safe_name(dataset_dir.name)}-{hashlib.sha256(str(dataset_dir).encode()).hexdigest()[:8]}"
+
+
 def make_plan(args: argparse.Namespace) -> Plan:
     from MEDS_DEV import DATASETS, MODELS, TASKS
 
@@ -132,6 +168,8 @@ def make_plan(args: argparse.Namespace) -> Plan:
 
     # The dataset: a local MEDS dataset, or a demo to build.
     dataset = args.dataset
+    if dataset:
+        check_dataset_name(dataset)
     if args.dataset_dir:
         if not dataset:
             raise SystemExit("--dataset_dir needs --dataset (the dataset's name, registered or your own).")
@@ -177,7 +215,7 @@ def make_plan(args: argparse.Namespace) -> Plan:
             file=sys.stderr,
         )
 
-    source = "demo" if build_demo else safe_name(dataset_dir.name)
+    source = "demo" if build_demo else local_source(dataset_dir)
     root = args.work_dir.expanduser().resolve() / f"{dataset}-{source}"
     if build_demo:
         dataset_dir = root / "dataset"
