@@ -11,6 +11,10 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Audit 2026-11: SICdb removed: prevalence 1.00: the dataset holds ICU care only, so the outcome is near-certain
+  # Audit 2026-11: eICU removed: prevalence 0.96: the dataset holds ICU care only, so the outcome is near-certain
+  # Audit 2026-11: PICdb removed: AUROC 0.999 with ICU admission codes leading: PICdb records paediatric ICU care, so
+  # 'transfer to ICU' is near-certain
   supported_datasets:
     - ALOTT
     - CDSL
@@ -18,9 +22,6 @@ metadata:
     - MC-MED
     - MIMIC-IV
     - NWICU
-    - PICdb
-    - SICdb
-    - eICU
 predicates:
   hospital_admission: ???
   hospital_discharge: ???

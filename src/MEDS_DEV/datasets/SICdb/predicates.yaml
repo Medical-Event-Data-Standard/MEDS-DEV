@@ -214,8 +214,10 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10GM//C91[.]1)" }
   chronic_myeloid_leukemia:
     code: { regex: "^(DIAGNOSIS//ICD//10GM//C92[.]1)" }
+  # Audit 2026-11: K74 (fibrosis and cirrhosis of liver, incl. K74.6 other cirrhosis) added: the source paper lists it
+  # and every other dataset's cirrhosis predicate has it; SICdb uses K74.5 and K74.6.
   cirrhosis:
-    code: { regex: "^(DIAGNOSIS//ICD//10GM//(K70[.]3|K71[.]7))" }
+    code: { regex: "^(DIAGNOSIS//ICD//10GM//(K70[.]3|K71[.]7|K74))" }
   covid_19:
     code: { regex: "^(DIAGNOSIS//ICD//10GM//U07[.]1)" }
   dementia:
