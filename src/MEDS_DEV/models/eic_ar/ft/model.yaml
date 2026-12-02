@@ -1,0 +1,37 @@
+metadata:
+  description: >-
+    MEDS-EIC-AR fine-tuned: upstream MEDS_EIC_AR's autoregressive pretraining, then a linear head on the hidden state of the last token at or before the prediction time, with every parameter updated on the task's labels. A MEDS-EIC-AR-derived baseline (upstream has no fine-tuning head), run from the meds-algorithm-eic-ar package.
+  links:
+    - https://github.com/mmcdermott/MEDS_EIC_AR
+    - https://github.com/florian6973/meds-algo-eic-ar-dual
+    - https://pypi.org/project/meds-algorithm-eic-ar/
+  contacts:
+    - name: "Florent Pollet"
+      github_username: "florian6973"
+profile: finetune
+steps:
+  # Upstream MEDS_EIC_AR preprocessing: code filtering, quantile binning of values and time-delta tokens,
+  # tensorization. The vocabulary is fitted on the train split; shared by every task.
+  preprocess_data: >-
+    eic-ar preprocess_data --profile finetune config_file="$(eic-ar preset demo_{demo})"
+    external_meds_dir={dataset_dir} external_predicates_file={predicates_path}
+    output_data_dir={step_dir}/data do_overwrite=true
+
+  # Upstream MEDS_EIC_AR autoregressive pretraining (next-token prediction, no labels); shared by every task.
+  pretrain: >-
+    eic-ar pretrain --profile finetune config_file="$(eic-ar preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data output_pretrained_algorithm_dir={step_dir}/pretrained
+
+  # Initializes the backbone from the pretrained checkpoint and updates every parameter on the train labels;
+  # the tuning labels drive early stopping.
+  train_finetune: >-
+    eic-ar train_finetune --profile finetune config_file="$(eic-ar preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data input_pretrained_algorithm_dir={pretrain_dir}/pretrained
+    external_labels_dir={labels_dir} output_finetuned_algorithm_dir={step_dir}/algorithm
+
+  # Scores the keys of the requested split, then attaches their labels.
+  predict_finetune: >-
+    eic-ar predict_finetune --profile finetune config_file="$(eic-ar preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data input_finetuned_algorithm_dir={train_finetune_dir}/algorithm
+    external_index_dir={labels_dir} splits=[{split}] external_evaluation_labels_dir={labels_dir}
+    output_predictions_dir={step_dir}/predictions do_overwrite=true
