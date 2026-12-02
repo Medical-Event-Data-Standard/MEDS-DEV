@@ -755,7 +755,10 @@ predicates:
   acute_pancreatitis_history:
     expr: or(acute_pancreatitis, acute_pancreatitis_pmh)
   all_leukemia_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(C91|C92|C93|C94|C95)|PMH//ICD//9CM//(204|205|207[.]8|208))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(C91|C92|C93|C94|C95)|PMH//ICD//9CM//(204|205|207[.]8|208))",
+      }
   all_leukemia_history:
     expr: or(all_leukemia, all_leukemia_pmh)
   alzheimer_disease_pmh:
@@ -771,11 +774,17 @@ predicates:
   aortic_aneurysm_history:
     expr: or(aortic_aneurysm, aortic_aneurysm_pmh)
   aortic_stenosis_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(I35[.]0|Q23[.]0)|PMH//ICD//9CM//(746[.]3|747[.]22))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(I35[.]0|Q23[.]0)|PMH//ICD//9CM//(746[.]3|747[.]22))",
+      }
   aortic_stenosis_history:
     expr: or(aortic_stenosis, aortic_stenosis_pmh)
   aplastic_anemia_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(D61[.]0|D61[.]9)|PMH//ICD//9CM//(284[.]0|284[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(D61[.]0|D61[.]9)|PMH//ICD//9CM//(284[.]0|284[.]9))",
+      }
   aplastic_anemia_history:
     expr: or(aplastic_anemia, aplastic_anemia_pmh)
   asthma_pmh:
@@ -791,7 +800,10 @@ predicates:
   benign_prostatic_hyperplasia_history:
     expr: or(benign_prostatic_hyperplasia, benign_prostatic_hyperplasia_pmh)
   bipolar_disorder_pmh:
-    code: { regex: "^(PMH//ICD//10CM//F31|PMH//ICD//9CM//(296[.]4|296[.]5|296[.]6|296[.]7|296[.]80|296[.]89))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//F31|PMH//ICD//9CM//(296[.]4|296[.]5|296[.]6|296[.]7|296[.]80|296[.]89))",
+      }
   bipolar_disorder_history:
     expr: or(bipolar_disorder, bipolar_disorder_pmh)
   bladder_cancer_pmh:
@@ -819,19 +831,29 @@ predicates:
   chronic_myeloid_leukemia_history:
     expr: or(chronic_myeloid_leukemia, chronic_myeloid_leukemia_pmh)
   chronic_obstructive_pulmonary_disease_pmh:
-    code: { regex: "^(PMH//ICD//10CM//J44|PMH//ICD//9CM//(491[.]2|493[.]2|496))" }
+    code:
+      { regex: "^(PMH//ICD//10CM//J44|PMH//ICD//9CM//(491[.]2|493[.]2|496))" }
   chronic_obstructive_pulmonary_disease_history:
     expr: or(chronic_obstructive_pulmonary_disease, chronic_obstructive_pulmonary_disease_pmh)
   chronic_otitis_media_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(H65|H66)|PMH//ICD//9CM//(381[.]0|381[.]4|382[.]00|382[.]01|382[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(H65|H66)|PMH//ICD//9CM//(381[.]0|381[.]4|382[.]00|382[.]01|382[.]9))",
+      }
   chronic_otitis_media_history:
     expr: or(chronic_otitis_media, chronic_otitis_media_pmh)
   cirrhosis_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(K70[.]3|K71[.]7|K74)|PMH//ICD//9CM//(571[.]2|571[.]5|571[.]6|571[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(K70[.]3|K71[.]7|K74)|PMH//ICD//9CM//(571[.]2|571[.]5|571[.]6|571[.]9))",
+      }
   cirrhosis_history:
     expr: or(cirrhosis, cirrhosis_pmh)
   colorectal_cancer_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(C18|C19|C20)|PMH//ICD//9CM//(153|154[.]0|154[.]1))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(C18|C19|C20)|PMH//ICD//9CM//(153|154[.]0|154[.]1))",
+      }
   colorectal_cancer_history:
     expr: or(colorectal_cancer, colorectal_cancer_pmh)
   crohn_disease_pmh:
@@ -839,11 +861,17 @@ predicates:
   crohn_disease_history:
     expr: or(crohn_disease, crohn_disease_pmh)
   depression_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(F32|F33)|PMH//ICD//9CM//(296[.]2|296[.]3|311))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(F32|F33)|PMH//ICD//9CM//(296[.]2|296[.]3|311))",
+      }
   depression_history:
     expr: or(depression, depression_pmh)
   dyslipidemia_pmh:
-    code: { regex: "^(PMH//ICD//10CM//E78|PMH//ICD//9CM//(272[.]1|272[.]2|272[.]4|272[.]8))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//E78|PMH//ICD//9CM//(272[.]1|272[.]2|272[.]4|272[.]8))",
+      }
   dyslipidemia_history:
     expr: or(dyslipidemia, dyslipidemia_pmh)
   endometrial_cancer_pmh:
@@ -863,7 +891,10 @@ predicates:
   generalized_anxiety_disorder_history:
     expr: or(generalized_anxiety_disorder, generalized_anxiety_disorder_pmh)
   glaucoma_pmh:
-    code: { regex: "^(PMH//ICD//10CM//H40|PMH//ICD//9CM//(365[.]0|365[.]10|365[.]11|365[.]2|365[.]41|365[.]6|365[.]8|365[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//H40|PMH//ICD//9CM//(365[.]0|365[.]10|365[.]11|365[.]2|365[.]41|365[.]6|365[.]8|365[.]9))",
+      }
   glaucoma_history:
     expr: or(glaucoma, glaucoma_pmh)
   glioblastoma_pmh:
@@ -871,7 +902,10 @@ predicates:
   glioblastoma_history:
     expr: or(glioblastoma, glioblastoma_pmh)
   gout_pmh:
-    code: { regex: "^(PMH//ICD//10CM//M10|PMH//ICD//9CM//(274[.]00|274[.]01|274[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//M10|PMH//ICD//9CM//(274[.]00|274[.]01|274[.]9))",
+      }
   gout_history:
     expr: or(gout, gout_pmh)
   heart_failure_pmh:
@@ -879,7 +913,10 @@ predicates:
   heart_failure_history:
     expr: or(heart_failure, heart_failure_pmh)
   hepatitis_c_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(B17[.]1|B18[.]2|B19[.]2)|PMH//ICD//9CM//(070[.]44|070[.]51|070[.]54|070[.]7))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(B17[.]1|B18[.]2|B19[.]2)|PMH//ICD//9CM//(070[.]44|070[.]51|070[.]54|070[.]7))",
+      }
   hepatitis_c_history:
     expr: or(hepatitis_c, hepatitis_c_pmh)
   hidradenitis_suppurativa_pmh:
@@ -887,7 +924,10 @@ predicates:
   hidradenitis_suppurativa_history:
     expr: or(hidradenitis_suppurativa, hidradenitis_suppurativa_pmh)
   hip_fracture_pmh:
-    code: { regex: "^(PMH//ICD//10CM//S72|PMH//ICD//9CM//(820|821|905[.]3|V54[.]15))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//S72|PMH//ICD//9CM//(820|821|905[.]3|V54[.]15))",
+      }
   hip_fracture_history:
     expr: or(hip_fracture, hip_fracture_pmh)
   hyperthyroidism_pmh:
@@ -895,7 +935,10 @@ predicates:
   hyperthyroidism_history:
     expr: or(hyperthyroidism, hyperthyroidism_pmh)
   hypothyroidism_pmh:
-    code: { regex: "^(PMH//ICD//10CM//E03|PMH//ICD//9CM//(244[.]8|244[.]9|246[.]8))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//E03|PMH//ICD//9CM//(244[.]8|244[.]9|246[.]8))",
+      }
   hypothyroidism_history:
     expr: or(hypothyroidism, hypothyroidism_pmh)
   immune_thrombocytopenia_pmh:
@@ -903,7 +946,8 @@ predicates:
   immune_thrombocytopenia_history:
     expr: or(immune_thrombocytopenia, immune_thrombocytopenia_pmh)
   inflammatory_bowel_disease_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(K50|K51|K52[.]3)|PMH//ICD//9CM//(555|556))" }
+    code:
+      { regex: "^(PMH//ICD//10CM//(K50|K51|K52[.]3)|PMH//ICD//9CM//(555|556))" }
   inflammatory_bowel_disease_history:
     expr: or(inflammatory_bowel_disease, inflammatory_bowel_disease_pmh)
   interstitial_lung_disease_pmh:
@@ -911,7 +955,8 @@ predicates:
   interstitial_lung_disease_history:
     expr: or(interstitial_lung_disease, interstitial_lung_disease_pmh)
   intracranial_hemorrhage_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(I60|I61|I62)|PMH//ICD//9CM//(430|431|432))" }
+    code:
+      { regex: "^(PMH//ICD//10CM//(I60|I61|I62)|PMH//ICD//9CM//(430|431|432))" }
   intracranial_hemorrhage_history:
     expr: or(intracranial_hemorrhage, intracranial_hemorrhage_pmh)
   iron_deficiency_anemia_pmh:
@@ -927,11 +972,17 @@ predicates:
   liver_cancer_history:
     expr: or(liver_cancer, liver_cancer_pmh)
   lung_cancer_pmh:
-    code: { regex: "^(PMH//ICD//10CM//C34|PMH//ICD//9CM//(162[.]2|162[.]3|162[.]4|162[.]5|162[.]8|162[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//C34|PMH//ICD//9CM//(162[.]2|162[.]3|162[.]4|162[.]5|162[.]8|162[.]9))",
+      }
   lung_cancer_history:
     expr: or(lung_cancer, lung_cancer_pmh)
   melanoma_pmh:
-    code: { regex: "^(PMH//ICD//10CM//C43|PMH//ICD//9CM//(172[.]3|172[.]4|172[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//C43|PMH//ICD//9CM//(172[.]3|172[.]4|172[.]9))",
+      }
   melanoma_history:
     expr: or(melanoma, melanoma_pmh)
   migraine_pmh:
@@ -959,7 +1010,10 @@ predicates:
   non_alcoholic_fatty_liver_disease_history:
     expr: or(non_alcoholic_fatty_liver_disease, non_alcoholic_fatty_liver_disease_pmh)
   non_hodgkin_lymphoma_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(C82|C83|C84|C85)|PMH//ICD//9CM//(200|202[.]0|202[.]1|202[.]2|202[.]7|202[.]8))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(C82|C83|C84|C85)|PMH//ICD//9CM//(200|202[.]0|202[.]1|202[.]2|202[.]7|202[.]8))",
+      }
   non_hodgkin_lymphoma_history:
     expr: or(non_hodgkin_lymphoma, non_hodgkin_lymphoma_pmh)
   non_melanoma_skin_cancer_pmh:
@@ -991,7 +1045,10 @@ predicates:
   parkinson_disease_history:
     expr: or(parkinson_disease, parkinson_disease_pmh)
   peripheral_artery_disease_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(I70[.]2|I73[.]9)|PMH//ICD//9CM//(440[.]2|443[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(I70[.]2|I73[.]9)|PMH//ICD//9CM//(440[.]2|443[.]9))",
+      }
   peripheral_artery_disease_history:
     expr: or(peripheral_artery_disease, peripheral_artery_disease_pmh)
   peripheral_neuropathy_pmh:
@@ -1019,11 +1076,15 @@ predicates:
   pyelonephritis_history:
     expr: or(pyelonephritis, pyelonephritis_pmh)
   retinal_detachment_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(H33[.]0|H33[.]2)|PMH//ICD//9CM//(361[.]00|361[.]01|361[.]05|361[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(H33[.]0|H33[.]2)|PMH//ICD//9CM//(361[.]00|361[.]01|361[.]05|361[.]9))",
+      }
   retinal_detachment_history:
     expr: or(retinal_detachment, retinal_detachment_pmh)
   rheumatoid_arthritis_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(M05|M06)|PMH//ICD//9CM//(714[.]0|714[.]9))" }
+    code:
+      { regex: "^(PMH//ICD//10CM//(M05|M06)|PMH//ICD//9CM//(714[.]0|714[.]9))" }
   rheumatoid_arthritis_history:
     expr: or(rheumatoid_arthritis, rheumatoid_arthritis_pmh)
   sarcoidosis_pmh:
@@ -1031,19 +1092,29 @@ predicates:
   sarcoidosis_history:
     expr: or(sarcoidosis, sarcoidosis_pmh)
   schizophrenia_pmh:
-    code: { regex: "^(PMH//ICD//10CM//F20|PMH//ICD//9CM//(295[.]1|295[.]2|295[.]3|295[.]4|295[.]8|295[.]9))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//F20|PMH//ICD//9CM//(295[.]1|295[.]2|295[.]3|295[.]4|295[.]8|295[.]9))",
+      }
   schizophrenia_history:
     expr: or(schizophrenia, schizophrenia_pmh)
   sensorineural_hearing_loss_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(H90[.]3|H90[.]4|H90[.]5|H90[.]7)|PMH//ICD//9CM//(389[.]1|389[.]2))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(H90[.]3|H90[.]4|H90[.]5|H90[.]7)|PMH//ICD//9CM//(389[.]1|389[.]2))",
+      }
   sensorineural_hearing_loss_history:
     expr: or(sensorineural_hearing_loss, sensorineural_hearing_loss_pmh)
   sleep_apnea_pmh:
-    code: { regex: "^(PMH//ICD//10CM//G47[.]3|PMH//ICD//9CM//(327[.]2|780[.]57))" }
+    code:
+      { regex: "^(PMH//ICD//10CM//G47[.]3|PMH//ICD//9CM//(327[.]2|780[.]57))" }
   sleep_apnea_history:
     expr: or(sleep_apnea, sleep_apnea_pmh)
   stroke_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(I60|I61|I62|I63)|PMH//ICD//9CM//(430|431|432|433[.]01|433[.]11|433[.]21|433[.]81|433[.]91|434[.]01|434[.]11|434[.]91))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(I60|I61|I62|I63)|PMH//ICD//9CM//(430|431|432|433[.]01|433[.]11|433[.]21|433[.]81|433[.]91|434[.]01|434[.]11|434[.]91))",
+      }
   stroke_history:
     expr: or(stroke, stroke_pmh)
   systemic_lupus_erythematosus_m32_pmh:
@@ -1063,7 +1134,10 @@ predicates:
   ulcerative_colitis_history:
     expr: or(ulcerative_colitis, ulcerative_colitis_pmh)
   venous_thromboembolism_i26_i81_i82_pmh:
-    code: { regex: "^(PMH//ICD//10CM//(I26|I81|I82)|PMH//ICD//9CM//(415[.]0|415[.]12|415[.]13|415[.]19|452|453))" }
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//(I26|I81|I82)|PMH//ICD//9CM//(415[.]0|415[.]12|415[.]13|415[.]19|452|453))",
+      }
   venous_thromboembolism_i26_i81_i82_history:
     expr: or(venous_thromboembolism_i26_i81_i82, venous_thromboembolism_i26_i81_i82_pmh)
   end_stage_renal_disease_pmh:
