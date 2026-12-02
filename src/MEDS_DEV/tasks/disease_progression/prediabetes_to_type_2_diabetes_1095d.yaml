@@ -16,6 +16,9 @@ metadata:
 predicates:
   prediabetes: ???
   type_2_diabetes: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
 trigger: prediabetes
 windows:
   first:
@@ -33,6 +36,9 @@ windows:
     index_timestamp: end
     has:
       type_2_diabetes: (None, 0)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
   blackout:
     start: trigger
     end: start + 30d
