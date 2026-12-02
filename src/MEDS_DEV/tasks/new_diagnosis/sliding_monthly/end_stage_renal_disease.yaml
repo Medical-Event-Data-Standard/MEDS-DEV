@@ -19,6 +19,13 @@ metadata:
     - NWICU
 predicates:
   end_stage_renal_disease: ???
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  end_stage_renal_disease_history:
+    expr: or(end_stage_renal_disease, end_stage_renal_disease)
+  death:
+    code:
+      regex: MEDS_DEATH.*
 trigger:
   predicate: _RECORD_START
   every: 30d
@@ -31,13 +38,16 @@ windows:
     index_timestamp: end
     has:
       _ANY_EVENT: (1, None)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
   no_prior:
     start: null
     end: trigger + 90d
     start_inclusive: true
     end_inclusive: true
     has:
-      end_stage_renal_disease: (None, 0)
+      end_stage_renal_disease_history: (None, 0)
   target:
     start: no_prior.end
     end: start + 365d

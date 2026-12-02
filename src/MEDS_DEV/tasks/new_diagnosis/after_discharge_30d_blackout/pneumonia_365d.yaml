@@ -22,6 +22,10 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  pneumonia_history:
+    expr: or(pneumonia, pneumonia)
 trigger: hospital_discharge
 windows:
   input:
@@ -31,7 +35,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      pneumonia: (None, 0)
+      pneumonia_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger
