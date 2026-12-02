@@ -227,7 +227,7 @@ jobs:
           DATASET: ${{ matrix.dataset }}
         run: |
           mkdir -p "$MEDS_DEV_CACHE_DIR"
-          uv run pytest -v -s -x -m integration --test_dataset="$DATASET" \
+          uv run pytest -v -s -m integration --test_dataset="$DATASET" \
             --persistent_cache_dir="$MEDS_DEV_CACHE_DIR" --cache_dataset=all --reuse_cached_dataset=all \
             --download_cache_dir="$MEDS_DEV_DOWNLOAD_DIR"
 
@@ -270,7 +270,7 @@ jobs:
           TASK: ${{ matrix.task }}
         run: |
           mkdir -p "$MEDS_DEV_CACHE_DIR"
-          uv run pytest -v -s -x -m integration --test_task="$TASK" \
+          uv run pytest -v -s -m integration --test_task="$TASK" \
             --persistent_cache_dir="$MEDS_DEV_CACHE_DIR" --cache_dataset=all --reuse_cached_dataset=all \
             --download_cache_dir="$MEDS_DEV_DOWNLOAD_DIR"
 
@@ -502,7 +502,8 @@ jobs:
 
       # --reuse_cached_dataset uses the downloaded build instead of rebuilding it. Each job also runs the
       # dataset's and task's tests and the non-integration tests alongside the model's tests, so every job is
-      # a complete suite for its combination.
+      # a complete suite for its combination. There is no -x: one failing task should not hide the others in the
+      # job. Known failures (tests/known_failures.yaml) are xfail, and pyproject's per-test timeout stops hangs.
       - name: Run full test suite for ${{ matrix.model }} on ${{ matrix.dataset }} / ${{ matrix.label }}
         env:
           MODEL: ${{ matrix.model }}
@@ -511,7 +512,7 @@ jobs:
         run: |
           task_args=()
           for task in $TASKS; do task_args+=("--test_task=$task"); done
-          uv run pytest -v --doctest-modules --cov=src --cov-report=xml --junitxml=junit.xml -s -x \
+          uv run pytest -v --doctest-modules --cov=src --cov-report=xml --junitxml=junit.xml -s \
             --test_model="$MODEL" --test_dataset="$DATASET" "${task_args[@]}" \
             --persistent_cache_dir="$MEDS_DEV_CACHE_DIR" --cache_dataset=all --reuse_cached_dataset=all
 

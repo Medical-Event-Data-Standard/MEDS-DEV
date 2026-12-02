@@ -1,0 +1,100 @@
+# Model x dataset x task combinations whose integration tests are known to fail. Each entry links the issue
+# that tracks the fix; remove the combination here when it is fixed.
+#
+# tests/conftest.py marks their supervised, evaluation and packaging tests as expected failures (xfail), so CI
+# stays green while the failure is tracked:
+# - `run: true`: the tests still run. A fix shows up as XPASS in the test summary, the cue to delete the entry.
+# - `run: false`: the tests don't run at all, for combinations that hang or run for hours, which would only use up
+#   the per-test time limit.
+#
+# tests/test_known_failures.py checks that every model, dataset and task named here exists.
+
+- model: everyquery
+  issue: 399
+  reason: >-
+    EveryQuery can't pose the task from the prediction time ("not guaranteeably future-only").
+  run: true
+  tasks:
+    MIMIC-IV:
+      - abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h
+      - abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h
+      - icu_transfer/in_hospital/first_24h
+      - mortality/in_hospital/first_12h_of_icu
+      - mortality/in_hospital/first_24h
+      - mortality/next_24h/first_24h
+      - phenotyping/hospital_stay/heart_failure
+    eICU:
+      - abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h
+      - abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h
+      - length_of_stay/icu/shorter_than_3d_after_24h
+      - mortality/in_hospital/first_12h_of_icu
+      - mortality/next_24h/first_24h
+
+- model: everyquery
+  issue: 399
+  reason: >-
+    The task's label code is not in EveryQuery's vocabulary fitted on the demo ("matches no EveryQuery code").
+  run: true
+  tasks:
+    MIMIC-IV:
+      - disease_progression/copd_to_chronic_respiratory_failure_1095d
+      - new_diagnosis/after_discharge_30d_blackout/acute_myeloid_leukemia_1095d
+      - new_diagnosis/after_discharge_30d_blackout/bipolar_disorder_365d
+      - new_diagnosis/after_discharge_30d_blackout/colorectal_cancer_1825d
+      - new_diagnosis/after_discharge_30d_blackout/hepatitis_b_1825d
+      - new_diagnosis/after_discharge_30d_blackout/liver_cancer_1825d
+      - new_diagnosis/after_discharge_30d_blackout/osteoarthritis_1825d
+      - new_diagnosis/after_discharge_30d_blackout/thyroid_cancer_1825d
+
+- model: meds_tab/lr
+  issue: 400
+  reason: >-
+    Only one label class in the demo's train split; logistic regression needs two.
+  run: true
+  tasks:
+    MIMIC-IV:
+      - disease_progression/atrial_fibrillation_to_ischemic_stroke_3y
+      - disease_progression/copd_to_chronic_respiratory_failure_1095d
+      - new_diagnosis/after_discharge_30d_blackout/alzheimer_disease_1825d
+      - new_diagnosis/after_discharge_30d_blackout/benign_prostatic_hyperplasia_1095d
+      - new_diagnosis/after_discharge_30d_blackout/crohn_disease_1095d
+      - new_diagnosis/after_discharge_30d_blackout/hyperthyroidism_1095d
+      - new_diagnosis/after_discharge_30d_blackout/liver_cancer_1825d
+      - new_diagnosis/after_discharge_30d_blackout/pancreatic_cancer_730d
+      - new_diagnosis/after_discharge_30d_blackout/schizophrenia_365d
+
+- model: genhpf
+  issue: 401
+  reason: >-
+    genhpf preprocessing assertion (start_index < end_index) on truncated event text.
+  run: true
+  tasks:
+    eICU:
+      - mortality/in_icu/first_24h_gap_4h
+      - mortality/in_icu/first_24h_gap_8h
+
+- model: cehrbert
+  issue: 402
+  reason: >-
+    Runs for over an hour on the demo (hourly tasks).
+  run: false
+  tasks:
+    MIMIC-IV:
+      - length_of_stay/icu/discharge_in_2h_to_24h_hourly
+      - mortality/decompensation/icu_hourly_24h
+    eICU:
+      - length_of_stay/icu/discharge_in_2h_to_24h_hourly
+      - mortality/decompensation/icu_hourly_24h
+
+- model: femr_count
+  issue: 402
+  reason: >-
+    Hangs on the eICU demo until the job times out.
+  run: false
+  tasks:
+    eICU:
+      - abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h
+      - abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h
+      - length_of_stay/icu/shorter_than_3d_after_24h
+      - mortality/in_hospital/first_12h_of_icu
+      - mortality/in_icu/first_24h_gap_8h

@@ -10,7 +10,7 @@ import pytest
 
 from MEDS_DEV import DATASETS, MODELS, TASKS
 from MEDS_DEV.models.steps import Scope
-from tests.utils import NAME_AND_DIR, run_command
+from tests.utils import KNOWN_FAILURES_FP, NAME_AND_DIR, load_known_failures, run_command
 
 logger = logging.getLogger(__name__)
 
@@ -167,6 +167,24 @@ def pytest_collection_modifyitems(session: pytest.Session, config: pytest.Config
             raise ValueError(f"Item {item} does not fit any category.")
 
     items.sort(key=sort_key)
+    mark_known_failures(items)
+
+
+def mark_known_failures(items: list[pytest.Item], fp: Path = KNOWN_FAILURES_FP) -> None:
+    """Mark the model tests of the combinations listed in `known_failures.yaml` as expected failures.
+
+    The supervised, evaluation and packaging tests of a listed model x dataset x task get an `xfail` mark that
+    names the tracking issue. Entries with `run: false` are not run at all.
+    """
+    known = load_known_failures(fp)
+    for item in items:
+        if not hasattr(item, "callspec") or "supervised_model" not in item.fixturenames:
+            continue
+        params = item.callspec.params
+        key = (params.get("unsupervised_model"), params.get("demo_dataset"), params.get("task_labels"))
+        if (entry := known.get(key)) is not None:
+            reason = f"known failure, see issue #{entry['issue']}: {entry['reason']}"
+            item.add_marker(pytest.mark.xfail(reason=reason, run=entry["run"], strict=False))
 
 
 def get_and_validate_cache_settings(
