@@ -1,0 +1,82 @@
+metadata:
+  description:
+    "First diagnosis of type 2 diabetes within 1 year after a hospital discharge, predicted at discharge, in patients
+    aged 35 or older at the discharge whose record starts at least 2 years before it. Patients with an earlier diagnosis
+    are excluded. Patients who died at or before the discharge are excluded. The record must continue after the
+    discharge; one that ends before the target window is over is labelled negative. Adapted from the FoMoH MIMIC-IV
+    cohort definition; fomoh/README.md lists the deviations. Source literature: Jeanselme et al. (2025). FoMoH: A
+    clinically meaningful foundation model evaluation for structured electronic health records."
+  links:
+    - https://arxiv.org/abs/2505.16941
+    - https://github.com/reAIM-Lab/ehr_foundation_model_benchmark/tree/5fa217c4e3b74183d140e53fe3ed2dd7828009b1/src/ehr_foundation_model_benchmark/phenotypes
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPIRE
+    - MC-MED
+    - MIMIC-IV
+predicates:
+  hospital_discharge: ???
+  fomoh_type_2_diabetes_case: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  fomoh_type_2_diabetes_case_history:
+    expr: or(fomoh_type_2_diabetes_case, fomoh_type_2_diabetes_case)
+trigger: hospital_discharge
+windows:
+  history:
+    start: null
+    end: trigger - 730d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  age:
+    # Born at least 35 years (x 365.25 d) before the discharge.
+    start: null
+    end: trigger - 12784d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  recent_activity:
+    # FoMoH: the previous event is at most 730 days before the discharge.
+    start: end - 730d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      _ANY_EVENT: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      fomoh_type_2_diabetes_case_history: (None, 0)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
+  follow_up:
+    # FoMoH: a discharge that is the last event of the record is not a prediction time.
+    start: trigger
+    end: null
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  target:
+    # FoMoH's (t, t + 365d]; no 1-day gap, unlike the other after_discharge tasks (see README).
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: fomoh_type_2_diabetes_case
