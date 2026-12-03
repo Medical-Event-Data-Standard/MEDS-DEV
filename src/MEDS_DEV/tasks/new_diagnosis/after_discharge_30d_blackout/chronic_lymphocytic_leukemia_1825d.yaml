@@ -21,6 +21,10 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  chronic_lymphocytic_leukemia_history:
+    expr: or(chronic_lymphocytic_leukemia, chronic_lymphocytic_leukemia)
 trigger: hospital_discharge
 windows:
   input:
@@ -30,7 +34,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      chronic_lymphocytic_leukemia: (None, 0)
+      chronic_lymphocytic_leukemia_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger
