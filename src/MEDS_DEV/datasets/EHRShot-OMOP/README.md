@@ -75,7 +75,7 @@ billing and problem-list diagnoses, billing procedures, medication orders, patie
 times are date-only, while lab results, medication administrations and `visit_detail` segments are timed. The
 decisions are recorded in `metadata/dataset.json` (`omop_meds.midnight_decisions`).
 
-- Events at 00:00:00 drop from 16.1% to 1.9%; 16.3% of the events are now at 23:59:59.
+- Events at 00:00:00 drop from 16.1% to 1.9%; 15.6% of the events are now at 23:59:59.
 - `false`, the OMOP_MEDS default, reproduces 0.6.0's times (and `meds_etl`'s), but leaks a date-only event into
     predictions made earlier the same day. EHRSHOT's own MEDS release moves these times to 23:59 as well.
 
@@ -98,24 +98,24 @@ official splits; to use those, replace `metadata/subject_splits.parquet` with th
 
 `disease_progression/barrett_esophagus_to_esophageal_cancer_1825d` has no positive label.
 
-| ICU task (ACES 0.8.2)                                 | Samples | Subjects | Positives |  Rate |
-| ----------------------------------------------------- | ------: | -------: | --------: | ----: |
-| `length_of_stay/icu/discharge_in_2h_to_24h_hourly`    |  43,999 |      630 |    12,656 | 28.8% |
-| `length_of_stay/icu/shorter_than_3d_after_24h`        |     709 |      501 |       400 | 56.4% |
-| `mortality/decompensation/icu_hourly_24h`             |  80,522 |      639 |     1,025 |  1.3% |
-| `mortality/fixed_horizon/1d_after_first_24h_of_icu`   |     987 |      633 |        12 |  1.2% |
-| `mortality/fixed_horizon/2d_after_first_24h_of_icu`   |     987 |      633 |        24 |  2.4% |
-| `mortality/fixed_horizon/3d_after_first_24h_of_icu`   |     987 |      633 |        39 |  4.0% |
-| `mortality/fixed_horizon/7d_after_first_24h_of_icu`   |     987 |      633 |        69 |  7.0% |
-| `mortality/fixed_horizon/28d_after_first_24h_of_icu`  |     987 |      633 |       123 | 12.5% |
-| `mortality/fixed_horizon/90d_after_first_24h_of_icu`  |     987 |      633 |       178 | 18.0% |
-| `mortality/fixed_horizon/365d_after_first_24h_of_icu` |     987 |      633 |       240 | 24.3% |
-| `readmission/icu/30d`                                 |     993 |      636 |       214 | 21.6% |
+| ICU task (ACES 0.8.2)                                 | Positive rate |
+| ----------------------------------------------------- | ------------: |
+| `length_of_stay/icu/discharge_in_2h_to_24h_hourly`    |         28.8% |
+| `length_of_stay/icu/shorter_than_3d_after_24h`        |         56.4% |
+| `mortality/decompensation/icu_hourly_24h`             |          1.3% |
+| `mortality/fixed_horizon/1d_after_first_24h_of_icu`   |          1.2% |
+| `mortality/fixed_horizon/2d_after_first_24h_of_icu`   |          2.4% |
+| `mortality/fixed_horizon/3d_after_first_24h_of_icu`   |          4.0% |
+| `mortality/fixed_horizon/7d_after_first_24h_of_icu`   |          7.0% |
+| `mortality/fixed_horizon/28d_after_first_24h_of_icu`  |         12.5% |
+| `mortality/fixed_horizon/90d_after_first_24h_of_icu`  |         18.0% |
+| `mortality/fixed_horizon/365d_after_first_24h_of_icu` |         24.3% |
+| `readmission/icu/30d`                                 |         21.6% |
 
 ### ICU stays
 
 ICU stays are the `visit_detail` segments with the Intensive Care visit concept (OMOP concept 32037),
-`VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`: 997 segments of 639 subjects. Their times are real (none at
+`VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`, for 9.5% of the subjects. Their times are real (none at
 midnight), none ends before it starts, the median stay is 44 h, and 1.5% start within an hour after another ICU
 segment of the same subject ended (unit transfers). Most other `visit_detail` segments are clinic and department
 types (`NUCC`, `CMS Place of Service`) or have no concept.
@@ -134,9 +134,9 @@ because the standard visit concept can't separate hospital stays from same-day i
     inpatient-class appointments, such as imaging and anesthesia, not stays. Only the source visit values tell them
     apart, and the default conversion doesn't keep those.
 - STARR records a date-only visit end as 00:00:00. With OMOP_MEDS 0.6.0, 53% of the `Visit//IP` visits therefore
-    ended before their start, and 21% at it. With `midnight_is_unknown_time=auto` such an end is placed at 23:59:59:
-    0.4% end before their start and 3.3% at it, but a same-day appointment now seems to last the whole day (median
-    `Visit//IP` length 22 h).
+    ended before their start, and 21% at it. With `midnight_is_unknown_time=auto` such an end is placed at 23:59:59, and
+    OMOP_MEDS 0.7.0 corrects the remaining ends before their start: none ends before its start and 3.3% at it, but a
+    same-day appointment now seems to last the whole day (median `Visit//IP` length 22 h).
 
 On EHRSHOT's own cohorts, the discharge-triggered tasks worked well with OMOP_MEDS 0.6.0: they reproduced
 95.6–99.7% of EHRSHOT's labels, and the new-diagnosis labels agreed with EHRSHOT's for 99.4–100% of them (see
@@ -149,7 +149,8 @@ The other undefined tasks need diagnosis groups that the `EHRShot` predicates do
 ### Validation against the original EHRSHOT labels
 
 Labels were extracted with ACES 0.8.2, the version `meds-dev-task` uses, from the OMOP_MEDS 0.6.0 conversion and
-compared with EHRSHOT's released labels. The pinned conversion gives the same lab-task labels, sample for sample. Labels
+compared with EHRSHOT's released labels. OMOP_MEDS 0.7.0 gives the same lab-task sample and positive counts (the
+billing guard moves no measurements); the other comparisons have not been redone on it. Labels
 were compared lab tasks by subject and prediction minute, discharge tasks by subject and discharge date, admission tasks by
 subject and admission date. "Reproduced" is the share of EHRSHOT's labels that ACES also extracts; "agreement" is the share of
 those with the same label.
@@ -215,15 +216,18 @@ This dataset was first built with OMOP_MEDS 0.6.0. OMOP_MEDS 0.7.0 changes the c
 
 What this changes for the tasks (ACES 0.8.2, both conversions):
 
-- The 15 lab tasks give the same labels, sample for sample.
-- The 26 `disease_progression` tasks keep their labels: no sample found in both conversions changes its label.
-    Their prediction times move from 00:00 to 23:59:59 of the diagnosis day. Compared by subject and day, 11 of them
-    differ by a few samples, fewer than 11 in nine tasks and about 1% in the two hypertension tasks, because
-    condition eras now share the condition onset codes (`SNOMED//<code>//start`). The diagnosis predicates' event
-    counts grow by 5–57% through the eras, but their subjects barely change (at most 2 more per predicate). Restricted
-    to `condition_occurrence`, the predicates reproduce 0.6.0's samples exactly.
+- The 15 lab tasks give the same sample and positive counts.
+- The 26 `disease_progression` tasks keep their listing. Their prediction times move from 00:00 to 23:59:59 of the
+    diagnosis day, or to the end of the visit a billing diagnosis belongs to. 12 of them change, each by fewer than 11
+    samples (under 2% of the samples, at most 8% of the positives). The diagnosis predicates match the same subjects
+    as with 0.6.0; their event counts change by −17% to +16%, as billing diagnoses move to their visit's end, where
+    identical events merge.
 - 24 ICU tasks become definable, and 11 of them are listed (see above).
-- The tasks that use hospital stays change most, through the visit ends (see above), and stay unlisted.
+- The tasks that use hospital stays change most, through the visit ends (see above), and stay unlisted. With the
+    billing guard, the new-diagnosis-after-discharge tasks have 1.1 to 1.7 times as many positives as with 0.6.0
+    (essential hypertension within a year 14.9% → 22.2%): a diagnosis billed for a stay now sits at the stay's end,
+    likely after the discharges of the same-day inpatient appointments inside the stay. Readmission is 56% (0.6.0:
+    66%).
 
 ## Caveats
 
