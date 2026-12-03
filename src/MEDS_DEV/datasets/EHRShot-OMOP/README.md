@@ -9,10 +9,8 @@ same patients. (Its `cdm_source` table says `v5.3.1`, and `visit_occurrence` and
 names, so convert it as 5.3.)
 
 `EHRShot-OMOP` is that OMOP release (Redivis dataset `53gc-8rhx41kgt`, version v3.2) converted to MEDS with
-[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) at commit
-[`93bae2c`](https://github.com/rvandewater/OMOP_MEDS/commit/93bae2c676089a5c3d49c99957a9826d4cd10a28) of its main
-branch, which becomes release 0.7.0, with standard OMOP concepts (the default) and `midnight_is_unknown_time=auto`.
-The conversion has 6,731 subjects (the OMOP `person` table) and about 61 M events.
+[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.7.0, with standard OMOP concepts (the default) and
+`midnight_is_unknown_time=auto`. Its subjects are the OMOP `person` table, more than 99.8% of EHRSHOT's patients.
 
 ## Access Requirements
 
@@ -22,10 +20,9 @@ subject protection and HIPAA.[3] The tables are distributed through [Redivis](ht
 
 ## Building the dataset
 
-The build is pinned to **OMOP_MEDS commit `93bae2c`** (MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
-**EHRSHOT v3.2** and **`midnight_is_unknown_time=auto`**. OMOP_MEDS 0.7.0 is not released yet; `requirements.txt`
-pins the commit and becomes `OMOP_MEDS==0.7.0` once it is. The predicates need it: OMOP_MEDS 0.6.0 emits no ICU
-(`visit_detail`) events, and its codes and times differ (see
+The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
+**EHRSHOT v3.2** and **`midnight_is_unknown_time=auto`**, with OMOP_MEDS' other defaults (`billing_leak_guard` on).
+The predicates need it: OMOP_MEDS 0.6.0 emits no ICU (`visit_detail`) events, and its codes and times differ (see
 [Changes from OMOP_MEDS 0.6.0](#changes-from-omop_meds-060)).
 
 1. Download the OMOP tables of version v3.2 (the "Tables" tab of the Redivis dataset) into a folder `$OMOP_DIR`. The
@@ -48,7 +45,7 @@ pins the commit and becomes `OMOP_MEDS==0.7.0` once it is. The predicates need i
     ```
 
     ```bash
-    pip install 'OMOP_MEDS[redivis] @ git+https://github.com/rvandewater/OMOP_MEDS@93bae2c676089a5c3d49c99957a9826d4cd10a28'
+    pip install 'OMOP_MEDS[redivis]==0.7.0'
     export REDIVIS_API_TOKEN=...
     meds-extract-download spec=ehrshot_download.yaml output_dir=$OMOP_DIR
     ```
@@ -60,7 +57,7 @@ pins the commit and becomes `OMOP_MEDS==0.7.0` once it is. The predicates need i
     meds-dev-dataset dataset=EHRShot-OMOP output_dir=$MEDS_DIR raw_input_dir=$OMOP_DIR
     ```
 
-    This is the same as running, with the pinned OMOP_MEDS installed:
+    This is the same as running, with OMOP_MEDS 0.7.0 installed:
 
     ```bash
     OMOP_VERSION=5.3 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
@@ -176,34 +173,45 @@ and hypoglycemia labels are reproduced because some of the codes in EHRSHOT's co
 
 ## How it differs from `EHRShot`
 
-|                     | `EHRShot` (EHRSHOT MEDS release)                  | `EHRShot-OMOP` (this dataset)                                                                |
-| ------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS `93bae2c` (0.7.0) (MEDS 0.4.1) |
-| Codes               | `LOINC/2951-2`, `SNOMED/59621000`, `Visit/IP`     | `LOINC//2951-2`, `SNOMED//59621000//start`, `Visit//IP//start`                               |
-| Visit ends          | none                                              | `Visit//<type>//end` for every visit                                                         |
-| ICU                 | `CARE_SITE/<id>` events                           | `VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`                                        |
-| Birth and death     | `SNOMED/3950001`, `Condition Type/OMOP4822053`    | `MEDS_BIRTH`, `MEDS_DEATH`                                                                   |
-| Unknown time of day | 23:59                                             | 23:59:59; 00:00 for visit, `visit_detail` and observation-period starts                      |
-| Drug codes          | `RxNorm/<concept_code>`                           | `RxNorm//<concept_code>//start` and `//end`                                                  |
-| Units               | strings                                           | strings (`unit` column)                                                                      |
-| Provider specialty  | none                                              | `VISIT_SPECIALTY//<specialty>` at a visit's start                                            |
-| Splits              | EHRSHOT's official splits                         | random 80/10/10                                                                              |
-| `codes.parquet`     | descriptions, no parent codes                     | one row per code, with descriptions and parent codes                                         |
+|                     | `EHRShot` (EHRSHOT MEDS release)                  | `EHRShot-OMOP` (this dataset)                                                                  |
+| ------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS 0.7.0 (MEDS 0.4.1)               |
+| Codes               | `LOINC/2951-2`, `SNOMED/59621000`, `Visit/IP`     | `LOINC//2951-2`, `SNOMED//59621000//start`, `Visit//IP//start`                                 |
+| Visit ends          | none                                              | `Visit//<type>//end` for every visit                                                           |
+| ICU                 | `CARE_SITE/<id>` events                           | `VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`                                          |
+| Birth and death     | `SNOMED/3950001`, `Condition Type/OMOP4822053`    | `MEDS_BIRTH`, `MEDS_DEATH`                                                                     |
+| Unknown time of day | 23:59                                             | 23:59:59; 00:00 for visit, `visit_detail` and observation-period starts                        |
+| Drug codes          | `RxNorm/<concept_code>`                           | `RxNorm//<concept_code>//start` and `//end`; drug eras `DRUG_ERA//RxNorm//<concept_code>//...` |
+| Units               | strings                                           | strings (`unit` column)                                                                        |
+| Provider specialty  | none                                              | `VISIT_SPECIALTY//<specialty>` at a visit's start                                              |
+| Splits              | EHRSHOT's official splits                         | random 80/10/10                                                                                |
+| `codes.parquet`     | descriptions, no parent codes                     | one row per code, with descriptions and parent codes                                           |
+
+An event's OMOP table is the first part of its `source_block` (`<table>/<event>`, e.g.
+`condition_occurrence/condition_occurrence`); OMOP_MEDS 0.7.0 writes no `table_name` column, and leaves out the
+`record_type` and `provider_specialty` columns, which are off by default. No predicate here uses them.
 
 ## Changes from OMOP_MEDS 0.6.0
 
-This dataset was first built with OMOP_MEDS 0.6.0. The pinned commit changes the conversion as follows (see the
-[OMOP_MEDS documentation](https://rvandewater.github.io/OMOP_MEDS/)):
+This dataset was first built with OMOP_MEDS 0.6.0. OMOP_MEDS 0.7.0 changes the conversion as follows (see
+[Upgrading to 0.7.0](https://rvandewater.github.io/OMOP_MEDS/reference/upgrading/)):
 
-- **Codes** end in the `concept_code`, never the `concept_id`: drug exposures and drug eras are now
-    `RxNorm//<code>//start`, and condition eras use the same codes as condition onsets. Notes are coded by note class.
+- **Codes** end in the `concept_code`, never the `concept_id`: drug exposures are now `RxNorm//<code>//start`. Era
+    codes carry a prefix (`CONDITION_ERA//SNOMED//<code>//start`, `DRUG_ERA//...`), so diagnosis and drug predicates
+    don't match era events. Notes are coded by note class.
 - **ICU stays**: `visit_detail` segments become `VISIT_DETAIL//<vocabulary>//<code>//start` and `//end` events, which
     define `icu_admission` and `icu_discharge` here.
 - **Midnights**: `midnight_is_unknown_time=auto` times date-only events at 23:59:59 (see above). In 0.6.0 they
     stayed at 00:00:00.
+- **Billing and discharge times** (`billing_leak_guard`, on by default): billing records and discharge-type
+    diagnoses of a visit are moved to the visit's end, `max(time, visit end)`. On STARR this moves about half of the
+    diagnoses. A diagnosis billed for a stay is therefore known only at its discharge.
+- **Visit and `visit_detail` ends before their start** are corrected.
 - **Gender** comes from `gender_concept_id`: `GENDER//Female` and `GENDER//Male`.
 - **Provider specialty events**, `VISIT_SPECIALTY//<specialty>`, at the start of a visit with a provider.
 - **Categorical results** become `text_value`, **units** are strings, and `codes.parquet` has one row per code.
+- **Leaner output**: no `table_name` column (see above), `record_type` and `provider_specialty` off by default, and
+    era counts only on an era's `//end`. Identical events merge, so event counts drop slightly.
 
 What this changes for the tasks (ACES 0.8.2, both conversions):
 
@@ -224,8 +232,9 @@ What this changes for the tasks (ACES 0.8.2, both conversions):
     next to events of the same second. Visit starts with an unknown time stay at 00:00.
 - **Hospital stays.** `hospital_admission` and `hospital_discharge` include same-day inpatient appointments (see
     above).
-- **Condition eras** share the codes of condition onsets, so a diagnosis predicate also matches the era's start,
-    timed at 23:59:59 of its first day. They add no subjects and barely change the labels (see above).
+- **Billing and discharge times.** With `billing_leak_guard` (on by default), a diagnosis billed for a visit
+    counts from the visit's end. A disease-progression task triggered by such a diagnosis predicts at that end, not
+    on the day the diagnosis was dated.
 - **Provider specialty** (`VISIT_SPECIALTY//...`) is the visit provider's specialty, written at the visit start.
 
 ## Sources

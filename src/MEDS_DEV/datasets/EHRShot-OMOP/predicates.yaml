@@ -1,6 +1,6 @@
 predicates:
-  # Codes are those of EHRSHOT's OMOP CDM 5.3 release (v3.2) converted with OMOP_MEDS at the commit pinned in
-  # `requirements.txt` (0.7.0 once released; default, standard concepts, `midnight_is_unknown_time=auto`):
+  # Codes are those of EHRSHOT's OMOP CDM 5.3 release (v3.2) converted with OMOP_MEDS 0.7.0
+  # (`requirements.txt`; default, standard concepts, `midnight_is_unknown_time=auto`):
   # `<vocabulary>//<concept_code>` for measurements, `<vocabulary>//<concept_code>//start` for condition onsets,
   # `Visit//<type>//start` and `Visit//<type>//end` for visits, and `VISIT_DETAIL//<vocabulary>//<concept_code>//start`
   # and `//end` for `visit_detail` segments. OMOP_MEDS writes `MEDS_BIRTH` and `MEDS_DEATH`, so the tasks' own `birth`
@@ -32,7 +32,7 @@ predicates:
 
   # EHRSHOT's new-diagnosis concepts. As in EHRSHOT's labelers, each is a root SNOMED concept with its descendants
   # (OMOP `concept_ancestor`); only the descendants that occur in this build are listed. Condition onsets only
-  # (`condition_occurrence`); `condition_era` events are not used.
+  # (`condition_occurrence`): `condition_era` events are coded `CONDITION_ERA//...` and don't match.
   # SNOMED 372003004 (primary malignant neoplasm of pancreas)
   pancreatic_cancer:
     code:
