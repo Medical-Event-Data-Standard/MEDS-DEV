@@ -203,7 +203,7 @@ models is filtered by compatibility.
     `predicates_path` argument to `meds-dev-model`), and `{task_criteria_path}` for models that need
     the task's ACES criteria file (the `task_criteria_path` argument, else the registered file of
     `task_name`)
-4. Predictions must output parquet files compatible with `meds-evaluation`
+4. Predictions must output parquet files compatible with `meds-eval`
 
 ### YAML Config Conventions
 
@@ -218,7 +218,7 @@ models is filtered by compatibility.
 | `meds==0.4.1`            | MEDS data schema and split constants   |
 | `es-aces==0.7.3`         | ACES task extraction engine            |
 | `hydra-core`             | CLI configuration management           |
-| `meds-evaluation==0.0.3` | Prediction evaluation (AUROC, etc.)    |
+| `meds-eval==0.1.0`       | Prediction evaluation (AUROC, etc.)    |
 | `validators`             | Email/URL validation for metadata      |
 | `polars`                 | DataFrame operations in tests          |
 | `omegaconf`              | YAML config loading (comes with hydra) |
