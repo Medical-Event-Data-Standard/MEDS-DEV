@@ -120,6 +120,21 @@ not only when its cohort is large enough to evaluate on.
 | `steatotic_liver_disease_1y`     |          138,261 |           1,397 (1.0%) |                151 | 319 subjects; held-out positives < 20   | not supported                           |
 | `type_2_diabetes_1y`             |          118,274 |           2,593 (2.2%) |                248 | 8,552 subjects; held-out positives < 20 | 6,542 subjects; held-out positives < 20 |
 
+The FoMoH paper ([Jeanselme et al. 2025](https://arxiv.org/abs/2505.16941), v4, Figure 1) reports the prevalence of
+positive cases for each task. It evaluates only AMI, ischemic stroke and MASLD on MIMIC-IV, and the rest only on CUMC,
+a general hospital-and-clinic EHR. Its MIMIC-IV figures come from its own extraction and samples, so they are context
+for the counts above, not targets.
+
+| Task                             | FoMoH, MIMIC-IV | FoMoH, CUMC | This task, MIMIC-IV |
+| -------------------------------- | --------------: | ----------: | ------------------: |
+| `acute_myocardial_infarction_1y` |            4.2% |        1.1% |                6.3% |
+| `hypertension_1y`                |    not reported |       10.1% |                7.0% |
+| `ischemic_stroke_1y`             |            0.9% |        1.0% |                1.4% |
+| `osteoporosis_1y`                |    not reported |        3.4% |                1.3% |
+| `schizophrenia_1y`               |    not reported |       14.8% |                0.5% |
+| `steatotic_liver_disease_1y`     |            1.3% |        2.0% |                1.0% |
+| `type_2_diabetes_1y`             |    not reported |        1.8% |                2.2% |
+
 ## Problems in the FoMoH sources
 
 1. Outcome at the prediction time: the OMOP assembly labels a case dated at the visit start positive, so a diagnosis
