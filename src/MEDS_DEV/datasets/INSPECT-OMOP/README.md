@@ -9,11 +9,9 @@ patients with 23,248 CT pulmonary angiography (CTPA) studies performed to diagno
 `cdm_source` table says `v5.3.1`.
 
 `INSPECT-OMOP` is the same OMOP tables (Redivis `shahlab/inspect_ehr`, version v1.2) converted to MEDS with
-[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) at commit
-[`93bae2c`](https://github.com/rvandewater/OMOP_MEDS/commit/93bae2c676089a5c3d49c99957a9826d4cd10a28) of its main
-branch, which becomes release 0.7.0, with `prefer_source=true` and `midnight_is_unknown_time=auto`. The conversion
-has 19,390 subjects (the OMOP `person` table) and about 256 M events. Unlike `INSPECT`, it has an end event for every
-visit and ICU stay, so the tasks that predict at or after a hospital or ICU discharge can be extracted.
+[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.7.0, with `prefer_source=true` and
+`midnight_is_unknown_time=auto`. Its subjects are the OMOP `person` table, more than 99.9% of INSPECT's patients.
+Unlike `INSPECT`, it has an end event for every visit and ICU stay, so the tasks that predict at or after a hospital or ICU discharge can be extracted.
 
 ## Access Requirements
 
@@ -23,10 +21,9 @@ Stanford's Redivis platform.
 
 ## Building the dataset
 
-The build is pinned to **OMOP_MEDS commit `93bae2c`** (MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
-**INSPECT v1.2**, **`prefer_source=true`** and **`midnight_is_unknown_time=auto`**. OMOP_MEDS 0.7.0 is not released
-yet; `requirements.txt` pins the commit and becomes `OMOP_MEDS==0.7.0` once it is. The predicates and the counts
-below match this build only:
+The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
+**INSPECT v1.2**, **`prefer_source=true`** and **`midnight_is_unknown_time=auto`**, with OMOP_MEDS' other defaults
+(`billing_leak_guard` on). The predicates and the figures below match this build only:
 
 - With the default `prefer_source=false`, events are coded with standard concepts, so the `STANFORD_VISIT`, `ICD10CM`
     and `ICD9CM` source codes that the predicates use don't occur, and the standard visit concepts can't separate
@@ -54,7 +51,7 @@ below match this build only:
     ```
 
     ```bash
-    pip install 'OMOP_MEDS[redivis] @ git+https://github.com/rvandewater/OMOP_MEDS@93bae2c676089a5c3d49c99957a9826d4cd10a28'
+    pip install 'OMOP_MEDS[redivis]==0.7.0'
     export REDIVIS_API_TOKEN=...
     meds-extract-download spec=inspect_download.yaml output_dir=$OMOP_DIR
     ```
@@ -66,7 +63,7 @@ below match this build only:
     meds-dev-dataset dataset=INSPECT-OMOP output_dir=$MEDS_DIR raw_input_dir=$OMOP_DIR
     ```
 
-    This is the same as running, with the pinned OMOP_MEDS installed:
+    This is the same as running, with OMOP_MEDS 0.7.0 installed:
 
     ```bash
     OMOP_VERSION=5.3 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
@@ -141,7 +138,7 @@ counts as on `INSPECT`.
 
 |                     | `INSPECT` (`meds_etl` conversion)                         | `INSPECT-OMOP` (this dataset)                                              |
 | ------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Conversion          | `meds_etl.omop` 0.3.9.dev11, source concepts, MEDS 0.3.3  | OMOP_MEDS `93bae2c` (0.7.0), `prefer_source=true`, MEDS 0.4.1              |
+| Conversion          | `meds_etl.omop` 0.3.9.dev11, source concepts, MEDS 0.3.3  | OMOP_MEDS 0.7.0, `prefer_source=true`, MEDS 0.4.1                          |
 | Codes               | `LOINC/2951-2`, `ICD10CM/I27.2`, `STANFORD_VISIT/<visit>` | `LOINC//2951-2`, `ICD10CM//I27.2//start`, `STANFORD_VISIT//<visit>//start` |
 | Visit ends          | none (only an `end` column, which ACES can't use)         | `STANFORD_VISIT//<visit>//end` for every visit                             |
 | ICU stays           | `visit_detail` starts, `Visit/OMOP4822460`                | `VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`                      |
@@ -170,20 +167,27 @@ counts as on `INSPECT`.
 
 ## Changes from OMOP_MEDS 0.6.0
 
-This dataset was first built with OMOP_MEDS 0.6.0. The pinned commit changes the conversion as follows (see the
-[OMOP_MEDS documentation](https://rvandewater.github.io/OMOP_MEDS/)):
+This dataset was first built with OMOP_MEDS 0.6.0. OMOP_MEDS 0.7.0 changes the conversion as follows (see
+[Upgrading to 0.7.0](https://rvandewater.github.io/OMOP_MEDS/reference/upgrading/)):
 
 - **ICU stays**: `visit_detail` segments become `VISIT_DETAIL//<vocabulary>//<code>//start` and `//end` events, which
     define `icu_admission` and `icu_discharge` here. 25 ICU tasks become definable; 16 are listed.
 - **Midnights**: `midnight_is_unknown_time=auto` times date-only events at 23:59:59 (see above). In 0.6.0 they
     stayed at 00:00:00.
-- **Codes** end in the `concept_code`, never the `concept_id`: drug exposures and drug eras are now
-    `RxNorm//<code>//start`. Notes are coded by note class. Condition eras use standard SNOMED codes, which no
-    predicate here uses.
+- **Billing and discharge times** (`billing_leak_guard`, on by default): billing records and discharge-type
+    diagnoses of a visit are moved to the visit's end, `max(time, visit end)`. A diagnosis or procedure billed for a
+    stay is therefore known only at its discharge.
+- **Visit and `visit_detail` ends before their start** are corrected.
+- **Codes** end in the `concept_code`, never the `concept_id`: drug exposures are now `RxNorm//<code>//start`. Era
+    codes carry a prefix (`CONDITION_ERA//SNOMED//<code>//start`, `DRUG_ERA//...`), which no predicate here uses.
+    Notes are coded by note class.
 - **Gender** comes from the source concept first with `prefer_source=true`, else `gender_concept_id`:
     `GENDER//Female` and `GENDER//Male` (and `GENDER//0` for fewer than 11 persons with neither).
 - **Provider specialty events**, `VISIT_SPECIALTY//<specialty>`, at the start of a visit with a provider.
 - **Categorical results** become `text_value`, **units** are strings, and `codes.parquet` has one row per code.
+- **Leaner output**: no `table_name` column (an event's OMOP table is the first part of its `source_block`,
+    `<table>/<event>`), `record_type` and `provider_specialty` off by default, and era counts only on an era's
+    `//end`. Identical events merge, so event counts drop slightly. No predicate here uses these columns.
 
 Every predicate except `icu_admission` and `icu_discharge` matches the same events as on 0.6.0 (platelets: one more
 event). What this changes for the tasks (ACES 0.8.2, both conversions):
