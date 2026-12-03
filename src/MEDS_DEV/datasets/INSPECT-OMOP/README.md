@@ -82,14 +82,12 @@ billing and problem-list diagnoses, billing procedures (including the CTPA code 
 visit times are date-only, while lab results, medication administrations and `visit_detail` segments are timed. The
 decisions are recorded in `metadata/dataset.json` (`omop_meds.midnight_decisions`).
 
-- Events at 00:00:00 drop from 17.6% to 1.9%; 18.0% of the events are now at 23:59:59.
+- Events at 00:00:00 drop from 17.6% to 1.9%; 17.1% of the events are now at 23:59:59.
 - `false`, the OMOP_MEDS default, reproduces `meds_etl`'s times and so `INSPECT`'s task counts, but leaks a date-only
     event into predictions made earlier the same day.
 
 The conversion splits subjects at random 80/10/10 into `train`, `tuning` and `held_out`. INSPECT's official splits
 are defined per CTPA study in its cohort file, which is distributed with the images rather than with the EHR tables.
-The numbers below come from a build with `++stage_cfg.n_subjects_per_shard=2000`, which changes the sharding and the
-random split but not the events.
 
 ## Supported Tasks
 
@@ -100,13 +98,15 @@ Caveats). The listed tasks are:
 
 - the 7 INSPECT benchmark tasks predicted at a CTPA (`mortality/fixed_horizon/*_after_ctpa`,
     `readmission/after_ctpa/*`, `new_diagnosis/after_ctpa/pulmonary_hypertension_365d`). See
-    [`INSPECT`](../INSPECT/README.md#supported-tasks) for how they map to the paper's tasks. Their prediction time is
-    the end of the CTPA day here, and its start on `INSPECT` (see Caveats), so their counts differ slightly;
+    [`INSPECT`](../INSPECT/README.md#supported-tasks) for how they map to the paper's tasks. Their prediction time
+    here is the end of the visit the CPT 71275 billing code belongs to, and the start of the CTPA day on `INSPECT`
+    (see Caveats), so they have 35% more samples than on `INSPECT`;
 - 59 more tasks that `INSPECT` also supports: 51 `disease_progression` tasks,
     `new_diagnosis/after_admission/pulmonary_embolism_90d` and the 7 `mortality/fixed_horizon/*_after_first_24h_of_icu`
-    tasks. 50 of them give the same counts on both conversions; the other 8 `disease_progression` tasks differ by one
-    or two samples, and `pulmonary_embolism_90d` has 5% more positives, because date-only diagnoses of the admission
-    day now come after the admission;
+    tasks. 20 of them give the same counts on both conversions (the 7 ICU tasks and 13 `disease_progression` tasks).
+    The other 38 `disease_progression` tasks differ by less than 2% of their samples (up to 18% of the positives of
+    the smallest), and `pulmonary_embolism_90d` has 10% more positives, because date-only and billing diagnoses of a
+    stay now come after its admission;
 - 104 tasks that need `hospital_discharge`, which `INSPECT` can't define: 11 `abnormal_lab`, 3 hospital length of
     stay, 5 hospital readmission, 2 hospital-stay phenotyping, and 83 new-diagnosis-after-discharge tasks;
 - 9 more ICU tasks, which need `icu_discharge` or `hospital_discharge`: 2 ICU length of stay, 2 ICU transfer, 2 ICU
@@ -129,7 +129,7 @@ Not definable: 39 tasks that need diagnosis groups that the predicates don't def
 ### ICU stays
 
 ICU stays are the `visit_detail` segments with the Intensive Care visit concept (OMOP concept 32037,
-`Visit/OMOP4822460`), the concept of `INSPECT`'s `icu_admission`: 5,265 segments of 2,954 subjects. Their times are
+`Visit/OMOP4822460`), the concept of `INSPECT`'s `icu_admission`, for 15% of the subjects. Their times are
 real (none at midnight), none ends before it starts, the median stay is 48 h, and 1.3% start within an hour after
 another ICU segment of the same subject ended (unit transfers). The 7 ICU fixed-horizon mortality tasks give the same
 counts as on `INSPECT`.
@@ -156,14 +156,14 @@ counts as on `INSPECT`.
     Inpatient Visit (`Visit//IP` in `codes.parquet`). This build has no `Visit//IP` events of its own, since
     `prefer_source=true` codes visits with their source concept, so the predicate is the list of source codes that
     map to it.
-- **Hospital stays** are the same 51,582 admissions in 13,591 subjects on both conversions. Every one has a
+- **Hospital stays** are the same admissions, of 70% of the subjects, on both conversions. Every one has a
     discharge event, with the same length-of-stay distribution as the `end` column of the `INSPECT` conversion. No
     discharge comes before its admission, 0.7% are at the admission time, 8.5% of the stays last less than 24 hours,
     and the median stay lasts 4.1 days. Unlike in `EHRShot-OMOP`, same-day inpatient-class appointments are not
     counted as stays, because the source visit types tell them apart.
 - **Event counts** are lower than in `INSPECT` for some codes, because MEDS-Extract drops exact duplicate events:
-    by 0.1–0.5% for the lab predicates, and from 47,066 to 36,589 for CPT 71275, which is often billed twice for one
-    study. The subjects and subject-days are the same (15,604 subjects, 23,639 subject-days for CPT 71275).
+    by 0.1–0.5% for the lab predicates, and by 24% for CPT 71275, which is often billed twice for one study. The
+    subjects with CPT 71275 are the same (80% of all subjects), but its subject-days differ (see Caveats).
 
 ## Changes from OMOP_MEDS 0.6.0
 
@@ -189,36 +189,45 @@ This dataset was first built with OMOP_MEDS 0.6.0. OMOP_MEDS 0.7.0 changes the c
     `<table>/<event>`), `record_type` and `provider_specialty` off by default, and era counts only on an era's
     `//end`. Identical events merge, so event counts drop slightly. No predicate here uses these columns.
 
-Every predicate except `icu_admission` and `icu_discharge` matches the same events as on 0.6.0 (platelets: one more
-event). What this changes for the tasks (ACES 0.8.2, both conversions):
+Every predicate matches the same subjects as on 0.6.0. The lab and visit predicates match the same events (CPT 71275
+has 2% fewer, as copies billed to the same visit merge); the diagnosis predicates' event counts change by −42% to
++18%, as billing and discharge diagnoses move to their visit's end, where identical events merge. What this changes
+for the tasks (ACES 0.8.2, both conversions):
 
-- **CTPA tasks.** CPT 71275 is date-only, so the trigger moves from 00:00 to 23:59:59 of the CTPA day, and with it
-    every window by one day. 78 CTPA days whose patient died the next day now fall in the skipped first day and are
-    no longer samples (23,598 → 23,520), and a death on day 30 now counts in 30-day mortality.
-- **Diagnoses during a stay.** A date-only diagnosis on the admission day used to sort before the admission (00:00);
-    it now comes after it (23:59:59). Hospital-stay phenotyping gains 13–17% positives (heart failure 13.0% → 14.7%,
-    septicemia 8.5% → 10.0%), readmission after a heart-failure, kidney-disease, COPD or coronary-disease stay
-    12–27% more samples, and pulmonary embolism after admission 5% more positives.
+- **CTPA tasks.** CPT 71275 is a billing record, so the billing guard moves it to the end of the visit it is billed
+    to: the end of an emergency visit, or the discharge of a hospital stay (32% of the samples), and for a date-only
+    end to 23:59:59. A CTPA billed to both an emergency visit and the stay that follows likely gives two
+    prediction times now, and the tasks have 35% more samples. The positive rates change little: mortality
+    5.4 / 11.2 / 13.5% → 4.5 / 10.5 / 13.1%, pulmonary hypertension 12.0% → 13.8%. Readmission is 4.3 / 11.4 / 14.5% (0.6.0, which
+    counted every `hospital_admission`: 13.5 / 29.8 / 35.9%).
+- **Diagnoses during a stay.** Date-only diagnoses now come after their admission (23:59:59), and billing and
+    discharge diagnoses at the discharge. Hospital-stay phenotyping gains positives (heart failure 13.0% → 20.1%,
+    septicemia 8.5% → 14.0%), readmission after a heart-failure, kidney-disease, COPD or coronary-disease stay has
+    1.6 to 1.9 times as many samples at about the same rate, and pulmonary embolism after admission has 10% more
+    positives. Acute kidney failure during an ICU stay (new) has 10.8% positives: a billed diagnosis now counts at the
+    hospital discharge, after the ICU stay.
 - **Diagnoses on the discharge day** now come after the discharge. The new-diagnosis-after-discharge tasks without
-    a blackout gain positives: acute myocardial infarction and ischemic stroke with a 2-year history 6–7%, the
-    others up to 1.6%. With the 30-day blackout, positives change by at most 3%.
-- **Other listed tasks** change by less than 1% (lab tasks, length of stay, hospital readmission) or not at all (43
-    of the 51 `disease_progression` tasks).
+    a blackout gain 2–8% positives; with the 30-day blackout, positives change by −2% to +7%.
+- **Other listed tasks** change by less than 1% (lab tasks except metabolic acidosis, 3% fewer samples; length of
+    stay; hospital readmission).
 - No task loses its listing.
 
 ## Caveats
 
 - **CTPA prediction times.** The CTPA tasks trigger on the billing code CPT 71275, which is recorded by date only.
-    With `midnight_is_unknown_time=auto` it is placed at 23:59:59, so the prediction sees the whole CTPA day,
-    including the scan's own results and diagnoses coded that day; on `INSPECT` (`meds_etl`, midnights kept) it is at
-    00:00:00 and sees that day's date-only events but none of its timed ones. INSPECT itself predicts at the study
-    time, from its cohort file, which is not part of the EHR release, so the trigger has not been matched against
-    INSPECT's studies. The code is found in 15,604 of the 19,390 subjects (80%), on 23,639 subject-days (INSPECT has
-    23,248 studies). The tasks skip the first day after the CTPA.
+    OMOP_MEDS 0.7.0's `billing_leak_guard` (on by default) times a billing record at the end of the visit it is
+    billed to, so the prediction comes at the end of the emergency visit or hospital stay of the CTPA (32% of the
+    samples are at a hospital discharge), or at 23:59:59 of the CTPA day for a date-only visit end. It therefore sees
+    the scan's own results and the diagnoses of that visit. On `INSPECT` (`meds_etl`, midnights kept) the trigger is
+    at 00:00:00 of the CTPA day. A CTPA billed to two visits likely gives two prediction times: the code is found
+    for 80% of the subjects, on 40% more subject-days than INSPECT has studies. INSPECT itself predicts at the study time,
+    from its cohort file, which is not part of the EHR release, so the trigger has not been matched against
+    INSPECT's studies. Building with `"overrides=['++stage_cfg.billing_leak_guard=false']"` keeps the code on the
+    CTPA day (at 23:59:59). The tasks skip the first day after the CTPA.
 - **Date-only deaths.** INSPECT's deaths have dates but no times and are placed at 23:59:59, after any other event of
     that day (see above). Patients who die in hospital are therefore kept as samples of discharge-triggered tasks such
-    as readmission, where they are negatives, and are counted as discharged in the length-of-stay tasks. About 1,400
-    deaths (44%) fall on a discharge date. Short-horizon mortality labels (`1d_after_first_24h_of_icu`, ICU
+    as readmission, where they are negatives, and are counted as discharged in the length-of-stay tasks. 44% of the
+    deaths fall on a discharge date. Short-horizon mortality labels (`1d_after_first_24h_of_icu`, ICU
     decompensation) are only as precise as a date.
 - **Midnight times.** With `auto`, a date-only event is placed at 23:59:59, after every timed event of its day. A
     prediction made during the day no longer sees a diagnosis coded that day, but a prediction at 23:59:59 (the CTPA

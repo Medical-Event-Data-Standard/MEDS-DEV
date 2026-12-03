@@ -56,7 +56,7 @@ counterparts:
     INSPECT, an earlier diagnosis doesn't exclude a patient; about two thirds of the positives already had one.
 - **Agreement with the paper.** On this conversion, the mortality and pulmonary hypertension tasks have positive
     rates within one percentage point of Table 4 of the paper (mortality 5.4%, 11.2% and 13.5% at 30, 180 and 365
-    days, against 5.2%, 10.3% and 12.5%; 23,598 samples in 15,576 subjects, against 23,248 studies), and, when records ending before the horizon
+    days, against 5.2%, 10.3% and 12.5%; about 1.5% more samples than the 23,248 studies), and, when records ending before the horizon
     are set aside as INSPECT does, censoring rates within about three percentage points.
 - **PE diagnosis.** The labels come from an NLP model applied to the impressions of the CTPA reports, which are not
     in the EHR release (its note table has no text). They can't be expressed with ACES predicates; a PE diagnosis

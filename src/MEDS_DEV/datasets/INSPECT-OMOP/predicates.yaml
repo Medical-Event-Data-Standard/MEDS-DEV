@@ -67,6 +67,8 @@ predicates:
   # midnight). INSPECT's cohort file, which holds the study times, is distributed with the images rather than with the
   # EHR tables, and the timed CTPA order rows of `procedure_occurrence` have no concept (procedure concept 0), so
   # neither conversion keeps them. CPT 71260 (CT chest with contrast) is not included: it is not specific to CTPA.
+  # OMOP_MEDS 0.7.0's `billing_leak_guard` (on by default) times these billing rows at the end of the visit they are
+  # billed to (an emergency visit, or a hospital stay's discharge), so the CTPA tasks predict there (see README).
   ct_pulmonary_angiography:
     code: { regex: "^CPT4//71275(//start)?$" }
 
