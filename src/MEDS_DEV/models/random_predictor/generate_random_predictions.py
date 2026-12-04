@@ -6,13 +6,14 @@ import hydra
 import meds
 import numpy as np
 import polars as pl
-from meds_eval.schema import PredictionSchema
+from meds_evaluation.schema import (
+    PREDICTED_BOOLEAN_PROBABILITY_FIELD,
+    PREDICTED_BOOLEAN_VALUE_FIELD,
+    validate_binary_classification_schema,
+)
 from omegaconf import DictConfig
 
 logger = logging.getLogger(__name__)
-
-PREDICTED_BOOLEAN_PROBABILITY_FIELD = PredictionSchema.predicted_boolean_probability_name
-PREDICTED_BOOLEAN_VALUE_FIELD = PredictionSchema.predicted_boolean_value_name
 
 CONFIG = files("MEDS_DEV") / "models" / "random_predictor" / "_config.yaml"
 
@@ -216,7 +217,7 @@ def main(cfg: DictConfig) -> None:
     )
 
     # Check the schema output:
-    PredictionSchema.align(predictions.to_arrow())
+    validate_binary_classification_schema(predictions)
 
     predictions.write_parquet(predictions_fp, use_pyarrow=True)
 

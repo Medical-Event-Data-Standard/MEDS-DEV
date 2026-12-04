@@ -1,5 +1,4 @@
 import logging
-from pathlib import Path
 
 import hydra
 from omegaconf import DictConfig
@@ -13,9 +12,9 @@ logger = logging.getLogger(__name__)
 @hydra.main(version_base=None, config_path=str(CFG_YAML.parent), config_name=CFG_YAML.stem)
 def main(cfg: DictConfig):
     cmd_parts = [
-        "meds-eval-cli",
+        "meds-evaluation-cli",
         f'predictions_path="{cfg.predictions_path}"',
-        f'output_file="{Path(cfg.output_dir) / "results.json"}"',
+        f'output_dir="{cfg.output_dir}"',
     ]
     cmd = " ".join(cmd_parts)
 
