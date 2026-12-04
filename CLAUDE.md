@@ -97,14 +97,19 @@ CI uses a tiered, change-aware strategy (see `.github/workflows/tests.yaml`):
     opt-in (#396):** they run only with the `integration` label; without it, `determine-scope` reports what
     the label would run but schedules no lanes. After a merge, the push to `dev` runs the lanes that merge
     affects, so nobody waits on them but regressions still show up on `dev` before a release
-3. **Full integration** — runs on push to `main`, weekly schedule, `full-ci` PR label, or
+3. **Full integration** — runs on the weekly schedule, manual dispatch, the `full-ci` PR label, or
     when shared/core files change (on PRs, only with the `integration` label; always on pushes to `dev`). It runs as one parallel job
     per model × dataset × task that pytest collects (so new components are picked up automatically). A
     `full-integration-setup` job lists them and caches the raw demo downloads, and a `demo-datasets` job
     builds each demo dataset once per run and hands it to the combination jobs as an artifact
 
+Pushes to `main` run only the fast checks: what they bring was tested on `dev`, and the full regression (which
+also publishes `_web/ci/latest.json`) runs weekly; dispatch *Tests* with scope `full` to run it sooner. The
+integration matrices run at most 6 jobs at once (`max-parallel`), because the organization has 20 runners in
+total and the `_web` regeneration and other short jobs must not wait hours behind them.
+
 To run a PR's affected integration lanes, add the `integration` label; to force a full CI run, add the
-`full-ci` label. A new push or label on a PR cancels that PR's earlier test run. Before asking for the label,
+`full-ci` label. A new push or label on a PR, or a new push to `main`, cancels the earlier test run. Before asking for the label,
 reproduce a lane locally with `scripts/smoke_test.py` (end-to-end, on a demo or local dataset).
 
 The summary job `run_tests_ubuntu` and the `code-quality` job are required status checks on `main` and `dev`
