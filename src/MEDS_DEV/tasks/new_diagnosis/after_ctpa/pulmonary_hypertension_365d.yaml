@@ -1,0 +1,49 @@
+metadata:
+  description:
+    "A pulmonary hypertension diagnosis between day 1 and day 365 after a CT pulmonary angiogram (CTPA), predicted at
+    the CTPA (12-month pulmonary hypertension in the INSPECT benchmark). The diagnosis is INSPECT's code list: ICD-10-CM
+    I27.0, I27.1, I27.2, I27.20-I27.24, I27.29, I27.81-I27.83, I27.89, I27.9 and ICD-9-CM 416, 416.0-416.2, 416.8,
+    416.9. As in INSPECT, an earlier diagnosis does not exclude a patient, so a patient already known to have pulmonary
+    hypertension is positive when it is coded again in the window. Diagnoses in the first day after the CTPA are not
+    counted, as in INSPECT; patients who die in that day are excluded. A record that ends before the 365 days are over is
+    labelled negative, where INSPECT drops it as censored. Source literature: Huang et al. (2023). INSPECT: A Multimodal
+    Dataset for Pulmonary Embolism Diagnosis and Prognosis."
+  links:
+    - https://arxiv.org/pdf/2311.10798v1#page=24
+    - https://github.com/som-shahlab/INSPECT_public/blob/01f58306a08453619afac6ab7ca5e158be697d07/ehr/2_generate_labels_and_features.py#L27-L58
+    - https://github.com/som-shahlab/INSPECT_public/blob/01f58306a08453619afac6ab7ca5e158be697d07/ehr/2_generate_labels_and_features.py#L283-L300
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT
+    - INSPECT-OMOP
+predicates:
+  ct_pulmonary_angiography: ???
+  pulmonary_hypertension_i27_416: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: ct_pulmonary_angiography
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: pulmonary_hypertension_i27_416

@@ -97,3 +97,174 @@ predicates:
     value_max_inclusive: False
   abnormally_low_map:
     expr: or(abnormally_low_map_1, abnormally_low_map_2, abnormally_low_map_3)
+
+  # Diagnosis groups by ICD root. Generated from the dataset's suMEDS code catalog (TaskWiki task_templates).
+  # ICD codes use the `ICD//<edition>//<code>` layout of the 2026-11 ETL releases (see requirements.txt).
+  heart_failure:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I50)" }
+  essential_hypertension:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I10)" }
+  acute_myocardial_infarction:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I21)" }
+  atrial_fibrillation:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I48)" }
+  ischemic_stroke:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I63)" }
+  acute_kidney_failure:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//N17)" }
+  septicemia:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(A40|A41))" }
+  pulmonary_embolism:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I26)" }
+  coronary_artery_disease:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I25)" }
+  type_2_diabetes:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//E11)" }
+  pancreatic_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C25)" }
+  acute_myocardial_infarction_i21:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I21)" }
+  acute_pancreatitis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//K85)" }
+  all_leukemia:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(C91|C92|C93|C94|C95))" }
+  alzheimer_disease:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//G30)" }
+  ankylosing_spondylitis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//M45)" }
+  aortic_aneurysm:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I71)" }
+  asthma:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//J45)" }
+  benign_prostatic_hyperplasia:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//N40)" }
+  bladder_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C67)" }
+  blindness:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//H54)" }
+  bone_fracture:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(M80|M84))" }
+  breast_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C50)" }
+  chronic_hepatitis_or_fatty_liver:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(B18|K73))" }
+  chronic_kidney_disease:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//N18)" }
+  chronic_obstructive_pulmonary_disease:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//J44)" }
+  chronic_otitis_media:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(H65|H66))" }
+  colorectal_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(C18|C19|C20))" }
+  dementia:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//G30)" }
+  diabetes_mellitus:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(E10|E11|E13))" }
+  endometriosis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//N80)" }
+  esophageal_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C15)" }
+  esophageal_varices:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I85)" }
+  gerd:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//K21)" }
+  glaucoma:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//H40)" }
+  glioblastoma:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C71)" }
+  gout:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//M10)" }
+  hepatitis_b:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//B16)" }
+  hip_fracture:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//S72)" }
+  hyperthyroidism:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//E05)" }
+  hypothyroidism:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(E02|E03))" }
+  inflammatory_bowel_disease:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//K51)" }
+  intracranial_hemorrhage:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I60|I61|I62))" }
+  iron_deficiency_anemia:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//D50)" }
+  kidney_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(C64|C65))" }
+  liver_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C22)" }
+  lung_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C34)" }
+  melanoma:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C43)" }
+  migraine:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//G43)" }
+  myelodysplastic_syndrome:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//D46)" }
+  non_hodgkin_lymphoma:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(C82|C83|C84|C85))" }
+  non_melanoma_skin_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C44)" }
+  oropharyngeal_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C10)" }
+  osteoarthritis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(M15|M16|M17|M18|M19))" }
+  osteoporosis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(M80|M81))" }
+  osteoporosis_m81:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//M81)" }
+  ovarian_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C56)" }
+  parkinson_disease:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(G20|G21))" }
+  pneumonia:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//J18)" }
+  prostate_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C61)" }
+  psoriasis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//L40)" }
+  pyelonephritis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(N10|N11))" }
+  rheumatoid_arthritis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//M05)" }
+  secondary_malignant_neoplasm:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(C77|C78|C79))" }
+  stroke:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I60|I61|I62|I63))" }
+  thyroid_cancer:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C73)" }
+  ulcerative_colitis:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//K51)" }
+  urinary_retention:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//R33)" }
+  venous_thromboembolism_i26_i81_i82:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I26|I81))" }
+  vitamin_b12_deficiency_anemia:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//D51)" }
+
+  # FoMoH phenotypes (tasks/new_diagnosis/after_discharge/fomoh): ICD lists from the FoMoH MIMIC-IV translation
+  # and concept-set exports, rewritten in this dataset's spelling; prefixes only where no known code under them
+  # lies outside the list (see that README).
+  fomoh_acute_myocardial_infarction_at_risk:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(A381|A3952|A3953|A5201|B2682|B3322|B5881|D8685|I010|I012|I090|I092|I20|I21|I22|I232|I237|I238|I24|I25|I26|I2782|I30|I310|I311|I32|I40|I41|I514|I5181|I69|I710|I711|I712|I713|I714|I715|I716|I718|I719|I790|I970|J1082|J1182|J930|M4642|M50|P294|Q2543|S130))",
+      }
+  fomoh_acute_myocardial_infarction_case:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I21|I238))" }
+  fomoh_hypertension_at_risk:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(E08$|E080|E081|E082|E083$|E0831|E0832|E0833$|E083311|E083312|E083313|E08339|E0834|E0835|E0836|E0837|E0839|E084|E085|E086|E088|E089|E09$|E090|E091|E092|E093$|E0931|E0932$|E09321|E09329$|E093292|E093293|E093299|E0933|E0934|E0935|E0936|E0937|E0939|E094|E095|E096|E098|E099|E10$|E101|E102|E103$|E1031$|E10319|E1032$|E10329|E1033$|E10339|E1035$|E10355|E10359|E1036|E1039|E104|E105|E106|E108|E109|E10A|E11$|E110|E111|E112|E113$|E1131|E1132$|E11329|E1133$|E11339|E1135$|E11355|E11359|E1136|E1137|E1139|E114|E115|E116|E118|E119|E13$|E130|E131|E132|E133$|E1331|E1332$|E13329|E1333$|E13339|E1334|E1335$|E13355|E13359|E1336|E1337|E1339|E134|E135|E136|E138|E139|E24|E51|E65|E66$|E660|E661|E662|E668|E669|E78|E88811|E8882|F10|G31|G621|G72|I10|I11|I12|I13|I15|I16|I1A|I20|I237|I251|I252|I257|I2581|I2583|I2584|I42|I450|I451|I453|I480|I481|I482|I489|I502|I503|I504|I508|J43|J44|J983|K292$|K2920|K70$|K700|K701$|K7010|K702|K703|K704|K709|K852|K860|M794|N18|N25|N26|O10|O11|O13|O14|O16|O24|O992|O9931|P04|P292|P70|Q86|R730|T51))",
+      }
+  fomoh_hypertension_case:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(I10|I15|I16|I1A|N26|O10|O11|O13|O14|O16|P292))",
+      }
+  fomoh_osteoporosis_at_risk:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(B170|B18|F1021|F1721|F1722|F50|F98|K50$|K500$|K5000|K50014|K501$|K5010|K50114|K508$|K5080|K50814|K509$|K5090|K50913|K50914|K51$|K510$|K5100|K51014|K513$|K5130|K51314|K515$|K5150|K5151$|K51514|K518$|K5180|K51814|K519$|K5190|K51914|K703|K713|K714|K715|K717|K721|K73|K743|K744|K745|K746|K761|M05$|M0501|M0502|M0503|M0504|M0505|M0506|M0507|M051|M052|M053|M054|M055|M056|M057|M058|M059|M06|M08|M484|M485|M764|M80|M843|M844|M845|M846|M847|M93|M966|M96A|M97|N14|N17|O904$|O9049|O9933|P130|P132|P133|P134|P7881|P968|R630|R633|S02$|S020|S021|S022|S023|S024|S025XXA|S025XXG|S025XXK|S026|S028|S029|S12|S22|S32|S42|S490|S491|S52|S59|S62|S72|S79|S82|S890|S891|S892|S893|S92|S990|S991|S992|Z57|Z58|Z72|Z77))",
+      }
+  fomoh_type_2_diabetes_case:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(E11|O241$|O2411|O2413))" }

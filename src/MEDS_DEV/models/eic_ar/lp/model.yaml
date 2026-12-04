@@ -1,0 +1,43 @@
+metadata:
+  description: >-
+    MEDS-EIC-AR linear probe: upstream MEDS_EIC_AR's autoregressive pretraining, then a standardized L2 logistic regression on the frozen model's hidden state at the prediction time (C chosen on the tuning split). A MEDS-EIC-AR-derived baseline (upstream has no probe), run from the meds-algorithm-eic-ar package.
+  links:
+    - https://github.com/mmcdermott/MEDS_EIC_AR
+    - https://github.com/florian6973/meds-algo-eic-ar-dual
+    - https://pypi.org/project/meds-algorithm-eic-ar/
+  contacts:
+    - name: "Florent Pollet"
+      github_username: "florian6973"
+profile: probe
+steps:
+  # Upstream MEDS_EIC_AR preprocessing: code filtering, quantile binning of values and time-delta tokens,
+  # tensorization. The vocabulary is fitted on the train split; shared by every task.
+  preprocess_data: >-
+    eic-ar preprocess_data --profile probe config_file="$(eic-ar preset demo_{demo})"
+    external_meds_dir={dataset_dir} external_predicates_file={predicates_path}
+    output_data_dir={step_dir}/data do_overwrite=true
+
+  # Upstream MEDS_EIC_AR autoregressive pretraining (next-token prediction, no labels); shared by every task.
+  pretrain: >-
+    eic-ar pretrain --profile probe config_file="$(eic-ar preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data output_pretrained_algorithm_dir={step_dir}/pretrained
+
+  # Embeds every labelled key of every split with the frozen encoder.
+  infer_embeddings: >-
+    eic-ar infer_embeddings --profile probe config_file="$(eic-ar preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data input_pretrained_algorithm_dir={pretrain_dir}/pretrained
+    external_index_dir={labels_dir} splits=[train,tuning,held_out]
+    output_embeddings_dir={step_dir}/embeddings do_overwrite=true
+
+  # Fits the logistic regression on the train labels; the tuning labels select C.
+  train_probe: >-
+    eic-ar train_probe --profile probe config_file="$(eic-ar preset demo_{demo})"
+    input_embeddings_dir={infer_embeddings_dir}/embeddings external_labels_dir={labels_dir}
+    output_probe_algorithm_dir={step_dir}/algorithm
+
+  # Applies the probe to the stored embeddings of the requested split, then attaches their labels.
+  predict_probe: >-
+    eic-ar predict_probe --profile probe config_file="$(eic-ar preset demo_{demo})"
+    input_embeddings_dir={infer_embeddings_dir}/embeddings input_probe_algorithm_dir={train_probe_dir}/algorithm
+    external_index_dir={labels_dir} splits=[{split}] external_evaluation_labels_dir={labels_dir}
+    output_predictions_dir={step_dir}/predictions do_overwrite=true

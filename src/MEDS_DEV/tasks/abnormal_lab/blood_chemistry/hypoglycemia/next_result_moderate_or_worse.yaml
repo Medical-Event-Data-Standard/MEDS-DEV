@@ -1,0 +1,30 @@
+metadata:
+  description:
+    "A glucose result of < 3.5 mmol/L (moderate or severe hypoglycemia in EHRSHOT's grading), predicted one minute
+    before the result is recorded. Every glucose result with a numeric value, anywhere in the record, is a
+    prediction time. EHRSHOT grades each result into four classes (normal; mild, <= 3.9 mmol/L; moderate, < 3.5
+    mmol/L; severe, < 3 mmol/L); MEDS-DEV tasks are binary, so each threshold is its own task. The threshold is the
+    one in each dataset's `lab_hypoglycemia_moderate_or_worse` predicate, in that dataset's units. Source
+    literature: Wornow et al. (2023). EHRSHOT: An EHR Benchmark for Few-Shot Evaluation of Foundation Models."
+  links:
+    - https://github.com/som-shahlab/ehrshot-benchmark/blob/main/ehrshot/labelers/ehrshot.py#L434
+    - https://github.com/som-shahlab/ehrshot-benchmark/blob/main/ehrshot/labelers/omop_lab_values.py#L23
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot
+    - EHRShot-OMOP
+    - Synthetic-SNUH
+predicates:
+  glucose: ???
+  lab_hypoglycemia_moderate_or_worse: ???
+trigger: glucose
+windows:
+  target:
+    start: end - 1m
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    index_timestamp: start
+    label: lab_hypoglycemia_moderate_or_worse
