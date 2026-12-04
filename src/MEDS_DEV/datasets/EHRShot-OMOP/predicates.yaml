@@ -1,0 +1,638 @@
+predicates:
+  # Codes are those of EHRSHOT's OMOP CDM 5.3 release (v3.2) converted with OMOP_MEDS 0.7.0
+  # (`requirements.txt`; default, standard concepts, `midnight_is_unknown_time=auto`):
+  # `<vocabulary>//<concept_code>` for measurements, `<vocabulary>//<concept_code>//start` for condition onsets,
+  # `Visit//<type>//start` and `Visit//<type>//end` for visits, and `VISIT_DETAIL//<vocabulary>//<concept_code>//start`
+  # and `//end` for `visit_detail` segments. OMOP_MEDS writes `MEDS_BIRTH` and `MEDS_DEATH`, so the tasks' own `birth`
+  # and `death` predicates apply. `//end` events never match a predicate except `hospital_discharge` and
+  # `icu_discharge`.
+  #
+  # Inpatient (`Visit//IP`) and ER-to-inpatient (`Visit//ERIP`) visits, as for `EHRShot`; EHRSHOT's own labelers count
+  # `Visit/IP` only. About 80% of the `Visit//IP` visits are same-day inpatient appointments (imaging, anesthesia),
+  # not hospital stays. Standard visit concepts can't tell them apart, so no task that uses these two predicates
+  # lists this dataset (see README).
+  hospital_admission:
+    code:
+      any:
+        - "Visit//IP//start"
+        - "Visit//ERIP//start"
+  hospital_discharge:
+    code:
+      any:
+        - "Visit//IP//end"
+        - "Visit//ERIP//end"
+
+  # ICU stays: `visit_detail` segments whose visit concept is Intensive Care (OMOP concept 32037, `Visit/OMOP4822460`),
+  # which OMOP_MEDS writes with a `VISIT_DETAIL//` prefix. The `CARE_SITE/<id>` codes of the `EHRShot` predicates are
+  # not OMOP care-site IDs, so they are not used.
+  icu_admission:
+    code: "VISIT_DETAIL//Visit//OMOP4822460//start"
+  icu_discharge:
+    code: "VISIT_DETAIL//Visit//OMOP4822460//end"
+
+  # EHRSHOT's new-diagnosis concepts. As in EHRSHOT's labelers, each is a root SNOMED concept with its descendants
+  # (OMOP `concept_ancestor`); only the descendants that occur in this build are listed. Condition onsets only
+  # (`condition_occurrence`): `condition_era` events are coded `CONDITION_ERA//...` and don't match.
+  # SNOMED 372003004 (primary malignant neoplasm of pancreas)
+  pancreatic_cancer:
+    code:
+      any:
+        - "SNOMED//372003004//start"
+        - "SNOMED//372119009//start"
+        - "SNOMED//94082003//start"
+        - "SNOMED//371967001//start"
+        - "SNOMED//93843007//start"
+        - "SNOMED//93715005//start"
+        - "SNOMED//109848009//start"
+        - "SNOMED//93939009//start"
+        - "ICDO3//8500/3-C25.9//start"
+        - "ICDO3//8144/3-C24.1//start"
+        - "ICDO3//8500/3-C25.0//start"
+        - "ICDO3//8503/3-C25.9//start"
+  # SNOMED 396331005 (celiac disease)
+  celiac_disease:
+    code: "SNOMED//396331005//start"
+  # SNOMED 55464009 (systemic lupus erythematosus)
+  systemic_lupus_erythematosus:
+    code:
+      any:
+        - "SNOMED//55464009//start"
+        - "SNOMED//239887007//start"
+        - "SNOMED//68815009//start"
+        - "SNOMED//196138005//start"
+        - "SNOMED//309762007//start"
+        - "SNOMED//201436003//start"
+  # SNOMED 57054005 (acute myocardial infarction)
+  acute_myocardial_infarction:
+    code:
+      any:
+        - "SNOMED//57054005//start"
+        - "SNOMED//401314000//start"
+        - "SNOMED//70422006//start"
+        - "SNOMED//401303003//start"
+        - "SNOMED//73795002//start"
+        - "SNOMED//54329005//start"
+        - "SNOMED//15713121000119105//start"
+        - "SNOMED//285981000119103//start"
+        - "SNOMED//70211005//start"
+        - "SNOMED//58612006//start"
+        - "SNOMED//65547006//start"
+        - "SNOMED//76593002//start"
+        - "SNOMED//15713081000119108//start"
+  # SNOMED 59621000 (essential hypertension)
+  essential_hypertension:
+    code:
+      any:
+        - "SNOMED//59621000//start"
+        - "SNOMED//1201005//start"
+        - "SNOMED//78975002//start"
+  # SNOMED 55822004 (hyperlipidemia)
+  hyperlipidemia:
+    code:
+      any:
+        - "SNOMED//55822004//start"
+        - "SNOMED//267432004//start"
+        - "SNOMED//267434003//start"
+        - "SNOMED//267433009//start"
+        - "SNOMED//398036000//start"
+        - "SNOMED//267435002//start"
+
+  # Labs for the `abnormal_lab/*/*/first_24h` tasks, with the same codes and thresholds as `EHRShot`.
+  # Sodium in serum/plasma and in blood (mmol/L).
+  abnormally_low_sodium:
+    code:
+      any:
+        - "LOINC//2951-2"
+        - "LOINC//2947-0"
+    value_min: null
+    value_max: 135
+    value_max_inclusive: false
+  # Hemoglobin in blood (g/dL).
+  abnormally_low_hemoglobin:
+    code: "LOINC//718-7"
+    value_min: null
+    value_max: 13
+    value_max_inclusive: false
+  # Platelets in blood by automated count (10^9/L).
+  abnormally_low_platelets:
+    code: "LOINC//777-3"
+    value_min: null
+    value_max: 150
+    value_max_inclusive: false
+  # Bicarbonate as total CO2 (`LOINC//2028-9`); `LOINC/1959-6` does not occur in this build.
+  bicarbonate:
+    code: "LOINC//2028-9"
+  abnormally_low_bicarbonate:
+    code: "LOINC//2028-9"
+    value_min: null
+    value_max: 22
+    value_max_inclusive: false
+  # Leukocytes in blood by automated count (K/uL); `LOINC//6690-2` is not used, as for `EHRShot`.
+  wbc:
+    code: "LOINC//20584-9"
+  abnormally_high_wbc:
+    code: "LOINC//20584-9"
+    value_min: 11
+    value_min_inclusive: false
+    value_max: null
+
+  # EHRSHOT 'anticipating lab results' tasks (abnormal_lab/*/*/next_result_*). Each trigger is every result of the
+  # lab that has a numeric value (value_min 0); codes are the descendants of EHRSHOT's root codes that occur in this
+  # build, the same as for `EHRShot` minus the codes this build lacks. The lab_* predicates are EHRSHOT's severity
+  # cut-offs in this build's units (glucose in mg/dL, hemoglobin in g/dL, platelets in 10^9/L, sodium and potassium
+  # in mmol/L). EHRSHOT skips results without a unit; these predicates can't, as ACES ignores units.
+  platelets:
+    code:
+      any:
+        - "LOINC//777-3"
+        - "LOINC//9317-9"
+    value_min: 0
+    value_min_inclusive: true
+  lab_thrombocytopenia_mild_or_worse:
+    code:
+      any:
+        - "LOINC//777-3"
+        - "LOINC//9317-9"
+    value_min: null
+    value_max: 150
+    value_max_inclusive: false
+  lab_thrombocytopenia_moderate_or_worse:
+    code:
+      any:
+        - "LOINC//777-3"
+        - "LOINC//9317-9"
+    value_min: null
+    value_max: 100
+    value_max_inclusive: false
+  lab_thrombocytopenia_severe:
+    code:
+      any:
+        - "LOINC//777-3"
+        - "LOINC//9317-9"
+    value_min: null
+    value_max: 50
+    value_max_inclusive: false
+  potassium:
+    code:
+      any:
+        - "LOINC//2823-3"
+        - "LOINC//6298-4"
+    value_min: 0
+    value_min_inclusive: true
+  lab_hyperkalemia_mild_or_worse:
+    code:
+      any:
+        - "LOINC//2823-3"
+        - "LOINC//6298-4"
+    value_min: 5.5
+    value_min_inclusive: false
+    value_max: null
+  lab_hyperkalemia_moderate_or_worse:
+    code:
+      any:
+        - "LOINC//2823-3"
+        - "LOINC//6298-4"
+    value_min: 6
+    value_min_inclusive: false
+    value_max: null
+  lab_hyperkalemia_severe:
+    code:
+      any:
+        - "LOINC//2823-3"
+        - "LOINC//6298-4"
+    value_min: 7
+    value_min_inclusive: false
+    value_max: null
+  glucose:
+    code:
+      any:
+        - "LOINC//2345-7"
+        - "LOINC//2339-0"
+        - "LOINC//1558-6"
+        - "LOINC//1507-3"
+        - "LOINC//1504-0"
+        - "LOINC//1518-0"
+        - "LOINC//20436-2"
+        - "LOINC//1530-5"
+        - "LOINC//1501-6"
+        - "LOINC//1514-9"
+        - "LOINC//12610-2"
+        - "LOINC//12646-6"
+        - "LOINC//1527-1"
+        - "LOINC//1533-9"
+        - "LOINC//1496-9"
+        - "LOINC//20439-6"
+    value_min: 0
+    value_min_inclusive: true
+  lab_hypoglycemia_mild_or_worse:
+    code:
+      any:
+        - "LOINC//2345-7"
+        - "LOINC//2339-0"
+        - "LOINC//1558-6"
+        - "LOINC//1507-3"
+        - "LOINC//1504-0"
+        - "LOINC//1518-0"
+        - "LOINC//20436-2"
+        - "LOINC//1530-5"
+        - "LOINC//1501-6"
+        - "LOINC//1514-9"
+        - "LOINC//12610-2"
+        - "LOINC//12646-6"
+        - "LOINC//1527-1"
+        - "LOINC//1533-9"
+        - "LOINC//1496-9"
+        - "LOINC//20439-6"
+    value_min: null
+    value_max: 70.2
+    value_max_inclusive: true
+  lab_hypoglycemia_moderate_or_worse:
+    code:
+      any:
+        - "LOINC//2345-7"
+        - "LOINC//2339-0"
+        - "LOINC//1558-6"
+        - "LOINC//1507-3"
+        - "LOINC//1504-0"
+        - "LOINC//1518-0"
+        - "LOINC//20436-2"
+        - "LOINC//1530-5"
+        - "LOINC//1501-6"
+        - "LOINC//1514-9"
+        - "LOINC//12610-2"
+        - "LOINC//12646-6"
+        - "LOINC//1527-1"
+        - "LOINC//1533-9"
+        - "LOINC//1496-9"
+        - "LOINC//20439-6"
+    value_min: null
+    value_max: 63
+    value_max_inclusive: false
+  lab_hypoglycemia_severe:
+    code:
+      any:
+        - "LOINC//2345-7"
+        - "LOINC//2339-0"
+        - "LOINC//1558-6"
+        - "LOINC//1507-3"
+        - "LOINC//1504-0"
+        - "LOINC//1518-0"
+        - "LOINC//20436-2"
+        - "LOINC//1530-5"
+        - "LOINC//1501-6"
+        - "LOINC//1514-9"
+        - "LOINC//12610-2"
+        - "LOINC//12646-6"
+        - "LOINC//1527-1"
+        - "LOINC//1533-9"
+        - "LOINC//1496-9"
+        - "LOINC//20439-6"
+    value_min: null
+    value_max: 54
+    value_max_inclusive: false
+  sodium:
+    code:
+      any:
+        - "LOINC//2951-2"
+        - "LOINC//2947-0"
+    value_min: 0
+    value_min_inclusive: true
+  lab_hyponatremia_mild_or_worse:
+    code:
+      any:
+        - "LOINC//2951-2"
+        - "LOINC//2947-0"
+    value_min: null
+    value_max: 135
+    value_max_inclusive: true
+  lab_hyponatremia_moderate_or_worse:
+    code:
+      any:
+        - "LOINC//2951-2"
+        - "LOINC//2947-0"
+    value_min: null
+    value_max: 130
+    value_max_inclusive: false
+  lab_hyponatremia_severe:
+    code:
+      any:
+        - "LOINC//2951-2"
+        - "LOINC//2947-0"
+    value_min: null
+    value_max: 125
+    value_max_inclusive: false
+  hemoglobin:
+    code:
+      any:
+        - "LOINC//718-7"
+        - "LOINC//20509-6"
+    value_min: 0
+    value_min_inclusive: true
+  lab_anemia_mild_or_worse:
+    code:
+      any:
+        - "LOINC//718-7"
+        - "LOINC//20509-6"
+    value_min: null
+    value_max: 12
+    value_max_inclusive: false
+  lab_anemia_moderate_or_worse:
+    code:
+      any:
+        - "LOINC//718-7"
+        - "LOINC//20509-6"
+    value_min: null
+    value_max: 11
+    value_max_inclusive: false
+  lab_anemia_severe:
+    code:
+      any:
+        - "LOINC//718-7"
+        - "LOINC//20509-6"
+    value_min: null
+    value_max: 7
+    value_max_inclusive: false
+
+  # Diagnosis groups as SNOMED concepts, from ICD-10 roots through OHDSI Athena (TaskWiki task_templates), the same
+  # codes as `EHRShot`, as condition onsets.
+  acute_pancreatitis:
+    code:
+      any:
+        - "SNOMED//197456007//start"
+        - "SNOMED//235943006//start"
+  all_leukemia:
+    code:
+      any:
+        - "SNOMED//188725004//start"
+        - "SNOMED//91854005//start"
+        - "SNOMED//91855006//start"
+        - "SNOMED//91856007//start"
+        - "SNOMED//91857003//start"
+        - "SNOMED//91860005//start"
+        - "SNOMED//91861009//start"
+        - "SNOMED//92814006//start"
+        - "SNOMED//92818009//start"
+        - "SNOMED//93143009//start"
+  asthma:
+    code:
+      any:
+        - "SNOMED//1751000119100//start"
+        - "SNOMED//195967001//start"
+        - "SNOMED//424643009//start"
+        - "SNOMED//425969006//start"
+        - "SNOMED//427679007//start"
+        - "SNOMED//707440005//start"
+        - "SNOMED//707444001//start"
+        - "SNOMED//707511009//start"
+        - "SNOMED//707512002//start"
+  atrial_fibrillation:
+    code:
+      any:
+        - "SNOMED//15964901000119107//start"
+        - "SNOMED//282825002//start"
+        - "SNOMED//36083008//start"
+        - "SNOMED//426749004//start"
+        - "SNOMED//440028005//start"
+        - "SNOMED//440059007//start"
+        - "SNOMED//49436004//start"
+        - "SNOMED//5370000//start"
+        - "SNOMED//60423000//start"
+        - "SNOMED//706923002//start"
+        - "SNOMED//720448006//start"
+  barrett_esophagus:
+    code: "SNOMED//302914006//start"
+  benign_prostatic_hyperplasia:
+    code:
+      any:
+        - "SNOMED//236646007//start"
+        - "SNOMED//254902007//start"
+        - "SNOMED//266569009//start"
+        - "SNOMED//40411000119106//start"
+  bladder_cancer:
+    code: "SNOMED//93689003//start"
+  celiac_disease_k900:
+    code: "SNOMED//396331005//start"
+  chronic_kidney_disease_stage_2:
+    code: "SNOMED//431856006//start"
+  chronic_kidney_disease_stage_3:
+    code:
+      any:
+        - "SNOMED//433144002//start"
+        - "SNOMED//700378005//start"
+        - "SNOMED//700379002//start"
+  chronic_kidney_disease_stage_3_or_higher:
+    code:
+      any:
+        - "SNOMED//129161000119100//start"
+        - "SNOMED//431857002//start"
+        - "SNOMED//433144002//start"
+        - "SNOMED//433146000//start"
+        - "SNOMED//46177005//start"
+        - "SNOMED//700378005//start"
+        - "SNOMED//700379002//start"
+  chronic_kidney_disease_stage_4_or_higher:
+    code:
+      any:
+        - "SNOMED//129161000119100//start"
+        - "SNOMED//431857002//start"
+        - "SNOMED//433146000//start"
+        - "SNOMED//46177005//start"
+  chronic_myeloid_leukemia:
+    code: "SNOMED//92818009//start"
+  cirrhosis:
+    code:
+      any:
+        - "SNOMED//19943007//start"
+        - "SNOMED//266468003//start"
+        - "SNOMED//420054005//start"
+        - "SNOMED//62484002//start"
+  colorectal_cancer:
+    code:
+      any:
+        - "SNOMED//93683002//start"
+        - "SNOMED//93761005//start"
+        - "SNOMED//93980002//start"
+        - "SNOMED//93984006//start"
+        - "SNOMED//94006002//start"
+  coronary_artery_disease:
+    code:
+      any:
+        - "SNOMED//117051000119103//start"
+        - "SNOMED//15960061000119102//start"
+        - "SNOMED//15960141000119102//start"
+        - "SNOMED//1755008//start"
+        - "SNOMED//194849004//start"
+        - "SNOMED//28574005//start"
+        - "SNOMED//413838009//start"
+        - "SNOMED//429673002//start"
+        - "SNOMED//442224005//start"
+        - "SNOMED//443502000//start"
+        - "SNOMED//451041000124103//start"
+        - "SNOMED//53741008//start"
+        - "SNOMED//792842004//start"
+  crohn_disease:
+    code:
+      any:
+        - "SNOMED//34000006//start"
+        - "SNOMED//56689002//start"
+        - "SNOMED//7620006//start"
+  dyslipidemia:
+    code:
+      any:
+        - "SNOMED//267431006//start"
+        - "SNOMED//267432004//start"
+        - "SNOMED//267433009//start"
+        - "SNOMED//267434003//start"
+        - "SNOMED//267436001//start"
+        - "SNOMED//55822004//start"
+  endometrial_cancer:
+    code: "SNOMED//93781006//start"
+  esophageal_cancer:
+    code: "SNOMED//371984007//start"
+  esophageal_varices:
+    code:
+      any:
+        - "SNOMED//14223005//start"
+        - "SNOMED//195474004//start"
+        - "SNOMED//28670008//start"
+  exacerbation:
+    code:
+      any:
+        - "SNOMED//1751000119100//start"
+        - "SNOMED//195951007//start"
+        - "SNOMED//196001008//start"
+  generalized_anxiety_disorder:
+    code: "SNOMED//21897009//start"
+  gerd:
+    code:
+      any:
+        - "SNOMED//235595009//start"
+        - "SNOMED//266433003//start"
+        - "SNOMED//266435005//start"
+  gestational_diabetes:
+    code:
+      any:
+        - "SNOMED//10753491000119101//start"
+        - "SNOMED//11687002//start"
+  glaucoma:
+    code:
+      any:
+        - "SNOMED//1207009//start"
+        - "SNOMED//23986001//start"
+        - "SNOMED//33647009//start"
+        - "SNOMED//4210003//start"
+        - "SNOMED//77075001//start"
+  hepatitis_b:
+    code: "SNOMED//186639003//start"
+  hepatitis_c:
+    code:
+      any:
+        - "SNOMED//128302006//start"
+        - "SNOMED//50711007//start"
+  hyperthyroidism:
+    code:
+      any:
+        - "SNOMED//190241003//start"
+        - "SNOMED//267374005//start"
+        - "SNOMED//89719007//start"
+        - "SNOMED//90739004//start"
+  iron_deficiency_anemia:
+    code:
+      any:
+        - "SNOMED//724556004//start"
+        - "SNOMED//87522002//start"
+  ischemic_stroke:
+    code:
+      any:
+        - "SNOMED//195189003//start"
+        - "SNOMED//195190007//start"
+        - "SNOMED//432504007//start"
+        - "SNOMED//705128004//start"
+  kidney_cancer:
+    code:
+      any:
+        - "SNOMED//93849006//start"
+        - "SNOMED//93985007//start"
+  liver_cancer:
+    code:
+      any:
+        - "SNOMED//109841003//start"
+        - "SNOMED//109842005//start"
+        - "SNOMED//447109003//start"
+        - "SNOMED//93870000//start"
+        - "SNOMED//95214007//start"
+  macular_degeneration:
+    code:
+      any:
+        - "SNOMED//14046000//start"
+        - "SNOMED//264633009//start"
+        - "SNOMED//267718000//start"
+        - "SNOMED//367649002//start"
+        - "SNOMED//414875008//start"
+        - "SNOMED//422338006//start"
+  mild_cognitive_impairment:
+    code:
+      any:
+        - "SNOMED//110352000//start"
+        - "SNOMED//386805003//start"
+  multiple_sclerosis:
+    code: "SNOMED//24700007//start"
+  myelodysplastic_syndrome:
+    code: "SNOMED//109995007//start"
+  nash:
+    code: "SNOMED//442685003//start"
+  ovarian_cancer:
+    code: "SNOMED//93934004//start"
+  parkinson_disease:
+    code: "SNOMED//49049000//start"
+  paroxysmal_atrial_fibrillation:
+    code: "SNOMED//282825002//start"
+  persistent_atrial_fibrillation:
+    code:
+      any:
+        - "SNOMED//440059007//start"
+        - "SNOMED//706923002//start"
+  polycystic_ovary_syndrome:
+    code: "SNOMED//237055002//start"
+  prediabetes:
+    code: "SNOMED//714628002//start"
+  primary_hyperparathyroidism:
+    code: "SNOMED//36348003//start"
+  prostate_cancer:
+    code: "SNOMED//93974005//start"
+  psoriasis:
+    code: "SNOMED//9014002//start"
+  pulmonary_fibrosis:
+    code:
+      any:
+        - "SNOMED//266368002//start"
+        - "SNOMED//51615001//start"
+        - "SNOMED//700250006//start"
+  sarcoidosis:
+    code: "SNOMED//31541009//start"
+  stroke:
+    code:
+      any:
+        - "SNOMED//195176009//start"
+        - "SNOMED//195189003//start"
+        - "SNOMED//195190007//start"
+        - "SNOMED//21454007//start"
+        - "SNOMED//262955000//start"
+        - "SNOMED//270907008//start"
+        - "SNOMED//291571000119106//start"
+        - "SNOMED//432504007//start"
+        - "SNOMED//705128004//start"
+  systemic_lupus_erythematosus_m32:
+    code:
+      any:
+        - "SNOMED//239887007//start"
+        - "SNOMED//55464009//start"
+        - "SNOMED//68815009//start"
+  systemic_sclerosis:
+    code: "SNOMED//89155008//start"
+  thyroid_cancer:
+    code: "SNOMED//94098005//start"
+  type_2_diabetes:
+    code: "SNOMED//44054006//start"
+  urinary_retention:
+    code: "SNOMED//267064002//start"

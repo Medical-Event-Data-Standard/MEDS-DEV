@@ -13,12 +13,12 @@ dataset: ??? # follows the MEDS-DEV dataset directory name, e.g. "MIMIC-IV"
 model: ??? # follows the MEDS-DEV model directory name
 metrics:
   auc: ???
-  # TODO: this should follow the structure of meds-evaluation output.
+  # TODO: this should follow the structure of meds-eval output.
 ```
 
 This file should be located in `src/MEDS_DEV/results/${meds_dev_version}/${task}/${dataset}/${model}.yaml`.
 
-TODO: the `metrics` field (and most of the submitted YAML configuration) should ideally be directly based on the output of the [`meds-evaluation`](https://github.com/kamilest/meds-evaluation) package—it should be possible to submit the output file directly with minimal to no manual modification.
+TODO: the `metrics` field (and most of the submitted YAML configuration) should ideally be directly based on the output of the [`meds-eval`](https://github.com/florian6973/meds-eval) package—it should be possible to submit the output file directly with minimal to no manual modification.
 
 > [!WARNING]
 > TODO: In the future updates, a GitHub Action will validate the results YAML using the following criteria:
