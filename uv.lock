@@ -1,10 +1,6 @@
 version = 1
 revision = 3
 requires-python = ">=3.11"
-resolution-markers = [
-    "python_full_version >= '3.12'",
-    "python_full_version < '3.12'",
-]
 
 [[package]]
 name = "annotated-types"
@@ -270,6 +266,19 @@ wheels = [
 ]
 
 [[package]]
+name = "loguru"
+version = "0.7.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "win32-setctime", marker = "sys_platform == 'win32'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3a/05/a1dae3dffd1116099471c643b8924f5aa6524411dc6c63fdae648c4f1aca/loguru-0.7.3.tar.gz", hash = "sha256:19480589e77d47b8d85b2c827ad95d49bf31b0dcde16593892eb51dd18706eb6", size = 63559, upload-time = "2024-12-06T11:20:56.608Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl", hash = "sha256:31a33c10c8e1e10422bfd431aeb5d351c7cf7fa671e3c4df004162264b28220c", size = 61595, upload-time = "2024-12-06T11:20:54.538Z" },
+]
+
+[[package]]
 name = "meds"
 version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
@@ -292,7 +301,7 @@ dependencies = [
     { name = "es-aces" },
     { name = "hydra-core" },
     { name = "meds" },
-    { name = "meds-eval" },
+    { name = "meds-evaluation" },
     { name = "uv" },
     { name = "validators" },
 ]
@@ -313,7 +322,7 @@ requires-dist = [
     { name = "es-aces", specifier = "==0.7.3" },
     { name = "hydra-core" },
     { name = "meds", specifier = "==0.4.1" },
-    { name = "meds-eval", specifier = "==0.1.1" },
+    { name = "meds-evaluation", specifier = "==0.0.3" },
     { name = "uv" },
     { name = "validators" },
 ]
@@ -330,21 +339,20 @@ dev = [
 ]
 
 [[package]]
-name = "meds-eval"
-version = "0.1.1"
+name = "meds-evaluation"
+version = "0.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "flexible-schema" },
     { name = "hydra-core" },
-    { name = "meds" },
+    { name = "loguru" },
     { name = "numpy" },
     { name = "polars" },
     { name = "pyarrow" },
     { name = "scikit-learn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/6a/c0/624e94ab893ece51ccb1f63de3a0e3a84c62f75b9850c4927ecab1241dde/meds_eval-0.1.1.tar.gz", hash = "sha256:4b205e5e0f7e056b8c4a883751c0357b286b9ee89c19eb1e3d33e9b8461038d5", size = 98012, upload-time = "2026-12-04T01:23:27.014Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/de/fc/44a77a8cfee1e88f039eb5cd460fec917f4a338e9106dda791605931e556/meds_evaluation-0.0.3.tar.gz", hash = "sha256:586d5f0b27823fef91e59e1f94744ee52fe64932ca73be2ff4c321aff2ab5bfb", size = 17257, upload-time = "2025-03-03T21:35:06.025Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/71/9b/36560a16eeb11150b9aa4e43e9140adaf9db7231ec28fd7bca51dc8150e7/meds_eval-0.1.1-py3-none-any.whl", hash = "sha256:873b422eef99ba6f9ae05e6c29f6c9e230176a4285441e9f95da2e5a96ee0662", size = 10173, upload-time = "2026-12-04T01:23:25.844Z" },
+    { url = "https://files.pythonhosted.org/packages/58/fc/d3ca372b9d0724eb334dc7f50676ba8f12c30bc3c35be17178f28313f2c2/meds_evaluation-0.0.3-py3-none-any.whl", hash = "sha256:fb63459b293634bb6e26c0c1ae097e7c22865eb0ba251e7b137a3cb2b9a63035", size = 9420, upload-time = "2025-03-03T21:35:04.449Z" },
 ]
 
 [[package]]
@@ -1149,6 +1157,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/20/28/e6f1a6f655d620846bd9df527390ecc26b3805a0c5989048c210e22c5ca9/virtualenv-20.35.4.tar.gz", hash = "sha256:643d3914d73d3eeb0c552cbb12d7e82adf0e504dbf86a3182f8771a153a1971c", size = 6028799, upload-time = "2025-10-29T06:57:40.511Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/79/0c/c05523fa3181fdf0c9c52a6ba91a23fbf3246cc095f26f6516f9c60e6771/virtualenv-20.35.4-py3-none-any.whl", hash = "sha256:c21c9cede36c9753eeade68ba7d523529f228a403463376cf821eaae2b650f1b", size = 6005095, upload-time = "2025-10-29T06:57:37.598Z" },
+]
+
+[[package]]
+name = "win32-setctime"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b3/8f/705086c9d734d3b663af0e9bb3d4de6578d08f46b1b101c2442fd9aecaa2/win32_setctime-1.2.0.tar.gz", hash = "sha256:ae1fdf948f5640aae05c511ade119313fb6a30d7eabe25fef9764dca5873c4c0", size = 4867, upload-time = "2024-12-07T15:28:28.314Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e1/07/c6fe3ad3e685340704d314d765b7912993bcb8dc198f0e7a89382d37974b/win32_setctime-1.2.0-py3-none-any.whl", hash = "sha256:95d644c4e708aba81dc3704a116d8cbc974d70b3bdb8be1d150e36be6e9d1390", size = 4083, upload-time = "2024-12-07T15:28:26.465Z" },
 ]
 
 [[package]]
