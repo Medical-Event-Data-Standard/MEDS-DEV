@@ -217,7 +217,7 @@ models is filtered by compatibility.
     use `{labels_dir}` and `{task_criteria_path}` (the task's ACES criteria file: the
     `task_criteria_path` argument, else the registered file of the task); the predict step can use
     `{split}`
-4. The predict step must write parquet files compatible with `meds-evaluation` to its `{step_dir}`
+4. The predict step must write parquet files compatible with `meds-eval` to its `{step_dir}`
     (or a subdirectory of it). An optional `python` key (e.g., `python: "3.12"`) sets the Python
     version of the model's environment, when its requirements do not support MEDS-DEV's interpreter
 5. The recommended way to create a new model is the
@@ -238,15 +238,15 @@ models is filtered by compatibility.
 
 ## Key Dependencies
 
-| Package                  | Purpose                                |
-| ------------------------ | -------------------------------------- |
-| `meds==0.4.1`            | MEDS data schema and split constants   |
-| `es-aces==0.8.2`         | ACES task extraction engine            |
-| `hydra-core`             | CLI configuration management           |
-| `meds-evaluation==0.0.3` | Prediction evaluation (AUROC, etc.)    |
-| `validators`             | Email/URL validation for metadata      |
-| `polars`                 | DataFrame operations in tests          |
-| `omegaconf`              | YAML config loading (comes with hydra) |
+| Package            | Purpose                                |
+| ------------------ | -------------------------------------- |
+| `meds==0.4.1`      | MEDS data schema and split constants   |
+| `es-aces==0.8.2`   | ACES task extraction engine            |
+| `hydra-core`       | CLI configuration management           |
+| `meds-eval==0.1.1` | Prediction evaluation (AUROC, etc.)    |
+| `validators`       | Email/URL validation for metadata      |
+| `polars`           | DataFrame operations in tests          |
+| `omegaconf`        | YAML config loading (comes with hydra) |
 
 ## Common Pitfalls
 
