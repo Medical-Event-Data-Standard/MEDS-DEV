@@ -116,12 +116,12 @@ not only when its cohort is large enough to evaluate on.
 
 | Task                             | MIMIC-IV samples | positives (prevalence) | held-out positives | MC-MED                                  | INSPIRE                                 |
 | -------------------------------- | ---------------: | ---------------------: | -----------------: | --------------------------------------- | --------------------------------------- |
-| `acute_myocardial_infarction_1y` |           73,437 |           4,639 (6.3%) |                492 | 686 subjects; held-out positives < 20   | 707 subjects; held-out positives < 20   |
-| `hypertension_1y`                |           45,303 |           3,195 (7.0%) |                354 | 595 subjects; held-out positives < 20   | 1,068 subjects; held-out positives < 20 |
-| `ischemic_stroke_1y`             |          112,724 |           1,623 (1.4%) |                189 | 554 subjects; held-out positives < 20   | not supported                           |
-| `osteoporosis_1y`                |           91,076 |           1,160 (1.3%) |                108 | not supported                           | 850 subjects; held-out positives < 20   |
-| `schizophrenia_1y`               |           71,753 |             367 (0.5%) |                 36 | 216 subjects; held-out positives < 20   | not supported                           |
-| `steatotic_liver_disease_1y`     |          138,261 |           1,397 (1.0%) |                151 | 319 subjects; held-out positives < 20   | not supported                           |
+| `acute_myocardial_infarction_1y` |           53,729 |           3,792 (7.1%) |                426 | 651 subjects; held-out positives < 20   | 707 subjects; held-out positives < 20   |
+| `hypertension_1y`                |           28,401 |           2,100 (7.4%) |                244 | 586 subjects; held-out positives < 20   | 1,068 subjects; held-out positives < 20 |
+| `ischemic_stroke_1y`             |           81,295 |           1,275 (1.6%) |                153 | 513 subjects; held-out positives < 20   | not supported                           |
+| `osteoporosis_1y`                |           66,829 |             873 (1.3%) |                 83 | not supported                           | 850 subjects; held-out positives < 20   |
+| `schizophrenia_1y`               |           50,653 |             283 (0.6%) |                 28 | 211 subjects; held-out positives < 20   | not supported                           |
+| `steatotic_liver_disease_1y`     |           93,954 |           1,129 (1.2%) |                132 | 311 subjects; held-out positives < 20   | not supported                           |
 | `type_2_diabetes_1y`             |          118,274 |           2,593 (2.2%) |                248 | 8,552 subjects; held-out positives < 20 | 6,542 subjects; held-out positives < 20 |
 
 The FoMoH paper ([Jeanselme et al. 2025](https://arxiv.org/abs/2505.16941), v4, Figure 1) reports the prevalence of
@@ -131,12 +131,12 @@ for the counts above, not targets.
 
 | Task                             | FoMoH, MIMIC-IV | FoMoH, CUMC | This task, MIMIC-IV |
 | -------------------------------- | --------------: | ----------: | ------------------: |
-| `acute_myocardial_infarction_1y` |            4.2% |        1.1% |                6.3% |
-| `hypertension_1y`                |    not reported |       10.1% |                7.0% |
-| `ischemic_stroke_1y`             |            0.9% |        1.0% |                1.4% |
+| `acute_myocardial_infarction_1y` |            4.2% |        1.1% |                7.1% |
+| `hypertension_1y`                |    not reported |       10.1% |                7.4% |
+| `ischemic_stroke_1y`             |            0.9% |        1.0% |                1.6% |
 | `osteoporosis_1y`                |    not reported |        3.4% |                1.3% |
-| `schizophrenia_1y`               |    not reported |       14.8% |                0.5% |
-| `steatotic_liver_disease_1y`     |            1.3% |        2.0% |                1.0% |
+| `schizophrenia_1y`               |    not reported |       14.8% |                0.6% |
+| `steatotic_liver_disease_1y`     |            1.3% |        2.0% |                1.2% |
 | `type_2_diabetes_1y`             |    not reported |        1.8% |                2.2% |
 
 ## Problems in the FoMoH sources
