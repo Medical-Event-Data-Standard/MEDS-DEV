@@ -6,6 +6,48 @@ from omegaconf import OmegaConf
 
 NAME_AND_DIR = tuple[str, Path]
 
+KNOWN_FAILURES_FP = Path(__file__).parent / "known_failures.yaml"
+
+
+def load_known_failures(fp: Path = KNOWN_FAILURES_FP) -> dict[tuple[str, str, str], dict]:
+    """Read `known_failures.yaml` into one entry per (model, dataset, task) combination.
+
+    Args:
+        fp: The YAML file: a list of entries with `model`, `issue`, `reason`, `run` and `tasks` (a mapping
+            from dataset to a list of tasks).
+
+    Returns:
+        A dict from (model, dataset, task) to that combination's `issue`, `reason` and `run`.
+
+    Raises:
+        ValueError: If a combination is listed more than once.
+
+    Examples:
+        >>> with tempfile.NamedTemporaryFile("w", suffix=".yaml") as f:
+        ...     _ = f.write('''
+        ... - model: m
+        ...   issue: 1
+        ...   reason: r
+        ...   run: false
+        ...   tasks: {D: [t1, t2]}
+        ... ''')
+        ...     f.flush()
+        ...     known = load_known_failures(Path(f.name))
+        >>> sorted(known)
+        [('m', 'D', 't1'), ('m', 'D', 't2')]
+        >>> known["m", "D", "t1"]
+        {'issue': 1, 'reason': 'r', 'run': False}
+    """
+    known = {}
+    for entry in OmegaConf.to_container(OmegaConf.load(fp)) or []:
+        for dataset, tasks in entry["tasks"].items():
+            for task in tasks:
+                key = (entry["model"], dataset, task)
+                if key in known:
+                    raise ValueError(f"{key} is listed more than once in {fp}")
+                known[key] = {"issue": entry["issue"], "reason": entry["reason"], "run": entry["run"]}
+    return known
+
 
 def dict_to_hydra_kwargs(d: dict[str, str]) -> str:
     """Converts a dictionary to a hydra kwargs string for testing purposes.

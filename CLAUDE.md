@@ -111,6 +111,16 @@ The summary job `run_tests_ubuntu` and the `code-quality` job are required statu
 (the "Require PRs for Main/Dev" ruleset), so `tests.yaml` must keep running on every PR: turning it off
 blocks all merges.
 
+**Known failures and time limits:**
+
+- `tests/known_failures.yaml` lists model × dataset × task combinations that are known to fail, each with its
+    tracking issue. `tests/conftest.py` marks their supervised, evaluation and packaging tests `xfail`
+    (`run: false` entries are not run at all, for hangs). When a fix makes one pass it shows as XPASS: delete
+    the entry. `tests/test_known_failures.py` checks that every entry names an existing, tested combination.
+- Every test has a 30-minute limit (`timeout` in `pyproject.toml`, from `pytest-timeout`), so a hang fails
+    within 30 minutes and names the test instead of holding its CI job until the job's limit.
+- The integration commands in CI don't use `-x`, so one failing task does not hide the others in a job.
+
 ## Code Quality
 
 ```bash

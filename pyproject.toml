@@ -43,6 +43,7 @@ dev = [
   "meds_testing_helpers",
   "yaml-to-disk",
   "pretty-print-directory",
+  "pytest-timeout>=2.4.0",
 ]
 
 [tool.setuptools.package-data]
@@ -65,6 +66,10 @@ addopts = [
   "--strict-config",
 ]
 doctest_optionflags = "ELLIPSIS NORMALIZE_WHITESPACE"
+# Per-test time limit (pytest-timeout). The slowest healthy test takes about 15 minutes on CI; a test that hangs
+# fails after 30 and names itself, instead of holding its CI job until the job's own limit. Known slow or hanging
+# model x task combinations are skipped through tests/known_failures.yaml.
+timeout = 1800
 markers = [
   "integration: end-to-end tests that build datasets, run tasks, create model envs, or run evaluations",
 ]
