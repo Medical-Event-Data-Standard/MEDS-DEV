@@ -17,13 +17,17 @@ events.[1] The release holds 1,328 subjects, each with one hospital admission an
 ## Supported Tasks
 
 Every task was extracted with `meds-dev-task dataset=K-MIMIC` on the full SYN-ICU release. K-MIMIC is listed
-on a task when the task yields at least 20 positive and 20 negative labels, and the label is not an artefact
-of the release's data-quality issues (see [Data quality](#data-quality)). It is listed on these 34 tasks:
+on a task when the task yields at least 10 positive and 10 negative labels (a provisional cut-off, for now),
+and the label is not an artefact of the release's data-quality issues (see [Data quality](#data-quality)).
+Counts from 10 to 19 are shown as 10–19 and counts below 10 as \<10; where the positives are 10–19, the
+negatives are left out so that the positives cannot be recovered from the sample count. It is listed on these
+36 tasks:
 
 | Task                                                                         | Samples | Subjects | Positives | Negatives |
 | ---------------------------------------------------------------------------- | ------: | -------: | --------: | --------: |
 | `abnormal_lab/blood_chemistry/elevated_creatinine/first_24h`                 |     204 |      204 |        67 |       137 |
 | `abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h` |     673 |      673 |       118 |       555 |
+| `abnormal_lab/blood_chemistry/hyponatremia/first_24h`                        |     250 |      250 |     10–19 |           |
 | `abnormal_lab/blood_chemistry/hyponatremia/next_result_mild_or_worse`        |    2860 |     1171 |       175 |      2685 |
 | `abnormal_lab/blood_chemistry/hyponatremia/until_discharge_after_24h`        |     905 |      905 |        27 |       878 |
 | `abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h`                  |     191 |      191 |        81 |       110 |
@@ -38,6 +42,7 @@ of the release's data-quality issues (see [Data quality](#data-quality)). It is 
 | `abnormal_lab/cbc/thrombocytopenia/next_result_moderate_or_worse`            |    2634 |     1099 |       537 |      2097 |
 | `abnormal_lab/cbc/thrombocytopenia/next_result_severe`                       |    2634 |     1099 |        97 |      2537 |
 | `abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h`                |     651 |      651 |       141 |       510 |
+| `abnormal_lab/vital/hypotension/first_24h`                                   |     421 |      421 |     10–19 |           |
 | `icu_transfer/next_24h/first_24h`                                            |     214 |      214 |       156 |        58 |
 | `length_of_stay/hospital/shorter_than_48h_after_24h`                         |     949 |      949 |       400 |       549 |
 | `length_of_stay/hospital/shorter_than_7d_after_24h`                          |     949 |      949 |       924 |        25 |
@@ -57,22 +62,21 @@ of the release's data-quality issues (see [Data quality](#data-quality)). It is 
 | `mortality/next_24h/first_24h`                                               |     949 |      949 |        32 |       917 |
 | `phenotyping/hospital_stay/heart_failure`                                    |    1328 |     1328 |       102 |      1226 |
 
-Two of these have a caveat: the 34 positives of `anemia/next_result_severe` come from fewer than 20
-subjects, and about a fifth of the positives of `thrombocytopenia/next_result_severe` are platelet counts of 0.
+Two of these have a caveat: the 34 positives of `anemia/next_result_severe` come from 10–19 subjects,
+and about a fifth of the positives of `thrombocytopenia/next_result_severe` are platelet counts of 0.
 
-The predicates also define everything 50 other tasks need, and they extract, but K-MIMIC is not listed on
+The predicates also define everything 48 other tasks need, and they extract, but K-MIMIC is not listed on
 them:
 
-- **Fewer than 20 positives:** `abnormal_lab/blood_chemistry/hyponatremia/first_24h` and its
-    `next_result_moderate_or_worse` and `next_result_severe` variants, the three `hyperkalemia/next_result_*`
-    tasks, and `abnormal_lab/vital/hypotension/first_24h`.
-- **Fewer than 20 positives, from the death timing:** the five `mortality/in_icu/*` tasks. 82 of the 88
+- **Fewer than 10 positives:** `abnormal_lab/blood_chemistry/hyponatremia/next_result_moderate_or_worse`
+    and `next_result_severe`, and the three `hyperkalemia/next_result_*` tasks.
+- **Fewer than 10 positives, from the death timing:** the five `mortality/in_icu/*` tasks. 82 of the 88
     death times fall after the ICU discharge, so almost no death is inside the ICU stay.
-- **Fewer than 20 negatives:** `abnormal_lab/cbc/anemia/first_24h`,
+- **Fewer than 10 negatives:** `abnormal_lab/cbc/anemia/first_24h`,
     `icu_transfer/in_hospital/first_24h` (every subject has an ICU stay) and
     `length_of_stay/hospital/discharge_within_7d_after_48h`.
 - **Artefactual positives:** the three `hypoglycemia/next_result_*` tasks have 25–26 positives, but they
-    come from fewer than 20 subjects and are all below 20 mg/dL, a range typical of glucose values in mmol/L.
+    come from fewer than 10 subjects and are all below 20 mg/dL, a range typical of glucose values in mmol/L.
     They look like results recorded in the wrong unit.
 - **No deaths after discharge:** `mortality/fixed_horizon/{28d,90d,365d}_after_first_24h_of_icu` would
     only count in-hospital deaths, so their labels equal the 7-day horizon's. Other datasets without follow-up
@@ -91,8 +95,12 @@ them:
 - **Diagnosis after the ICU stay:** `phenotyping/icu_stay/acute_kidney_failure` has no positives, because
     the diagnoses are timed at the hospital discharge, after the ICU discharge.
 
-The other 170 tasks need a predicate K-MIMIC cannot define: a diagnosis outside the release's 17 diagnosis
-codes, or a CT pulmonary angiography (the INSPECT tasks).
+The other 177 tasks need a predicate K-MIMIC does not define. 176 need one it cannot define: a diagnosis
+outside the release's 17 diagnosis codes (among them six of the seven
+`new_diagnosis/after_discharge/fomoh/*` tasks, whose outcome codes are all outside them), or a CT pulmonary
+angiography (the INSPECT tasks). The FoMoH `hypertension_1y` outcome and at-risk lists do match some of the
+17 codes, but the task needs an at-risk diagnosis before a discharge and the outcome after it, which the
+single stay, with its diagnoses timed at the discharge, cannot give; its predicates are left undefined.
 
 K-MIMIC has no public demo, so the integration tests do not exercise these pairs.
 
