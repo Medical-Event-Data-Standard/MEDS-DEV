@@ -28,7 +28,7 @@ MEDS-Tab generates features by computing the cross product of three elements:
 
 ## Models
 
-All models pin `meds-tab==0.6.0`. `meds_tab/tiny` and `meds_tab/large` train `medsboost`, MEDS-Tab's
+All models pin `meds-tab==0.7.1`. `meds_tab/tiny` and `meds_tab/large` train `medsboost`, MEDS-Tab's
 gradient-boosted trees for wide, sparse tabularized data; `meds_tab/ensemble` averages 6 `medsboost` models
 (`model_launcher=medsboost_mix6`) and `meds_tab/lr` fits a logistic regression, both on the features of
 `meds_tab/large`.
@@ -43,6 +43,12 @@ gradient-boosted trees for wide, sparse tabularized data; `meds_tab/ensemble` av
 Since `meds-tab` 0.6.0, the `medsboost` defaults depend on the training prevalence: tasks with at most 3%
 positive training labels use MEDS-Tab's low-prevalence profile, so `meds_tab/tiny` and `meds_tab/large` may
 give different results on them than with 0.5.1.
+
+Since `meds-tab` 0.7, `medsboost` trains from a compact store filled shard by shard, in about a quarter of the
+memory (a single model on MIMIC-IV peaks at 2.9 GB instead of 13.0 GB), and with no limit on the number of rows.
+Models differ slightly from 0.6.0: a dense column's bins come from a sample of its values, and the standard
+profile uses 7 column layouts instead of 14. Accuracy is the same within seed-to-seed spread. From 1M training
+rows, `meds-tab` 0.7.1 also uses double-precision histograms, as single precision loses accuracy at that scale.
 
 All use the `supervised` profile, with three steps:
 
