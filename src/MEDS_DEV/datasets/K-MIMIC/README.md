@@ -16,22 +16,83 @@ events.[1] The release holds 1,328 subjects, each with one hospital admission an
 
 ## Supported Tasks
 
-Extracted on the full SYN-ICU release with K-MIMIC-MEDS (one sample per subject in every task):
+Every task was extracted with `meds-dev-task dataset=K-MIMIC` on the full SYN-ICU release. K-MIMIC is listed
+on a task when the task yields at least 20 positive and 20 negative labels, and the label is not an artefact
+of the release's data-quality issues (see [Data quality](#data-quality)). It is listed on these 34 tasks:
 
-| Task                                                                    | Samples | Positives |
-| ----------------------------------------------------------------------- | ------: | --------: |
-| `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/first_24h.yaml` |     204 |        67 |
-| `tasks/abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h.yaml`  |     191 |        81 |
-| `tasks/abnormal_lab/cbc/anemia/first_24h.yaml`                          |     135 |       129 |
-| `tasks/abnormal_lab/cbc/leukocytosis/first_24h.yaml`                    |     204 |        85 |
-| `tasks/abnormal_lab/cbc/thrombocytopenia/first_24h.yaml`                |     194 |        83 |
+| Task                                                                         | Samples | Subjects | Positives | Negatives |
+| ---------------------------------------------------------------------------- | ------: | -------: | --------: | --------: |
+| `abnormal_lab/blood_chemistry/elevated_creatinine/first_24h`                 |     204 |      204 |        67 |       137 |
+| `abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h` |     673 |      673 |       118 |       555 |
+| `abnormal_lab/blood_chemistry/hyponatremia/next_result_mild_or_worse`        |    2860 |     1171 |       175 |      2685 |
+| `abnormal_lab/blood_chemistry/hyponatremia/until_discharge_after_24h`        |     905 |      905 |        27 |       878 |
+| `abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h`                  |     191 |      191 |        81 |       110 |
+| `abnormal_lab/cbc/anemia/next_result_mild_or_worse`                          |    2467 |     1093 |      2079 |       388 |
+| `abnormal_lab/cbc/anemia/next_result_moderate_or_worse`                      |    2467 |     1093 |      1636 |       831 |
+| `abnormal_lab/cbc/anemia/next_result_severe`                                 |    2467 |     1093 |        34 |      2433 |
+| `abnormal_lab/cbc/anemia/until_discharge_after_24h`                          |     423 |      423 |       229 |       194 |
+| `abnormal_lab/cbc/leukocytosis/first_24h`                                    |     204 |      204 |        85 |       119 |
+| `abnormal_lab/cbc/leukocytosis/until_discharge_after_24h`                    |     632 |      632 |       141 |       491 |
+| `abnormal_lab/cbc/thrombocytopenia/first_24h`                                |     194 |      194 |        83 |       111 |
+| `abnormal_lab/cbc/thrombocytopenia/next_result_mild_or_worse`                |    2634 |     1099 |      1378 |      1256 |
+| `abnormal_lab/cbc/thrombocytopenia/next_result_moderate_or_worse`            |    2634 |     1099 |       537 |      2097 |
+| `abnormal_lab/cbc/thrombocytopenia/next_result_severe`                       |    2634 |     1099 |        97 |      2537 |
+| `abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h`                |     651 |      651 |       141 |       510 |
+| `icu_transfer/next_24h/first_24h`                                            |     214 |      214 |       156 |        58 |
+| `length_of_stay/hospital/shorter_than_48h_after_24h`                         |     949 |      949 |       400 |       549 |
+| `length_of_stay/hospital/shorter_than_7d_after_24h`                          |     949 |      949 |       924 |        25 |
+| `length_of_stay/icu/discharge_in_2h_to_24h_hourly`                           |   32758 |     1328 |     20131 |     12627 |
+| `length_of_stay/icu/shorter_than_3d_after_24h`                               |     522 |      522 |       456 |        66 |
+| `mortality/decompensation/icu_hourly_24h`                                    |   35419 |     1328 |      1146 |     34273 |
+| `mortality/fixed_horizon/1d_after_first_24h_of_icu`                          |    1308 |     1308 |        44 |      1264 |
+| `mortality/fixed_horizon/2d_after_first_24h_of_icu`                          |    1308 |     1308 |        66 |      1242 |
+| `mortality/fixed_horizon/3d_after_first_24h_of_icu`                          |    1308 |     1308 |        80 |      1228 |
+| `mortality/fixed_horizon/7d_after_first_24h_of_icu`                          |    1308 |     1308 |        91 |      1217 |
+| `mortality/in_hospital/first_12h_of_icu`                                     |    1105 |     1105 |       102 |      1003 |
+| `mortality/in_hospital/first_24h`                                            |     949 |      949 |       102 |       847 |
+| `mortality/in_hospital/first_24h_of_icu`                                     |     765 |      765 |        91 |       674 |
+| `mortality/in_hospital/first_48h`                                            |     546 |      546 |        70 |       476 |
+| `mortality/in_hospital/first_48h_of_icu`                                     |     378 |      378 |        47 |       331 |
+| `mortality/in_hospital/first_72h_of_icu`                                     |     187 |      187 |        25 |       162 |
+| `mortality/next_24h/first_24h`                                               |     949 |      949 |        32 |       917 |
+| `phenotyping/hospital_stay/heart_failure`                                    |    1328 |     1328 |       102 |      1226 |
 
-The predicates also define everything the other three tasks need, and they extract, but each has fewer than
-20 positive labels, too few to evaluate on. K-MIMIC is therefore not listed for them:
+Two of these have a caveat: the 34 positives of `anemia/next_result_severe` come from fewer than 20
+subjects, and about a fifth of the positives of `thrombocytopenia/next_result_severe` are platelet counts of 0.
 
-- `tasks/abnormal_lab/blood_chemistry/hyponatremia/first_24h.yaml` (250 samples)
-- `tasks/abnormal_lab/vital/hypotension/first_24h.yaml` (421 samples)
-- `tasks/mortality/in_icu/first_24h.yaml` (189 samples)
+The predicates also define everything 50 other tasks need, and they extract, but K-MIMIC is not listed on
+them:
+
+- **Fewer than 20 positives:** `abnormal_lab/blood_chemistry/hyponatremia/first_24h` and its
+    `next_result_moderate_or_worse` and `next_result_severe` variants, the three `hyperkalemia/next_result_*`
+    tasks, and `abnormal_lab/vital/hypotension/first_24h`.
+- **Fewer than 20 positives, from the death timing:** the five `mortality/in_icu/*` tasks. 82 of the 88
+    death times fall after the ICU discharge, so almost no death is inside the ICU stay.
+- **Fewer than 20 negatives:** `abnormal_lab/cbc/anemia/first_24h`,
+    `icu_transfer/in_hospital/first_24h` (every subject has an ICU stay) and
+    `length_of_stay/hospital/discharge_within_7d_after_48h`.
+- **Artefactual positives:** the three `hypoglycemia/next_result_*` tasks have 25–26 positives, but they
+    come from fewer than 20 subjects and are all below 20 mg/dL, a range typical of glucose values in mmol/L.
+    They look like results recorded in the wrong unit.
+- **No deaths after discharge:** `mortality/fixed_horizon/{28d,90d,365d}_after_first_24h_of_icu` would
+    only count in-hospital deaths, so their labels equal the 7-day horizon's. Other datasets without follow-up
+    after discharge (eICU, HIRID, CDSL, PICdb, MC-MED) are not listed on them either.
+    `mortality/post_discharge/32d` and `new_diagnosis/after_discharge_30d_blackout/all_cause_mortality_365d`
+    have no positives.
+- **Nothing after the single stay:** every subject has one hospital admission and one ICU stay, and
+    diagnoses are timed at its discharge, so no label after that discharge can be positive. This covers the
+    seven definable `readmission/*` tasks (all but the COPD-stay and CT angiography ones),
+    `new_diagnosis/after_discharge/essential_hypertension_1y`, the nine
+    `new_diagnosis/after_discharge_30d_blackout/*` disease tasks with a definable disease,
+    `new_diagnosis/sliding_monthly/end_stage_renal_disease`, and eight `disease_progression/*` tasks
+    (aortic stenosis, heart failure and liver cancer mortality; chronic ischemic heart disease to heart
+    failure; heart failure to acute kidney failure; hypertension to atrial fibrillation, chronic kidney disease
+    stage 3 and heart failure).
+- **Diagnosis after the ICU stay:** `phenotyping/icu_stay/acute_kidney_failure` has no positives, because
+    the diagnoses are timed at the hospital discharge, after the ICU discharge.
+
+The other 170 tasks need a predicate K-MIMIC cannot define: a diagnosis outside the release's 17 diagnosis
+codes, or a CT pulmonary angiography (the INSPECT tasks).
 
 K-MIMIC has no public demo, so the integration tests do not exercise these pairs.
 
@@ -46,14 +107,21 @@ a standalone pandas pipeline.[3] Its codes follow MIMIC-IV-MEDS:
 - **Admissions and ICU stays:** `HOSPITAL_ADMISSION//…`, `HOSPITAL_DISCHARGE//…`, `ICU_ADMISSION//…`
     and `ICU_DISCHARGE//…`.
 - **Birth and death** are `MEDS_BIRTH` (year only, from `anchor_year - anchor_age`) and `MEDS_DEATH`
-    (the in-hospital death time), so the tasks' default predicates apply.
+    (the in-hospital death time). The tasks' default `birth` predicate applies. `death` is overridden to
+    also match a discharge to death (`HOSPITAL_DISCHARGE//Died`), so that admissions flagged as deaths without
+    a death time are not counted as survivors (see below).
 - **Labs** are `LAB//RESULT//<itemid>//<unit>`, timed at `storetime`. The predicates' item ids were chosen
     from the release's lab dictionary and checked against each item's unit and value distribution. Every unit
-    equals the task's threshold unit. `bicarbonate` combines serum total CO2 and blood-gas HCO3.
+    equals the task's threshold unit, except glucose (mg/dL), whose EHRSHOT cut-offs are converted from
+    mmol/L. `bicarbonate` combines serum total CO2 and blood-gas HCO3.
 - **Vital signs** are `ICU_CHART//<itemid>//<unit>`. `map` combines the two monitor channels that chart a
     mean arterial pressure in mmHg.
-- **Diagnoses** are timed at hospital discharge, not as static codes, so they cannot leak into earlier
-    prediction times.
+- **Diagnoses** are undotted KCD-8 codes (the Korean ICD-10), `DIAGNOSIS//KCD8//<code>`, timed at hospital
+    discharge rather than as static codes, so they cannot leak into earlier prediction times. The release
+    keeps only 17 diagnosis codes and pools the rest as `DIAGNOSIS//KCD8//Others`. The disease predicates
+    reuse MIMIC-IV's ICD-10-CM roots, spelled as KCD-8 codes; only the groups that match one of the 17 codes
+    are defined. KCD-8 has no N18.6, so `end_stage_renal_disease` also matches N18.5 (stage 5), which
+    includes end-stage disease in WHO ICD-10.
 
 ### Data quality
 
@@ -62,9 +130,15 @@ The synthetic release has timing inconsistencies, which K-MIMIC-MEDS keeps as re
 - 11–19% of chart, lab, medication, fluid and procedure events fall after the hospital discharge time.
 - Every deceased subject has events after death.
 - 26 admissions are flagged as in-hospital deaths but have no death time; they carry no `MEDS_DEATH`.
+    23 of them are discharged as died, which the `death` predicate counts as a death at the discharge.
+- 82 of the 88 death times fall after the ICU discharge (all before the hospital discharge), so almost no
+    death falls inside the ICU stay.
 
-The supported tasks exclude stays that end within 48 hours of the trigger, so their labels come from
-measurements before discharge. The ETL's README documents the issues in full, with the measured rates.[2]
+The admission, discharge and death times are consistent with each other: every ICU stay lies within its
+hospital stay, and every death time precedes the hospital discharge. So the mortality, length-of-stay and
+ICU-transfer labels do not depend on the misplaced events. The abnormal-lab tasks label from windows that
+end at the discharge, so their labels come from measurements before discharge; the `next_result` tasks label
+each result by its own value. The ETL's README documents the issues in full, with the measured rates.[2]
 
 ## Sources
 

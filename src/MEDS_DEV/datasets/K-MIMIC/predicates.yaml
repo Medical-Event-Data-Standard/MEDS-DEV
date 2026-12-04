@@ -20,6 +20,17 @@ predicates:
   icu_discharge:
     code: { regex: "^ICU_DISCHARGE//.*" }
 
+  # Death is `MEDS_DEATH` (the in-hospital death time) or a hospital discharge to death. 26 admissions are
+  # flagged as in-hospital deaths but have no death time, so no `MEDS_DEATH`; with `MEDS_DEATH` alone they
+  # would count as survivors. 23 of them are discharged as died, and, as in CDSL, their death is timed at that
+  # discharge. The release records no deaths after discharge.
+  meds_death:
+    code: { regex: "^MEDS_DEATH.*" }
+  discharged_dead:
+    code: HOSPITAL_DISCHARGE//Died
+  death:
+    expr: or(meds_death, discharged_dead)
+
   # Lab results are `LAB//RESULT//<itemid>//<unit>`, timed at `storetime`. The item ids were identified
   # from the release's lab dictionary (`syn_d_labitems`) and checked against the unit and value distribution
   # of each item. Every unit equals the task's threshold unit (mmol/L = mEq/L, x10^3/uL = K/uL).
@@ -110,3 +121,127 @@ predicates:
     expr: or(map_1, map_2)
   abnormally_low_map:
     expr: or(abnormally_low_map_1, abnormally_low_map_2)
+
+  # EHRSHOT 'anticipating lab results' tasks (abnormal_lab/*/*/next_result_*). Each trigger is every result of
+  # the lab (every K-MIMIC result has a numeric value); the lab_* predicates are EHRSHOT's severity cut-offs in
+  # this release's units, as in EHRShot's predicates.
+  # Serum potassium (EDI D2800064), mmol/L.
+  potassium:
+    code: LAB//RESULT//001L3044//mmol/L
+  lab_hyperkalemia_mild_or_worse:
+    code: LAB//RESULT//001L3044//mmol/L
+    value_min: 5.5 # mmol/L
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_moderate_or_worse:
+    code: LAB//RESULT//001L3044//mmol/L
+    value_min: 6 # mmol/L
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_severe:
+    code: LAB//RESULT//001L3044//mmol/L
+    value_min: 7 # mmol/L
+    value_min_inclusive: False
+    value_max: null
+
+  # Glucose (EDI D3022004), mg/dL: EHRSHOT's mmol/L cut-offs x 18.
+  glucose:
+    code: LAB//RESULT//001L3005//mg/dL
+  lab_hypoglycemia_mild_or_worse:
+    code: LAB//RESULT//001L3005//mg/dL
+    value_min: null
+    value_max: 70.2 # mg/dL (3.9 mmol/L)
+    value_max_inclusive: True
+  lab_hypoglycemia_moderate_or_worse:
+    code: LAB//RESULT//001L3005//mg/dL
+    value_min: null
+    value_max: 63 # mg/dL (3.5 mmol/L)
+    value_max_inclusive: False
+  lab_hypoglycemia_severe:
+    code: LAB//RESULT//001L3005//mg/dL
+    value_min: null
+    value_max: 54 # mg/dL (3 mmol/L)
+    value_max_inclusive: False
+
+  # Sodium, mmol/L (the `sodium` item above).
+  lab_hyponatremia_mild_or_worse:
+    code: LAB//RESULT//001L3043//mmol/L
+    value_min: null
+    value_max: 135 # mmol/L
+    value_max_inclusive: True
+  lab_hyponatremia_moderate_or_worse:
+    code: LAB//RESULT//001L3043//mmol/L
+    value_min: null
+    value_max: 130 # mmol/L
+    value_max_inclusive: False
+  lab_hyponatremia_severe:
+    code: LAB//RESULT//001L3043//mmol/L
+    value_min: null
+    value_max: 125 # mmol/L
+    value_max_inclusive: False
+
+  # Hemoglobin, g/dL (the `hemoglobin` item above): EHRSHOT's g/L cut-offs / 10.
+  lab_anemia_mild_or_worse:
+    code: LAB//RESULT//001L2003//g/dL
+    value_min: null
+    value_max: 12 # g/dL
+    value_max_inclusive: False
+  lab_anemia_moderate_or_worse:
+    code: LAB//RESULT//001L2003//g/dL
+    value_min: null
+    value_max: 11 # g/dL
+    value_max_inclusive: False
+  lab_anemia_severe:
+    code: LAB//RESULT//001L2003//g/dL
+    value_min: null
+    value_max: 7 # g/dL
+    value_max_inclusive: False
+
+  # Platelets, 10^3/uL = 10^9/L (the `platelets` item above).
+  lab_thrombocytopenia_mild_or_worse:
+    code: LAB//RESULT//001L2009//×10³/㎕
+    value_min: null
+    value_max: 150 # 10^9/L
+    value_max_inclusive: False
+  lab_thrombocytopenia_moderate_or_worse:
+    code: LAB//RESULT//001L2009//×10³/㎕
+    value_min: null
+    value_max: 100 # 10^9/L
+    value_max_inclusive: False
+  lab_thrombocytopenia_severe:
+    code: LAB//RESULT//001L2009//×10³/㎕
+    value_min: null
+    value_max: 50 # 10^9/L
+    value_max_inclusive: False
+
+  # Diagnosis groups: MIMIC-IV's ICD-10-CM roots, spelled as K-MIMIC's undotted KCD-8 codes
+  # (`DIAGNOSIS//KCD8//<code>`, timed at hospital discharge). KCD-8 follows WHO ICD-10, sometimes with a fifth
+  # or sixth character, so the roots match as prefixes. The release keeps only 17 diagnosis codes and pools the
+  # rest under `DIAGNOSIS//KCD8//Others`, so only the groups below match any code; other disease predicates are
+  # not defined.
+  heart_failure:
+    code: { regex: "^DIAGNOSIS//KCD8//I50" }
+  essential_hypertension:
+    code: { regex: "^DIAGNOSIS//KCD8//I10" }
+  atrial_fibrillation:
+    code: { regex: "^DIAGNOSIS//KCD8//I48" }
+  coronary_artery_disease:
+    code: { regex: "^DIAGNOSIS//KCD8//I25" }
+  aortic_stenosis:
+    code: { regex: "^DIAGNOSIS//KCD8//(I060|I062|I350|I352|Q230)" }
+  dyslipidemia:
+    code: { regex: "^DIAGNOSIS//KCD8//E78" }
+  liver_cancer:
+    code: { regex: "^DIAGNOSIS//KCD8//C22" }
+  pneumonia:
+    code: { regex: "^DIAGNOSIS//KCD8//J18" }
+  acute_kidney_failure:
+    code: { regex: "^DIAGNOSIS//KCD8//N17" }
+  chronic_kidney_disease:
+    code: { regex: "^DIAGNOSIS//KCD8//N18" }
+  chronic_kidney_disease_stage_3_or_higher:
+    code: { regex: "^DIAGNOSIS//KCD8//(N183|N184|N185|N186)" }
+  # ICD-10-CM codes end-stage renal disease as N18.6; WHO ICD-10 and KCD-8 have no N18.6 and include it in
+  # N18.5 (chronic kidney disease, stage 5).
+  end_stage_renal_disease:
+    code: { regex: "^DIAGNOSIS//KCD8//(N185|N186)" }
