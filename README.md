@@ -469,7 +469,7 @@ MEDS-DEV checks a `model.yaml` against its profile when it loads the model:
 - Steps run in the profile's order. `preprocess_data` and `pretrain` are task-independent: they receive no
     labels, run once per dataset and are shared by every task. The other steps run once per task.
 - The last step is the predict step. It must store its predictions as a set of parquet files in its
-    `{step_dir}`, in the format expected by `meds-evaluation`.
+    `{step_dir}`, in the format expected by `meds-eval`.
 - For the zero-shot profiles, the predict step must use `{task_criteria_path}`.
 
 The model's environment is built with the interpreter MEDS-DEV runs on. If the model's requirements need
