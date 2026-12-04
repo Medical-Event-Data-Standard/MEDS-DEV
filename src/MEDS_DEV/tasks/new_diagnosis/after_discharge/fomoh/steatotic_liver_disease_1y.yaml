@@ -2,7 +2,7 @@ metadata:
   description:
     "First diagnosis of metabolic dysfunction-associated steatotic liver disease (MASLD) within 1 year after a hospital
     discharge, predicted at discharge, in patients at risk by the FoMoH definition: a metabolic risk factor (type 2
-    diabetes, obesity, dyslipidemia, hypertension, chronic kidney disease and related conditions) on or before the
+    diabetes, obesity, dyslipidemia, hypertension, chronic kidney disease and related conditions) before the
     discharge, with at least 2 years of record before that diagnosis. Patients with an earlier diagnosis are excluded.
     Patients who died at or before the discharge are excluded. The record must continue after the discharge; one that
     ends before the target window is over is labelled negative. Adapted from the FoMoH MIMIC-IV cohort definition;
@@ -19,21 +19,24 @@ metadata:
     - MIMIC-IV
 predicates:
   hospital_discharge: ???
-  steatotic_liver_disease: ???
+  fomoh_steatotic_liver_disease_case: ???
   fomoh_steatotic_liver_disease_at_risk: ???
   death:
     code:
       regex: MEDS_DEATH.*
   # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
   # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
-  steatotic_liver_disease_history:
-    expr: or(steatotic_liver_disease, steatotic_liver_disease)
+  fomoh_steatotic_liver_disease_case_history:
+    expr: or(fomoh_steatotic_liver_disease_case, fomoh_steatotic_liver_disease_case)
 trigger: hospital_discharge
 windows:
   at_risk:
-    # From the most recent at-risk diagnosis on or before the discharge.
+    # From the most recent at-risk diagnosis strictly before the discharge (FoMoH: at_risk_time < t), so the
+    # discharging stay's own diagnoses, timestamped at the discharge in MIMIC-IV, do not count. The search starts
+    # 1 s before the discharge: from `trigger` ACES 0.8.2 takes a matching event at the discharge itself as the
+    # boundary even with `end_inclusive: false`.
     start: end <- fomoh_steatotic_liver_disease_at_risk
-    end: trigger
+    end: trigger - 1s
     start_inclusive: true
     end_inclusive: true
   history:
@@ -59,7 +62,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      steatotic_liver_disease_history: (None, 0)
+      fomoh_steatotic_liver_disease_case_history: (None, 0)
       # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
       # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
       death: (None, 0)
@@ -77,4 +80,4 @@ windows:
     end: start + 365d
     start_inclusive: false
     end_inclusive: true
-    label: steatotic_liver_disease
+    label: fomoh_steatotic_liver_disease_case

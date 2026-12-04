@@ -18,9 +18,11 @@ mappings of the FoMoH concept sets that the cohorts' entry criteria use.
 
 For each hospital discharge `t`:
 
-1. At risk: an at-risk diagnosis on or before `t`, and at least 2 years of record (any event other than
+1. At risk: an at-risk diagnosis strictly before `t`, and at least 2 years of record (any event other than
     `MEDS_BIRTH`) before the most recent such diagnosis. Schizophrenia uses 3 years (its cohorts require 1095
-    days of observation).
+    days of observation). The discharging stay's own diagnoses, timestamped at `t` in MIMIC-IV, do not count,
+    as in the MIMIC translation (`at_risk_time < t`). The at-risk window ends at `trigger - 1s`: ending it at
+    `trigger`, ACES 0.8.2 takes an at-risk event at `t` as the window's start even with `end_inclusive: false`.
 2. Recent activity: an event in the 730 days before `t`.
 3. Not dead at or before `t` (MEDS-DEV convention, audit 2026-11; not part of FoMoH).
 4. Incident phenotypes: no earlier diagnosis (`<outcome>_history: (None, 0)`, which datasets can map to
@@ -32,19 +34,19 @@ For each hospital discharge `t`:
 
 ## Tasks
 
-| Task                             | Outcome predicate             | At-risk predicate                           | Recurrent | Also              |
-| -------------------------------- | ----------------------------- | ------------------------------------------- | --------- | ----------------- |
-| `acute_myocardial_infarction_1y` | `acute_myocardial_infarction` | `fomoh_acute_myocardial_infarction_at_risk` | yes       |                   |
-| `hypertension_1y`                | `fomoh_hypertension_case`     | `fomoh_hypertension_at_risk`                | no        |                   |
-| `ischemic_stroke_1y`             | `ischemic_stroke`             | `fomoh_ischemic_stroke_at_risk`             | yes       |                   |
-| `osteoporosis_1y`                | `osteoporosis`                | `fomoh_osteoporosis_at_risk`                | no        |                   |
-| `schizophrenia_1y`               | `fomoh_schizophrenia_case`    | `fomoh_schizophrenia_at_risk`               | no        | 3 years of record |
-| `steatotic_liver_disease_1y`     | `steatotic_liver_disease`     | `fomoh_steatotic_liver_disease_at_risk`     | no        |                   |
-| `type_2_diabetes_1y`             | `fomoh_type_2_diabetes_case`  | none: age >= 35 at `t`                      | no        |                   |
+| Task                             | Outcome predicate                        | At-risk predicate                           | Recurrent | Also              |
+| -------------------------------- | ---------------------------------------- | ------------------------------------------- | --------- | ----------------- |
+| `acute_myocardial_infarction_1y` | `fomoh_acute_myocardial_infarction_case` | `fomoh_acute_myocardial_infarction_at_risk` | yes       |                   |
+| `hypertension_1y`                | `fomoh_hypertension_case`                | `fomoh_hypertension_at_risk`                | no        |                   |
+| `ischemic_stroke_1y`             | `fomoh_ischemic_stroke_case`             | `fomoh_ischemic_stroke_at_risk`             | yes       |                   |
+| `osteoporosis_1y`                | `osteoporosis`                           | `fomoh_osteoporosis_at_risk`                | no        |                   |
+| `schizophrenia_1y`               | `fomoh_schizophrenia_case`               | `fomoh_schizophrenia_at_risk`               | no        | 3 years of record |
+| `steatotic_liver_disease_1y`     | `fomoh_steatotic_liver_disease_case`     | `fomoh_steatotic_liver_disease_at_risk`     | no        |                   |
+| `type_2_diabetes_1y`             | `fomoh_type_2_diabetes_case`             | none: age >= 35 at `t`                      | no        |                   |
 
-Existing outcome predicates are reused where the FoMoH list matches the datasets' definition up to a few codes
-(AMI: FoMoH adds I23.8, lacks I22; stroke: FoMoH has no ICD-9 codes; MASLD: ICD-9 571.5 instead of 573.9;
-osteoporosis: identical). Schizophrenia
+AMI, ischemic stroke and MASLD use the outcome lists of the MIMIC translation (`icd_codes.json`), which differ
+from the existing MEDS-DEV predicates (AMI: adds I23.8, lacks I22; stroke: no ICD-9 codes; MASLD: ICD-9 571.5
+instead of 573.9). Osteoporosis reuses `osteoporosis`, which is identical to the FoMoH list. Schizophrenia
 (FoMoH adds schizoaffective disorder) and type 2 diabetes get FoMoH-specific predicates. The
 FoMoH type 2 diabetes mapping also spans type 1 (E10), drug-induced (E09) and secondary (E08, E13, 249.x) diabetes
 through the OMOP vocabulary; `fomoh_type_2_diabetes_case` keeps only the list's own type 2 codes (E11, O24.1,
@@ -67,12 +69,10 @@ through the OMOP vocabulary; `fomoh_type_2_diabetes_case` keeps only the list's 
     (stateful scan) and counts a case only after an emergency visit; the episode collapse is dropped (a few extra
     positives when a readmission within a week repeats the diagnosis), and the emergency gate is always met after
     a hospital discharge.
-4. The at-risk diagnosis may be on the discharge time itself. The MIMIC translation needs it strictly before;
-    in MIMIC-IV the discharging stay's own diagnoses are timestamped at discharge, so they count here.
-5. Emergency-department discharges without admission are not prediction times: the MIMIC translation takes them
+4. Emergency-department discharges without admission are not prediction times: the MIMIC translation takes them
     from the raw `transfers` table, not from MEDS events.
-6. Four subject ids that the MIMIC translation excludes without a stated reason are kept.
-7. Calendar years become 365 or 730 days, and ages use 365.25-day years.
+5. Four subject ids that the MIMIC translation excludes without a stated reason are kept.
+6. Calendar years become 365 or 730 days, and ages use 365.25-day years.
 
 ### Per task
 
@@ -81,11 +81,13 @@ through the OMOP vocabulary; `fomoh_type_2_diabetes_case` keeps only the list's 
 2. Hypertension: the alternative "any condition at age > 60 in a Black patient" is dropped (age and race inside an
     OR). The at-risk set "Hypertensive diseases" overlaps the outcome; such patients are removed by the incident
     rule. The outcome is any hypertensive disorder (I10-I16, O10-O16), broader than `essential_hypertension`.
-3. Ischemic stroke: at-risk uses the MIMIC list (see "Problems" for the OMOP export).
+3. Ischemic stroke: at-risk uses the MIMIC list (see "Problems" for the OMOP export). The MIMIC outcome list is
+    ICD-10 only (I63), so a stroke coded in ICD-9, as in MIMIC-IV before October 2015, would be a negative. The
+    outcome adds the ICD-9 codes for occlusion with cerebral infarction (433.x1, 434.x1), a deliberate departure.
 4. Osteoporosis: at-risk keeps the diagnosis alternatives (fracture, smoking or alcohol, osteoporosis-related
-    diseases) without their "age >= 50 at the event" condition, and drops the demographic alternatives (women
-    > = 65, men > 70, White or Asian women >= 50), weight < 125 (no unit), bariatric surgery, oral corticosteroids,
-    > thyroid hormones and warfarin. The fracture set is very large (about 19,000 ICD-10 codes).
+    diseases) without their "age >= 50 at the event" condition, and drops the demographic alternatives (women at
+    least 65, men over 70, White or Asian women at least 50), weight under 125 (no unit), bariatric surgery, oral
+    corticosteroids, thyroid hormones and warfarin. The fracture set is very large (about 19,000 ICD-10 codes).
 5. Schizophrenia: read with the two cohort files swapped (see "Problems"): at risk after a psychosis
     diagnosis, outcome schizophrenia.
 6. Type 2 diabetes: at-risk keeps only "any visit at age >= 35" and drops overweight or obesity, family history,
@@ -95,12 +97,14 @@ through the OMOP vocabulary; `fomoh_type_2_diabetes_case` keeps only the list's 
 ## Datasets and codes
 
 Dataset codes were derived, not hand-picked: each FoMoH ICD-10-CM / ICD-9-CM list was rewritten in the dataset's
-code spelling and shortened to code prefixes only where no code under a prefix lies outside the list, judged
-against the dataset's released codes and every ICD code in the FoMoH concept-set exports. A task lists a dataset
-only if each of its code predicates matches at least one code that the dataset's aggregate code summary (suMEDS,
-codes from at least 20 subjects) releases. That is evidence the codes are used there, not that the cohort is large
-enough (see "Cohort sizes"). MC-MED also maps each new
-outcome's history to its past-medical-history codes, as the other `new_diagnosis` tasks do.
+code spelling. The AMI, ischemic stroke and MASLD lists (at-risk and outcome) keep every code of `icd_codes.json`
+as a prefix, as `mimic_cohort.py` matches them (`startswith`), so they match the same codes as the MIMIC
+translation (except the ICD-9 stroke outcome codes, see "Per task"). The other lists are shortened to code prefixes
+only where no code under a prefix lies outside the list, judged against the dataset's released codes and every ICD
+code in the FoMoH concept-set exports. A task lists a dataset only if each of its code predicates matches at least
+one code that the dataset's aggregate code summary (suMEDS, codes from at least 20 subjects) releases. That is
+evidence the codes are used there, not that the cohort is large enough (see "Cohort sizes"). MC-MED also maps each
+new outcome's history to its past-medical-history codes, as the other `new_diagnosis` tasks do.
 
 ## Cohort sizes
 
