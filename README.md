@@ -357,7 +357,7 @@ A full description of these commands is coming soon, but for now, note that:
 
 See the help string for `meds-dev-model` for more information. Note the final output predictions should be
 stored as a set of parquet files in the final output directory specified by the `output_dir` variable in the
-format expected by `meds-evaluation`.
+format expected by `meds-eval`.
 
 ## Efficient Testing
 

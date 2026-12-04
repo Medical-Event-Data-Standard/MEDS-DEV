@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def _sanitize_nan_inf(obj: Any) -> Any:
     """Recursively replace ``NaN``, ``+inf``, and ``-inf`` floats with ``None``.
 
-    ``NaN`` is not valid JSON (RFC 8259). ``meds-evaluation`` and other upstream tools sometimes
+    ``NaN`` is not valid JSON (RFC 8259). ``meds-eval`` and other upstream tools sometimes
     emit metrics with ``NaN`` for degenerate edge cases (e.g., AUROC when all labels share a class).
     Replacing with ``None`` keeps the JSON valid while preserving the "metric is undefined" signal.
     String values containing the literal word "NaN" are left alone — only float values are touched.
