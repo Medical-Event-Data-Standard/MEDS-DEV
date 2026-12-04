@@ -218,7 +218,7 @@ models is filtered by compatibility.
 | `meds==0.4.1`      | MEDS data schema and split constants   |
 | `es-aces==0.7.3`   | ACES task extraction engine            |
 | `hydra-core`       | CLI configuration management           |
-| `meds-eval==0.1.0` | Prediction evaluation (AUROC, etc.)    |
+| `meds-eval==0.1.1` | Prediction evaluation (AUROC, etc.)    |
 | `validators`       | Email/URL validation for metadata      |
 | `polars`           | DataFrame operations in tests          |
 | `omegaconf`        | YAML config loading (comes with hydra) |
