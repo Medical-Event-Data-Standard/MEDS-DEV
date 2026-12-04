@@ -1,7 +1,8 @@
 predicates:
-  # Codes are those OMOP_MEDS writes from Synthetic-SNUH v4's OMOP CDM 5.4 tables: `<vocabulary>//<concept code>`,
-  # with `//start` and `//end` for visits. The export has dates but no times, so every event is at 23:59:59 of
-  # its date, and the tasks' 24-hour windows fall on whole days.
+  # Codes are those OMOP_MEDS 0.7.0 writes from Synthetic-SNUH v4's OMOP CDM 5.4 tables: `<vocabulary>//<concept code>`
+  # of the standard concept, with `//start` and `//end` for visits and `//start` for conditions. The export has dates
+  # but no times, so visits start at 00:00 of their date and every other event, visit ends included, is at 23:59:59.
+  # OMOP_MEDS writes `MEDS_BIRTH` and `MEDS_DEATH`, so the tasks' default `birth` and `death` predicates apply.
   hospital_admission:
     code: Visit//IP//start
   hospital_discharge:
@@ -11,6 +12,14 @@ predicates:
     code: Visit//ER//start
   ED_discharge:
     code: Visit//ER//end
+
+  # Inpatient visits, for the CTPA readmission tasks: the same visits as `hospital_admission`.
+  visit_ip_admission:
+    code: Visit//IP//start
+
+  # CT angiography of pulmonary arteries (SNOMED 16332841000119106), a procedure.
+  ct_pulmonary_angiography:
+    code: SNOMED//16332841000119106
 
   # `icu_admission` and `icu_discharge` are deliberately undefined: the export has no visit_detail rows and no
   # care sites, so ICU stays can't be identified. Nor does it record vital signs, so `map` is undefined too.
@@ -72,3 +81,794 @@ predicates:
     value_min: null
     value_max: 150 # K/uL
     value_max_inclusive: False
+
+  # --- Next-result abnormal-lab tasks ---
+  # The predicates and thresholds of `EHRShot-OMOP`, with those of its LOINC codes that occur here (serum or plasma
+  # potassium in mmol/L, median 4.2; glucose in mg/dL, median 101, and two post-dose glucose codes; the sodium,
+  # hemoglobin and platelet codes above). `sodium`, `hemoglobin` and `platelets` are the predicates above.
+  potassium:
+    code: "LOINC//2823-3"
+    value_min: 0
+    value_min_inclusive: True
+  lab_hyperkalemia_mild_or_worse:
+    code: "LOINC//2823-3"
+    value_min: 5.5
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_moderate_or_worse:
+    code: "LOINC//2823-3"
+    value_min: 6
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_severe:
+    code: "LOINC//2823-3"
+    value_min: 7
+    value_min_inclusive: False
+    value_max: null
+  glucose:
+    code:
+      any:
+        - "LOINC//2345-7"
+        - "LOINC//20436-2"
+        - "LOINC//20439-6"
+    value_min: 0
+    value_min_inclusive: True
+  lab_hypoglycemia_mild_or_worse:
+    code:
+      any:
+        - "LOINC//2345-7"
+        - "LOINC//20436-2"
+        - "LOINC//20439-6"
+    value_min: null
+    value_max: 70.2
+    value_max_inclusive: True
+  lab_hypoglycemia_moderate_or_worse:
+    code:
+      any:
+        - "LOINC//2345-7"
+        - "LOINC//20436-2"
+        - "LOINC//20439-6"
+    value_min: null
+    value_max: 63
+    value_max_inclusive: False
+  lab_hypoglycemia_severe:
+    code:
+      any:
+        - "LOINC//2345-7"
+        - "LOINC//20436-2"
+        - "LOINC//20439-6"
+    value_min: null
+    value_max: 54
+    value_max_inclusive: False
+  lab_hyponatremia_mild_or_worse:
+    code: "LOINC//2951-2"
+    value_min: null
+    value_max: 135
+    value_max_inclusive: True
+  lab_hyponatremia_moderate_or_worse:
+    code: "LOINC//2951-2"
+    value_min: null
+    value_max: 130
+    value_max_inclusive: False
+  lab_hyponatremia_severe:
+    code: "LOINC//2951-2"
+    value_min: null
+    value_max: 125
+    value_max_inclusive: False
+  lab_anemia_mild_or_worse:
+    code: "LOINC//718-7"
+    value_min: null
+    value_max: 12
+    value_max_inclusive: False
+  lab_anemia_moderate_or_worse:
+    code: "LOINC//718-7"
+    value_min: null
+    value_max: 11
+    value_max_inclusive: False
+  lab_anemia_severe:
+    code: "LOINC//718-7"
+    value_min: null
+    value_max: 7
+    value_max_inclusive: False
+  lab_thrombocytopenia_mild_or_worse:
+    code: "LOINC//777-3"
+    value_min: null
+    value_max: 150
+    value_max_inclusive: False
+  lab_thrombocytopenia_moderate_or_worse:
+    code: "LOINC//777-3"
+    value_min: null
+    value_max: 100
+    value_max_inclusive: False
+  lab_thrombocytopenia_severe:
+    code: "LOINC//777-3"
+    value_min: null
+    value_max: 50
+    value_max_inclusive: False
+
+  # --- Diagnoses ---
+  # Conditions are coded with their standard SNOMED concept (`SNOMED//<code>//start`). Their source codes are KCD-7
+  # (the Korean ICD-10), and every SNOMED concept in the export comes from exactly one KCD-7 code. Each predicate lists
+  # the SNOMED concepts whose KCD-7 code the ICD-10-CM predicate of the same name in `MIMIC-IV` (or, where `MIMIC-IV`
+  # doesn't define it, `NWICU` or `INSPECT-OMOP`) matches, so it selects the same diagnoses as that predicate would
+  # on the source codes. Only concepts that occur in the export are listed. `celiac_disease`, `hyperlipidemia` and
+  # `systemic_lupus_erythematosus` are, as in `EHRShot-OMOP`, a SNOMED concept and its descendants. Diagnoses without
+  # any matching condition here are left undefined (see README).
+  # `MIMIC-IV` predicate; KCD-7 N17.9.
+  acute_kidney_failure:
+    code: "SNOMED//14669001//start"
+  # `NWICU` predicate; KCD-7 C91.0.
+  acute_lymphocytic_leukemia:
+    code:
+      any:
+        - "SNOMED//91857003//start"
+        - "SNOMED//277572006//start"
+  # `MIMIC-IV` predicate; KCD-7 C92.0.
+  acute_myeloid_leukemia:
+    code: "SNOMED//91861009//start"
+  # `MIMIC-IV` predicate; KCD-7 I21.2, I21.4, I21.9.
+  acute_myocardial_infarction:
+    code:
+      any:
+        - "SNOMED//57054005//start"
+        - "SNOMED//401303003//start"
+        - "SNOMED//401314000//start"
+  # `MIMIC-IV` predicate; KCD-7 I21.2, I21.4, I21.9.
+  acute_myocardial_infarction_i21:
+    code:
+      any:
+        - "SNOMED//57054005//start"
+        - "SNOMED//401303003//start"
+        - "SNOMED//401314000//start"
+  # `MIMIC-IV` predicate; KCD-7 K85.9.
+  acute_pancreatitis:
+    code: "SNOMED//197456007//start"
+  # `MIMIC-IV` predicate; KCD-7 C91.0, C91.9, C92.0, C92.1.
+  all_leukemia:
+    code:
+      any:
+        - "SNOMED//91857003//start"
+        - "SNOMED//91861009//start"
+        - "SNOMED//92814006//start"
+        - "SNOMED//92818009//start"
+        - "SNOMED//277572006//start"
+  # `MIMIC-IV` predicate; KCD-7 M45.2, M45.9.
+  ankylosing_spondylitis:
+    code:
+      any:
+        - "SNOMED//9631008//start"
+        - "SNOMED//239811003//start"
+        - "SNOMED//36241000119108//start"
+  # `MIMIC-IV` predicate; KCD-7 I71.0, I71.4, I71.9.
+  aortic_aneurysm:
+    code:
+      any:
+        - "SNOMED//67362008//start"
+        - "SNOMED//75878002//start"
+        - "SNOMED//308546005//start"
+        - "SNOMED//425963007//start"
+  # `MIMIC-IV` predicate; KCD-7 I35.0, I35.2.
+  aortic_stenosis:
+    code:
+      any:
+        - "SNOMED//60573004//start"
+        - "SNOMED//194987006//start"
+  # `NWICU` predicate; KCD-7 D61.9.
+  aplastic_anemia:
+    code: "SNOMED//306058006//start"
+  # `MIMIC-IV` predicate; KCD-7 J45.0, J45.00, J45.9.
+  asthma:
+    code:
+      any:
+        - "SNOMED//195967001//start"
+        - "SNOMED//389145006//start"
+        - "SNOMED//409663006//start"
+  # `MIMIC-IV` predicate; KCD-7 I48.0, I48.9.
+  atrial_fibrillation:
+    code:
+      any:
+        - "SNOMED//5370000//start"
+        - "SNOMED//49710005//start"
+        - "SNOMED//276796006//start"
+        - "SNOMED//282825002//start"
+  # `MIMIC-IV` predicate; KCD-7 N40.
+  benign_prostatic_hyperplasia:
+    code:
+      any:
+        - "SNOMED//236646007//start"
+        - "SNOMED//266569009//start"
+  # `NWICU` predicate; KCD-7 C67.9.
+  bladder_cancer:
+    code: "SNOMED//93689003//start"
+  # `MIMIC-IV` predicate; KCD-7 M80.9, M84.1, M84.4.
+  bone_fracture:
+    code:
+      any:
+        - "SNOMED//268029009//start"
+        - "SNOMED//302941001//start"
+        - "SNOMED//443165006//start"
+  # `MIMIC-IV` predicate; KCD-7 C50.9.
+  breast_cancer:
+    code: "SNOMED//372137005//start"
+  # `MIMIC-IV` predicate; KCD-7 B18.2, B18.9, K70.0, K70.1, K73.9, K75.0, K75.4, K75.9, K76.0.
+  chronic_hepatitis_or_fatty_liver:
+    code:
+      any:
+        - "SNOMED//27916005//start"
+        - "SNOMED//37871000//start"
+        - "SNOMED//50325005//start"
+        - "SNOMED//61977001//start"
+        - "SNOMED//76783007//start"
+        - "SNOMED//128241005//start"
+        - "SNOMED//128302006//start"
+        - "SNOMED//197321007//start"
+        - "SNOMED//235875008//start"
+        - "SNOMED//408335007//start"
+        - "SNOMED//442685003//start"
+        - "SNOMED//722866000//start"
+  # `MIMIC-IV` predicate; KCD-7 N18.2, N18.3, N18.4, N18.5, N18.9.
+  chronic_kidney_disease:
+    code:
+      any:
+        - "SNOMED//46177005//start"
+        - "SNOMED//90688005//start"
+        - "SNOMED//236435004//start"
+        - "SNOMED//431856006//start"
+        - "SNOMED//431857002//start"
+        - "SNOMED//433144002//start"
+        - "SNOMED//433146000//start"
+        - "SNOMED//709044004//start"
+  # `NWICU` predicate; KCD-7 N18.2.
+  chronic_kidney_disease_stage_2:
+    code: "SNOMED//431856006//start"
+  # `MIMIC-IV` predicate; KCD-7 N18.3.
+  chronic_kidney_disease_stage_3:
+    code: "SNOMED//433144002//start"
+  # `MIMIC-IV` predicate; KCD-7 N18.3, N18.4, N18.5.
+  chronic_kidney_disease_stage_3_or_higher:
+    code:
+      any:
+        - "SNOMED//431857002//start"
+        - "SNOMED//433144002//start"
+        - "SNOMED//433146000//start"
+  # `MIMIC-IV` predicate; KCD-7 N18.4, N18.5.
+  chronic_kidney_disease_stage_4_or_higher:
+    code:
+      any:
+        - "SNOMED//431857002//start"
+        - "SNOMED//433146000//start"
+  # `NWICU` predicate; KCD-7 C92.1.
+  chronic_myeloid_leukemia:
+    code: "SNOMED//92818009//start"
+  # `MIMIC-IV` predicate; KCD-7 J44.1, J44.9.
+  chronic_obstructive_pulmonary_disease:
+    code:
+      any:
+        - "SNOMED//13645005//start"
+        - "SNOMED//195951007//start"
+  # `NWICU` predicate; KCD-7 H65.0, H66.1, H66.9.
+  chronic_otitis_media:
+    code:
+      any:
+        - "SNOMED//3110003//start"
+        - "SNOMED//21186006//start"
+        - "SNOMED//35183001//start"
+        - "SNOMED//65363002//start"
+        - "SNOMED//87665008//start"
+  # `MIMIC-IV` predicate; KCD-7 J96.1.
+  chronic_respiratory_failure:
+    code: "SNOMED//39871006//start"
+  # `MIMIC-IV` predicate; KCD-7 K70.3, K71.7, K74.3.
+  cirrhosis:
+    code:
+      any:
+        - "SNOMED//19943007//start"
+        - "SNOMED//31712002//start"
+        - "SNOMED//420054005//start"
+        - "SNOMED//831000119103//start"
+        - "SNOMED//103611000119102//start"
+  # `MIMIC-IV` predicate; KCD-7 C18.0, C18.2, C18.3, C18.4, C18.7, C18.9, C19, C20.
+  colorectal_cancer:
+    code:
+      any:
+        - "SNOMED//93683002//start"
+        - "SNOMED//93761005//start"
+        - "SNOMED//93826009//start"
+        - "SNOMED//93980002//start"
+        - "SNOMED//93984006//start"
+        - "SNOMED//94006002//start"
+        - "SNOMED//94105000//start"
+        - "SNOMED//371977004//start"
+  # `MIMIC-IV` predicate; KCD-7 I25.0, I25.1, I25.2.
+  coronary_artery_disease:
+    code:
+      any:
+        - "SNOMED//1755008//start"
+        - "SNOMED//53741008//start"
+        - "SNOMED//194842008//start"
+        - "SNOMED//194843003//start"
+        - "SNOMED//233817007//start"
+        - "SNOMED//443502000//start"
+  # `NWICU` predicate; KCD-7 U07.1.
+  covid_19:
+    code: "SNOMED//840539006//start"
+  # `MIMIC-IV` predicate; KCD-7 K50.0, K50.9.
+  crohn_disease:
+    code:
+      any:
+        - "SNOMED//34000006//start"
+        - "SNOMED//56689002//start"
+        - "SNOMED//71833008//start"
+  # `MIMIC-IV` predicate; KCD-7 E10.6, E10.9, E11.2, E11.3, E11.4, E11.5, E11.7, E11.9, E13.4, E13.5, E13.9.
+  diabetes_mellitus:
+    code:
+      any:
+        - "SNOMED//5368009//start"
+        - "SNOMED//44054006//start"
+        - "SNOMED//46635009//start"
+        - "SNOMED//73211009//start"
+        - "SNOMED//74627003//start"
+        - "SNOMED//81531005//start"
+        - "SNOMED//127014009//start"
+        - "SNOMED//230572002//start"
+        - "SNOMED//359642000//start"
+        - "SNOMED//420279001//start"
+        - "SNOMED//421326000//start"
+        - "SNOMED//421895002//start"
+        - "SNOMED//422014003//start"
+        - "SNOMED//422034002//start"
+        - "SNOMED//422099009//start"
+        - "SNOMED//422166005//start"
+        - "SNOMED//771000119108//start"
+        - "SNOMED//16891151000119103//start"
+  # `MIMIC-IV` predicate; KCD-7 E11.4, E13.4.
+  diabetic_neuropathy:
+    code:
+      any:
+        - "SNOMED//230572002//start"
+        - "SNOMED//421326000//start"
+  # `MIMIC-IV` predicate; KCD-7 E78.2, E78.4.
+  dyslipidemia:
+    code:
+      any:
+        - "SNOMED//13644009//start"
+        - "SNOMED//55822004//start"
+        - "SNOMED//238088006//start"
+        - "SNOMED//302870006//start"
+        - "SNOMED//398036000//start"
+  # `NWICU` predicate; KCD-7 C54.1.
+  endometrial_cancer:
+    code: "SNOMED//93781006//start"
+  # `NWICU` predicate; KCD-7 N80.1, N80.9.
+  endometriosis:
+    code:
+      any:
+        - "SNOMED//129103003//start"
+        - "SNOMED//237116001//start"
+        - "SNOMED//266589005//start"
+        - "SNOMED//12265461000119101//start"
+  # `MIMIC-IV` predicate; KCD-7 G40.0, G40.3, G40.4, G40.9.
+  epilepsy:
+    code:
+      any:
+        - "SNOMED//6204001//start"
+        - "SNOMED//19598007//start"
+        - "SNOMED//44145005//start"
+        - "SNOMED//84757009//start"
+        - "SNOMED//193000002//start"
+        - "SNOMED//230381009//start"
+        - "SNOMED//230394006//start"
+        - "SNOMED//230403005//start"
+        - "SNOMED//230404004//start"
+        - "SNOMED//230418006//start"
+        - "SNOMED//199451000000106//start"
+  # `MIMIC-IV` predicate; KCD-7 C15.9.
+  esophageal_cancer:
+    code: "SNOMED//371984007//start"
+  # `MIMIC-IV` predicate; KCD-7 I85, I85.0, I85.9.
+  esophageal_varices:
+    code:
+      any:
+        - "SNOMED//14223005//start"
+        - "SNOMED//17709002//start"
+        - "SNOMED//195474004//start"
+        - "SNOMED//897004000//start"
+  # `MIMIC-IV` predicate; KCD-7 I10.1, I10.9.
+  essential_hypertension:
+    code:
+      any:
+        - "SNOMED//1201005//start"
+        - "SNOMED//59621000//start"
+        - "SNOMED//78975002//start"
+  # `MIMIC-IV` predicate; KCD-7 J44.1.
+  exacerbation:
+    code: "SNOMED//195951007//start"
+  # `MIMIC-IV` predicate; KCD-7 K21, K21.0, K21.9.
+  gerd:
+    code:
+      any:
+        - "SNOMED//235595009//start"
+        - "SNOMED//266433003//start"
+        - "SNOMED//266435005//start"
+  # `NWICU` predicate; KCD-7 O24.4.
+  gestational_diabetes:
+    code: "SNOMED//11687002//start"
+  # `MIMIC-IV` predicate; KCD-7 H40.0, H40.1, H40.10, H40.12, H40.2, H40.20, H40.21, H40.23, H40.6, H40.9.
+  glaucoma:
+    code:
+      any:
+        - "SNOMED//23986001//start"
+        - "SNOMED//30041005//start"
+        - "SNOMED//33647009//start"
+        - "SNOMED//50485007//start"
+        - "SNOMED//77075001//start"
+        - "SNOMED//95717004//start"
+        - "SNOMED//111514006//start"
+        - "SNOMED//232086000//start"
+        - "SNOMED//392288006//start"
+        - "SNOMED//392291006//start"
+        - "SNOMED//833278008//start"
+        - "SNOMED//1003488007//start"
+  # `MIMIC-IV` predicate; KCD-7 M10.05, M10.9.
+  gout:
+    code:
+      any:
+        - "SNOMED//52781008//start"
+        - "SNOMED//90560007//start"
+  # `MIMIC-IV` predicate; KCD-7 I50.0, I50.9.
+  heart_failure:
+    code:
+      any:
+        - "SNOMED//42343007//start"
+        - "SNOMED//84114007//start"
+  # `MIMIC-IV` predicate; KCD-7 B18.2.
+  hepatitis_c:
+    code: "SNOMED//128302006//start"
+  # `MIMIC-IV` predicate; KCD-7 S72.0, S72.3, S72.9.
+  hip_fracture:
+    code:
+      any:
+        - "SNOMED//5913000//start"
+        - "SNOMED//54441004//start"
+        - "SNOMED//127287001//start"
+  # SNOMED 55822004 and descendants (KCD-7 E78.2, E78.4).
+  hyperlipidemia:
+    code:
+      any:
+        - "SNOMED//13644009//start"
+        - "SNOMED//55822004//start"
+        - "SNOMED//238088006//start"
+        - "SNOMED//302870006//start"
+        - "SNOMED//398036000//start"
+  # `NWICU` predicate; KCD-7 E22.1.
+  hyperprolactinemia:
+    code: "SNOMED//237662005//start"
+  # `MIMIC-IV` predicate; KCD-7 E05, E05.9.
+  hyperthyroidism:
+    code:
+      any:
+        - "SNOMED//34486009//start"
+        - "SNOMED//90739004//start"
+        - "SNOMED//353295004//start"
+        - "SNOMED//427970008//start"
+  # `MIMIC-IV` predicate; KCD-7 E03.9.
+  hypothyroidism:
+    code:
+      any:
+        - "SNOMED//40539002//start"
+        - "SNOMED//40930008//start"
+        - "SNOMED//54823002//start"
+        - "SNOMED//190268003//start"
+  # `NWICU` predicate; KCD-7 D69.3.
+  immune_thrombocytopenia:
+    code: "SNOMED//2897005//start"
+  # `MIMIC-IV` predicate; KCD-7 K50.0, K50.9, K51.9.
+  inflammatory_bowel_disease:
+    code:
+      any:
+        - "SNOMED//34000006//start"
+        - "SNOMED//56689002//start"
+        - "SNOMED//64766004//start"
+        - "SNOMED//71833008//start"
+  # `MIMIC-IV` predicate; KCD-7 J84.1, J84.9.
+  interstitial_lung_disease:
+    code:
+      any:
+        - "SNOMED//233703007//start"
+        - "SNOMED//700250006//start"
+  # `MIMIC-IV` predicate; KCD-7 I60, I61.
+  intracranial_hemorrhage:
+    code:
+      any:
+        - "SNOMED//21454007//start"
+        - "SNOMED//274100004//start"
+  # `MIMIC-IV` predicate; KCD-7 D50.9.
+  iron_deficiency_anemia:
+    code: "SNOMED//87522002//start"
+  # `MIMIC-IV` predicate; KCD-7 I63.20, I63.4, I63.50, I63.9.
+  ischemic_stroke:
+    code:
+      any:
+        - "SNOMED//195190007//start"
+        - "SNOMED//195232006//start"
+        - "SNOMED//195295006//start"
+        - "SNOMED//427296003//start"
+        - "SNOMED//432504007//start"
+        - "SNOMED//433941000124104//start"
+  # `NWICU` predicate; KCD-7 C65.
+  kidney_cancer:
+    code: "SNOMED//93985007//start"
+  # `MIMIC-IV` predicate; KCD-7 C22, C22.0, C22.9.
+  liver_cancer:
+    code:
+      any:
+        - "SNOMED//95214007//start"
+        - "SNOMED//109841003//start"
+        - "SNOMED//1260050006//start"
+  # `MIMIC-IV` predicate; KCD-7 C34.9.
+  lung_cancer:
+    code: "SNOMED//93880001//start"
+  # `MIMIC-IV` predicate; KCD-7 H35.3, H35.30, H35.31, H35.35, H35.36.
+  macular_degeneration:
+    code:
+      any:
+        - "SNOMED//247154004//start"
+        - "SNOMED//267718000//start"
+        - "SNOMED//367649002//start"
+        - "SNOMED//414173003//start"
+        - "SNOMED//414875008//start"
+        - "SNOMED//422338006//start"
+  # `NWICU` predicate; KCD-7 H81.0.
+  meniere_disease:
+    code: "SNOMED//13445001//start"
+  # `MIMIC-IV` predicate; KCD-7 G43.0, G43.1, G43.3, G43.9.
+  migraine:
+    code:
+      any:
+        - "SNOMED//4473006//start"
+        - "SNOMED//37796009//start"
+        - "SNOMED//56097005//start"
+        - "SNOMED//193039006//start"
+  # `MIMIC-IV` predicate; KCD-7 C90.0.
+  multiple_myeloma:
+    code: "SNOMED//109989006//start"
+  # `MIMIC-IV` predicate; KCD-7 G35.
+  multiple_sclerosis:
+    code: "SNOMED//24700007//start"
+  # `NWICU` predicate; KCD-7 G70.0.
+  myasthenia_gravis:
+    code: "SNOMED//91637004//start"
+  # `MIMIC-IV` predicate; KCD-7 D46.9.
+  myelodysplastic_syndrome:
+    code: "SNOMED//109995007//start"
+  # `NWICU` predicate; KCD-7 N04.9.
+  nephrotic_syndrome:
+    code: "SNOMED//52254009//start"
+  # `MIMIC-IV` predicate; KCD-7 K76.0.
+  non_alcoholic_fatty_liver_disease:
+    code:
+      any:
+        - "SNOMED//197321007//start"
+        - "SNOMED//722866000//start"
+  # `MIMIC-IV` predicate; KCD-7 C82.9, C83.3, C85.1, C85.9.
+  non_hodgkin_lymphoma:
+    code:
+      any:
+        - "SNOMED//109969005//start"
+        - "SNOMED//118601006//start"
+        - "SNOMED//308121000//start"
+        - "SNOMED//444597005//start"
+  # `MIMIC-IV` predicate; KCD-7 E66.9.
+  obesity:
+    code:
+      any:
+        - "SNOMED//238132000//start"
+        - "SNOMED//414916001//start"
+  # `MIMIC-IV` predicate; KCD-7 M15.0, M16.9, M17.9, M19, M19.86.
+  osteoarthritis:
+    code:
+      any:
+        - "SNOMED//32914008//start"
+        - "SNOMED//45939007//start"
+        - "SNOMED//201819000//start"
+        - "SNOMED//239872002//start"
+        - "SNOMED//239873007//start"
+        - "SNOMED//371080001//start"
+        - "SNOMED//396275006//start"
+        - "SNOMED//450521003//start"
+  # `MIMIC-IV` predicate; KCD-7 M80.9, M81.0, M81.9.
+  osteoporosis:
+    code:
+      any:
+        - "SNOMED//64859006//start"
+        - "SNOMED//102447009//start"
+        - "SNOMED//203438009//start"
+        - "SNOMED//443165006//start"
+  # `MIMIC-IV` predicate; KCD-7 M81.0, M81.9.
+  osteoporosis_m81:
+    code:
+      any:
+        - "SNOMED//64859006//start"
+        - "SNOMED//102447009//start"
+        - "SNOMED//203438009//start"
+  # `MIMIC-IV` predicate; KCD-7 C25.0, C25.9.
+  pancreatic_cancer:
+    code:
+      any:
+        - "SNOMED//372003004//start"
+        - "SNOMED//372119009//start"
+  # `NWICU` predicate; KCD-7 G20, G21.1.
+  parkinson_disease:
+    code:
+      any:
+        - "SNOMED//4223005//start"
+        - "SNOMED//49049000//start"
+  # `MIMIC-IV` predicate; KCD-7 I48.0.
+  paroxysmal_atrial_fibrillation:
+    code: "SNOMED//282825002//start"
+  # `MIMIC-IV` predicate; KCD-7 I70.2, I70.24, I73.9.
+  peripheral_artery_disease:
+    code:
+      any:
+        - "SNOMED//26284000//start"
+        - "SNOMED//51274000//start"
+        - "SNOMED//400047006//start"
+  # `MIMIC-IV` predicate; KCD-7 G62.9.
+  peripheral_neuropathy:
+    code: "SNOMED//42345000//start"
+  # `MIMIC-IV` predicate; KCD-7 J18.0, J18.9.
+  pneumonia:
+    code:
+      any:
+        - "SNOMED//233604007//start"
+        - "SNOMED//385093006//start"
+        - "SNOMED//396285007//start"
+        - "SNOMED//425464007//start"
+  # `NWICU` predicate; KCD-7 E28.2.
+  polycystic_ovary_syndrome:
+    code: "SNOMED//237055002//start"
+  # `NWICU` predicate; KCD-7 E21.0.
+  primary_hyperparathyroidism:
+    code: "SNOMED//36348003//start"
+  # `NWICU` predicate; KCD-7 C61.
+  prostate_cancer:
+    code: "SNOMED//93974005//start"
+  # `MIMIC-IV` predicate; KCD-7 L40.3, L40.5, L40.9.
+  psoriasis:
+    code:
+      any:
+        - "SNOMED//9014002//start"
+        - "SNOMED//27520001//start"
+        - "SNOMED//156370009//start"
+  # `NWICU` predicate; KCD-7 L40.5.
+  psoriatic_arthritis:
+    code: "SNOMED//156370009//start"
+  # `MIMIC-IV` predicate; KCD-7 I26.9.
+  pulmonary_embolism:
+    code:
+      any:
+        - "SNOMED//59282003//start"
+        - "SNOMED//233935004//start"
+  # `MIMIC-IV` predicate; KCD-7 J84.1.
+  pulmonary_fibrosis:
+    code: "SNOMED//700250006//start"
+  # `MIMIC-IV` predicate; KCD-7 I27.2.
+  pulmonary_hypertension:
+    code: "SNOMED//88223008//start"
+  # `INSPECT-OMOP` predicate; KCD-7 I27.0, I27.2.
+  pulmonary_hypertension_i27_416:
+    code:
+      any:
+        - "SNOMED//88223008//start"
+        - "SNOMED//697898008//start"
+  # `MIMIC-IV` predicate; KCD-7 N11.0.
+  pyelonephritis:
+    code: "SNOMED//197764002//start"
+  # `NWICU` predicate; KCD-7 H33.0.
+  retinal_detachment:
+    code: "SNOMED//19620000//start"
+  # `NWICU` predicate; KCD-7 M05.9, M06.0, M06.35, M06.4, M06.41, M06.9.
+  rheumatoid_arthritis:
+    code:
+      any:
+        - "SNOMED//69896004//start"
+        - "SNOMED//239791005//start"
+        - "SNOMED//239792003//start"
+        - "SNOMED//415352004//start"
+        - "SNOMED//784314006//start"
+        - "SNOMED//905501000000107//start"
+  # `MIMIC-IV` predicate; KCD-7 D86.9.
+  sarcoidosis:
+    code: "SNOMED//31541009//start"
+  # `MIMIC-IV` predicate; KCD-7 C78, C79.9.
+  secondary_malignant_neoplasm:
+    code:
+      any:
+        - "SNOMED//128462008//start"
+        - "SNOMED//269473008//start"
+  # `NWICU` predicate; KCD-7 H90.4.
+  sensorineural_hearing_loss:
+    code:
+      any:
+        - "SNOMED//60700002//start"
+        - "SNOMED//715239002//start"
+  # `MIMIC-IV` predicate; KCD-7 A41.9.
+  septicemia:
+    code: "SNOMED//91302008//start"
+  # `MIMIC-IV` predicate; KCD-7 G47.3.
+  sleep_apnea:
+    code:
+      any:
+        - "SNOMED//73430006//start"
+        - "SNOMED//78275009//start"
+  # `MIMIC-IV` predicate; KCD-7 K76.0, K76.9.
+  steatotic_liver_disease:
+    code:
+      any:
+        - "SNOMED//197321007//start"
+        - "SNOMED//235856003//start"
+        - "SNOMED//278527001//start"
+        - "SNOMED//722866000//start"
+  # `MIMIC-IV` predicate; KCD-7 I60, I61, I63.20, I63.4, I63.50, I63.9.
+  stroke:
+    code:
+      any:
+        - "SNOMED//21454007//start"
+        - "SNOMED//195190007//start"
+        - "SNOMED//195232006//start"
+        - "SNOMED//195295006//start"
+        - "SNOMED//274100004//start"
+        - "SNOMED//427296003//start"
+        - "SNOMED//432504007//start"
+        - "SNOMED//433941000124104//start"
+  # SNOMED 55464009 and descendants (KCD-7 M32.1, M32.9).
+  systemic_lupus_erythematosus:
+    code:
+      any:
+        - "SNOMED//55464009//start"
+        - "SNOMED//68815009//start"
+        - "SNOMED//239887007//start"
+  # `NWICU` predicate; KCD-7 M32.1, M32.9.
+  systemic_lupus_erythematosus_m32:
+    code:
+      any:
+        - "SNOMED//55464009//start"
+        - "SNOMED//68815009//start"
+        - "SNOMED//239887007//start"
+  # `NWICU` predicate; KCD-7 M34.0, M34.9.
+  systemic_sclerosis:
+    code:
+      any:
+        - "SNOMED//89155008//start"
+        - "SNOMED//299276009//start"
+        - "SNOMED//444133002//start"
+  # `MIMIC-IV` predicate; KCD-7 E11.2, E11.3, E11.4, E11.5, E11.7, E11.9.
+  type_2_diabetes:
+    code:
+      any:
+        - "SNOMED//44054006//start"
+        - "SNOMED//81531005//start"
+        - "SNOMED//359642000//start"
+        - "SNOMED//420279001//start"
+        - "SNOMED//421326000//start"
+        - "SNOMED//422014003//start"
+        - "SNOMED//422034002//start"
+        - "SNOMED//422099009//start"
+        - "SNOMED//422166005//start"
+        - "SNOMED//771000119108//start"
+        - "SNOMED//16891151000119103//start"
+  # `MIMIC-IV` predicate; KCD-7 K51.9.
+  ulcerative_colitis:
+    code: "SNOMED//64766004//start"
+  # `MIMIC-IV` predicate; KCD-7 R33.
+  urinary_retention:
+    code:
+      any:
+        - "SNOMED//236648008//start"
+        - "SNOMED//267064002//start"
+  # `MIMIC-IV` predicate; KCD-7 I26.9.
+  venous_thromboembolism_i26_i81_i82:
+    code:
+      any:
+        - "SNOMED//59282003//start"
+        - "SNOMED//233935004//start"

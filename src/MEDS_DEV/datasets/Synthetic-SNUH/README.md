@@ -24,34 +24,107 @@ meds-dev-dataset dataset=Synthetic-SNUH output_dir=$DATASET_DIR raw_input_dir=$P
 
 ## Supported Tasks
 
-None of the current tasks:
+Synthetic-SNUH supports 33 tasks. Of the 254 MEDS-DEV tasks, 183 are definable on it. A task lists this dataset
+when it is definable, its ACES 0.8.2 extraction has at least 11 positive and 11 negative samples, and its label
+doesn't depend on ordering a death against a discharge on the same day (as for `INSPECT-OMOP`). The listed tasks
+are:
 
-- `tasks/mortality/in_icu/first_24h.yaml` and
-    `tasks/abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h.yaml` follow an ICU stay. The export has
-    no `visit_detail` rows and no care sites, so ICU stays can't be identified, and `icu_admission` and
-    `icu_discharge` are undefined.
-- `tasks/abnormal_lab/vital/hypotension/first_24h.yaml` needs blood pressure, which the dataset doesn't
-    record.
-- The other abnormal-lab tasks start at a hospital admission and label a lab on the day after the first 24
-    hours. Synthetic-SNUH places nearly every inpatient lab on the day of admission: of the 795 creatinine
-    results within the 1,397 inpatient stays longer than two days, 786 are on the admission day and one is
-    two days later (hemoglobin: 799 of 812, and two). Each of these tasks extracts 0 to 2 samples.
+- 11 next-result abnormal-lab tasks (hyperkalemia, hypoglycemia, hyponatremia, anemia, thrombocytopenia), which
+    predict a lab's next result at every result, with the predicates of `EHRShot-OMOP`;
+- 3 hospital length-of-stay tasks;
+- 19 new-diagnosis-after-discharge tasks: `new_diagnosis/after_discharge/hyperlipidemia_1y` and 18
+    `new_diagnosis/after_discharge_30d_blackout` tasks.
 
-The predicates the tasks use are defined anyway, except where the data can't support them.
+| Task                                                                                 | Samples | Positives |
+| ------------------------------------------------------------------------------------ | ------: | --------: |
+| `abnormal_lab/blood_chemistry/hyperkalemia/next_result_mild_or_worse`                |  11,552 |        48 |
+| `abnormal_lab/blood_chemistry/hypoglycemia/next_result_mild_or_worse`                |  12,807 |        47 |
+| `abnormal_lab/blood_chemistry/hypoglycemia/next_result_moderate_or_worse`            |  12,807 |        14 |
+| `abnormal_lab/blood_chemistry/hyponatremia/next_result_mild_or_worse`                |  10,632 |     2,961 |
+| `abnormal_lab/blood_chemistry/hyponatremia/next_result_moderate_or_worse`            |  10,632 |       245 |
+| `abnormal_lab/blood_chemistry/hyponatremia/next_result_severe`                       |  10,632 |        11 |
+| `abnormal_lab/cbc/anemia/next_result_mild_or_worse`                                  |  17,956 |     4,531 |
+| `abnormal_lab/cbc/anemia/next_result_moderate_or_worse`                              |  17,956 |     2,388 |
+| `abnormal_lab/cbc/thrombocytopenia/next_result_mild_or_worse`                        |  13,225 |     1,474 |
+| `abnormal_lab/cbc/thrombocytopenia/next_result_moderate_or_worse`                    |  13,225 |       384 |
+| `abnormal_lab/cbc/thrombocytopenia/next_result_severe`                               |  13,225 |        25 |
+| `length_of_stay/hospital/discharge_within_7d_after_48h`                              |   1,780 |     1,286 |
+| `length_of_stay/hospital/shorter_than_48h_after_24h`                                 |   2,019 |       239 |
+| `length_of_stay/hospital/shorter_than_7d_after_24h`                                  |   2,019 |     1,327 |
+| `new_diagnosis/after_discharge/hyperlipidemia_1y`                                    |   2,088 |        32 |
+| `new_diagnosis/after_discharge_30d_blackout/asthma_1095d`                            |   2,143 |        19 |
+| `new_diagnosis/after_discharge_30d_blackout/benign_prostatic_hyperplasia_1095d`      |     947 |        24 |
+| `new_diagnosis/after_discharge_30d_blackout/breast_cancer_1825d`                     |   1,124 |        18 |
+| `new_diagnosis/after_discharge_30d_blackout/chronic_ischemic_heart_disease_1825d`    |   2,123 |        27 |
+| `new_diagnosis/after_discharge_30d_blackout/chronic_kidney_disease_1095d`            |   2,119 |        16 |
+| `new_diagnosis/after_discharge_30d_blackout/colorectal_cancer_1825d`                 |   2,132 |        16 |
+| `new_diagnosis/after_discharge_30d_blackout/dyslipidemia_1095d`                      |   2,083 |        47 |
+| `new_diagnosis/after_discharge_30d_blackout/epilepsy_365d`                           |   2,112 |        11 |
+| `new_diagnosis/after_discharge_30d_blackout/glaucoma_1825d`                          |   2,123 |        22 |
+| `new_diagnosis/after_discharge_30d_blackout/hypertension_1095d`                      |   2,121 |        13 |
+| `new_diagnosis/after_discharge_30d_blackout/hypothyroidism_1095d`                    |   2,134 |        15 |
+| `new_diagnosis/after_discharge_30d_blackout/liver_cancer_1825d`                      |   2,126 |        18 |
+| `new_diagnosis/after_discharge_30d_blackout/lung_cancer_2190d`                       |   2,148 |        14 |
+| `new_diagnosis/after_discharge_30d_blackout/macular_degeneration_1825d`              |   2,137 |        14 |
+| `new_diagnosis/after_discharge_30d_blackout/non_alcoholic_fatty_liver_disease_1095d` |   2,130 |        16 |
+| `new_diagnosis/after_discharge_30d_blackout/osteoarthritis_1825d`                    |   2,099 |        32 |
+| `new_diagnosis/after_discharge_30d_blackout/osteoporosis_1825d`                      |   2,135 |        12 |
+| `new_diagnosis/after_discharge_30d_blackout/type_2_diabetes_1095d`                   |   2,107 |        23 |
+
+Definable but not listed:
+
+- `mortality/in_hospital/{first_24h,first_48h}` and `mortality/next_24h/first_24h` have enough labels but depend on
+    whether a death comes before or after a discharge. Both have only a date, so both are at 23:59:59: 43 of the 48
+    deaths are at a discharge's time.
+- 147 tasks have fewer than 11 positive samples (most have none or a few):
+    - all 51 definable `disease_progression` tasks;
+    - 65 new-diagnosis-after-discharge tasks;
+    - the 9 readmission tasks;
+    - the 14 other abnormal-lab tasks. The 10 `first_24h` and `until_discharge_after_24h` tasks label a lab after
+        the first 24 hours of a stay, and Synthetic-SNUH places nearly every inpatient lab on the admission day. The
+        other 4 are the most severe next-result grades;
+    - `mortality/post_discharge/32d` and the 3 mortality tasks after a CTPA (31 CTPAs, no death after one);
+    - the 2 hospital-stay phenotyping tasks, `new_diagnosis/after_admission/pulmonary_embolism_90d` and
+        `new_diagnosis/after_ctpa/pulmonary_hypertension_365d`.
+
+Not definable (71 tasks):
+
+- 26 tasks need ICU stays or blood pressure. The export has no `visit_detail` rows and no care sites, so ICU stays
+    can't be identified, and it records no vital signs. `icu_admission`, `icu_discharge` and `map` are undefined.
+- 45 tasks need a diagnosis that no condition in the export matches: Addison disease, Alzheimer disease, amyotrophic lateral sclerosis,
+    Barrett esophagus, bipolar disorder, blindness, celiac disease, chronic lymphocytic leukemia, chronic migraine,
+    Cushing syndrome, dementia, depression, diabetic foot ulcer, nephropathy and retinopathy, end-stage renal disease,
+    generalized anxiety disorder, glioblastoma, hepatitis B, hidradenitis suppurativa, liver fibrosis, long COVID,
+    melanoma, mild cognitive impairment, NASH, non-melanoma skin cancer, oropharyngeal cancer, ovarian cancer,
+    palliative care, persistent atrial fibrillation, prediabetes, schizophrenia, thyroid cancer and vitamin B12
+    deficiency anemia. Their predicates are undefined.
+
+### Predicates
+
+- **Hospital stays** are the inpatient visits (`Visit//IP`): 2,211 stays of 2,007 subjects, with a median length
+    of 4 days; 8.7% end on the admission day. Emergency visits (`Visit//ER`) are separate visits.
+- **Labs** are the serum, plasma or blood LOINC codes of each analyte. Units are not recorded, but each code's median
+    matches the task threshold's unit (see `predicates.yaml`).
+- **Diagnoses.** Conditions are coded with their standard SNOMED concept. Their source codes are KCD-7 (the Korean
+    ICD-10), and every SNOMED concept in the export comes from exactly one KCD-7 code. Each diagnosis predicate lists
+    the SNOMED concepts whose KCD-7 code the ICD-10-CM predicate of the same name in `MIMIC-IV` matches (or, where
+    `MIMIC-IV` doesn't define it, `NWICU` or `INSPECT-OMOP`). It therefore selects the same diagnoses that predicate
+    would select from the source codes. `celiac_disease`, `hyperlipidemia` and `systemic_lupus_erythematosus` are a
+    SNOMED concept and its descendants, as in `EHRShot-OMOP`. Only concepts that occur in the export are listed.
+- **CTPA** is the SNOMED procedure CT angiography of pulmonary arteries (16332841000119106).
 
 ## MEDS Transformation
 
-[`OMOP_MEDS`](https://github.com/rvandewater/OMOP_MEDS) converts OMOP CDM 5.3–5.5 into MEDS with
-[MEDS-Extract](https://github.com/mmcdermott/MEDS_extract), registered as `spec=OMOP`.[2] This dataset needs
-[rvandewater/OMOP_MEDS#43](https://github.com/rvandewater/OMOP_MEDS/pull/43), which `requirements.txt` pins
-until it is released. Notable properties of the conversion:
+[`OMOP_MEDS`](https://github.com/rvandewater/OMOP_MEDS) 0.7.0 converts OMOP CDM 5.3–5.5 into MEDS with
+[MEDS-Extract](https://github.com/mmcdermott/MEDS_extract), registered as `spec=OMOP`.[2] Notable properties of
+the conversion:
 
-- **No times.** The export fills every `*_date` column and leaves every `*_datetime` column empty, so each
-    event is at the end of its date, 23:59:59, the latest time it can have happened. Events of the same code
-    and value on the same day are kept once.
+- **No times.** The export fills every `*_date` column and leaves every `*_datetime` column empty. Visits therefore
+    start at 00:00 of their date, and every other event, visit ends included, is at 23:59:59, the latest time it
+    can have happened. Events of the same code and value on the same day are kept once.
 - **Codes** are `<vocabulary>//<concept code>` of the mapped (standard) concept, such as `LOINC//2160-0`, with
-    `//start` and `//end` for visits (`Visit//IP`, `Visit//ER`, `Visit//OP`) and conditions. Units are not
-    recorded.
+    `//start` and `//end` for visits (`Visit//IP`, `Visit//ER`, `Visit//OP`) and drug exposures, and `//start` for
+    conditions. Units are not recorded.
 - **No vocabulary relationships.** The export has no `concept_relationship` table, so `metadata/codes.parquet`
     describes each code from its concept but gives it no parent codes.
 - **Birth and death** are `MEDS_BIRTH` (from year, month and day of birth) and `MEDS_DEATH` (48 subjects).
