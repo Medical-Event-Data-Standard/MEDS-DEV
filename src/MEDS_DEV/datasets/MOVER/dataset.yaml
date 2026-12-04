@@ -1,0 +1,25 @@
+metadata:
+  description: >-
+    A MEDS version of the EPIC EMR dataset of MOVER (Medical Informatics Operating Room Vitals and Events
+    Repository), the records of adult surgical patients of the UC Irvine Medical Center from 2017 to 2022,
+    built with MEDS-Extract from the config-only MOVER-MEDS pipeline.
+  links:
+    - https://github.com/HowieRosier/MOVER_MEDS
+    - https://mover.ics.uci.edu/
+    - https://doi.org/10.24432/C5VS5G
+    - https://doi.org/10.1093/jamiaopen/ooad084
+  contacts:
+    - name: "Robin P. van de Water"
+      github_username: "rvandewater"
+  access_policy: public_with_approval
+  access_details: >-
+    Distributed by UC Irvine from the MOVER site after signing the UCI-OR Data UCI Agreement on its download
+    page; download credentials are then sent by email. MOVER has no download API, so the EPIC EMR archive
+    (EPIC_EMR.tar.gz) must be downloaded and unpacked by hand, and its EPIC_EMR/EMR folder passed as
+    `raw_input_dir`.
+commands:
+  build_full: >-
+    meds-extract-run spec=MOVER
+    do_download=false
+    input_dir="{raw_input_dir}"
+    output_dir="{output_dir}"
