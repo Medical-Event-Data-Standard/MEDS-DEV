@@ -1,0 +1,69 @@
+metadata:
+  description:
+    "Atrial fibrillation (ICD-10 I48) within 1825 days of a patient's first diagnosis of essential hypertension
+    (ICD-10 I10), predicted at that diagnosis. Patients with the outcome before the diagnosis or in the 30 days after it are
+    excluded. A record that ends before the target window is over is labelled negative. Source literature: Zhang et al. (2026).
+    A multimodal and temporal foundation model for virtual patient representations at healthcare system scale.
+    Variant of the task with follow-up required (Option 1 of MEDS-DEV issue #9): only patients with at least one
+    record after the target window are included, so a negative was observed for the whole horizon. Positives
+    need a later record too, so patients who die or leave care after the outcome are excluded."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=67
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Audit 2026-11: datasets without at least 10 positives and 10 negatives in the held-out split once follow-up is
+  # required are not listed: INSPIRE (1 positives, 95 negatives held out); MC-MED (empty cohort); NWICU (empty
+  # cohort).
+  supported_datasets:
+    - EHRShot
+    - INSPECT
+    - MIMIC-IV
+predicates:
+  essential_hypertension: ???
+  atrial_fibrillation: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: essential_hypertension
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      essential_hypertension: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      atrial_fibrillation: (None, 0)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      atrial_fibrillation: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 1795d
+    start_inclusive: false
+    end_inclusive: true
+    label: atrial_fibrillation
+  # Audit 2026-11: Option 1 of MEDS-DEV #9. A record that ends before the horizon is no longer a negative: at least
+  # one event (ACES's _ANY_EVENT) must follow the target window.
+  followed:
+    start: target.end
+    end: null
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
