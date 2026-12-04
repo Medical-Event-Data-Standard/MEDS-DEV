@@ -30,7 +30,6 @@
       "requirements": [
         "cehrbert==1.4.9",
         "meds_reader==0.1.9",
-        "meds-evaluation==0.0.2",
         "pyyaml",
         "hydra-core",
         "polars",
@@ -59,7 +58,7 @@
               "name": "Jungwoo Oh"
             }
           ],
-          "description": "The GenHPF model. See the referenced paper for full details. This version of the GenHPF model uses default hyperparameters. Note that we need to preprocess MEDS dataset to match the input format for the GenHPF model, `train` mode involves the preprocessing step before training the model, which makes the `train` step take quite long time for the first run. The processed data will be save in the `{output_dir}/data` directory, and the trained model checkpoint will be saved in the `{output_dir}/checkpoints` directory. The `predict` mode will load the trained checkpoint by `{output_dir}/checkpoints/checkpoint_best.pt` and output predictions for the test subset (specified by `split`; e.g., `held_out`) in the `{output_dir}/predictions.parquet` file, which should be compatible with the meds-evaluation pipeline.",
+          "description": "The GenHPF model. See the referenced paper for full details. This version of the GenHPF model uses default hyperparameters. Note that we need to preprocess MEDS dataset to match the input format for the GenHPF model, `train` mode involves the preprocessing step before training the model, which makes the `train` step take quite long time for the first run. The processed data will be save in the `{output_dir}/data` directory, and the trained model checkpoint will be saved in the `{output_dir}/checkpoints` directory. The `predict` mode will load the trained checkpoint by `{output_dir}/checkpoints/checkpoint_best.pt` and output predictions for the test subset (specified by `split`; e.g., `held_out`) in the `{output_dir}/predictions.parquet` file, which should be compatible with the meds-eval pipeline.",
           "links": [
             "https://arxiv.org/abs/2207.09858"
           ]
