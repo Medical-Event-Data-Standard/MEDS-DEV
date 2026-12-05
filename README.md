@@ -406,7 +406,10 @@ The datasets you highlight in the `supported_datasets` key will also be used to 
 the supported MEDS-DEV datasets.
 
 If the task implements a task of a published benchmark suite, list that benchmark's id under the optional
-`benchmarks` key. A task can be part of several benchmarks:
+`benchmarks` key. Tag a task only if it has the paper task's cohort, prediction time and label, departing only
+where ACES or the data cannot express the paper's rule (e.g. a calendar-day prediction time, censoring, or a
+multiclass label split into binary tasks). A task that only resembles a paper task stays untagged. A task can be
+part of several benchmarks:
 
 ```yaml
 metadata:
