@@ -41,7 +41,7 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 ## Supported Tasks
 
 A task is listed when every split of its cohort on the full CareVue build has at least 10 positive and 10
-negative labels (cohorts extracted with ACES 0.8.2). That holds for these 87 tasks:
+negative labels (cohorts extracted with ACES 0.8.2). That holds for these 88 tasks:
 
 - `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/first_24h.yaml`
 - `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h.yaml`
@@ -69,6 +69,7 @@ negative labels (cohorts extracted with ACES 0.8.2). That holds for these 87 tas
 - `tasks/abnormal_lab/cbc/thrombocytopenia/next_result_moderate_or_worse.yaml`
 - `tasks/abnormal_lab/cbc/thrombocytopenia/next_result_severe.yaml`
 - `tasks/abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h.yaml`
+- `tasks/abnormal_lab/vital/hypotension/first_24h.yaml`
 - `tasks/disease_progression/heart_failure_mortality_1095d.yaml`
 - `tasks/disease_progression/heart_failure_to_acute_kidney_failure_1y.yaml`
 - `tasks/disease_progression/hypertension_to_heart_failure_1825d.yaml`
@@ -146,19 +147,24 @@ Notes on the predicates (`predicates.yaml`):
 
 ## MEDS Transformation
 
-[`MIMIC-III-MEDS`](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS) 0.1.0, pinned in `requirements.txt`,
+[`MIMIC-III-MEDS`](https://github.com/rvandewater/MIMIC_III_MEDS) 0.1.0, pinned in `requirements.txt`,
 registers the `MIMIC-III` spec for MEDS-Extract's `meds-extract-run`. One spec builds full MIMIC-III, the
 CareVue subset and the open demo; the recipes select the CareVue subset with `dataset_key=carevue` (the demo
 recipe uses the 100-patient MIMIC-III demo, which also has MetaVision stays) and name the output
 `MIMIC-III-CareVue`. The run downloads the release into `raw_input_dir`, builds the MEDS dataset and
 enriches `metadata/codes.parquet` with suMEDS. The package requires Python `>=3.11.4,<3.14`. Every code a
-supported task uses has events in a full 0.1.0 build.
+supported task uses has events in a full 0.1.0 build. The ETL repository commits
+[meds_summary_stats](https://github.com/Medical-Event-Data-Standard/meds_summary_stats) fingerprints
+of this build and of the demo
+([`tests/regression/`](https://github.com/rvandewater/MIMIC_III_MEDS/tree/main/tests/regression)),
+which the [Datasets page](https://medical-event-data-standard.github.io/datasets) of the MEDS website
+charts.
 
 ## Sources
 
 1. [MIMIC-III CareVue subset on PhysioNet](https://physionet.org/content/mimic3-carevue/1.4/)
 2. [MIMIC-III research paper](https://doi.org/10.1038/sdata.2016.35)
-3. [MIMIC-III-MEDS ETL](https://github.com/rvandewater/MIMIC_III_CareVue_MEDS)
+3. [MIMIC-III-MEDS ETL](https://github.com/rvandewater/MIMIC_III_MEDS)
 
 ## Disclaimer
 
