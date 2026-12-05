@@ -34,7 +34,7 @@ jobs:
         run: |
           meds-dev-process-submission \
             --issue_body "$ISSUE_BODY" \
-            --result_fp "_results/${ISSUE_NUMBER}/result.json" \
+            --output_dir "_results/${ISSUE_NUMBER}" \
             --do_overwrite
 
       - name: Commit result attributed to issue author
@@ -44,7 +44,7 @@ jobs:
           ISSUE_USER_ID: ${{ github.event.issue.user.id }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
-          git add "_results/${ISSUE_NUMBER}/result.json"
+          git add -A "_results/${ISSUE_NUMBER}"
 
           git config user.name "${ISSUE_USER_LOGIN}"
           git config user.email "${ISSUE_USER_ID}+${ISSUE_USER_LOGIN}@users.noreply.github.com"
