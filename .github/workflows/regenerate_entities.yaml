@@ -3,13 +3,14 @@ name: Regenerate _web Entity Manifests and Task Figures
 on:
   push:
     branches: [main]
+    # The entity manifests and badges follow the dataset/task/model trees, docs.json the markdown pages,
+    # api.json every module's docstrings and task_figures/ the task YAMLs, so any package change (or doc
+    # page) can change the output.
     paths:
-      - "src/MEDS_DEV/datasets/**"
-      - "src/MEDS_DEV/tasks/**"
-      - "src/MEDS_DEV/models/**"
-      - "src/MEDS_DEV/web/collate_entities.py"
-      - "src/MEDS_DEV/web/count_badges.py"
-      - "src/MEDS_DEV/web/task_figures.py"
+      - "src/MEDS_DEV/**"
+      - "README.md"
+      - "CONTRIBUTORS.md"
+      - "templates/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/regenerate_entities.yaml"
@@ -49,12 +50,21 @@ jobs:
       - name: Install MEDS-DEV from source
         # Install from the just-checked-out main rather than from PyPI so the
         # regenerated manifests reflect the merged commit, not the last release.
-        run: pip install ./main-branch
+        # The `web` extra adds griffe, which the API reference needs.
+        run: pip install "./main-branch[web]"
 
-      - name: Regenerate entity manifests
+      - name: Regenerate entity manifests and docs pages
         run: |
           mkdir -p web-branch/entities
           meds-dev-collate-entities \
+            --repo_dir main-branch \
+            --output_dir web-branch/entities \
+            --do_overwrite
+
+      - name: Regenerate API reference
+        # Parses the package's docstrings statically (griffe never imports it).
+        run: |
+          meds-dev-collate-api \
             --repo_dir main-branch \
             --output_dir web-branch/entities \
             --do_overwrite
@@ -87,12 +97,13 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add entities/datasets.json entities/tasks.json entities/models.json
+          git add entities/docs.json entities/api.json
           git add badges/datasets.json badges/tasks.json badges/models.json
           git add -A task_figures
           if git diff --cached --quiet; then
-            echo "No changes to entity manifests, count badges, or task figures; skipping commit."
+            echo "No changes to entity manifests, docs, API reference, count badges or task figures; skipping commit."
           else
-            git commit -m "Regenerate entity manifests, count badges, and task figures from main@${GITHUB_SHA::7}"
+            git commit -m "Regenerate entity manifests, docs, API reference, count badges and task figures from main@${GITHUB_SHA::7}"
             # Other workflows also push to _web (results/ vs. entities/, badges/ and task_figures/), so a
             # push can be rejected as non-fast-forward. They touch disjoint files, so rebasing onto the
             # latest _web is always conflict-free; retry a few times before giving up.

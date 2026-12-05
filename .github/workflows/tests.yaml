@@ -22,11 +22,17 @@ on:
           - fast
           - full
 
-# A new push or label on a PR supersedes that PR's earlier run. Pushes to main and dev, the schedule and manual
-# runs each get their own group, so they are never cancelled (each dev push tests only its own changes).
+# A new push or label on a PR supersedes that PR's earlier run, and a new push to main supersedes main's earlier
+# run (main pushes run only the fast checks, so nothing is lost). Pushes to dev, the schedule and manual runs each
+# get their own group, so they are never cancelled (each dev push tests only its own changes).
+#
+# The organization runs at most 20 jobs at once across all its repositories and workflows, and the integration
+# lanes below take about an hour each. Their matrices are capped with `max-parallel` so that one large change
+# (e.g. a batch of new tasks) cannot hold every runner for hours and block short jobs such as the _web
+# regeneration.
 concurrency:
-  group: tests-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: tests-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || (github.event_name == 'push' && github.ref == 'refs/heads/main') && 'push-main' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -75,14 +81,16 @@ jobs:
             fi
           fi
 
-          # Push to main or schedule → always full
+          # Push to main → fast checks only. What reaches main was already tested by the integration lanes of
+          # the dev pushes (or the `integration`/`full-ci` label on a PR into main); the full regression runs
+          # weekly (schedule) and on manual dispatch, which also publish the CI matrix to _web.
           if [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == "refs/heads/main" ]]; then
-            echo "run_full=true" >> "$GITHUB_OUTPUT"
+            echo "run_full=false" >> "$GITHUB_OUTPUT"
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
             echo "changed_datasets=[]" >> "$GITHUB_OUTPUT"
             echo "changed_tasks=[]" >> "$GITHUB_OUTPUT"
             echo "changed_models=[]" >> "$GITHUB_OUTPUT"
-            echo "reason=push to main" >> "$GITHUB_OUTPUT"
+            echo "reason=push to main: fast checks only (full regression runs weekly and on manual dispatch)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -205,6 +213,8 @@ jobs:
       MEDS_DEV_DOWNLOAD_DIR: /tmp/meds_dev_downloads
     strategy:
       fail-fast: false
+      # See the note above `concurrency`: leave runners free for other jobs.
+      max-parallel: 6
       matrix:
         dataset: ${{ fromJson(needs.determine-scope.outputs.changed_datasets) }}
     steps:
@@ -248,6 +258,8 @@ jobs:
       MEDS_DEV_DOWNLOAD_DIR: /tmp/meds_dev_downloads
     strategy:
       fail-fast: false
+      # See the note above `concurrency`: leave runners free for other jobs.
+      max-parallel: 6
       matrix:
         task: ${{ fromJson(needs.determine-scope.outputs.changed_tasks) }}
     steps:
@@ -407,6 +419,8 @@ jobs:
       MEDS_DEV_DOWNLOAD_DIR: /tmp/meds_dev_downloads
     strategy:
       fail-fast: false
+      # See the note above `concurrency`: leave runners free for other jobs.
+      max-parallel: 6
       matrix:
         dataset: ${{ fromJson(needs.full-integration-setup.outputs.datasets) }}
     steps:
@@ -478,6 +492,8 @@ jobs:
       MEDS_DEV_CACHE_DIR: /tmp/meds_dev_cache
     strategy:
       fail-fast: false
+      # See the note above `concurrency`: leave runners free for other jobs.
+      max-parallel: 6
       matrix:
         include: ${{ fromJson(needs.full-integration-setup.outputs.combos) }}
     steps:
