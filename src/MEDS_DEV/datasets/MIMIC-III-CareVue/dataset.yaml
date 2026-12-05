@@ -1,0 +1,34 @@
+metadata:
+  description: >-
+    A MEDS version of the MIMIC-III Clinical Database CareVue subset v1.4: the MIMIC-III patients with an
+    ICU stay charted in Philips CareVue (2001-2008) who are not in MIMIC-IV, from the Beth Israel Deaconess
+    Medical Center in Boston, built with the MIMIC_III_CareVue_MEDS ETL.
+  links:
+    - https://github.com/rvandewater/MIMIC_III_CareVue_MEDS
+    - https://physionet.org/content/mimic3-carevue/1.4/
+    - https://doi.org/10.13026/8a4q-w170
+    - https://doi.org/10.1038/sdata.2016.35
+    - https://physionet.org/content/mimiciii-demo/1.4/
+  contacts:
+    - name: "Robin P. van de Water"
+      github_username: "rvandewater"
+  access_policy: public_with_approval
+  access_details: >-
+    Requires a credentialed PhysioNet account, completion of the CITI Data or Specimens Only Research
+    training, and signing the PhysioNet Credentialed Health Data Use Agreement 1.5.0 on the CareVue subset's
+    page. The 100-patient MIMIC-III demo used by the demo build is open access under the Open Data Commons
+    Open Database License 1.0.
+commands:
+  build_full: >-
+    meds-extract-run spec=MIMIC-III
+    dataset_key=carevue
+    download_dest_dir="{raw_input_dir}"
+    output_dir="{output_dir}"
+    "overrides=['etl_metadata.dataset_name=MIMIC-III-CareVue']"
+
+  build_demo: >-
+    meds-extract-run spec=MIMIC-III
+    dataset_key=demo
+    download_dest_dir="{raw_input_dir}"
+    output_dir="{output_dir}"
+    "overrides=['etl_metadata.dataset_name=MIMIC-III-CareVue']"

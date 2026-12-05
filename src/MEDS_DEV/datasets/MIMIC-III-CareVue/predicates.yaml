@@ -1,0 +1,17 @@
+# Codes as written by MIMIC-III-MEDS (spec MIMIC-III, dataset_key=carevue), which spells them as
+# MIMIC-IV-MEDS does where the two datasets record the same thing.
+predicates:
+  hospital_admission:
+    code: { regex: "^HOSPITAL_ADMISSION//.*" }
+  hospital_discharge:
+    code: { regex: "^HOSPITAL_DISCHARGE//.*" }
+
+  ED_registration:
+    code: ED_REGISTRATION
+  ED_discharge:
+    code: ED_OUT
+
+  icu_admission:
+    code: { regex: "^ICU_ADMISSION//.*" }
+  icu_discharge:
+    code: { regex: "^ICU_DISCHARGE//.*" }
