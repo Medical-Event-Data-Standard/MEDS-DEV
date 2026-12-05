@@ -1,0 +1,3541 @@
+{
+  "modules": [
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/__init__.py",
+      "kind": "module",
+      "members": [],
+      "path": "MEDS_DEV"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/configs/__init__.py",
+      "kind": "module",
+      "members": [],
+      "path": "MEDS_DEV.configs"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/datasets/__init__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Different levels of data accessibility."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": null,
+                    "description": "Data that can be used (in principle) by anyone, but requires approval to access.",
+                    "name": "PUBLIC_WITH_APPROVAL"
+                  },
+                  {
+                    "annotation": null,
+                    "description": "Data that can be used by anyone with no restrictions or gating.",
+                    "name": "PUBLIC_UNRESTRICTED"
+                  },
+                  {
+                    "annotation": null,
+                    "description": "Data that is only available within a specific institution or department, but is in\nprinciple accessible to all researchers within that group. This should not be used for data that\nhas only been approved for a single group or a single research process.",
+                    "name": "INSTITUTIONAL"
+                  },
+                  {
+                    "annotation": null,
+                    "description": "Data that is only available to a single research group or project, and is not\navailable nor likely to ever become available outside of that limited context.",
+                    "name": "PRIVATE_SINGLE_USE"
+                  },
+                  {
+                    "annotation": null,
+                    "description": "Any other access mode that does not fit into the above categories.",
+                    "name": "OTHER"
+                  }
+                ],
+                "kind": "attributes"
+              }
+            ]
+          },
+          "endlineno": 28,
+          "kind": "class",
+          "lineno": 10,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 24,
+              "kind": "attribute",
+              "lineno": 24,
+              "members": [],
+              "name": "PUBLIC_WITH_APPROVAL",
+              "path": "MEDS_DEV.datasets.AccessPolicy.PUBLIC_WITH_APPROVAL",
+              "signature": "PUBLIC_WITH_APPROVAL = auto()"
+            },
+            {
+              "docstring": null,
+              "endlineno": 25,
+              "kind": "attribute",
+              "lineno": 25,
+              "members": [],
+              "name": "PUBLIC_UNRESTRICTED",
+              "path": "MEDS_DEV.datasets.AccessPolicy.PUBLIC_UNRESTRICTED",
+              "signature": "PUBLIC_UNRESTRICTED = auto()"
+            },
+            {
+              "docstring": null,
+              "endlineno": 26,
+              "kind": "attribute",
+              "lineno": 26,
+              "members": [],
+              "name": "INSTITUTIONAL",
+              "path": "MEDS_DEV.datasets.AccessPolicy.INSTITUTIONAL",
+              "signature": "INSTITUTIONAL = auto()"
+            },
+            {
+              "docstring": null,
+              "endlineno": 27,
+              "kind": "attribute",
+              "lineno": 27,
+              "members": [],
+              "name": "PRIVATE_SINGLE_USE",
+              "path": "MEDS_DEV.datasets.AccessPolicy.PRIVATE_SINGLE_USE",
+              "signature": "PRIVATE_SINGLE_USE = auto()"
+            },
+            {
+              "docstring": null,
+              "endlineno": 28,
+              "kind": "attribute",
+              "lineno": 28,
+              "members": [],
+              "name": "OTHER",
+              "path": "MEDS_DEV.datasets.AccessPolicy.OTHER",
+              "signature": "OTHER = auto()"
+            }
+          ],
+          "name": "AccessPolicy",
+          "path": "MEDS_DEV.datasets.AccessPolicy",
+          "signature": "AccessPolicy"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Metadata for a dataset.\n\nInherits all arguments from the base metadata as well."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "AccessPolicy",
+                    "description": "The level of accessibility of the dataset. Limited to the values in the AccessPolicy\nenum.",
+                    "name": "access_policy"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "A string describing the access policy in more detail. May be empty.",
+                    "name": "access_details"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nDatasetMetadata(description='foo',\n                contacts=[Contact(name='bar', email=None, github_username=None)],\n                links=None,\n                access_policy=<AccessPolicy.PRIVATE_SINGLE_USE: 'private_single_use'>,\n                access_details=None)\n>>> DatasetMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"public_unrestricted\",\n...     access_details=\"baz\"\n... )\nDatasetMetadata(description='foo',\n                contacts=[Contact(name='bar', email=None, github_username=None)],\n                links=None,\n                access_policy=<AccessPolicy.PUBLIC_UNRESTRICTED: 'public_unrestricted'>,\n                access_details='baz')\n>>> DatasetMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"foo\"\n... )\nTraceback (most recent call last):\n    ...\nValueError: Invalid access policy foo. Must be one of\n    'public_with_approval', 'public_unrestricted', 'institutional', 'private_single_use', 'other'\n>>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=None)\nTraceback (most recent call last):\n    ...\nValueError: 'access_policy' must be an instance of AccessPolicy, got <class 'NoneType'>\n>>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"other\")\nTraceback (most recent call last):\n    ...\nValueError: access_details must be provided if access_policy is set to AccessPolicy.OTHER"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 97,
+          "kind": "class",
+          "lineno": 31,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 75,
+              "kind": "attribute",
+              "lineno": 75,
+              "members": [],
+              "name": "access_policy",
+              "path": "MEDS_DEV.datasets.DatasetMetadata.access_policy",
+              "signature": "access_policy: AccessPolicy = AccessPolicy.PRIVATE_SINGLE_USE"
+            },
+            {
+              "docstring": null,
+              "endlineno": 76,
+              "kind": "attribute",
+              "lineno": 76,
+              "members": [],
+              "name": "access_details",
+              "path": "MEDS_DEV.datasets.DatasetMetadata.access_details",
+              "signature": "access_details: str | None = None"
+            }
+          ],
+          "name": "DatasetMetadata",
+          "path": "MEDS_DEV.datasets.DatasetMetadata",
+          "signature": "DatasetMetadata(description: str, contacts: list[Contact], links: list[str] | None = None, access_policy: AccessPolicy = AccessPolicy.PRIVATE_SINGLE_USE, access_details: str | None = None)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 100,
+          "kind": "attribute",
+          "lineno": 100,
+          "members": [],
+          "name": "dataset_files",
+          "path": "MEDS_DEV.datasets.dataset_files",
+          "signature": "dataset_files = files('MEDS_DEV.datasets')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 101,
+          "kind": "attribute",
+          "lineno": 101,
+          "members": [],
+          "name": "CFG_YAML",
+          "path": "MEDS_DEV.datasets.CFG_YAML",
+          "signature": "CFG_YAML = files('MEDS_DEV.configs') / '_build_dataset.yaml'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 103,
+          "kind": "attribute",
+          "lineno": 103,
+          "members": [],
+          "name": "DATASETS",
+          "path": "MEDS_DEV.datasets.DATASETS",
+          "signature": "DATASETS = {}"
+        }
+      ],
+      "path": "MEDS_DEV.datasets"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/datasets/__main__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 10,
+          "kind": "attribute",
+          "lineno": 10,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.datasets.__main__.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Fill in the path placeholders of a dataset build command."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "The build command template, using `{output_dir}`, `{temp_dir}`, and `{raw_input_dir}`.",
+                    "name": "command"
+                  },
+                  {
+                    "annotation": "str",
+                    "description": "Where the final MEDS cohort is written.",
+                    "name": "output_dir"
+                  },
+                  {
+                    "annotation": "Path",
+                    "description": "The directory for intermediate build files.",
+                    "name": "temp_dir"
+                  },
+                  {
+                    "annotation": "str | Path | None",
+                    "description": "A directory holding (or to receive) the raw source data. If `None`, `{temp_dir}/raw`\nis used, so the download does not outlive the build.",
+                    "name": "raw_input_dir"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "The formatted build command, with absolute `temp_dir` and `raw_input_dir` paths.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> cmd = \"etl raw={raw_input_dir} tmp={temp_dir} out={output_dir}\"\n>>> out = format_build_command(cmd, \"meds\", Path(\"build\"))\n>>> out == f\"etl raw={Path('build').resolve() / 'raw'} tmp={Path('build').resolve()} out=meds\"\nTrue\n>>> out = format_build_command(cmd, \"meds\", Path(\"build\"), raw_input_dir=\"downloads\")\n>>> out == f\"etl raw={Path('downloads').resolve()} tmp={Path('build').resolve()} out=meds\"\nTrue"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 81,
+          "kind": "function",
+          "lineno": 55,
+          "members": [],
+          "name": "format_build_command",
+          "path": "MEDS_DEV.datasets.__main__.format_build_command",
+          "signature": "format_build_command(command: str, output_dir: str, temp_dir: Path, raw_input_dir: str | Path | None = None) -> str"
+        },
+        {
+          "docstring": null,
+          "endlineno": 119,
+          "kind": "function",
+          "lineno": 84,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.datasets.__main__.main",
+          "signature": "main(cfg: DictConfig)"
+        }
+      ],
+      "path": "MEDS_DEV.datasets.__main__"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/evaluation/__init__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 3,
+          "kind": "attribute",
+          "lineno": 3,
+          "members": [],
+          "name": "CFG_YAML",
+          "path": "MEDS_DEV.evaluation.CFG_YAML",
+          "signature": "CFG_YAML = files('MEDS_DEV.configs') / '_evaluate_predictions.yaml'"
+        }
+      ],
+      "path": "MEDS_DEV.evaluation"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/evaluation/__main__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 10,
+          "kind": "attribute",
+          "lineno": 10,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.evaluation.__main__.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 31,
+          "kind": "function",
+          "lineno": 13,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.evaluation.__main__.main",
+          "signature": "main(cfg: DictConfig)"
+        }
+      ],
+      "path": "MEDS_DEV.evaluation.__main__"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/models/__init__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 10,
+          "kind": "attribute",
+          "lineno": 10,
+          "members": [],
+          "name": "model_files",
+          "path": "MEDS_DEV.models.model_files",
+          "signature": "model_files = files('MEDS_DEV.models')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 11,
+          "kind": "attribute",
+          "lineno": 11,
+          "members": [],
+          "name": "CFG_YAML",
+          "path": "MEDS_DEV.models.CFG_YAML",
+          "signature": "CFG_YAML = files('MEDS_DEV.configs') / '_run_model.yaml'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 13,
+          "kind": "attribute",
+          "lineno": 13,
+          "members": [],
+          "name": "MODELS",
+          "path": "MEDS_DEV.models.MODELS",
+          "signature": "MODELS = {}"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Loads and validates a `model.yaml` into a registry entry.\n\nThe entry holds the file's contents, with `metadata` parsed and the validated `step_graph` added (see\n`MEDS_DEV.models.steps`). Invalid files fail here, i.e., when the registry is loaded.\n\nThe optional `python` key is the Python version of the model's environment (e.g., `\"3.12\"`), for models\nwhose requirements do not support the interpreter MEDS-DEV runs on. It is `None` when absent."
+              }
+            ]
+          },
+          "endlineno": 34,
+          "kind": "function",
+          "lineno": 16,
+          "members": [],
+          "name": "load_model_yaml",
+          "path": "MEDS_DEV.models.load_model_yaml",
+          "signature": "load_model_yaml(model_yaml: Path, model_name: str) -> dict"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Returns a task's ACES criteria file: `explicit_path` if set, else the registered file of `task_name`.\n\nThis is the value of the `{task_criteria_path}` template variable, for models that predict a task from\nits definition rather than from its labels (e.g., zero-shot models). It pairs with `predicates_path`\nexactly as in `meds-dev-task`."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> task_criteria_path(\"not/a/task\", \"local/criteria.yaml\")\n'local/criteria.yaml'\n>>> criteria_fp = task_criteria_path(\"mortality/in_icu/first_24h\")\n>>> Path(criteria_fp).as_posix().endswith(\"tasks/mortality/in_icu/first_24h.yaml\")\nTrue\n>>> task_criteria_path(\"not/a/task\") is None\nTrue\n>>> task_criteria_path(None) is None\nTrue"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 67,
+          "kind": "function",
+          "lineno": 45,
+          "members": [],
+          "name": "task_criteria_path",
+          "path": "MEDS_DEV.models.task_criteria_path",
+          "signature": "task_criteria_path(task_name: str | None, explicit_path: str | Path | None = None) -> str | None"
+        }
+      ],
+      "path": "MEDS_DEV.models"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/models/__main__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 20,
+          "kind": "attribute",
+          "lineno": 20,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.models.__main__.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Returns the tasks of a run: `tasks` (with `labels_root`), or the single `task_name`."
+              }
+            ]
+          },
+          "endlineno": 56,
+          "kind": "function",
+          "lineno": 23,
+          "members": [],
+          "name": "task_inputs",
+          "path": "MEDS_DEV.models.__main__.task_inputs",
+          "signature": "task_inputs(cfg: DictConfig) -> list[TaskInputs]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Plans a model run from the `meds-dev-model` configuration."
+              }
+            ]
+          },
+          "endlineno": 87,
+          "kind": "function",
+          "lineno": 59,
+          "members": [],
+          "name": "plan_from_cfg",
+          "path": "MEDS_DEV.models.__main__.plan_from_cfg",
+          "signature": "plan_from_cfg(cfg: DictConfig, graph: StepGraph, model_dir: Path) -> list[PlannedStep]"
+        },
+        {
+          "docstring": null,
+          "endlineno": 111,
+          "kind": "function",
+          "lineno": 90,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.models.__main__.main",
+          "signature": "main(cfg: DictConfig)"
+        }
+      ],
+      "path": "MEDS_DEV.models.__main__"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Model steps: the `model.yaml` schema, and how its steps are laid out and run.\n\nA `model.yaml` names a `profile` and gives one shell command per step of that profile:\n\n```yaml\nmetadata: {...}\nprofile: finetune\nsteps:\n  preprocess_data: my-model preprocess_data input={dataset_dir} output={step_dir}\n  pretrain: my-model pretrain data={preprocess_data_dir} output={step_dir}\n  train_finetune: my-model train_finetune encoder={pretrain_dir} labels={labels_dir} output={step_dir}\n  predict_finetune: my-model predict_finetune model={train_finetune_dir} split={split} output={step_dir}\n```\n\nThe profiles and their steps are those of the `meds-algorithm` package (see `PROFILE_STEPS`), so everything\nelse about a step follows from its name:\n\n- its scope: `preprocess_data` and `pretrain` are task-independent, so they run once per dataset and are\n  shared by every task; the other steps run once per task;\n- its order, and which step holds the predictions to evaluate (the last one);\n- the earlier steps it needs: those whose output directory (`{<step>_dir}`) its command uses.\n\nThe earlier format (a `commands` block with `unsupervised`/`supervised` x `train`/`predict` slots) is no\nlonger supported; `parse_step_graph` rejects it with a pointer to the README."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/models/steps.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 43,
+          "kind": "attribute",
+          "lineno": 43,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.models.steps.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 59,
+          "kind": "attribute",
+          "lineno": 47,
+          "members": [],
+          "name": "PROFILE_STEPS",
+          "path": "MEDS_DEV.models.steps.PROFILE_STEPS",
+          "signature": "PROFILE_STEPS: dict[str, tuple[str, ...]] = {'supervised': ('preprocess_data', 'train_supervised', 'predict_supervised'), 'finetune': ('preprocess_data', 'pretrain', 'train_finetune', 'predict_finetune'), 'probe': ('preprocess_data', 'pretra..."
+        },
+        {
+          "docstring": null,
+          "endlineno": 61,
+          "kind": "attribute",
+          "lineno": 61,
+          "members": [],
+          "name": "DATASET_STEPS",
+          "path": "MEDS_DEV.models.steps.DATASET_STEPS",
+          "signature": "DATASET_STEPS = frozenset({'preprocess_data', 'pretrain'})"
+        },
+        {
+          "docstring": null,
+          "endlineno": 63,
+          "kind": "attribute",
+          "lineno": 63,
+          "members": [],
+          "name": "OPTIONAL_STEPS",
+          "path": "MEDS_DEV.models.steps.OPTIONAL_STEPS",
+          "signature": "OPTIONAL_STEPS = frozenset({'preprocess_data'})"
+        },
+        {
+          "docstring": null,
+          "endlineno": 66,
+          "kind": "attribute",
+          "lineno": 66,
+          "members": [],
+          "name": "SHARED_DIR_NAME",
+          "path": "MEDS_DEV.models.steps.SHARED_DIR_NAME",
+          "signature": "SHARED_DIR_NAME = '_shared'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 68,
+          "kind": "attribute",
+          "lineno": 68,
+          "members": [],
+          "name": "PREDICT_DIR_NAME",
+          "path": "MEDS_DEV.models.steps.PREDICT_DIR_NAME",
+          "signature": "PREDICT_DIR_NAME = 'predict'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 71,
+          "kind": "attribute",
+          "lineno": 71,
+          "members": [],
+          "name": "STEP_OUTPUT_SUBDIR",
+          "path": "MEDS_DEV.models.steps.STEP_OUTPUT_SUBDIR",
+          "signature": "STEP_OUTPUT_SUBDIR = 'output'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 73,
+          "kind": "attribute",
+          "lineno": 73,
+          "members": [],
+          "name": "COMMON_VARIABLES",
+          "path": "MEDS_DEV.models.steps.COMMON_VARIABLES",
+          "signature": "COMMON_VARIABLES = frozenset({'dataset_dir', 'model_dir', 'demo', 'predicates_path', 'step_dir'})"
+        },
+        {
+          "docstring": null,
+          "endlineno": 74,
+          "kind": "attribute",
+          "lineno": 74,
+          "members": [],
+          "name": "TASK_VARIABLES",
+          "path": "MEDS_DEV.models.steps.TASK_VARIABLES",
+          "signature": "TASK_VARIABLES = frozenset({'labels_dir', 'task_criteria_path'})"
+        },
+        {
+          "docstring": null,
+          "endlineno": 75,
+          "kind": "attribute",
+          "lineno": 75,
+          "members": [],
+          "name": "PREDICT_VARIABLES",
+          "path": "MEDS_DEV.models.steps.PREDICT_VARIABLES",
+          "signature": "PREDICT_VARIABLES = frozenset({'split'})"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Whether a step depends on the task."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": null,
+                    "description": "Task-independent; run once per dataset and shared by every task (e.g., pre-training).",
+                    "name": "DATASET"
+                  },
+                  {
+                    "annotation": null,
+                    "description": "Run once per task; receives the task's `{labels_dir}` and `{task_criteria_path}`.",
+                    "name": "TASK"
+                  }
+                ],
+                "kind": "parameters"
+              }
+            ]
+          },
+          "endlineno": 87,
+          "kind": "class",
+          "lineno": 78,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 86,
+              "kind": "attribute",
+              "lineno": 86,
+              "members": [],
+              "name": "DATASET",
+              "path": "MEDS_DEV.models.steps.Scope.DATASET",
+              "signature": "DATASET = 'dataset'"
+            },
+            {
+              "docstring": null,
+              "endlineno": 87,
+              "kind": "attribute",
+              "lineno": 87,
+              "members": [],
+              "name": "TASK",
+              "path": "MEDS_DEV.models.steps.Scope.TASK",
+              "signature": "TASK = 'task'"
+            }
+          ],
+          "name": "Scope",
+          "path": "MEDS_DEV.models.steps.Scope",
+          "signature": "Scope"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Which step directories a run clears before running its steps."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": null,
+                    "description": "Clear nothing; finished steps (with a `.done` marker) are skipped.",
+                    "name": "NONE"
+                  },
+                  {
+                    "annotation": null,
+                    "description": "Clear the task-scoped steps of this run; shared dataset-scoped steps are kept.",
+                    "name": "TASK"
+                  },
+                  {
+                    "annotation": null,
+                    "description": "Clear every step this run executes, including shared dataset-scoped steps.",
+                    "name": "ALL"
+                  }
+                ],
+                "kind": "parameters"
+              }
+            ]
+          },
+          "endlineno": 101,
+          "kind": "class",
+          "lineno": 90,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 99,
+              "kind": "attribute",
+              "lineno": 99,
+              "members": [],
+              "name": "NONE",
+              "path": "MEDS_DEV.models.steps.Overwrite.NONE",
+              "signature": "NONE = 'none'"
+            },
+            {
+              "docstring": null,
+              "endlineno": 100,
+              "kind": "attribute",
+              "lineno": 100,
+              "members": [],
+              "name": "TASK",
+              "path": "MEDS_DEV.models.steps.Overwrite.TASK",
+              "signature": "TASK = 'task'"
+            },
+            {
+              "docstring": null,
+              "endlineno": 101,
+              "kind": "attribute",
+              "lineno": 101,
+              "members": [],
+              "name": "ALL",
+              "path": "MEDS_DEV.models.steps.Overwrite.ALL",
+              "signature": "ALL = 'all'"
+            }
+          ],
+          "name": "Overwrite",
+          "path": "MEDS_DEV.models.steps.Overwrite",
+          "signature": "Overwrite"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Returns the template variables used by a command."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> sorted(command_variables(\"train data={dataset_dir} out={step_dir} x={pretrain_dir.name}\"))\n['dataset_dir', 'pretrain_dir', 'step_dir']\n>>> command_variables(\"echo {{literal braces}}\")\nset()\n>>> command_variables(\"echo {}\")\nTraceback (most recent call last):\n    ...\nValueError: Positional template fields are not allowed in commands: 'echo {}'\n>>> command_variables(\"echo {unclosed\")\nTraceback (most recent call last):\n    ...\nValueError: Malformed command template 'echo {unclosed': expected '}' before end of string"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 134,
+          "kind": "function",
+          "lineno": 104,
+          "members": [],
+          "name": "command_variables",
+          "path": "MEDS_DEV.models.steps.command_variables",
+          "signature": "command_variables(command: str) -> set[str]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "One step of a model."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "The step's name, one of its profile's steps.",
+                    "name": "name"
+                  },
+                  {
+                    "annotation": "Scope",
+                    "description": "Whether it runs once per dataset or once per task.",
+                    "name": "scope"
+                  },
+                  {
+                    "annotation": "str",
+                    "description": "The shell command, with template variables.",
+                    "name": "command"
+                  },
+                  {
+                    "annotation": "tuple[str, ...]",
+                    "description": "The earlier steps whose output directories the command uses.",
+                    "name": "needs"
+                  },
+                  {
+                    "annotation": "bool",
+                    "description": "Whether its output holds the predictions to evaluate.",
+                    "name": "predict"
+                  }
+                ],
+                "kind": "parameters"
+              }
+            ]
+          },
+          "endlineno": 157,
+          "kind": "class",
+          "lineno": 137,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 149,
+              "kind": "attribute",
+              "lineno": 149,
+              "members": [],
+              "name": "name",
+              "path": "MEDS_DEV.models.steps.Step.name",
+              "signature": "name: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 150,
+              "kind": "attribute",
+              "lineno": 150,
+              "members": [],
+              "name": "scope",
+              "path": "MEDS_DEV.models.steps.Step.scope",
+              "signature": "scope: Scope"
+            },
+            {
+              "docstring": null,
+              "endlineno": 151,
+              "kind": "attribute",
+              "lineno": 151,
+              "members": [],
+              "name": "command",
+              "path": "MEDS_DEV.models.steps.Step.command",
+              "signature": "command: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 152,
+              "kind": "attribute",
+              "lineno": 152,
+              "members": [],
+              "name": "needs",
+              "path": "MEDS_DEV.models.steps.Step.needs",
+              "signature": "needs: tuple[str, ...] = ()"
+            },
+            {
+              "docstring": null,
+              "endlineno": 153,
+              "kind": "attribute",
+              "lineno": 153,
+              "members": [],
+              "name": "predict",
+              "path": "MEDS_DEV.models.steps.Step.predict",
+              "signature": "predict: bool = False"
+            },
+            {
+              "docstring": null,
+              "endlineno": 157,
+              "kind": "attribute",
+              "lineno": 156,
+              "members": [],
+              "name": "variables",
+              "path": "MEDS_DEV.models.steps.Step.variables",
+              "signature": "variables: set[str]"
+            }
+          ],
+          "name": "Step",
+          "path": "MEDS_DEV.models.steps.Step",
+          "signature": "Step(name: str, scope: Scope, command: str, needs: tuple[str, ...] = (), predict: bool = False)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The steps of a model, in the order of its profile (which is always a valid execution order)."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> graph = parse_step_graph({\"profile\": \"supervised\", \"steps\": {\n...     \"preprocess_data\": \"pre {dataset_dir} {step_dir}\",\n...     \"train_supervised\": \"fit {preprocess_data_dir} {labels_dir} {step_dir}\",\n...     \"predict_supervised\": \"pred {train_supervised_dir} {labels_dir} {split} {step_dir}\",\n... }})\n>>> [(s.name, s.scope.value, s.needs) for s in graph.steps]\n[('preprocess_data', 'dataset', ()),\n ('train_supervised', 'task', ('preprocess_data',)),\n ('predict_supervised', 'task', ('train_supervised',))]\n>>> graph.predict_step.name\n'predict_supervised'\n>>> [s.name for s in graph.closure([\"train_supervised\"])]\n['preprocess_data', 'train_supervised']\n>>> [s.name for s in graph.closure([\"predict_supervised\"], provided={\"train_supervised\"})]\n['train_supervised', 'predict_supervised']\n>>> [s.name for s in graph.closure()]\n['preprocess_data', 'train_supervised', 'predict_supervised']\n>>> graph.closure([\"fit\"])\nTraceback (most recent call last):\n    ...\nValueError: Unknown step(s) ['fit']. Available steps: ['preprocess_data', 'train_supervised',\n'predict_supervised']"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 222,
+          "kind": "class",
+          "lineno": 160,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 189,
+              "kind": "attribute",
+              "lineno": 189,
+              "members": [],
+              "name": "steps",
+              "path": "MEDS_DEV.models.steps.StepGraph.steps",
+              "signature": "steps: tuple[Step, ...]"
+            },
+            {
+              "docstring": null,
+              "endlineno": 190,
+              "kind": "attribute",
+              "lineno": 190,
+              "members": [],
+              "name": "profile",
+              "path": "MEDS_DEV.models.steps.StepGraph.profile",
+              "signature": "profile: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 194,
+              "kind": "attribute",
+              "lineno": 193,
+              "members": [],
+              "name": "by_name",
+              "path": "MEDS_DEV.models.steps.StepGraph.by_name",
+              "signature": "by_name: dict[str, Step]"
+            },
+            {
+              "docstring": null,
+              "endlineno": 198,
+              "kind": "attribute",
+              "lineno": 197,
+              "members": [],
+              "name": "predict_step",
+              "path": "MEDS_DEV.models.steps.StepGraph.predict_step",
+              "signature": "predict_step: Step"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Returns the named steps (default: all) and every step they need, in order.\n\nThe needs of `provided` steps (whose outputs already exist, e.g., through `step_dirs`) are not\nfollowed."
+                  }
+                ]
+              },
+              "endlineno": 222,
+              "kind": "function",
+              "lineno": 200,
+              "members": [],
+              "name": "closure",
+              "path": "MEDS_DEV.models.steps.StepGraph.closure",
+              "signature": "closure(names: Sequence[str] | None = None, provided: Collection[str] = ()) -> list[Step]"
+            }
+          ],
+          "name": "StepGraph",
+          "path": "MEDS_DEV.models.steps.StepGraph",
+          "signature": "StepGraph(steps: tuple[Step, ...], profile: str)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Parses and validates the `profile` and `steps` of a `model.yaml`."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> def check(profile, steps):\n...     try:\n...         parse_step_graph({\"profile\": profile, \"steps\": steps})\n...     except ValueError as e:\n...         print(e)\n>>> check(\"predict_only\", {\"predict_only\": \"p {labels_dir} {split} {step_dir}\"})"
+                  }
+                ],
+                "kind": "examples"
+              },
+              {
+                "kind": "admonition",
+                "text": ">>> check(\"few_shot\", {\"predict_only\": \"p\"})\nA model.yaml needs a `profile`, one of ['supervised', 'finetune', 'probe', 'zero_shot_direct',\n'zero_shot_materialized', 'predict_only']; got 'few_shot'.\n>>> check(\"supervised\", {})\nA model.yaml needs a non-empty `steps` mapping.\n>>> check(\"supervised\", {\"fit\": \"f\", \"predict_supervised\": \"p\"})\nStep(s) ['fit'] are not part of profile 'supervised', whose steps are ['preprocess_data',\n'train_supervised', 'predict_supervised'].\n>>> check(\"finetune\", {\"pretrain\": \"p\", \"predict_finetune\": \"p\"})\nProfile 'finetune' also needs step(s) ['train_finetune'].\n>>> check(\"predict_only\", {\"predict_only\": \"  \"})\nStep 'predict_only' needs a non-empty command string.",
+                "title": "no others, and none missing except `preprocess_data`."
+              },
+              {
+                "kind": "text",
+                "text": "A command can only use the variables of its step: the output of an earlier step, the task's inputs in\ntask-scoped steps, and the split in the predict step.\n    >>> check(\"finetune\", {\"pretrain\": \"p {labels_dir}\", \"train_finetune\": \"t\", \"predict_finetune\": \"p\"})\n    Step 'pretrain' uses undefined template variable(s) ['labels_dir'].\n    >>> check(\"supervised\", {\"train_supervised\": \"t {predict_supervised_dir}\", \"predict_supervised\": \"p\"})\n    Step 'train_supervised' uses undefined template variable(s) ['predict_supervised_dir'].\n    >>> check(\"supervised\", {\"train_supervised\": \"t {split}\", \"predict_supervised\": \"p\"})\n    Step 'train_supervised' uses undefined template variable(s) ['split']."
+              },
+              {
+                "kind": "admonition",
+                "text": ">>> check(\"zero_shot_direct\", {\"pretrain\": \"p\", \"predict_zero_shot_direct\": \"p {pretrain_dir}\"})\nProfile 'zero_shot_direct' needs its predict step to use {task_criteria_path}.",
+                "title": "Zero-shot models predict a task from its definition"
+              },
+              {
+                "kind": "admonition",
+                "text": ">>> parse_step_graph({\"commands\": {\"supervised\": {\"predict\": \"p {output_dir}\"}}})\nTraceback (most recent call last):\n    ...\nValueError: A model.yaml lists `steps`; the `commands` block is no longer supported. See \"Adding a\nmodel\" in the README to migrate.",
+                "title": "The earlier format is rejected"
+              }
+            ]
+          },
+          "endlineno": 319,
+          "kind": "function",
+          "lineno": 225,
+          "members": [],
+          "name": "parse_step_graph",
+          "path": "MEDS_DEV.models.steps.parse_step_graph",
+          "signature": "parse_step_graph(spec: Mapping[str, Any]) -> StepGraph"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The task-specific inputs of a run."
+              }
+            ]
+          },
+          "endlineno": 328,
+          "kind": "class",
+          "lineno": 322,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 326,
+              "kind": "attribute",
+              "lineno": 326,
+              "members": [],
+              "name": "name",
+              "path": "MEDS_DEV.models.steps.TaskInputs.name",
+              "signature": "name: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 327,
+              "kind": "attribute",
+              "lineno": 327,
+              "members": [],
+              "name": "labels_dir",
+              "path": "MEDS_DEV.models.steps.TaskInputs.labels_dir",
+              "signature": "labels_dir: str | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 328,
+              "kind": "attribute",
+              "lineno": 328,
+              "members": [],
+              "name": "task_criteria_path",
+              "path": "MEDS_DEV.models.steps.TaskInputs.task_criteria_path",
+              "signature": "task_criteria_path: str | None = None"
+            }
+          ],
+          "name": "TaskInputs",
+          "path": "MEDS_DEV.models.steps.TaskInputs",
+          "signature": "TaskInputs(name: str, labels_dir: str | None = None, task_criteria_path: str | None = None)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "A step ready to run (or, if `external`, already provided through `step_dirs`)."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Step",
+                    "description": "The step.",
+                    "name": "step"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "The task it runs for, or None for dataset-scoped steps.",
+                    "name": "task_name"
+                  },
+                  {
+                    "annotation": "Path | None",
+                    "description": "Where MEDS-DEV keeps the step's `cmd.sh` and `.done` marker.",
+                    "name": "run_dir"
+                  },
+                  {
+                    "annotation": "Path",
+                    "description": "The step's output directory, passed to it as `{step_dir}`.",
+                    "name": "output_dir"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "The formatted command, or None if the step is external.",
+                    "name": "command"
+                  }
+                ],
+                "kind": "parameters"
+              }
+            ]
+          },
+          "endlineno": 352,
+          "kind": "class",
+          "lineno": 331,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 343,
+              "kind": "attribute",
+              "lineno": 343,
+              "members": [],
+              "name": "step",
+              "path": "MEDS_DEV.models.steps.PlannedStep.step",
+              "signature": "step: Step"
+            },
+            {
+              "docstring": null,
+              "endlineno": 344,
+              "kind": "attribute",
+              "lineno": 344,
+              "members": [],
+              "name": "task_name",
+              "path": "MEDS_DEV.models.steps.PlannedStep.task_name",
+              "signature": "task_name: str | None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 345,
+              "kind": "attribute",
+              "lineno": 345,
+              "members": [],
+              "name": "run_dir",
+              "path": "MEDS_DEV.models.steps.PlannedStep.run_dir",
+              "signature": "run_dir: Path | None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 346,
+              "kind": "attribute",
+              "lineno": 346,
+              "members": [],
+              "name": "output_dir",
+              "path": "MEDS_DEV.models.steps.PlannedStep.output_dir",
+              "signature": "output_dir: Path"
+            },
+            {
+              "docstring": null,
+              "endlineno": 347,
+              "kind": "attribute",
+              "lineno": 347,
+              "members": [],
+              "name": "command",
+              "path": "MEDS_DEV.models.steps.PlannedStep.command",
+              "signature": "command: str | None"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Whether the output was provided through `step_dirs`, so the step is not run."
+                  }
+                ]
+              },
+              "endlineno": 352,
+              "kind": "attribute",
+              "lineno": 350,
+              "members": [],
+              "name": "external",
+              "path": "MEDS_DEV.models.steps.PlannedStep.external",
+              "signature": "external: bool"
+            }
+          ],
+          "name": "PlannedStep",
+          "path": "MEDS_DEV.models.steps.PlannedStep",
+          "signature": "PlannedStep(step: Step, task_name: str | None, run_dir: Path | None, output_dir: Path, command: str | None)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Returns the directory name of the predict step for a split."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> predict_dir_name(\"held_out\")\n'predict'\n>>> predict_dir_name(\"tuning\")\n'predict.tuning'"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 364,
+          "kind": "function",
+          "lineno": 355,
+          "members": [],
+          "name": "predict_dir_name",
+          "path": "MEDS_DEV.models.steps.predict_dir_name",
+          "signature": "predict_dir_name(split: str) -> str"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Lays out the selected steps on disk and formats their commands.\n\nDataset-scoped steps run once, under `<shared_root>/<step>/` (by default\n`<output_dir>/<dataset_name>/_shared/<step>/`). Task-scoped steps run for each task, under\n`<output_dir>/<dataset_name>/<task_name>/<step>/`; the predict step uses `predict/` (held-out split) or\n`predict.<split>/` instead of its name. Each step receives `<run dir>/output/` as `{step_dir}`."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> graph = parse_step_graph({\"profile\": \"supervised\", \"steps\": {\n...     \"preprocess_data\": \"pre {dataset_dir} {predicates_path} {step_dir}\",\n...     \"train_supervised\": \"fit {preprocess_data_dir} {labels_dir} {step_dir}\",\n...     \"predict_supervised\": \"pred {train_supervised_dir} {task_criteria_path} {split} {step_dir}\",\n... }})\n>>> plan = plan_steps(\n...     graph, graph.steps, output_dir=\"/runs\", dataset_name=\"D\", dataset_dir=\"/data\",\n...     model_dir=\"/m\", predicates_path=\"/p.yaml\",\n...     tasks=[TaskInputs(\"t1\", \"/labels/t1\", \"/c/t1.yaml\"), TaskInputs(\"t2\", \"/labels/t2\", \"/c/t2.yaml\")],\n... )\n>>> for p in plan:\n...     print(p.task_name, p.run_dir.as_posix(), \"|\", p.command)\nNone /runs/D/_shared/preprocess_data | pre /data /p.yaml /runs/D/_shared/preprocess_data/output\nt1 /runs/D/t1/train_supervised | fit /runs/D/_shared/preprocess_data/output /labels/t1 /runs/D/t1/train_supervised/output\nt1 /runs/D/t1/predict | pred /runs/D/t1/train_supervised/output /c/t1.yaml held_out /runs/D/t1/predict/output\nt2 /runs/D/t2/train_supervised | fit /runs/D/_shared/preprocess_data/output /labels/t2 /runs/D/t2/train_supervised/output\nt2 /runs/D/t2/predict | pred /runs/D/t2/train_supervised/output /c/t2.yaml held_out /runs/D/t2/predict/output"
+                  }
+                ],
+                "kind": "examples"
+              },
+              {
+                "kind": "text",
+                "text": "Outputs of earlier runs can be reused through `step_dirs` (those steps are not run) or `shared_root`:\n    >>> plan = plan_steps(\n    ...     graph, graph.steps, output_dir=\"/runs\", dataset_name=\"D\", dataset_dir=\"/data\",\n    ...     model_dir=\"/m\", predicates_path=\"/p.yaml\", tasks=[TaskInputs(\"t1\", \"/l\", \"/c.yaml\")],\n    ...     split=\"tuning\", step_dirs={\"preprocess_data\": \"/old/pre\"},\n    ... )\n    >>> [(p.step.name, p.external, p.run_dir and p.run_dir.as_posix()) for p in plan]\n    [('preprocess_data', True, None),\n     ('train_supervised', False, '/runs/D/t1/train_supervised'),\n     ('predict_supervised', False, '/runs/D/t1/predict.tuning')]\n    >>> plan[1].command\n    'fit /old/pre /l /runs/D/t1/train_supervised/output'"
+              },
+              {
+                "kind": "admonition",
+                "text": ">>> plan_steps(graph, graph.steps, output_dir=\"/runs\", dataset_name=\"D\", dataset_dir=\"/data\",\n...            model_dir=\"/m\", tasks=[TaskInputs(\"t1\", \"/l\", \"/c.yaml\")])\nTraceback (most recent call last):\n    ...\nValueError: Step 'preprocess_data' uses {predicates_path}, which is not set for this run. Set the\ncorresponding meds-dev-model argument (e.g., predicates_path, task_name, labels_dir).\n>>> plan_steps(graph, graph.steps, output_dir=\"/runs\", dataset_name=\"D\", dataset_dir=\"/data\",\n...            model_dir=\"/m\", predicates_path=\"/p.yaml\")\nTraceback (most recent call last):\n    ...\nValueError: This run includes task-scoped steps ['train_supervised', 'predict_supervised'], so\ntask_name (or tasks) must be set.\n>>> plan_steps(graph, graph.steps, output_dir=\"/runs\", dataset_name=None, dataset_dir=\"/data\",\n...            model_dir=\"/m\")\nTraceback (most recent call last):\n    ...\nValueError: dataset_name must be set to run a model.\n>>> plan_steps(graph, graph.steps, output_dir=\"/runs\", dataset_name=\"D\", dataset_dir=\"/data\",\n...            model_dir=\"/m\", step_dirs={\"nope\": \"/x\"})\nTraceback (most recent call last):\n    ...\nValueError: step_dirs names unknown step(s) ['nope']. Available steps: ['preprocess_data',\n'train_supervised', 'predict_supervised']",
+                "title": "Missing inputs fail before anything runs"
+              }
+            ]
+          },
+          "endlineno": 522,
+          "kind": "function",
+          "lineno": 378,
+          "members": [],
+          "name": "plan_steps",
+          "path": "MEDS_DEV.models.steps.plan_steps",
+          "signature": "plan_steps(graph: StepGraph, selected: Sequence[Step], *, output_dir: Path | str, dataset_name: str | None, dataset_dir: Path | str, model_dir: Path | str, tasks: Sequence[TaskInputs] = (), split: str = meds.held_out_split, demo: bool = False, predicates_path: Path | str | None = None, shared_root: Path | str | None = None, step_dirs: Mapping[str, Path | str] | None = None) -> list[PlannedStep]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Resolves the overwrite policy; `do_overwrite=true` means `all` unless `overwrite` is set."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> resolve_overwrite(None, False), resolve_overwrite(None, True), resolve_overwrite(\"task\", True)\n(<Overwrite.NONE: 'none'>, <Overwrite.ALL: 'all'>, <Overwrite.TASK: 'task'>)\n>>> resolve_overwrite(\"some\", False)\nTraceback (most recent call last):\n    ...\nValueError: Invalid overwrite 'some'; expected one of ['none', 'task', 'all']."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 540,
+          "kind": "function",
+          "lineno": 525,
+          "members": [],
+          "name": "resolve_overwrite",
+          "path": "MEDS_DEV.models.steps.resolve_overwrite",
+          "signature": "resolve_overwrite(overwrite: str | None, do_overwrite: bool) -> Overwrite"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Holds an exclusive lock file while a shared step runs, so concurrent runs do not run it twice."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import tempfile\n>>> with tempfile.TemporaryDirectory() as d:\n...     lock_fp = Path(d) / \"pre.lock\"\n...     with step_lock(lock_fp, timeout=0):\n...         held = lock_fp.exists()\n...         try:\n...             with step_lock(lock_fp, timeout=0, poll_interval=0):\n...                 pass\n...         except TimeoutError as e:\n...             print(\"second run waits:\", \"is held by\" in str(e))\n...     print(held, lock_fp.exists())\nsecond run waits: True\nTrue False"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 583,
+          "kind": "function",
+          "lineno": 543,
+          "members": [],
+          "name": "step_lock",
+          "path": "MEDS_DEV.models.steps.step_lock",
+          "signature": "step_lock(lock_fp: Path, timeout: float, poll_interval: float = 5.0) -> Iterator[None]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Runs planned steps in order, skipping finished steps and locking shared ones.\n\n`runner(command, run_dir, env=env)` runs one command (in production, `MEDS_DEV.utils.run_in_env`, which\nskips the step if `run_dir/.done` exists and writes it on success)."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import tempfile\n>>> graph = parse_step_graph({\"profile\": \"predict_only\", \"steps\": {\n...     \"preprocess_data\": \"pre\", \"predict_only\": \"pred\",\n... }})\n>>> def fake_runner(command, run_dir, env=None):\n...     if (run_dir / \".done\").exists():\n...         return\n...     print(\"run\", command)\n...     (run_dir / \".done\").touch()\n>>> with tempfile.TemporaryDirectory() as d:\n...     def plan(task):\n...         return plan_steps(graph, graph.steps, output_dir=d, dataset_name=\"D\", dataset_dir=\"/data\",\n...                           model_dir=\"/m\", tasks=[TaskInputs(task)])\n...     run_planned_steps(plan(\"t1\"), fake_runner)\n...     run_planned_steps(plan(\"t2\"), fake_runner)  # the shared step is reused\n...     run_planned_steps(plan(\"t1\"), fake_runner, overwrite=Overwrite.TASK)\n...     run_planned_steps(plan(\"t1\"), fake_runner, overwrite=Overwrite.ALL)\nrun pre\nrun pred\nrun pred\nrun pred\nrun pre\nrun pred"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 647,
+          "kind": "function",
+          "lineno": 586,
+          "members": [],
+          "name": "run_planned_steps",
+          "path": "MEDS_DEV.models.steps.run_planned_steps",
+          "signature": "run_planned_steps(planned: Sequence[PlannedStep], runner: Callable[..., Any], *, env: dict[str, str] | None = None, overwrite: Overwrite = Overwrite.NONE, lock_timeout: float = 24 * 60 * 60) -> None"
+        }
+      ],
+      "path": "MEDS_DEV.models.steps"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/results/__init__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 15,
+          "kind": "attribute",
+          "lineno": 15,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.results.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The schema for a MEDS-DEV experimental result."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "The name of the dataset.",
+                    "name": "dataset"
+                  },
+                  {
+                    "annotation": "str",
+                    "description": "The name of the task.",
+                    "name": "task"
+                  },
+                  {
+                    "annotation": "str",
+                    "description": "The name of the model.",
+                    "name": "model"
+                  },
+                  {
+                    "annotation": "datetime.datetime",
+                    "description": "The time the experiment was run.",
+                    "name": "timestamp"
+                  },
+                  {
+                    "annotation": "dict[str, Any]",
+                    "description": "The result of the experiment.",
+                    "name": "result"
+                  },
+                  {
+                    "annotation": "str",
+                    "description": "The version of the MEDS-DEV package used to generate the result. If this is set to the\ncurrent package version, the dataset, task, and model names will be validated to ensure they are\nsupported by the current version of the package.",
+                    "name": "version"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> result = Result(\n...     dataset=\"MIMIC-IV\", task=\"mortality/in_icu/first_24h\", model=\"random_predictor\",\n...     timestamp=datetime.datetime(2021, 9, 1, 12, 0, 0), result={'accuracy': 0.5}, version='foo'\n... )\n>>> result.dataset\n'MIMIC-IV'\n>>> result.task\n'mortality/in_icu/first_24h'\n>>> result.model\n'random_predictor'\n>>> result.timestamp\ndatetime.datetime(2021, 9, 1, 12, 0)\n>>> result.result\n{'accuracy': 0.5}\n>>> result.version\n'foo'"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "The result can also be written to and read from a JSON file; directories will be created as needed:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> import tempfile\n>>> with tempfile.TemporaryDirectory() as d:\n...     fp = Path(d) / \"foo\" / \"result.json\"\n...     result.to_json(fp)\n...     result2 = Result.from_json(fp)\n>>> result == result2\nTrue"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Reading from an erroneous or nonexistent file will raise an error:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempfile.TemporaryDirectory() as d:\n...     Result.from_json(Path(d) / \"nonexistent.json\")\nTraceback (most recent call last):\n    ...\nFileNotFoundError: /tmp/tmp.../nonexistent.json does not exist.\n>>> with tempfile.TemporaryDirectory() as d:\n...     Result.from_json(d)\nTraceback (most recent call last):\n    ...\nValueError: /tmp/tmp... is not a file.\n>>> with tempfile.NamedTemporaryFile(suffix=\".json\") as fp:\n...     fp.write(b\"not JSON\")\n...     Result.from_json(fp.name)\nTraceback (most recent call last):\n    ...\nValueError: Could not read result from ..."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "You can overwrite an existing file if and only if you set `do_overwrite=True`:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempfile.NamedTemporaryFile(suffix=\".json\") as fp:\n...     result.to_json(Path(fp.name), do_overwrite=True)\n...     result2 = Result.from_json(Path(fp.name))\n>>> result == result2\nTrue\n>>> with tempfile.NamedTemporaryFile(suffix=\".json\") as fp:\n...     result.to_json(Path(fp.name), do_overwrite=False)\nTraceback (most recent call last):\n    ...\nFileExistsError: /tmp/tmp...json already exists. Set do_overwrite=True to overwrite."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Though attempting to overwrite a directory will always raise an error:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempfile.TemporaryDirectory() as d:\n...     result.to_json(Path(d), do_overwrite=True)\nTraceback (most recent call last):\n    ...\nValueError: /tmp/tmp... is not a file."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "If you don't specify a version, the current package version will be used:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> from MEDS_DEV import __version__ as MEDS_DEV_version\n>>> result = Result(\n...     dataset=\"MIMIC-IV\", task=\"mortality/in_icu/first_24h\", model=\"random_predictor\",\n...     timestamp=datetime.datetime(2021, 9, 1, 12, 0, 0), result={'accuracy': 0.5}\n... )\n>>> result.version == MEDS_DEV_version\nTrue"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "If a current version is used, the result will be validated to ensure the dataset, task, and model\nare supported by the current version of the package:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> result = Result(\n...     dataset=\"not supported\", task=\"mortality/in_icu/first_24h\", model=\"random_predictor\",\n...     timestamp=datetime.datetime(2021, 9, 1, 12, 0, 0), result={'accuracy': 0.5}, version='foo'\n... )\n>>> result.dataset\n'not supported'\n>>> result.version\n'foo'\n>>> Result(\n...     dataset=\"not supported\", task=\"mortality/in_icu/first_24h\", model=\"random_predictor\",\n...     timestamp=datetime.datetime(2021, 9, 1, 12, 0, 0), result={'accuracy': 0.5}\n... )\nTraceback (most recent call last):\n    ...\nValueError: Unknown dataset: not supported. For a current version, options are: ...\n>>> Result(\n...     dataset=\"MIMIC-IV\", task=\"not supported\", model=\"random_predictor\",\n...     timestamp=datetime.datetime(2021, 9, 1, 12, 0, 0), result={'accuracy': 0.5}\n... )\nTraceback (most recent call last):\n    ...\nValueError: Unknown task: not supported. For a current version, options are: ...\n>>> Result(\n...     dataset=\"MIMIC-IV\", task=\"mortality/in_icu/first_24h\", model=\"not supported\",\n...     timestamp=datetime.datetime(2021, 9, 1, 12, 0, 0), result={'accuracy': 0.5},\n...     version=MEDS_DEV_version\n... )\nTraceback (most recent call last):\n    ...\nValueError: Unknown model: not supported. For a current version, options are: ..."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Version-independent results will still be validated for core typing, json serializability, and other\nexpectations:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> now = datetime.datetime.now()\n>>> Result(dataset=1, task=\"t\", model=\"m\", timestamp=now, result={}, version=\"v\")\nTraceback (most recent call last):\n    ...\nTypeError: dataset must be a string, not <class 'int'>\n>>> Result(dataset=\"d\", task=1, model=\"m\", timestamp=now, result={}, version=\"v\")\nTraceback (most recent call last):\n    ...\nTypeError: task must be a string, not <class 'int'>\n>>> Result(dataset=\"d\", task=\"t\", model=1, timestamp=now, result={}, version=\"v\")\nTraceback (most recent call last):\n    ...\nTypeError: model must be a string, not <class 'int'>\n>>> Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=\"baz\", result={}, version=\"v\")\nTraceback (most recent call last):\n    ...\nTypeError: timestamp must be a datetime object, not <class 'str'>\n>>> Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result=1, version=\"v\")\nTraceback (most recent call last):\n    ...\nTypeError: result must be a dictionary, not <class 'int'>\n>>> Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result={}, version=1)\nTraceback (most recent call last):\n    ...\nTypeError: version must be a string, not <class 'int'>\n>>> future_date = now + datetime.timedelta(days=1)\n>>> Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=future_date, result={}, version=\"v\")\nTraceback (most recent call last):\n    ...\nValueError: timestamp must be in the past, not ...\n>>> non_serializable = {\"foo\": lambda x: x}\n>>> Result(\n...     dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result=non_serializable,\n...     version=\"v\"\n... )\nTraceback (most recent call last):\n    ...\nValueError: Result must be JSON serializable! Got ..."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "``NaN`` and infinite floats in metrics are not valid JSON. ``Result`` silently rewrites\nthem to ``None`` so the on-disk JSON is always parseable by strict consumers (#239):"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> nan_result = Result(\n...     dataset=\"d\", task=\"t\", model=\"m\", timestamp=now,\n...     result={\"auc\": float(\"nan\"), \"acc\": 0.5, \"x\": float(\"inf\")}, version=\"v\",\n... )\n>>> nan_result.result\n{'auc': None, 'acc': 0.5, 'x': None}\n>>> with tempfile.NamedTemporaryFile(suffix=\".json\") as fp:\n...     nan_result.to_json(Path(fp.name), do_overwrite=True)\n...     # The on-disk JSON is strict (no bare NaN tokens):\n...     \"NaN\" in Path(fp.name).read_text()\n...     \"null\" in Path(fp.name).read_text()\nFalse\nTrue"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Legacy result files containing bare ``NaN`` tokens (which historical pre-#239 ``to_json``\ncould emit) are still readable; the sanitizer rewrites them on load:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> legacy = (\n...     '{\"dataset\": \"d\", \"task\": \"t\", \"model\": \"m\", '\n...     '\"timestamp\": \"2021-09-01T12:00:00\", '\n...     '\"result\": {\"auc\": NaN}, \"version\": \"v\"}'\n... )\n>>> with tempfile.NamedTemporaryFile(suffix=\".json\", mode=\"w\", delete=False) as fp:\n...     _ = fp.write(legacy)\n...     legacy_fp = Path(fp.name)\n>>> Result.from_json(legacy_fp).result\n{'auc': None}\n>>> legacy_fp.unlink()"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 408,
+          "kind": "class",
+          "lineno": 86,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 287,
+              "kind": "attribute",
+              "lineno": 287,
+              "members": [],
+              "name": "dataset",
+              "path": "MEDS_DEV.results.Result.dataset",
+              "signature": "dataset: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 288,
+              "kind": "attribute",
+              "lineno": 288,
+              "members": [],
+              "name": "task",
+              "path": "MEDS_DEV.results.Result.task",
+              "signature": "task: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 289,
+              "kind": "attribute",
+              "lineno": 289,
+              "members": [],
+              "name": "model",
+              "path": "MEDS_DEV.results.Result.model",
+              "signature": "model: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 290,
+              "kind": "attribute",
+              "lineno": 290,
+              "members": [],
+              "name": "timestamp",
+              "path": "MEDS_DEV.results.Result.timestamp",
+              "signature": "timestamp: datetime.datetime"
+            },
+            {
+              "docstring": null,
+              "endlineno": 291,
+              "kind": "attribute",
+              "lineno": 291,
+              "members": [],
+              "name": "result",
+              "path": "MEDS_DEV.results.Result.result",
+              "signature": "result: dict[str, Any]"
+            },
+            {
+              "docstring": null,
+              "endlineno": 293,
+              "kind": "attribute",
+              "lineno": 293,
+              "members": [],
+              "name": "version",
+              "path": "MEDS_DEV.results.Result.version",
+              "signature": "version: str = __version__"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Write the result to a JSON file."
+                  }
+                ]
+              },
+              "endlineno": 356,
+              "kind": "function",
+              "lineno": 335,
+              "members": [],
+              "name": "to_json",
+              "path": "MEDS_DEV.results.Result.to_json",
+              "signature": "to_json(fp: Path | str, do_overwrite: bool = False)"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Build a :class:`Result` from a plain dict, handling timestamp deserialization.\n\nUse this when you already have the dict in hand (e.g., from parsing an issue body \u2014 see\n:func:`MEDS_DEV.web.process_submission.extract_result_dict_from_issue_body`). For reading\nfrom a file, use :meth:`from_json`."
+                  },
+                  {
+                    "items": [
+                      {
+                        "kind": "text",
+                        "text": "Timestamps may be ISO-formatted strings; they get converted to ``datetime`` objects:"
+                      },
+                      {
+                        "kind": "code",
+                        "text": ">>> Result.from_dict({\n...     \"dataset\": \"MIMIC-IV\", \"task\": \"mortality/in_icu/first_24h\",\n...     \"model\": \"random_predictor\", \"timestamp\": \"2021-09-01T12:00:00\",\n...     \"result\": {\"acc\": 0.5}, \"version\": \"v\",\n... }).timestamp\ndatetime.datetime(2021, 9, 1, 12, 0)"
+                      },
+                      {
+                        "kind": "text",
+                        "text": "Already-aware ``datetime`` objects pass through:"
+                      },
+                      {
+                        "kind": "code",
+                        "text": ">>> ts = datetime.datetime(2021, 9, 1, 12, 0, 0)\n>>> Result.from_dict({\n...     \"dataset\": \"d\", \"task\": \"t\", \"model\": \"m\", \"timestamp\": ts,\n...     \"result\": {}, \"version\": \"v\",\n... }).timestamp is ts\nTrue"
+                      }
+                    ],
+                    "kind": "examples"
+                  }
+                ]
+              },
+              "endlineno": 389,
+              "kind": "function",
+              "lineno": 358,
+              "members": [],
+              "name": "from_dict",
+              "path": "MEDS_DEV.results.Result.from_dict",
+              "signature": "from_dict(as_dict: dict[str, Any]) -> Result"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Read a result from a JSON file."
+                  }
+                ]
+              },
+              "endlineno": 408,
+              "kind": "function",
+              "lineno": 391,
+              "members": [],
+              "name": "from_json",
+              "path": "MEDS_DEV.results.Result.from_json",
+              "signature": "from_json(fp: Path | str) -> Result"
+            }
+          ],
+          "name": "Result",
+          "path": "MEDS_DEV.results.Result",
+          "signature": "Result(dataset: str, task: str, model: str, timestamp: datetime.datetime, result: dict[str, Any], version: str = __version__)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 411,
+          "kind": "attribute",
+          "lineno": 411,
+          "members": [],
+          "name": "PACK_YAML",
+          "path": "MEDS_DEV.results.PACK_YAML",
+          "signature": "PACK_YAML = files('MEDS_DEV.configs') / '_package_result.yaml'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 412,
+          "kind": "attribute",
+          "lineno": 412,
+          "members": [],
+          "name": "VALIDATE_YAML",
+          "path": "MEDS_DEV.results.VALIDATE_YAML",
+          "signature": "VALIDATE_YAML = files('MEDS_DEV.configs') / '_validate_result.yaml'"
+        }
+      ],
+      "path": "MEDS_DEV.results"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/results/__main__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 12,
+          "kind": "attribute",
+          "lineno": 12,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.results.__main__.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 14,
+          "kind": "attribute",
+          "lineno": 14,
+          "members": [],
+          "name": "MAX_SIZE_KB",
+          "path": "MEDS_DEV.results.__main__.MAX_SIZE_KB",
+          "signature": "MAX_SIZE_KB = 1.5"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Package the result of a MEDS-DEV experiment."
+              }
+            ]
+          },
+          "endlineno": 35,
+          "kind": "function",
+          "lineno": 17,
+          "members": [],
+          "name": "pack_result",
+          "path": "MEDS_DEV.results.__main__.pack_result",
+          "signature": "pack_result(cfg: DictConfig)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Package the result of a MEDS-DEV experiment."
+              }
+            ]
+          },
+          "endlineno": 59,
+          "kind": "function",
+          "lineno": 38,
+          "members": [],
+          "name": "validate_result",
+          "path": "MEDS_DEV.results.__main__.validate_result",
+          "signature": "validate_result(cfg: DictConfig)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 65,
+          "kind": "attribute",
+          "lineno": 65,
+          "members": [],
+          "name": "commands",
+          "path": "MEDS_DEV.results.__main__.commands",
+          "signature": "commands = {'pack': pack_result, 'validate': validate_result}"
+        }
+      ],
+      "path": "MEDS_DEV.results.__main__"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/tasks/__init__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Task-specific metadata alterations."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "list[str] | None",
+                    "description": "List of datasets that this task supports.",
+                    "name": "supported_datasets"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n            links=None,\n            supported_datasets=None)\n>>> TaskMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[]\n... )\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n             links=None,\n             supported_datasets=[])\n>>> TaskMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[\"MIMIC-IV\"]\n... )\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n             links=None,\n             supported_datasets=['MIMIC-IV'])\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=3)\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets must be a list. Got <class 'int'>\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[3])\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets[0] must be a string. Got <class 'int'>\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[\"_not_real\"])\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets[0] = '_not_real' is not a MEDS-DEV dataset. Valid datasets are: ..."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 67,
+          "kind": "class",
+          "lineno": 10,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 51,
+              "kind": "attribute",
+              "lineno": 51,
+              "members": [],
+              "name": "supported_datasets",
+              "path": "MEDS_DEV.tasks.TaskMetadata.supported_datasets",
+              "signature": "supported_datasets: list[str] | None = None"
+            }
+          ],
+          "name": "TaskMetadata",
+          "path": "MEDS_DEV.tasks.TaskMetadata",
+          "signature": "TaskMetadata(description: str, contacts: list[Contact], links: list[str] | None = None, supported_datasets: list[str] | None = None)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 70,
+          "kind": "attribute",
+          "lineno": 70,
+          "members": [],
+          "name": "task_files",
+          "path": "MEDS_DEV.tasks.task_files",
+          "signature": "task_files = files('MEDS_DEV.tasks')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 71,
+          "kind": "attribute",
+          "lineno": 71,
+          "members": [],
+          "name": "CFG_YAML",
+          "path": "MEDS_DEV.tasks.CFG_YAML",
+          "signature": "CFG_YAML = files('MEDS_DEV.configs') / '_extract_task.yaml'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 72,
+          "kind": "attribute",
+          "lineno": 72,
+          "members": [],
+          "name": "ACES_CFG_YAML",
+          "path": "MEDS_DEV.tasks.ACES_CFG_YAML",
+          "signature": "ACES_CFG_YAML = files('MEDS_DEV.configs') / '_ACES_MD.yaml'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 74,
+          "kind": "attribute",
+          "lineno": 74,
+          "members": [],
+          "name": "TASKS",
+          "path": "MEDS_DEV.tasks.TASKS",
+          "signature": "TASKS = {}"
+        }
+      ],
+      "path": "MEDS_DEV.tasks"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/tasks/__main__.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 11,
+          "kind": "attribute",
+          "lineno": 11,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.tasks.__main__.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 55,
+          "kind": "function",
+          "lineno": 14,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.tasks.__main__.main",
+          "signature": "main(cfg: DictConfig)"
+        }
+      ],
+      "path": "MEDS_DEV.tasks.__main__"
+    },
+    {
+      "docstring": null,
+      "file": "src/MEDS_DEV/utils.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 17,
+          "kind": "attribute",
+          "lineno": 17,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.utils.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "A simple function to check if an email address is valid.\n\nCould be replaced with a more robust solution, such as the one provided by the `email-validator` package."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "Email address to validate.",
+                    "name": "email"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "bool",
+                    "description": "True if the email address is valid, False otherwise.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> is_valid_email(\"foo@bar.com\")\nTrue\n>>> is_valid_email(\"foo@bar\")\nFalse\n>>> is_valid_email(\"foobar.com\")\nFalse"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 39,
+          "kind": "function",
+          "lineno": 20,
+          "members": [],
+          "name": "is_valid_email",
+          "path": "MEDS_DEV.utils.is_valid_email",
+          "signature": "is_valid_email(email: str) -> bool"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Check if a URL is valid.\n\nAdds 'https://' if the URL is not valid then tries to validate the URL."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "URL to validate.",
+                    "name": "url"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "bool",
+                    "description": "True if the URL is a valid url (though it need not be reachable or exist), False otherwise.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> is_valid_url(\"https://www.example.com\")\nTrue\n>>> is_valid_url(\"www.example.com\")\nTrue\n>>> is_valid_url(\"example.com\")\nTrue\n>>> is_valid_url(\"example\")\nFalse"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 66,
+          "kind": "function",
+          "lineno": 42,
+          "members": [],
+          "name": "is_valid_url",
+          "path": "MEDS_DEV.utils.is_valid_url",
+          "signature": "is_valid_url(url: str) -> bool"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Type-safe representation of a contact person in task, dataset, or model metadata."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "Name of the contact person.",
+                    "name": "name"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "Email address of the contact person. Optional.",
+                    "name": "email"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "GitHub username of the contact person. Optional.",
+                    "name": "github_username"
+                  }
+                ],
+                "kind": "attributes"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> Contact(name=\"John Doe\")\nContact(name='John Doe', email=None, github_username=None)\n>>> Contact(name=\"John Doe\", email=\"foo@bar.com\", github_username=\"johndoe\")\nContact(name='John Doe', email='foo@bar.com', github_username='johndoe')\n>>> Contact(name=None)\nTraceback (most recent call last):\n    ...\nValueError: 'name' must be a string. Got None\n>>> Contact(name=\"foo\", email=3)\nTraceback (most recent call last):\n    ...\nValueError: If specified, 'email' must be a string. Got 3\n>>> Contact(name=\"John Doe\", email=\"foobar\")\nTraceback (most recent call last):\n    ...\nValueError: If specified, 'email' must be a valid email address. Got foobar\n>>> Contact(name=\"John Doe\", github_username=3)\nTraceback (most recent call last):\n    ...\nValueError: If specified, 'github_username' must be a string. Got 3"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 114,
+          "kind": "class",
+          "lineno": 69,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 101,
+              "kind": "attribute",
+              "lineno": 101,
+              "members": [],
+              "name": "name",
+              "path": "MEDS_DEV.utils.Contact.name",
+              "signature": "name: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 102,
+              "kind": "attribute",
+              "lineno": 102,
+              "members": [],
+              "name": "email",
+              "path": "MEDS_DEV.utils.Contact.email",
+              "signature": "email: str | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 103,
+              "kind": "attribute",
+              "lineno": 103,
+              "members": [],
+              "name": "github_username",
+              "path": "MEDS_DEV.utils.Contact.github_username",
+              "signature": "github_username: str | None = None"
+            }
+          ],
+          "name": "Contact",
+          "path": "MEDS_DEV.utils.Contact",
+          "signature": "Contact(name: str, email: str | None = None, github_username: str | None = None)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Type-safe representation of shared metadata for a task, dataset, or model."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "Description of the task, dataset, or model.",
+                    "name": "description"
+                  },
+                  {
+                    "annotation": "list[Contact]",
+                    "description": "List of contact persons for the task, dataset, or model. Must have at least one contact.",
+                    "name": "contacts"
+                  },
+                  {
+                    "annotation": "list[str] | None",
+                    "description": "Optional list of links to additional resources.",
+                    "name": "links"
+                  }
+                ],
+                "kind": "attributes"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> Metadata(description=\"foo\", contacts=[Contact(name=\"bar\")])\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=None)\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=None)\n>>> Metadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[\"www.example.com\"]\n... )\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=['www.example.com'])\n>>> Metadata(description=None, contacts=[Contact(name=\"bar\")])\nTraceback (most recent call last):\n    ...\nValueError: 'description' must be a string. Got None\n>>> Metadata(description=\"foo\", contacts=None)\nTraceback (most recent call last):\n    ...\nValueError: 'contacts' must be a list. Got None\n>>> Metadata(description=\"foo\", contacts=[None])\nTraceback (most recent call last):\n    ...\nValueError: Contact at index 0 must be a Contact or dictionary. Got <class 'NoneType'>\n>>> Metadata(description=\"foo\", contacts=[{\"baz\": \"bar\"}])\nTraceback (most recent call last):\n    ...\nValueError: Contact at index 0 is invalid...\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=3)\nTraceback (most recent call last):\n    ...\nValueError: If specified, 'links' must be a list. Got 3\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[3])\nTraceback (most recent call last):\n    ...\nValueError: Link at index 0 must be a string. Got <class 'int'>\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[\"3\"])\nTraceback (most recent call last):\n    ...\nValueError: Link at index 0 must be a valid URL. Got 3"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 198,
+          "kind": "class",
+          "lineno": 117,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 171,
+              "kind": "attribute",
+              "lineno": 171,
+              "members": [],
+              "name": "description",
+              "path": "MEDS_DEV.utils.Metadata.description",
+              "signature": "description: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 172,
+              "kind": "attribute",
+              "lineno": 172,
+              "members": [],
+              "name": "contacts",
+              "path": "MEDS_DEV.utils.Metadata.contacts",
+              "signature": "contacts: list[Contact]"
+            },
+            {
+              "docstring": null,
+              "endlineno": 173,
+              "kind": "attribute",
+              "lineno": 173,
+              "members": [],
+              "name": "links",
+              "path": "MEDS_DEV.utils.Metadata.links",
+              "signature": "links: list[str] | None = None"
+            }
+          ],
+          "name": "Metadata",
+          "path": "MEDS_DEV.utils.Metadata",
+          "signature": "Metadata(description: str, contacts: list[Contact], links: list[str] | None = None)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Get the bin/Scripts directory of the virtual environment."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str | Path",
+                    "description": "Path to the virtual environment's root directory.",
+                    "name": "venv_dir"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the bin/Scripts directory of the virtual environment, depending on the operating system.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> get_venv_bin_path(\"path/to/venv\")\nPosixPath('path/to/venv/bin')"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 219,
+          "kind": "function",
+          "lineno": 201,
+          "members": [],
+          "name": "get_venv_bin_path",
+          "path": "MEDS_DEV.utils.get_venv_bin_path",
+          "signature": "get_venv_bin_path(venv_dir: str | Path) -> Path"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Provides a context manager that either yields a temporary directory or a specified directory.\n\nIf a temporary directory is used, it is removed after the context manager exits. Pre-specified directories\nare not removed. The utility of this function is largely to normalize the interface through which\ndirectory contexts are used when running commands."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "DictConfig",
+                    "description": "Configuration dictionary that may contain a \"temp_dir\" key. If the key is present, the specified\n directory is used as the temporary directory. If the key is not present or has a `None` value, a\n temporary directory is created.",
+                    "name": "cfg"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the temporary directory. The returned directory is guaranteed to exist.",
+                    "name": null
+                  }
+                ],
+                "kind": "yields"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempdir_ctx({\"temp_dir\": None}) as temp_dir:\n...     print(temp_dir)\n/tmp/..."
+                  }
+                ],
+                "kind": "examples"
+              },
+              {
+                "kind": "text",
+                "text": "We can also specify a directory to use as the temporary directory (in this test, that directory is\nlikewise specified within a temporary directory, just to ensure the test cleans up after itself; the\nspecified directory can be anything):\n    >>> with tempfile.TemporaryDirectory() as root:\n    ...     temp_dir = Path(root) / \"temp_dir\"\n    ...     assert not temp_dir.exists()\n    ...     with tempdir_ctx({\"temp_dir\": str(temp_dir)}) as temp_dir:\n    ...         print(str(temp_dir.relative_to(Path(root))))\n    ...         assert temp_dir.exists()\n    ...     assert temp_dir.exists()\n    temp_dir"
+              }
+            ]
+          },
+          "endlineno": 262,
+          "kind": "function",
+          "lineno": 222,
+          "members": [],
+          "name": "tempdir_ctx",
+          "path": "MEDS_DEV.utils.tempdir_ctx",
+          "signature": "tempdir_ctx(cfg: DictConfig) -> Path"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Create a virtual environment and install requirements using uv."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path where the virtual environment will be created.",
+                    "name": "venv_dir"
+                  },
+                  {
+                    "annotation": "str | Path",
+                    "description": "Path to a requirements.txt file.",
+                    "name": "requirements"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "Python version or path for the venv (e.g. \"3.11\", \"/usr/bin/python3.11\").\nDefaults to the current interpreter.",
+                    "name": "python"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "kind": "text",
+                "text": ">>> import tempfile, os\n>>> with tempfile.TemporaryDirectory() as d:\n...     req = os.path.join(d, \"requirements.txt\")\n...     _ = open(req, \"w\").write(\"\")\n...     venv = os.path.join(d, \"venv\")\n...     bp = install_venv(Path(venv), req)\n...     (bp / \"python\").exists()\nTrue"
+              }
+            ]
+          },
+          "endlineno": 307,
+          "kind": "function",
+          "lineno": 265,
+          "members": [],
+          "name": "install_venv",
+          "path": "MEDS_DEV.utils.install_venv",
+          "signature": "install_venv(venv_dir: Path, requirements: str | Path, python: str | None = None) -> Path"
+        },
+        {
+          "docstring": null,
+          "endlineno": 315,
+          "kind": "function",
+          "lineno": 310,
+          "members": [],
+          "name": "file_hash",
+          "path": "MEDS_DEV.utils.file_hash",
+          "signature": "file_hash(filepath, algorithm='sha256', chunk_size=4096)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Deletes the contents of `output_dir`, except for the top-level entries named in `keep`.\n\nThe MEDS-DEV entry points write their Hydra logs to `${output_dir}/.logs`, and those log files stay open\nwhile the command runs. Deleting them would discard the current run's logs and, on network filesystems\nsuch as NFS, fails with `OSError: [Errno 39] Directory not empty` because open files that are deleted get\nrenamed to `.nfs*` placeholders instead of being removed. So `.logs` is kept by default."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "The directory to clear. It must exist, and is itself not removed.",
+                    "name": "output_dir"
+                  },
+                  {
+                    "annotation": "tuple[str, ...]",
+                    "description": "Names of top-level entries in `output_dir` to leave in place.",
+                    "name": "keep"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempfile.TemporaryDirectory() as root:\n...     output_dir = Path(root)\n...     (output_dir / \".logs\").mkdir()\n...     _ = (output_dir / \".logs\" / \"run.log\").write_text(\"log\")\n...     (output_dir / \"data\").mkdir()\n...     _ = (output_dir / \"data\" / \"0.parquet\").write_text(\"data\")\n...     (output_dir / \".done\").touch()\n...     clear_output_dir(output_dir)\n...     sorted(p.relative_to(output_dir).as_posix() for p in output_dir.rglob(\"*\"))\n['.logs', '.logs/run.log']"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 348,
+          "kind": "function",
+          "lineno": 318,
+          "members": [],
+          "name": "clear_output_dir",
+          "path": "MEDS_DEV.utils.clear_output_dir",
+          "signature": "clear_output_dir(output_dir: Path, keep: tuple[str, ...] = ('.logs',)) -> None"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Yields a temporary build directory and an environment with `requirements` installed."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "DictConfig",
+                    "description": "Configuration that may set `temp_dir` (the build directory; see `tempdir_ctx`) and `venv_dir`\n(where the virtual environment lives; by default `.venv` inside the build directory). An\nexisting environment is reused if it was built from the same requirements.",
+                    "name": "cfg"
+                  },
+                  {
+                    "annotation": "str | Path | None",
+                    "description": "The requirements file to install into a virtual environment, or `None` to use the\ncurrent environment unchanged.",
+                    "name": "requirements"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "The Python version (or interpreter path) of the virtual environment; by default it is the\ncurrent interpreter. See `install_venv`.",
+                    "name": "python"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "The build directory and a copy of `os.environ` whose `PATH` and `VIRTUAL_ENV` point at the virtual",
+                    "name": null
+                  },
+                  {
+                    "annotation": "dict",
+                    "description": "environment.",
+                    "name": null
+                  }
+                ],
+                "kind": "yields"
+              }
+            ]
+          },
+          "endlineno": 401,
+          "kind": "function",
+          "lineno": 351,
+          "members": [],
+          "name": "temp_env",
+          "path": "MEDS_DEV.utils.temp_env",
+          "signature": "temp_env(cfg: DictConfig, requirements: str | Path | None, python: str | None = None) -> tuple[Path, dict]"
+        },
+        {
+          "docstring": null,
+          "endlineno": 487,
+          "kind": "function",
+          "lineno": 404,
+          "members": [],
+          "name": "run_in_env",
+          "path": "MEDS_DEV.utils.run_in_env",
+          "signature": "run_in_env(cmd: str, output_dir: Path | str, env: dict[str, str] | None = None, do_overwrite: bool = False, cwd: Path | str | None = None, run_as_script: bool = True) -> subprocess.CompletedProcess"
+        }
+      ],
+      "path": "MEDS_DEV.utils"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Web tooling: collate entities, aggregate results, and process result submissions."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/web/__init__.py",
+      "kind": "module",
+      "members": [],
+      "path": "MEDS_DEV.web"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Aggregate per-issue benchmark result JSON files into a single ``all_results.json`` blob.\n\nEach benchmark submission lives at ``_results/<issue_number>/result.json`` on the ``_results`` orphan\nbranch. The MEDS-DEV website consumes a single aggregated file at ``_web/results/all_results.json``,\nkeyed by issue number.\n\nDefault behavior is append-only: existing keys in the output file are preserved as-is, and new keys\nfrom the input directory are added. Each ``result.json`` represents one canonical experimental\nresult, so once a submission has been aggregated, re-running the aggregator should not silently\nmutate that entry.\n\nIf a result.json's on-disk content has drifted from the aggregated entry (e.g., past corrupted run,\nmanual edit), the aggregator logs a loud warning but keeps the existing entry \u2014 silent drift is\nworse than a noisy diagnostic. Pass ``do_overwrite=True`` (CLI: ``--do_overwrite``) to ignore the\nexisting aggregate and rebuild from scratch."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/web/aggregate_results.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 26,
+          "kind": "attribute",
+          "lineno": 26,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.web.aggregate_results.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Aggregate ``result.json`` files under ``input_dir`` into ``output_path``.\n\nThe function is side-effecting: it writes the aggregated JSON to ``output_path`` and returns\nnothing. Callers (including doctests below) inspect the result by reading the file back."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Directory whose subdirectories each contain a ``result.json``. The subdirectory\nname (typically a GitHub issue number) becomes the aggregate key.",
+                    "name": "input_dir"
+                  },
+                  {
+                    "annotation": "Path",
+                    "description": "Path to write the aggregated JSON to.",
+                    "name": "output_path"
+                  },
+                  {
+                    "annotation": "int",
+                    "description": "Maximum number of per-file parse failures tolerated before aborting.",
+                    "name": "error_threshold"
+                  },
+                  {
+                    "annotation": "bool",
+                    "description": "If ``False`` (default) and ``output_path`` already exists, its existing\nentries are preserved as-is; only keys not present are added. If ``True``, the existing\noutput is ignored and the aggregate is rebuilt from scratch.",
+                    "name": "do_overwrite"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "FileNotFoundError",
+                    "description": "If ``input_dir`` does not exist or contains no ``result.json`` files.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "NotADirectoryError",
+                    "description": "If ``input_dir`` is not a directory.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "ValueError",
+                    "description": "If parse failures exceed ``error_threshold``.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "text",
+                    "text": "The happy path \u2014 every result.json under input gets a corresponding key in the output:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = {\n...     \"44\": {\"result.json\": {\"result\": \"data 44\"}},\n...     \"200\": {\"result.json\": {\"result\": \"data 200\"}},\n... }\n>>> with yaml_disk(tree) as d:\n...     out = d / \"all_results.json\"\n...     aggregate_results(d, out)\n...     print(out.read_text())\n{\n  \"200\": {\n    \"result\": \"data 200\"\n  },\n  \"44\": {\n    \"result\": \"data 44\"\n  }\n}"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Repeating the run with the source unchanged is a silent no-op apart from an info-level\n\"already aggregated\" log line per matching key:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with capture_log_to_stdout(__name__):\n...   with yaml_disk({\"1\": {\"result.json\": {\"result\": \"v1\"}}}) as d:\n...     out = d / \"all_results.json\"\n...     aggregate_results(d, out)\n...     aggregate_results(d, out)\nINFO: Wrote 1 results (1 new, 0 errors) to ...\nINFO: Skipping 1 (already aggregated)\nINFO: Wrote 1 results (0 new, 0 errors) to ..."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "New keys are added on subsequent runs, but pre-existing keys are not refreshed. This is\ndeliberate \u2014 each ``result.json`` is the canonical record for one experiment, and\nre-aggregation should not silently mutate already-canonical entries. If the on-disk\n``result.json`` content has drifted from the aggregated entry, a loud warning is emitted\nbut the existing entry is kept:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with capture_log_to_stdout(__name__, logging.WARNING):\n...   with yaml_disk({\"1\": {\"result.json\": {\"result\": \"v1\"}}}) as d:\n...     out = d / \"all_results.json\"\n...     aggregate_results(d, out)\n...     print(\"after first call: \", json.loads(out.read_text()))\n...     # Mutate the source AND add a new issue:\n...     _ = (d / \"1\" / \"result.json\").write_text('{\"result\": \"v2\"}')\n...     _ = (d / \"2\").mkdir()\n...     _ = (d / \"2\" / \"result.json\").write_text('{\"result\": \"new\"}')\n...     aggregate_results(d, out)\n...     print(\"after second call:\", json.loads(out.read_text()))\nafter first call:  {'1': {'result': 'v1'}}\nWARNING: Content mismatch for issue 1: ... Keeping the existing aggregated entry; ...\nafter second call: {'1': {'result': 'v1'}, '2': {'result': 'new'}}"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "When the on-disk source HAS legitimately changed (corrupted past run, manual edit to a\nresult.json that should propagate), pass ``do_overwrite=True`` to rebuild from scratch:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with yaml_disk({\"1\": {\"result.json\": {\"result\": \"v1\"}}}) as d:\n...     out = d / \"all_results.json\"\n...     aggregate_results(d, out)\n...     print(\"before do_overwrite:\", json.loads(out.read_text()))\n...     _ = (d / \"1\" / \"result.json\").write_text('{\"result\": \"v2\"}')\n...     aggregate_results(d, out, do_overwrite=True)\n...     print(\"after do_overwrite: \", json.loads(out.read_text()))\nbefore do_overwrite: {'1': {'result': 'v1'}}\nafter do_overwrite:  {'1': {'result': 'v2'}}"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "A malformed ``result.json`` is logged at WARNING level and skipped; valid blobs in the same\nrun are still aggregated:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with capture_log_to_stdout(__name__, logging.WARNING):\n...   with yaml_disk({\"1\": {\"result.json\": {\"valid\": \"json\"}}}) as d:\n...     _ = (d / \"2\").mkdir()\n...     _ = (d / \"2\" / \"result.json\").write_text(\"{not valid json\")\n...     out = d / \"all_results.json\"\n...     aggregate_results(d, out)\n...     print(json.loads(out.read_text()))\nWARNING: Failed to read ...result.json: ...\n{'1': {'valid': 'json'}}"
+                  }
+                ],
+                "kind": "examples"
+              },
+              {
+                "kind": "text",
+                "text": "Errors:\n\n    >>> aggregate_results(Path(\"/nonexistent_xyz\"), Path(\"/tmp/o.json\"))\n    Traceback (most recent call last):\n        ...\n    FileNotFoundError: Input directory ... does not exist.\n    >>> with yaml_disk({\"a.txt\": \"scalar\"}) as d:\n    ...     aggregate_results(d / \"a.txt\", d / \"o.json\")\n    Traceback (most recent call last):\n        ...\n    NotADirectoryError: Input path ... is not a directory.\n    >>> with yaml_disk({\"no_results.txt\": \"unrelated\"}) as d:\n    ...     aggregate_results(d, d / \"o.json\")\n    Traceback (most recent call last):\n        ...\n    FileNotFoundError: No result.json files found under ...\n\n    Parse failures count toward ``error_threshold``; exceed it and aggregation aborts:\n\n    >>> tree = {str(i): {\"result.json\": {\"placeholder\": True}} for i in range(5)}\n    >>> with yaml_disk(tree) as d:\n    ...     for i in range(5):\n    ...         _ = (d / str(i) / \"result.json\").write_text(\"{not valid json\")\n    ...     aggregate_results(d, d / \"o.json\", error_threshold=2)\n    Traceback (most recent call last):\n        ...\n    ValueError: Too many parse errors (3 > 2); aborting."
+              }
+            ]
+          },
+          "endlineno": 209,
+          "kind": "function",
+          "lineno": 29,
+          "members": [],
+          "name": "aggregate_results",
+          "path": "MEDS_DEV.web.aggregate_results.aggregate_results",
+          "signature": "aggregate_results(input_dir: Path, output_path: Path, error_threshold: int = 10, do_overwrite: bool = False) -> None"
+        },
+        {
+          "docstring": null,
+          "endlineno": 241,
+          "kind": "function",
+          "lineno": 212,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.web.aggregate_results.main",
+          "signature": "main() -> None"
+        }
+      ],
+      "path": "MEDS_DEV.web.aggregate_results"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Collate an API reference of the ``MEDS_DEV`` package into a JSON file for the MEDS-DEV website.\n\nThe website renders ``entities/api.json`` from the ``_web`` branch as the package's API reference. This\nmodule builds it with [griffe](https://mkdocstrings.github.io/griffe/), the library under mkdocstrings: the\npackage is loaded statically from ``src/`` (never imported) and docstrings are parsed in Google style.\n\nThe output has the shape::\n\n    {\"package\": \"MEDS_DEV\", \"modules\": [Module, ...]}\n\n    Module = {\"kind\": \"module\", \"path\": \"MEDS_DEV.utils\", \"file\": \"src/MEDS_DEV/utils.py\",\n              \"docstring\": Docstring | null, \"members\": [Member, ...]}\n    Member = {\"kind\": \"class\" | \"function\" | \"attribute\", \"name\": str, \"path\": \"MEDS_DEV.utils.temp_env\",\n              \"lineno\": int | null, \"endlineno\": int | null, \"signature\": str,\n              \"docstring\": Docstring | null, \"members\": [Member, ...]}\n    Docstring = {\"sections\": [Section, ...]}\n    Section = {\"kind\": \"text\", \"text\": str}\n            | {\"kind\": \"parameters\" | \"other_parameters\" | \"attributes\" | \"raises\" | \"returns\" | \"yields\"\n                       | \"receives\" | \"warns\",\n               \"items\": [{\"name\": str | null, \"annotation\": str | null, \"description\": str}]}\n            | {\"kind\": \"examples\", \"items\": [{\"kind\": \"text\" | \"code\", \"text\": str}]}\n            | {\"kind\": \"admonition\", \"title\": str, \"text\": str}\n\n``modules`` is sorted by ``path`` and holds the package and its modules down to\n``src/MEDS_DEV/<subpackage>/<module>.py``; deeper files (model scripts, dataset folders) are left out.\nMembers are public (no leading underscore), defined in their module rather than imported, and in source\norder; names bound only inside a module-level loop are not attributes. A class's members are its public\nmethods and attributes; other members have none. Signatures are rendered from the source:\n``name(params) -> returns`` for functions (without ``self``/``cls`` for methods), the ``__init__`` (or\ndataclass field) parameters for classes, and ``NAME: annotation = value`` for attributes.\n\ngriffe is an optional dependency (the ``web`` extra: ``pip install \"MEDS_DEV[web]\"``), imported lazily so the\nbenchmark CLIs never need it."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/web/collate_api.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 47,
+          "kind": "attribute",
+          "lineno": 47,
+          "members": [],
+          "name": "PACKAGE",
+          "path": "MEDS_DEV.web.collate_api.PACKAGE",
+          "signature": "PACKAGE = 'MEDS_DEV'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 48,
+          "kind": "attribute",
+          "lineno": 48,
+          "members": [],
+          "name": "SRC_REL_PATH",
+          "path": "MEDS_DEV.web.collate_api.SRC_REL_PATH",
+          "signature": "SRC_REL_PATH = Path('src')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 49,
+          "kind": "attribute",
+          "lineno": 49,
+          "members": [],
+          "name": "OUTPUT_NAME",
+          "path": "MEDS_DEV.web.collate_api.OUTPUT_NAME",
+          "signature": "OUTPUT_NAME = 'api.json'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 53,
+          "kind": "attribute",
+          "lineno": 53,
+          "members": [],
+          "name": "MAX_MODULE_DEPTH",
+          "path": "MEDS_DEV.web.collate_api.MAX_MODULE_DEPTH",
+          "signature": "MAX_MODULE_DEPTH = 2"
+        },
+        {
+          "docstring": null,
+          "endlineno": 55,
+          "kind": "attribute",
+          "lineno": 55,
+          "members": [],
+          "name": "MAX_VALUE_CHARS",
+          "path": "MEDS_DEV.web.collate_api.MAX_VALUE_CHARS",
+          "signature": "MAX_VALUE_CHARS = 200"
+        },
+        {
+          "docstring": null,
+          "endlineno": 66,
+          "kind": "attribute",
+          "lineno": 57,
+          "members": [],
+          "name": "ITEM_SECTIONS",
+          "path": "MEDS_DEV.web.collate_api.ITEM_SECTIONS",
+          "signature": "ITEM_SECTIONS = {'parameters', 'other_parameters', 'attributes', 'raises', 'returns', 'yields', 'receives', 'warns'}"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Build the API reference of the ``MEDS_DEV`` package under ``repo_dir / \"src\"``."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the MEDS-DEV repository (the directory containing ``src/MEDS_DEV/``).",
+                    "name": "repo_dir"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "dict[str, Any]",
+                    "description": "The ``api.json`` payload: ``{\"package\": \"MEDS_DEV\", \"modules\": [...]}``.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "FileNotFoundError",
+                    "description": "If ``repo_dir / \"src\" / \"MEDS_DEV\"`` does not exist.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = {\n...     \"src/MEDS_DEV/__init__.py\": '\"\"\"The package.\"\"\"\\nfrom .utils import helper\\n',\n...     \"src/MEDS_DEV/utils.py\": (\n...         '\"\"\"Utilities.\"\"\"\\n'\n...         'import os\\n'\n...         'LIMIT: int = 3\\n'\n...         'def helper(x: int, y: str = \"a\") -> str:\\n'\n...         '    \"\"\"Help.\\n\\n    Args:\\n        x: The x.\\n        y: The y.\\n    \"\"\"\\n'\n...         'def _private(): ...\\n'\n...     ),\n...     \"src/MEDS_DEV/models/__init__.py\": \"\",\n...     \"src/MEDS_DEV/models/rp/__init__.py\": \"\",\n...     \"src/MEDS_DEV/models/rp/train.py\": \"def main(): ...\\n\",\n... }\n>>> with yaml_disk(tree) as repo:\n...     api = collate_api(repo)\n>>> api[\"package\"], [(m[\"path\"], m[\"file\"]) for m in api[\"modules\"]]\n('MEDS_DEV', [('MEDS_DEV', 'src/MEDS_DEV/__init__.py'),\n              ('MEDS_DEV.models', 'src/MEDS_DEV/models/__init__.py'),\n              ('MEDS_DEV.utils', 'src/MEDS_DEV/utils.py')])\n>>> api[\"modules\"][0][\"members\"]\n[]\n>>> utils = api[\"modules\"][2]\n>>> utils[\"docstring\"]\n{'sections': [{'kind': 'text', 'text': 'Utilities.'}]}\n>>> [(m[\"kind\"], m[\"signature\"]) for m in utils[\"members\"]]\n[('attribute', 'LIMIT: int = 3'), ('function', \"helper(x: int, y: str = 'a') -> str\")]\n>>> print(json.dumps(utils[\"members\"][1], indent=1))\n{\n \"kind\": \"function\",\n \"name\": \"helper\",\n \"path\": \"MEDS_DEV.utils.helper\",\n \"lineno\": 4,\n \"endlineno\": 10,\n \"signature\": \"helper(x: int, y: str = 'a') -> str\",\n \"docstring\": {\n  \"sections\": [\n   {\n    \"kind\": \"text\",\n    \"text\": \"Help.\"\n   },\n   {\n    \"kind\": \"parameters\",\n    \"items\": [\n     {\n      \"name\": \"x\",\n      \"annotation\": \"int\",\n      \"description\": \"The x.\"\n     },\n     {\n      \"name\": \"y\",\n      \"annotation\": \"str\",\n      \"description\": \"The y.\"\n     }\n    ]\n   }\n  ]\n },\n \"members\": []\n}\n>>> collate_api(Path(\"/nonexistent_path_xyz\"))\nTraceback (most recent call last):\n    ...\nFileNotFoundError: Package directory /nonexistent_path_xyz/src/MEDS_DEV does not exist."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 575,
+          "kind": "function",
+          "lineno": 464,
+          "members": [],
+          "name": "collate_api",
+          "path": "MEDS_DEV.web.collate_api.collate_api",
+          "signature": "collate_api(repo_dir: Path) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Write ``api.json`` for the repository at ``repo_dir`` into ``output_dir``."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the MEDS-DEV repository (the directory containing ``src/MEDS_DEV/``).",
+                    "name": "repo_dir"
+                  },
+                  {
+                    "annotation": "Path",
+                    "description": "Directory where ``api.json`` will be written.",
+                    "name": "output_dir"
+                  },
+                  {
+                    "annotation": "bool",
+                    "description": "If ``False`` (default) and ``api.json`` already exists, raise. If ``True``, overwrite.",
+                    "name": "do_overwrite"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "The path of the written file.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "FileNotFoundError",
+                    "description": "If ``repo_dir`` does not exist.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "NotADirectoryError",
+                    "description": "If ``repo_dir`` is not a directory.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "IsADirectoryError",
+                    "description": "If the output target exists as a directory.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "FileExistsError",
+                    "description": "If the output target exists and ``do_overwrite`` is ``False``.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = {\"repo/src/MEDS_DEV/__init__.py\": '\"\"\"Pkg.\"\"\"\\n'}\n>>> with yaml_disk(tree) as d:\n...     out = write_api(d / \"repo\", d / \"out\")\n...     print(out.name, json.loads(out.read_text())[\"modules\"][0][\"path\"])\napi.json MEDS_DEV"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "An existing output without ``do_overwrite=True``, a missing or non-directory repo, or a directory\nat the output path are errors:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with yaml_disk(tree) as d:\n...     _ = write_api(d / \"repo\", d / \"out\")\n...     write_api(d / \"repo\", d / \"out\")\nTraceback (most recent call last):\n    ...\nFileExistsError: Output path ... already exists. Pass do_overwrite=True to replace.\n>>> write_api(Path(\"/nonexistent_path_xyz\"), Path(\"/tmp\"))\nTraceback (most recent call last):\n    ...\nFileNotFoundError: Repository directory /nonexistent_path_xyz does not exist.\n>>> with yaml_disk({\"a.txt\": \"scalar\"}) as d:\n...     write_api(d / \"a.txt\", d / \"out\", do_overwrite=True)\nTraceback (most recent call last):\n    ...\nNotADirectoryError: Repository path ... is not a directory.\n>>> with yaml_disk({\"repo/.gitkeep\": \"\", \"out/api.json/.gitkeep\": \"\"}) as d:\n...     write_api(d / \"repo\", d / \"out\", do_overwrite=True)\nTraceback (most recent call last):\n    ...\nIsADirectoryError: Output path ... is a directory; refusing to write."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 640,
+          "kind": "function",
+          "lineno": 578,
+          "members": [],
+          "name": "write_api",
+          "path": "MEDS_DEV.web.collate_api.write_api",
+          "signature": "write_api(repo_dir: Path, output_dir: Path, do_overwrite: bool = False) -> Path"
+        },
+        {
+          "docstring": null,
+          "endlineno": 656,
+          "kind": "function",
+          "lineno": 643,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.web.collate_api.main",
+          "signature": "main() -> None"
+        }
+      ],
+      "path": "MEDS_DEV.web.collate_api"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Collate dataset, task, and model entries and documentation pages into JSON manifests for the website.\n\nThe website (https://medical-event-data-standard.github.io) fetches these JSON files at runtime from the\n``_web`` orphan branch of this repo:\n\n- ``entities/datasets.json``\n- ``entities/tasks.json``\n- ``entities/models.json``\n- ``entities/docs.json``\n\n(``entities/api.json``, the API reference parsed from docstrings, comes from the sibling ``collate_api``\nmodule, which needs the optional griffe dependency.)\n\nThe first three are each a flat record keyed by entity name (relative path from\n``src/MEDS_DEV/<datasets|tasks|models>/``), with values shaped like::\n\n    {\n        \"name\": \"<relative path>\",\n        \"data\": {\n            \"type\": \"dataset\" | \"task\" | \"model\",\n            \"entity\": <contents of dataset.yaml / task yaml / model.yaml>,\n            \"readme\": <README.md text, optional>,\n            \"refs\": <refs.bib text, optional>,\n            \"requirements\": [<requirements.txt entries>, optional],\n            \"predicates\": <predicates.yaml dict, datasets only>,\n        },\n        \"children\": [<names of nested entities, for category nodes>],\n    }\n\n``docs.json`` holds the repo's markdown pages that are not entity READMEs (those are already in the entity\nmanifests as ``data.readme``): the root ``README.md`` and ``CONTRIBUTORS.md``, the non-empty\n``templates/*.md``, and every ``README.md`` under ``src/MEDS_DEV/`` outside ``datasets/``, ``tasks/`` and\n``models/``. It is keyed by repo-relative path, sorted, with values shaped like::\n\n    {\"path\": \"<repo-relative path>\", \"title\": \"<first '# ' heading, else file stem>\", \"markdown\": \"<text>\"}\n\nThe markdown is verbatim; the website rewrites its links.\n\nThis module produces those manifests deterministically from the source tree. See ``parse_tree.ts`` and\n``types.ts`` in the website repo for the consumer-side schema."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/web/collate_entities.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 52,
+          "kind": "attribute",
+          "lineno": 52,
+          "members": [],
+          "name": "EntityType",
+          "path": "MEDS_DEV.web.collate_entities.EntityType",
+          "signature": "EntityType = Literal['dataset', 'task', 'model']"
+        },
+        {
+          "docstring": null,
+          "endlineno": 54,
+          "kind": "attribute",
+          "lineno": 54,
+          "members": [],
+          "name": "DATASETS_REL_PATH",
+          "path": "MEDS_DEV.web.collate_entities.DATASETS_REL_PATH",
+          "signature": "DATASETS_REL_PATH = Path('src/MEDS_DEV/datasets')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 55,
+          "kind": "attribute",
+          "lineno": 55,
+          "members": [],
+          "name": "TASKS_REL_PATH",
+          "path": "MEDS_DEV.web.collate_entities.TASKS_REL_PATH",
+          "signature": "TASKS_REL_PATH = Path('src/MEDS_DEV/tasks')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 56,
+          "kind": "attribute",
+          "lineno": 56,
+          "members": [],
+          "name": "MODELS_REL_PATH",
+          "path": "MEDS_DEV.web.collate_entities.MODELS_REL_PATH",
+          "signature": "MODELS_REL_PATH = Path('src/MEDS_DEV/models')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 57,
+          "kind": "attribute",
+          "lineno": 57,
+          "members": [],
+          "name": "PACKAGE_REL_PATH",
+          "path": "MEDS_DEV.web.collate_entities.PACKAGE_REL_PATH",
+          "signature": "PACKAGE_REL_PATH = Path('src/MEDS_DEV')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 58,
+          "kind": "attribute",
+          "lineno": 58,
+          "members": [],
+          "name": "TEMPLATES_REL_PATH",
+          "path": "MEDS_DEV.web.collate_entities.TEMPLATES_REL_PATH",
+          "signature": "TEMPLATES_REL_PATH = Path('templates')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 61,
+          "kind": "attribute",
+          "lineno": 61,
+          "members": [],
+          "name": "ROOT_DOCS",
+          "path": "MEDS_DEV.web.collate_entities.ROOT_DOCS",
+          "signature": "ROOT_DOCS = ('README.md', 'CONTRIBUTORS.md')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 70,
+          "kind": "attribute",
+          "lineno": 65,
+          "members": [],
+          "name": "LEAF_FILES",
+          "path": "MEDS_DEV.web.collate_entities.LEAF_FILES",
+          "signature": "LEAF_FILES: dict[str, str] = {'README.md': 'readme', 'refs.bib': 'refs', 'predicates.yaml': 'predicates', 'requirements.txt': 'requirements'}"
+        },
+        {
+          "docstring": null,
+          "endlineno": 77,
+          "kind": "class",
+          "lineno": 73,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 75,
+              "kind": "attribute",
+              "lineno": 75,
+              "members": [],
+              "name": "name",
+              "path": "MEDS_DEV.web.collate_entities.Node.name",
+              "signature": "name: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 76,
+              "kind": "attribute",
+              "lineno": 76,
+              "members": [],
+              "name": "data",
+              "path": "MEDS_DEV.web.collate_entities.Node.data",
+              "signature": "data: dict[str, Any] = field(default_factory=dict)"
+            },
+            {
+              "docstring": null,
+              "endlineno": 77,
+              "kind": "attribute",
+              "lineno": 77,
+              "members": [],
+              "name": "children",
+              "path": "MEDS_DEV.web.collate_entities.Node.children",
+              "signature": "children: list[str] = field(default_factory=list)"
+            }
+          ],
+          "name": "Node",
+          "path": "MEDS_DEV.web.collate_entities.Node",
+          "signature": "Node(name: str, data: dict[str, Any] = dict(), children: list[str] = list())"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Collate dataset entries rooted at ``repo_dir / src / MEDS_DEV / datasets``."
+              }
+            ]
+          },
+          "endlineno": 306,
+          "kind": "function",
+          "lineno": 303,
+          "members": [],
+          "name": "collate_datasets",
+          "path": "MEDS_DEV.web.collate_entities.collate_datasets",
+          "signature": "collate_datasets(repo_dir: Path) -> dict[str, dict[str, Any]]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Collate task entries rooted at ``repo_dir / src / MEDS_DEV / tasks``."
+              }
+            ]
+          },
+          "endlineno": 312,
+          "kind": "function",
+          "lineno": 309,
+          "members": [],
+          "name": "collate_tasks",
+          "path": "MEDS_DEV.web.collate_entities.collate_tasks",
+          "signature": "collate_tasks(repo_dir: Path) -> dict[str, dict[str, Any]]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Collate model entries rooted at ``repo_dir / src / MEDS_DEV / models``."
+              }
+            ]
+          },
+          "endlineno": 318,
+          "kind": "function",
+          "lineno": 315,
+          "members": [],
+          "name": "collate_models",
+          "path": "MEDS_DEV.web.collate_entities.collate_models",
+          "signature": "collate_models(repo_dir: Path) -> dict[str, dict[str, Any]]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Collate the repo's non-entity markdown pages, keyed by repo-relative path."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = {\n...     \"CONTRIBUTORS.md\": \"# Contributors Guide\\n\\nWelcome.\\n\",\n...     \"src/MEDS_DEV/results/README.md\": \"No heading here.\\n\",\n... }\n>>> with yaml_disk(tree) as repo:\n...     print(json.dumps(collate_docs(repo), indent=2))\n{\n  \"CONTRIBUTORS.md\": {\n    \"path\": \"CONTRIBUTORS.md\",\n    \"title\": \"Contributors Guide\",\n    \"markdown\": \"# Contributors Guide\\n\\nWelcome.\\n\"\n  },\n  \"src/MEDS_DEV/results/README.md\": {\n    \"path\": \"src/MEDS_DEV/results/README.md\",\n    \"title\": \"README\",\n    \"markdown\": \"No heading here.\\n\"\n  }\n}"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 412,
+          "kind": "function",
+          "lineno": 384,
+          "members": [],
+          "name": "collate_docs",
+          "path": "MEDS_DEV.web.collate_entities.collate_docs",
+          "signature": "collate_docs(repo_dir: Path) -> dict[str, dict[str, str]]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Write ``datasets.json``, ``tasks.json``, ``models.json`` and ``docs.json`` to ``output_dir``."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the MEDS-DEV repository (the directory containing ``src/MEDS_DEV/``).",
+                    "name": "repo_dir"
+                  },
+                  {
+                    "annotation": "Path",
+                    "description": "Directory where the manifests will be written.",
+                    "name": "output_dir"
+                  },
+                  {
+                    "annotation": "bool",
+                    "description": "If ``False`` (default) and any output file already exists, raise.\nIf ``True``, overwrite.",
+                    "name": "do_overwrite"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "FileNotFoundError",
+                    "description": "If ``repo_dir`` does not exist.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "NotADirectoryError",
+                    "description": "If ``repo_dir`` is not a directory.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "IsADirectoryError",
+                    "description": "If an output target exists as a directory.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "FileExistsError",
+                    "description": "If an output target exists and ``do_overwrite`` is ``False``.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = '''\n... repo/:\n...   src/:\n...     MEDS_DEV/:\n...       datasets/:\n...         MIMIC-IV/:\n...           dataset.yaml: {metadata: {description: foo}}\n...       tasks/:\n...         mortality/:\n...           in_icu/:\n...             first_24h.yaml: {predicates: {x: y}}\n...       models/:\n...         random_predictor/:\n...           model.yaml: {metadata: {description: rp}}\n... '''\n>>> with yaml_disk(tree) as d:\n...     collate_entities(d / \"repo\", d / \"out\", do_overwrite=True)\n...     print(\"Directory:\")\n...     print_directory(d / \"out\")\n...     print(\"datasets.json:\")\n...     print(json.dumps(json.loads((d / \"out\" / \"datasets.json\").read_text()), indent=2))\nDirectory:\n\u251c\u2500\u2500 datasets.json\n\u251c\u2500\u2500 docs.json\n\u251c\u2500\u2500 models.json\n\u2514\u2500\u2500 tasks.json\ndatasets.json:\n{\n  \"MIMIC-IV\": {\n    \"children\": [],\n    \"data\": {\n      \"entity\": {\n        \"metadata\": {\n          \"description\": \"foo\"\n        }\n      },\n      \"type\": \"dataset\"\n    },\n    \"name\": \"MIMIC-IV\"\n  }\n}"
+                  }
+                ],
+                "kind": "examples"
+              },
+              {
+                "kind": "text",
+                "text": "Existing output files without ``do_overwrite=True`` are an error, and so are a non-directory\nrepo or a directory at one of the output paths:\n\n    >>> stale = {\"repo/.gitkeep\": \"\", \"out/datasets.json\": \"stale\"}\n    >>> with yaml_disk(stale) as d:\n    ...     collate_entities(d / \"repo\", d / \"out\", do_overwrite=False)\n    Traceback (most recent call last):\n        ...\n    FileExistsError: Output path ... already exists. Pass do_overwrite=True to replace.\n    >>> collate_entities(Path(\"/nonexistent_path_xyz\"), Path(\"/tmp\"))\n    Traceback (most recent call last):\n        ...\n    FileNotFoundError: Repository directory /nonexistent_path_xyz does not exist.\n    >>> with yaml_disk({\"a.txt\": \"scalar\"}) as d:\n    ...     collate_entities(d / \"a.txt\", d / \"out\", do_overwrite=True)\n    Traceback (most recent call last):\n        ...\n    NotADirectoryError: Repository path ... is not a directory.\n    >>> tree = '''\n    ... repo/src/MEDS_DEV/datasets/MIMIC-IV/dataset.yaml: {metadata: {description: foo}}\n    ... out/:\n    ...   datasets.json/:\n    ...     .gitkeep: \"\"\n    ... '''\n    >>> with yaml_disk(tree) as d:\n    ...     collate_entities(d / \"repo\", d / \"out\", do_overwrite=True)\n    Traceback (most recent call last):\n        ...\n    IsADirectoryError: Output path ... is a directory; refusing to write."
+              }
+            ]
+          },
+          "endlineno": 529,
+          "kind": "function",
+          "lineno": 415,
+          "members": [],
+          "name": "collate_entities",
+          "path": "MEDS_DEV.web.collate_entities.collate_entities",
+          "signature": "collate_entities(repo_dir: Path, output_dir: Path, do_overwrite: bool = False) -> None"
+        },
+        {
+          "docstring": null,
+          "endlineno": 552,
+          "kind": "function",
+          "lineno": 532,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.web.collate_entities.main",
+          "signature": "main() -> None"
+        }
+      ],
+      "path": "MEDS_DEV.web.collate_entities"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Write shields.io badges showing how many datasets, tasks, and models MEDS-DEV registers.\n\nThe badges in the top-level README are rendered by shields.io from three JSON files on the ``_web`` orphan\nbranch of this repo:\n\n- ``badges/datasets.json``\n- ``badges/tasks.json``\n- ``badges/models.json``\n\n``regenerate_entities.yaml`` rewrites them together with the entity manifests on every push to ``main`` that\ntouches a dataset, task, or model, so the counts follow ``main`` without anyone editing the README. Each file\nuses the shields.io [endpoint schema](https://shields.io/badges/endpoint-badge)::\n\n    {\"schemaVersion\": 1, \"label\": \"datasets\", \"message\": \"10\", \"color\": \"blue\"}\n\nThe counts use the same globs as the ``DATASETS``, ``TASKS`` and ``MODELS`` registries: a dataset is a\ndirectory holding a ``dataset.yaml``, a model is a directory holding a ``model.yaml`` (so each size of a\nmodel, such as ``meds_tab/tiny``, counts once), and a task is a ``.yaml`` file under ``tasks/``. Category\ndirectories that only hold a ``README.md`` are not counted."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/web/count_badges.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 29,
+          "kind": "attribute",
+          "lineno": 29,
+          "members": [],
+          "name": "BADGE_COLOR",
+          "path": "MEDS_DEV.web.count_badges.BADGE_COLOR",
+          "signature": "BADGE_COLOR = 'blue'"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Count the datasets, tasks, and models in the source tree of a MEDS-DEV repository."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the MEDS-DEV repository (the directory containing ``src/MEDS_DEV/``).",
+                    "name": "repo_dir"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "dict[str, int]",
+                    "description": "A dictionary with the keys ``datasets``, ``tasks`` and ``models``. A missing entity directory counts",
+                    "name": null
+                  },
+                  {
+                    "annotation": "dict[str, int]",
+                    "description": "as zero.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = '''\n... src/MEDS_DEV/:\n...   datasets/:\n...     MIMIC-IV/:\n...       dataset.yaml: {metadata: {description: foo}}\n...     eICU/:\n...       dataset.yaml: {metadata: {description: bar}}\n...       predicates.yaml: {predicates: {}}\n...   tasks/:\n...     mortality/:\n...       README.md: Mortality tasks\n...       in_icu/:\n...         first_24h.yaml: {predicates: {a: b}}\n...     abnormal_lab/cbc/anemia/first_24h.yaml: {predicates: {c: d}}\n...   models/:\n...     meds_tab/:\n...       README.md: MEDS-Tab family\n...       tiny/:\n...         model.yaml: {metadata: {description: tiny}}\n...     random_predictor/:\n...       model.yaml: {metadata: {description: rp}}\n... '''\n>>> with yaml_disk(tree) as repo:\n...     count_entities(repo)\n{'datasets': 2, 'tasks': 2, 'models': 2}\n>>> with yaml_disk({\"README.md\": \"empty repo\"}) as repo:\n...     count_entities(repo)\n{'datasets': 0, 'tasks': 0, 'models': 0}"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 76,
+          "kind": "function",
+          "lineno": 32,
+          "members": [],
+          "name": "count_entities",
+          "path": "MEDS_DEV.web.count_badges.count_entities",
+          "signature": "count_entities(repo_dir: Path) -> dict[str, int]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Build a shields.io endpoint badge payload for one count."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> count_badge(\"datasets\", 10)\n{'schemaVersion': 1, 'label': 'datasets', 'message': '10', 'color': 'blue'}"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 86,
+          "kind": "function",
+          "lineno": 79,
+          "members": [],
+          "name": "count_badge",
+          "path": "MEDS_DEV.web.count_badges.count_badge",
+          "signature": "count_badge(label: str, count: int) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Write ``datasets.json``, ``tasks.json`` and ``models.json`` badge files to ``output_dir``."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the MEDS-DEV repository (the directory containing ``src/MEDS_DEV/``).",
+                    "name": "repo_dir"
+                  },
+                  {
+                    "annotation": "Path",
+                    "description": "Directory where the badge files will be written. It is created if needed.",
+                    "name": "output_dir"
+                  },
+                  {
+                    "annotation": "bool",
+                    "description": "If ``False`` (default) and any badge file already exists, raise. If ``True``, overwrite.",
+                    "name": "do_overwrite"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "dict[str, int]",
+                    "description": "The counts written, as returned by `count_entities`.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "FileNotFoundError",
+                    "description": "If ``repo_dir`` does not exist.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "NotADirectoryError",
+                    "description": "If ``repo_dir`` is not a directory.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "IsADirectoryError",
+                    "description": "If an output target exists as a directory.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "FileExistsError",
+                    "description": "If an output target exists and ``do_overwrite`` is ``False``.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = '''\n... repo/src/MEDS_DEV/:\n...   datasets/MIMIC-IV/dataset.yaml: {metadata: {description: foo}}\n...   tasks/mortality/in_icu/first_24h.yaml: {predicates: {x: y}}\n...   models/random_predictor/model.yaml: {metadata: {description: rp}}\n... '''\n>>> with yaml_disk(tree) as d:\n...     write_count_badges(d / \"repo\", d / \"badges\")\n...     print_directory(d / \"badges\")\n...     print((d / \"badges\" / \"datasets.json\").read_text())\n{'datasets': 1, 'tasks': 1, 'models': 1}\n\u251c\u2500\u2500 datasets.json\n\u251c\u2500\u2500 models.json\n\u2514\u2500\u2500 tasks.json\n{\"color\": \"blue\", \"label\": \"datasets\", \"message\": \"1\", \"schemaVersion\": 1}"
+                  }
+                ],
+                "kind": "examples"
+              },
+              {
+                "kind": "text",
+                "text": "Existing badge files without ``do_overwrite=True`` are an error, and so are a non-directory repo or a\ndirectory at one of the output paths:\n\n    >>> with yaml_disk({\"repo/.gitkeep\": \"\", \"badges/tasks.json\": \"stale\"}) as d:\n    ...     write_count_badges(d / \"repo\", d / \"badges\")\n    Traceback (most recent call last):\n        ...\n    FileExistsError: Output path ... already exists. Pass do_overwrite=True to replace.\n    >>> with yaml_disk({\"repo/.gitkeep\": \"\", \"badges/tasks.json\": \"stale\"}) as d:\n    ...     write_count_badges(d / \"repo\", d / \"badges\", do_overwrite=True)\n    ...     print((d / \"badges\" / \"tasks.json\").read_text())\n    {'datasets': 0, 'tasks': 0, 'models': 0}\n    {\"color\": \"blue\", \"label\": \"tasks\", \"message\": \"0\", \"schemaVersion\": 1}\n    >>> write_count_badges(Path(\"/nonexistent_path_xyz\"), Path(\"/tmp\"))\n    Traceback (most recent call last):\n        ...\n    FileNotFoundError: Repository directory /nonexistent_path_xyz does not exist.\n    >>> with yaml_disk({\"a.txt\": \"scalar\"}) as d:\n    ...     write_count_badges(d / \"a.txt\", d / \"badges\")\n    Traceback (most recent call last):\n        ...\n    NotADirectoryError: Repository path ... is not a directory.\n    >>> with yaml_disk({\"repo/.gitkeep\": \"\", \"badges/models.json/.gitkeep\": \"\"}) as d:\n    ...     write_count_badges(d / \"repo\", d / \"badges\", do_overwrite=True)\n    Traceback (most recent call last):\n        ...\n    IsADirectoryError: Output path ... is a directory; refusing to write."
+              }
+            ]
+          },
+          "endlineno": 170,
+          "kind": "function",
+          "lineno": 89,
+          "members": [],
+          "name": "write_count_badges",
+          "path": "MEDS_DEV.web.count_badges.write_count_badges",
+          "signature": "write_count_badges(repo_dir: Path, output_dir: Path, do_overwrite: bool = False) -> dict[str, int]"
+        },
+        {
+          "docstring": null,
+          "endlineno": 194,
+          "kind": "function",
+          "lineno": 173,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.web.count_badges.main",
+          "signature": "main() -> None"
+        }
+      ],
+      "path": "MEDS_DEV.web.count_badges"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Process a GitHub issue benchmark-result submission.\n\nDrives the ``upload_benchmark_result.yaml`` workflow's per-submission step: read the issue body,\nextract the fenced ``\\`\\`\\`json`` block, validate it against :class:`MEDS_DEV.results.Result`, and\nwrite the canonical (NaN-sanitized) JSON to disk for the workflow to commit to the ``_results``\nbranch.\n\nThe CLI (``meds-dev-process-submission``) accepts the issue body via, in priority order:\n\n1. ``--issue_body <text>`` \u2014 the body as a direct string argument. Use this from CI (the workflow\n    expands ``$ISSUE_BODY`` into the argument under safe quoting).\n2. ``--issue_body_fp <path>`` \u2014 read from a file.\n3. Stdin \u2014 for ad-hoc local invocation, e.g., ``cat body.txt | meds-dev-process-submission ...``."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/web/process_submission.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 25,
+          "kind": "attribute",
+          "lineno": 25,
+          "members": [],
+          "name": "JSON_BLOCK_RE",
+          "path": "MEDS_DEV.web.process_submission.JSON_BLOCK_RE",
+          "signature": "JSON_BLOCK_RE = re.compile('```json\\\\s*\\\\n(.*?)\\\\n```', re.DOTALL)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Extract the first fenced ```json ... ``` block from a GitHub issue body.\n\nThe benchmark-result submission template asks contributors to paste a JSON blob inside a fenced\ncode block. This helper returns the parsed dict so a caller can hand it to\n:meth:`MEDS_DEV.results.Result.from_dict` for validation."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "ValueError",
+                    "description": "If no fenced ```json``` block is found, or if the block isn't valid JSON.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "text",
+                    "text": "Happy path \u2014 the helper plucks out the dict regardless of surrounding prose:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> body = \"\"\"Hi, here's my result:\n...\n... ```json\n... {\"dataset\": \"MIMIC-IV\", \"result\": {\"acc\": 0.5}}\n... ```\n...\n... Thanks!\"\"\"\n>>> extract_result_dict_from_issue_body(body)\n{'dataset': 'MIMIC-IV', 'result': {'acc': 0.5}}"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Multi-line JSON inside the block works:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> body = \"\"\"\n... ```json\n... {\n...   \"dataset\": \"MIMIC-IV\",\n...   \"result\": {\"acc\": 0.5}\n... }\n... ```\n... \"\"\"\n>>> extract_result_dict_from_issue_body(body)\n{'dataset': 'MIMIC-IV', 'result': {'acc': 0.5}}"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Missing block:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> extract_result_dict_from_issue_body(\"no fenced block here\")\nTraceback (most recent call last):\n    ...\nValueError: No ```json``` fenced block found in issue body."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Malformed JSON inside the block:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> extract_result_dict_from_issue_body(\"\"\"\n... ```json\n... {not valid json\n... ```\n... \"\"\")\nTraceback (most recent call last):\n    ...\nValueError: Issue body's ```json``` block is not valid JSON: ..."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 88,
+          "kind": "function",
+          "lineno": 28,
+          "members": [],
+          "name": "extract_result_dict_from_issue_body",
+          "path": "MEDS_DEV.web.process_submission.extract_result_dict_from_issue_body",
+          "signature": "extract_result_dict_from_issue_body(body: str) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Extract a result from an issue body, validate it, and write the canonical JSON to disk."
+              }
+            ]
+          },
+          "endlineno": 95,
+          "kind": "function",
+          "lineno": 91,
+          "members": [],
+          "name": "process_submission",
+          "path": "MEDS_DEV.web.process_submission.process_submission",
+          "signature": "process_submission(body: str, result_fp: Path, do_overwrite: bool = False) -> None"
+        },
+        {
+          "docstring": null,
+          "endlineno": 139,
+          "kind": "function",
+          "lineno": 98,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.web.process_submission.main",
+          "signature": "main() -> None"
+        }
+      ],
+      "path": "MEDS_DEV.web.process_submission"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Render every task's timeline figure and tables with Taskviz, for the MEDS-DEV website.\n\n[Taskviz](https://github.com/rvandewater/Taskviz) draws an ACES task configuration as a timeline (trigger,\nwindows, prediction time, label window) and lists its windows and predicates as tables. It reads only the\ntask's YAML: no data and no ACES run are needed.\n\n``regenerate_entities.yaml`` runs this on every push to ``main`` that touches a task and writes the output\nto the ``_web`` orphan branch, next to the entity manifests:\n\n- ``task_figures/<task name>/figure.svg``: follows the reader's light or dark system setting.\n- ``task_figures/<task name>/figure-light.svg`` and ``figure-dark.svg``: one per theme, for sites that\n  switch theme themselves (an ``<img>`` cannot see the page's theme).\n- ``task_figures/<task name>/windows.md`` and ``predicates.md``: the tables, as Markdown.\n- ``task_figures/index.json``: each task name mapped to its files, relative to ``task_figures/``.\n\n``task_figures.yaml`` runs it on pull requests that add or change a task, so a task Taskviz cannot draw\nfails there, and the figures can be downloaded from the run to review.\n\nTaskviz is not a runtime dependency of MEDS-DEV (it is not on PyPI); it is in the ``dev`` dependency group\nand is imported only when figures are rendered."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/web/task_figures.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 30,
+          "kind": "attribute",
+          "lineno": 30,
+          "members": [],
+          "name": "THEMES",
+          "path": "MEDS_DEV.web.task_figures.THEMES",
+          "signature": "THEMES: dict[str, str] = {'figure.svg': 'auto', 'figure-light.svg': 'light', 'figure-dark.svg': 'dark'}"
+        },
+        {
+          "docstring": null,
+          "endlineno": 31,
+          "kind": "attribute",
+          "lineno": 31,
+          "members": [],
+          "name": "TABLES",
+          "path": "MEDS_DEV.web.task_figures.TABLES",
+          "signature": "TABLES: tuple[str, ...] = ('windows.md', 'predicates.md')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 32,
+          "kind": "attribute",
+          "lineno": 32,
+          "members": [],
+          "name": "INDEX_FILENAME",
+          "path": "MEDS_DEV.web.task_figures.INDEX_FILENAME",
+          "signature": "INDEX_FILENAME = 'index.json'"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Find the task configurations in a MEDS-DEV repository, keyed by task name.\n\nThe task name is the path from ``src/MEDS_DEV/tasks/`` without the ``.yaml`` suffix, as in the ``TASKS``\nregistry."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = '''\n... src/MEDS_DEV/tasks/:\n...   README.md: Tasks\n...   mortality/in_icu/first_24h.yaml: {predicates: {a: b}}\n...   abnormal_lab/cbc/anemia/first_24h.yaml: {predicates: {c: d}}\n... '''\n>>> with yaml_disk(tree) as repo:\n...     {name: str(fp.relative_to(repo)) for name, fp in find_tasks(repo).items()}\n{'abnormal_lab/cbc/anemia/first_24h': 'src/MEDS_DEV/tasks/abnormal_lab/cbc/anemia/first_24h.yaml',\n 'mortality/in_icu/first_24h': 'src/MEDS_DEV/tasks/mortality/in_icu/first_24h.yaml'}\n>>> with yaml_disk({\"README.md\": \"empty repo\"}) as repo:\n...     find_tasks(repo)\n{}"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 59,
+          "kind": "function",
+          "lineno": 35,
+          "members": [],
+          "name": "find_tasks",
+          "path": "MEDS_DEV.web.task_figures.find_tasks",
+          "signature": "find_tasks(repo_dir: Path) -> dict[str, Path]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Render one task's figures and tables with Taskviz."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the task's ACES configuration file.",
+                    "name": "config_fp"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "dict[str, str]",
+                    "description": "The content of each output file, keyed by file name (see ``THEMES`` and ``TABLES``).",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "ValueError",
+                    "description": "If Taskviz cannot draw the task.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> task = {\n...     \"predicates\": {\"admission\": \"???\", \"death\": {\"code\": {\"regex\": \"MEDS_DEATH.*\"}}},\n...     \"trigger\": \"admission\",\n...     \"windows\": {\n...         \"input\": {\"start\": None, \"end\": \"trigger + 24h\", \"index_timestamp\": \"end\"},\n...         \"target\": {\"start\": \"input.end\", \"end\": \"start + 30d\", \"label\": \"death\"},\n...     },\n... }\n>>> with yaml_disk({\"task.yaml\": task}) as d:\n...     out = render_task(d / \"task.yaml\")\n>>> sorted(out)\n['figure-dark.svg', 'figure-light.svg', 'figure.svg', 'predicates.md', 'windows.md']\n>>> out[\"figure.svg\"].startswith(\"<svg\")\nTrue\n>>> print(out[\"windows.md\"].splitlines()[0])\n| Window | From | To | Requires | Role |"
+                  }
+                ],
+                "kind": "examples"
+              },
+              {
+                "kind": "text",
+                "text": "A boundary Taskviz cannot place is an error:\n\n    >>> bad_input = {**task[\"windows\"][\"input\"], \"end\": \"trigger + soon\"}\n    >>> bad = {**task, \"windows\": {**task[\"windows\"], \"input\": bad_input}}\n    >>> with yaml_disk({\"task.yaml\": bad}) as d:\n    ...     render_task(d / \"task.yaml\")\n    Traceback (most recent call last):\n        ...\n    ValueError: Taskviz cannot draw .../task.yaml."
+              }
+            ]
+          },
+          "endlineno": 111,
+          "kind": "function",
+          "lineno": 62,
+          "members": [],
+          "name": "render_task",
+          "path": "MEDS_DEV.web.task_figures.render_task",
+          "signature": "render_task(config_fp: Path) -> dict[str, str]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Render the figures and tables of the tasks in ``repo_dir`` into ``output_dir``.\n\nEvery selected task is attempted; if any fails, the others are still written and a ``ValueError`` naming\nall failures is raised afterwards."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "Path",
+                    "description": "Path to the MEDS-DEV repository (the directory containing ``src/MEDS_DEV/``).",
+                    "name": "repo_dir"
+                  },
+                  {
+                    "annotation": "Path",
+                    "description": "Directory to write ``<task name>/...`` and ``index.json`` into. It is created if needed.",
+                    "name": "output_dir"
+                  },
+                  {
+                    "annotation": "list[str] | None",
+                    "description": "Task names to render. ``None`` (default) renders every task.",
+                    "name": "tasks"
+                  },
+                  {
+                    "annotation": "bool",
+                    "description": "If ``False`` (default) and an output file already exists, raise. If ``True``, overwrite.",
+                    "name": "do_overwrite"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "dict[str, Any]",
+                    "description": "The index written to ``index.json``: each rendered task name mapped to its files.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "FileNotFoundError",
+                    "description": "If ``repo_dir`` does not exist.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "KeyError",
+                    "description": "If a name in ``tasks`` is not a task in ``repo_dir``.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "FileExistsError",
+                    "description": "If an output file exists and ``do_overwrite`` is ``False``.",
+                    "name": null
+                  },
+                  {
+                    "annotation": "ValueError",
+                    "description": "If one or more tasks could not be rendered.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> task = {\n...     \"predicates\": {\"admission\": \"???\", \"death\": {\"code\": {\"regex\": \"MEDS_DEATH.*\"}}},\n...     \"trigger\": \"admission\",\n...     \"windows\": {\n...         \"input\": {\"start\": None, \"end\": \"trigger + 24h\", \"index_timestamp\": \"end\"},\n...         \"target\": {\"start\": \"input.end\", \"end\": \"start + 30d\", \"label\": \"death\"},\n...     },\n... }\n>>> tree = {\"repo/src/MEDS_DEV/tasks/mortality/a.yaml\": task,\n...         \"repo/src/MEDS_DEV/tasks/mortality/b.yaml\": task}\n>>> with yaml_disk(tree) as d:\n...     index = render_task_figures(d / \"repo\", d / \"out\")\n...     print_directory(d / \"out\")\n...     print(json.loads((d / \"out\" / \"index.json\").read_text())[\"mortality/a\"][\"figure\"])\n\u251c\u2500\u2500 index.json\n\u2514\u2500\u2500 mortality\n    \u251c\u2500\u2500 a\n    \u2502   \u251c\u2500\u2500 figure-dark.svg\n    \u2502   \u251c\u2500\u2500 figure-light.svg\n    \u2502   \u251c\u2500\u2500 figure.svg\n    \u2502   \u251c\u2500\u2500 predicates.md\n    \u2502   \u2514\u2500\u2500 windows.md\n    \u2514\u2500\u2500 b\n        \u251c\u2500\u2500 figure-dark.svg\n        \u251c\u2500\u2500 figure-light.svg\n        \u251c\u2500\u2500 figure.svg\n        \u251c\u2500\u2500 predicates.md\n        \u2514\u2500\u2500 windows.md\nmortality/a/figure.svg\n>>> index[\"mortality/b\"][\"figure_dark\"]\n'mortality/b/figure-dark.svg'"
+                  }
+                ],
+                "kind": "examples"
+              },
+              {
+                "kind": "text",
+                "text": "``tasks`` selects a subset; an unknown name is an error:\n\n    >>> with yaml_disk(tree) as d:\n    ...     sorted(render_task_figures(d / \"repo\", d / \"out\", tasks=[\"mortality/b\"]))\n    ['mortality/b']\n    >>> with yaml_disk(tree) as d:\n    ...     render_task_figures(d / \"repo\", d / \"out\", tasks=[\"mortality/c\"])\n    Traceback (most recent call last):\n        ...\n    KeyError: \"Unknown task(s): ['mortality/c']\"\n\nExisting output needs ``do_overwrite=True``, and a task that cannot be drawn fails the run after the\nothers are written:\n\n    >>> with yaml_disk(tree) as d:\n    ...     _ = render_task_figures(d / \"repo\", d / \"out\")\n    ...     render_task_figures(d / \"repo\", d / \"out\")\n    Traceback (most recent call last):\n        ...\n    FileExistsError: Output path ... already exists. Pass do_overwrite=True to replace.\n    >>> bad_input = {**task[\"windows\"][\"input\"], \"end\": \"trigger + soon\"}\n    >>> bad = {**task, \"windows\": {**task[\"windows\"], \"input\": bad_input}}\n    >>> broken = {**tree, \"repo/src/MEDS_DEV/tasks/mortality/a.yaml\": bad}\n    >>> with yaml_disk(broken) as d:\n    ...     try:\n    ...         render_task_figures(d / \"repo\", d / \"out\")\n    ...     except ValueError as e:\n    ...         print(e)\n    ...     print(sorted(p.name for p in (d / \"out\" / \"mortality\").iterdir()))\n    1 task(s) could not be rendered:\n      mortality/a: Taskviz cannot draw .../a.yaml.\n    ['b']\n    >>> render_task_figures(Path(\"/nonexistent_path_xyz\"), Path(\"/tmp\"))\n    Traceback (most recent call last):\n        ...\n    FileNotFoundError: Repository directory /nonexistent_path_xyz does not exist."
+              }
+            ]
+          },
+          "endlineno": 247,
+          "kind": "function",
+          "lineno": 114,
+          "members": [],
+          "name": "render_task_figures",
+          "path": "MEDS_DEV.web.task_figures.render_task_figures",
+          "signature": "render_task_figures(repo_dir: Path, output_dir: Path, tasks: list[str] | None = None, do_overwrite: bool = False) -> dict[str, Any]"
+        },
+        {
+          "docstring": null,
+          "endlineno": 277,
+          "kind": "function",
+          "lineno": 250,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.web.task_figures.main",
+          "signature": "main() -> None"
+        }
+      ],
+      "path": "MEDS_DEV.web.task_figures"
+    }
+  ],
+  "package": "MEDS_DEV"
+}
