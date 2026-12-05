@@ -345,9 +345,22 @@ jobs:
           ]
           # GitHub allows 256 jobs per matrix. Beyond that, one job runs several tasks of a model and dataset.
           combos = batch_combos(combos)
+          json.dump(combos, open("ci-combos.json", "w"))
           print(f"combos={json.dumps(combos)}")
           print(f"datasets={json.dumps(sorted({c['dataset'] for c in combos}))}")
           EOF
+
+      # The matrix report (run_tests_ubuntu) reads the expected combinations from this file: passed as an
+      # environment variable, the list outgrows what Linux allows for one variable ("Argument list too long").
+      - name: Save the expected combinations
+        uses: actions/upload-artifact@v4
+        with:
+          # One name for every attempt: re-running only the failed jobs does not rerun this job.
+          name: ci-combos
+          path: ci-combos.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
       # Only the raw demo downloads (open-access MIMIC-IV / eICU-CRD demo files) are cached across runs; the
       # ETL always runs on them, so every run still tests the transformation. The ETLs skip files that are
@@ -596,11 +609,18 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           printf -- '**Scope reason**: %s\n' "$SCOPE_REASON" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Download the expected combinations
+        if: ${{ always() && needs.full-integration-setup.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-combos
+          path: ci-combos
+
       - name: Generate full-integration matrix report
         if: ${{ always() && needs.full-integration-setup.result == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_COMBOS_JSON: ${{ needs.full-integration-setup.outputs.combos }}
+          EXPECTED_COMBOS_FILE: ci-combos/ci-combos.json
         run: python .github/scripts/ci_matrix_report.py
 
       - name: Save CI matrix JSON
