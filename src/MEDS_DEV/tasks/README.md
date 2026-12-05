@@ -15,3 +15,8 @@ task appearing in the `boolean_label` column. For the current version of `meds` 
 `pyproject.toml` file in the root of this repository.
 
 Task criteria files should each contain a free-text `description` key describing the task.
+
+Task criteria files also carry a `metadata` block with a `description`, `contacts`, optional `links`, the
+`supported_datasets` the task is tested against, and optionally the `benchmarks` (a list of lowercase benchmark
+ids, e.g. `[ehrshot, fomoh]`) whose task the file implements. See "Adding a task" in the repository's
+`README.md`.

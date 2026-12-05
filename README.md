@@ -405,6 +405,23 @@ metadata:
 The datasets you highlight in the `supported_datasets` key will also be used to test this task config against
 the supported MEDS-DEV datasets.
 
+If the task implements a task of a published benchmark suite, list that benchmark's id under the optional
+`benchmarks` key. Tag a task only if it has the paper task's cohort, prediction time and label, departing only
+where ACES or the data cannot express the paper's rule (e.g. a calendar-day prediction time, censoring, or a
+multiclass label split into binary tasks). A task that only resembles a paper task stays untagged. A task can be
+part of several benchmarks:
+
+```yaml
+metadata:
+  benchmarks:
+    - ehrshot
+    - fomoh
+```
+
+Benchmark ids are lowercase (letters, digits, `-` and `_`). They are the `id`s of the benchmarks that the
+[MEDS-DEV website](https://github.com/McDermottHealthAI/MEDS-DEV-Website) describes in its
+`web/src/content/benchmarks.yaml`, and the website collects each benchmark's tasks from this key.
+
 ### Adding a model
 
 > [!TIP]

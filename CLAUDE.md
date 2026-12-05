@@ -204,6 +204,7 @@ models is filtered by compatibility.
 1. Create a YAML file under `src/MEDS_DEV/tasks/<category>/<subcategory>/<name>.yaml`
 2. Must be a valid ACES configuration file with predicates left as `???` placeholders
 3. Include `metadata.supported_datasets` listing compatible dataset names
+    (and, optionally, `metadata.benchmarks`: lowercase ids of the benchmark suites the task implements)
 4. Add README.md files in parent directories describing the task category
 
 ### Adding a New Model

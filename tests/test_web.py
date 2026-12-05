@@ -16,6 +16,7 @@ from yaml_to_disk import yaml_disk
 
 from MEDS_DEV import DATASETS, MODELS, TASKS
 from MEDS_DEV.web.aggregate_results import aggregate_results
+from MEDS_DEV.web.collate_entities import collate_tasks
 from MEDS_DEV.web.count_badges import count_entities
 
 ISSUE_BODY = """Hi! Here's my result.
@@ -132,6 +133,17 @@ def test_count_badges_match_registries() -> None:
     registries, so the README badges count what MEDS-DEV registers."""
     repo_dir = Path(__file__).resolve().parents[1]
     assert count_entities(repo_dir) == {"datasets": len(DATASETS), "tasks": len(TASKS), "models": len(MODELS)}
+
+
+def test_benchmark_tags_reach_collated_tasks() -> None:
+    """Every task's ``metadata.benchmarks`` tag is in the collated ``tasks.json`` the website reads,
+    unchanged, and at least one registered task carries the tag."""
+    repo_dir = Path(__file__).resolve().parents[1]
+    collated = collate_tasks(repo_dir)
+    tagged = {name: list(t["metadata"].benchmarks) for name, t in TASKS.items() if t["metadata"].benchmarks}
+    assert tagged, "No task carries a metadata.benchmarks tag"
+    for name, benchmarks in tagged.items():
+        assert collated[name]["data"]["entity"]["metadata"]["benchmarks"] == benchmarks
 
 
 def test_aggregate_results_cli() -> None:
