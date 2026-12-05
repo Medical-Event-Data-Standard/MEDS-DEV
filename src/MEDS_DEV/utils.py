@@ -354,8 +354,18 @@ def temp_env(
 ) -> tuple[Path, dict]:
     """Yields a temporary build directory and an environment with `requirements` installed.
 
-    `python` is the Python version (or interpreter path) of the virtual environment; by default it is
-    the current interpreter. See `install_venv`.
+    Args:
+        cfg: Configuration that may set `temp_dir` (the build directory; see `tempdir_ctx`) and `venv_dir`
+            (where the virtual environment lives; by default `.venv` inside the build directory). An
+            existing environment is reused if it was built from the same requirements.
+        requirements: The requirements file to install into a virtual environment, or `None` to use the
+            current environment unchanged.
+        python: The Python version (or interpreter path) of the virtual environment; by default it is the
+            current interpreter. See `install_venv`.
+
+    Yields:
+        The build directory and a copy of `os.environ` whose `PATH` and `VIRTUAL_ENV` point at the virtual
+        environment.
     """
     with tempdir_ctx(cfg) as build_temp_dir:
         env = os.environ.copy()
