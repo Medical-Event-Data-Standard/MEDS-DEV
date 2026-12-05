@@ -1,0 +1,556 @@
+predicates:
+  # Codes are those of MOVER-MEDS 0.5.0 (the default spec, `MOVER`: the EPIC EMR tables and the flowsheet
+  # measurements), a MEDS-Extract spec of MOVER's EPIC release. The codes were chosen from privacy-masked code
+  # summaries of a full build (codes seen in at least 20 subjects, with per-code value percentiles), without
+  # inspecting patient-level data. No predicate uses the `BILLING//...` or `DIAGNOSIS_HISTORY//...` events of the
+  # opt-in spec `MOVER_with_billing`: they have no time and sit at each subject's last event.
+  #
+  # Timing that matters for the tasks (see README.md):
+  # - A hospital stay is `HOSPITAL_ADMISSION` to `HOSPITAL_DISCHARGE//<disposition>`.
+  # - `MEDS_DEATH` (a discharge disposition of Expired or Coroner) is placed at the hospital discharge, so the
+  #   tasks' default `death` predicate applies. MOVER records no deaths after discharge.
+  # - The visit diagnoses (ICD-9-CM), the postoperative complication records and the ICU flag have no time of
+  #   their own and sit at the discharge of their stay.
+  hospital_admission:
+    code: HOSPITAL_ADMISSION
+  hospital_discharge:
+    code: { regex: "^HOSPITAL_DISCHARGE//.*" }
+
+  # MOVER records an ICU stay only as a flag per surgery (`ICU_ADMISSION_FLAG//Yes`), placed at the hospital
+  # discharge, with no ICU admission or discharge time. `icu_admission` and `icu_discharge` are deliberately
+  # undefined, so no ICU task can be extracted.
+
+  # --- Surgeries (perioperative tasks) ---
+  # `OR_IN` and `OR_OUT` are the patient's entry to and exit from the operating room (IN_OR_DTTM, OUT_OR_DTTM),
+  # one each per surgery that has them. The perioperative tasks predict at the entry to or the exit from the
+  # operating room of the first surgery of a hospital stay.
+  surgery_start:
+    code: OR_IN
+  surgery_end:
+    code: OR_OUT
+  # Every surgery, with or without operating-room times, has a `PRIMARY_PROCEDURE//<name>` event at its time: the
+  # entry to the operating room, else the start of anesthesia, else 23:59:59 of the surgery date capped at the
+  # discharge (MOVER-MEDS 0.5.0; the `text_value` says which). The tasks use it to tell whether an earlier surgery
+  # of the stay, possibly one without operating-room times, precedes the one they predict from.
+  surgery:
+    code: { regex: "^PRIMARY_PROCEDURE//.*" }
+
+  # Postoperative complication records (patient_post_op_complications), placed at the discharge of the
+  # surgery's stay. The element `AN Post-op Complications` records the categories of the anesthesia
+  # postoperative complications of a surgery (`None` if there were none); the other elements name the specific
+  # complications within a category. A complication is any category other than `None`, a missing value (`UNK`)
+  # and `Administrative`. The free-text element (`POSTOP_COMPLICATION//Other`) is left out: its text is not
+  # part of the code.
+  postoperative_complication:
+    code:
+      {
+        regex: "^POSTOP_COMPLICATION//AN Post-op Complications//(Airway|Cardiovascular|Chronic Pain|Death|Injury/Infection|Medication|Metabolic|Neurological|Other|Regional|Respiratory)$",
+      }
+
+  # --- Labs ---
+  # Codes are `LAB//<LOINC>//<unit as recorded>`, timed at the specimen collection (MOVER gives no result time).
+  # Each predicate lists the LOINC codes that measure the analyte in blood, serum or plasma in a unit equal to
+  # the task threshold's (THOUS/MCL = K/uL; mmol/L = mEq/L for sodium, potassium and bicarbonate). Urine and
+  # body-fluid codes and codes whose values are placeholders are left out.
+
+  # Serum/plasma creatinine (2160-0) and blood creatinine (38483-4), mg/dL.
+  creatinine:
+    code: { any: ["LAB//2160-0//mg/dL", "LAB//38483-4//MG/DL"] }
+  abnormally_high_creatinine:
+    code: { any: ["LAB//2160-0//mg/dL", "LAB//38483-4//MG/DL"] }
+    value_min: 1.3 # mg/dL
+    value_min_inclusive: False
+    value_max: null
+
+  # Serum/plasma sodium (2951-2) and blood sodium (2947-0, blood gas and point of care), mmol/L.
+  sodium:
+    code: { any: ["LAB//2951-2//mmol/L", "LAB//2947-0//MMOL/L"] }
+    value_min: 0
+    value_min_inclusive: True
+  abnormally_low_sodium:
+    code: { any: ["LAB//2951-2//mmol/L", "LAB//2947-0//MMOL/L"] }
+    value_min: null
+    value_max: 135 # mEq/L
+    value_max_inclusive: False
+
+  # Serum/plasma total CO2 (2028-9), the chemistry panel's bicarbonate, and blood-gas bicarbonate (1959-6 blood,
+  # 1960-4 arterial blood), mmol/L. Used only by ICU tasks, which MOVER cannot support.
+  bicarbonate:
+    code:
+      {
+        any:
+          ["LAB//2028-9//mmol/L", "LAB//1959-6//MMOL/L", "LAB//1960-4//mmol/L"],
+      }
+  abnormally_low_bicarbonate:
+    code:
+      {
+        any:
+          ["LAB//2028-9//mmol/L", "LAB//1959-6//MMOL/L", "LAB//1960-4//mmol/L"],
+      }
+    value_min: null
+    value_max: 22 # mEq/L
+    value_max_inclusive: False
+
+  # Hemoglobin in venous blood (30350-3, the CBC's) and in blood (718-7), g/dL.
+  hemoglobin:
+    code: { any: ["LAB//30350-3//G/DL", "LAB//718-7//G/DL"] }
+    value_min: 0
+    value_min_inclusive: True
+  abnormally_low_hemoglobin:
+    code: { any: ["LAB//30350-3//G/DL", "LAB//718-7//G/DL"] }
+    value_min: null
+    value_max: 13 # g/dL
+    value_max_inclusive: False
+
+  # White cell count corrected for nucleated red cells (33256-9), K/uL.
+  wbc:
+    code: LAB//33256-9//THOUS/MCL
+  abnormally_high_wbc:
+    code: LAB//33256-9//THOUS/MCL
+    value_min: 11 # K/uL
+    value_min_inclusive: False
+    value_max: null
+
+  # Platelet count in blood (26515-7), K/uL.
+  platelets:
+    code: LAB//26515-7//THOUS/MCL
+    value_min: 0
+    value_min_inclusive: True
+  abnormally_low_platelets:
+    code: LAB//26515-7//THOUS/MCL
+    value_min: null
+    value_max: 150 # K/uL
+    value_max_inclusive: False
+
+  # Serum/plasma potassium (2823-3) and blood potassium (6298-4), mmol/L.
+  potassium:
+    code: { any: ["LAB//2823-3//mmol/L", "LAB//6298-4//MMOL/L"] }
+    value_min: 0
+    value_min_inclusive: True
+
+  # Serum/plasma glucose (2345-7, recorded with two spellings of mg/dL) and blood glucose (2339-0), mg/dL.
+  glucose:
+    code:
+      {
+        any: ["LAB//2345-7//mg/dL", "LAB//2345-7//MG/DL", "LAB//2339-0//MG/DL"],
+      }
+    value_min: 0
+    value_min_inclusive: True
+
+  # EHRSHOT's severity cut-offs for the next-result tasks (abnormal_lab/*/*/next_result_*), as for EHRShot-OMOP,
+  # in MOVER's units (all equal to EHRSHOT's).
+  lab_hyperkalemia_mild_or_worse:
+    code: { any: ["LAB//2823-3//mmol/L", "LAB//6298-4//MMOL/L"] }
+    value_min: 5.5
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_moderate_or_worse:
+    code: { any: ["LAB//2823-3//mmol/L", "LAB//6298-4//MMOL/L"] }
+    value_min: 6
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_severe:
+    code: { any: ["LAB//2823-3//mmol/L", "LAB//6298-4//MMOL/L"] }
+    value_min: 7
+    value_min_inclusive: False
+    value_max: null
+  lab_hypoglycemia_mild_or_worse:
+    code:
+      {
+        any: ["LAB//2345-7//mg/dL", "LAB//2345-7//MG/DL", "LAB//2339-0//MG/DL"],
+      }
+    value_min: null
+    value_max: 70.2
+    value_max_inclusive: True
+  lab_hypoglycemia_moderate_or_worse:
+    code:
+      {
+        any: ["LAB//2345-7//mg/dL", "LAB//2345-7//MG/DL", "LAB//2339-0//MG/DL"],
+      }
+    value_min: null
+    value_max: 63
+    value_max_inclusive: False
+  lab_hypoglycemia_severe:
+    code:
+      {
+        any: ["LAB//2345-7//mg/dL", "LAB//2345-7//MG/DL", "LAB//2339-0//MG/DL"],
+      }
+    value_min: null
+    value_max: 54
+    value_max_inclusive: False
+  lab_hyponatremia_mild_or_worse:
+    code: { any: ["LAB//2951-2//mmol/L", "LAB//2947-0//MMOL/L"] }
+    value_min: null
+    value_max: 135
+    value_max_inclusive: True
+  lab_hyponatremia_moderate_or_worse:
+    code: { any: ["LAB//2951-2//mmol/L", "LAB//2947-0//MMOL/L"] }
+    value_min: null
+    value_max: 130
+    value_max_inclusive: False
+  lab_hyponatremia_severe:
+    code: { any: ["LAB//2951-2//mmol/L", "LAB//2947-0//MMOL/L"] }
+    value_min: null
+    value_max: 125
+    value_max_inclusive: False
+  lab_anemia_mild_or_worse:
+    code: { any: ["LAB//30350-3//G/DL", "LAB//718-7//G/DL"] }
+    value_min: null
+    value_max: 12
+    value_max_inclusive: False
+  lab_anemia_moderate_or_worse:
+    code: { any: ["LAB//30350-3//G/DL", "LAB//718-7//G/DL"] }
+    value_min: null
+    value_max: 11
+    value_max_inclusive: False
+  lab_anemia_severe:
+    code: { any: ["LAB//30350-3//G/DL", "LAB//718-7//G/DL"] }
+    value_min: null
+    value_max: 7
+    value_max_inclusive: False
+  lab_thrombocytopenia_mild_or_worse:
+    code: LAB//26515-7//THOUS/MCL
+    value_min: null
+    value_max: 150
+    value_max_inclusive: False
+  lab_thrombocytopenia_moderate_or_worse:
+    code: LAB//26515-7//THOUS/MCL
+    value_min: null
+    value_max: 100
+    value_max_inclusive: False
+  lab_thrombocytopenia_severe:
+    code: LAB//26515-7//THOUS/MCL
+    value_min: null
+    value_max: 50
+    value_max_inclusive: False
+
+  # --- Vital signs (flowsheet measurements, MOVER-MEDS 0.5.0) ---
+  # Codes are `MEASUREMENT//<flowsheet template>//<display name>//<unit or UNK>`, timed at the recording. The same
+  # measurement charted under several templates is several codes: the anaesthesia machine's minute data
+  # (`Devices Testing Template`), ward charting (`Vital Signs`, `CCP Vital Signs`), the emergency department,
+  # dialysis, transfusions and more. Each predicate takes every template.
+
+  # Mean arterial pressure in mmHg, non-invasive (cuff) or from an arterial line. Values below 20 mmHg are
+  # monitoring artefacts (an arterial line being zeroed or flushed reads 0), so they are left out.
+  map:
+    code:
+      {
+        regex: '^MEASUREMENT//[^/]+//(MAP \(mmHg\)|NIBP - MAP|MAP-ART A-line|Arterial Line MAP \(ART\))//(UNK|mmHg)$',
+      }
+    value_min: 20 # mmHg
+    value_min_inclusive: True
+  abnormally_low_map:
+    code:
+      {
+        regex: '^MEASUREMENT//[^/]+//(MAP \(mmHg\)|NIBP - MAP|MAP-ART A-line|Arterial Line MAP \(ART\))//(UNK|mmHg)$',
+      }
+    value_min: 20 # mmHg
+    value_min_inclusive: True
+    value_max: 65 # mmHg
+    value_max_inclusive: False
+
+  # Peripheral oxygen saturation (pulse oximetry), %. A value of 0 is a placeholder and is left out.
+  spo2:
+    code: { regex: "^MEASUREMENT//[^/]+//SpO2//%$" }
+    value_min: 0
+    value_min_inclusive: False
+  abnormally_low_spo2:
+    code: { regex: "^MEASUREMENT//[^/]+//SpO2//%$" }
+    value_min: 0
+    value_min_inclusive: False
+    value_max: 90 # %
+    value_max_inclusive: False
+
+  # --- Diagnoses ---
+  # Visit diagnoses are dotted ICD-9-CM codes, `DIAGNOSIS//ICD//9CM//<code>` (e.g. 428.0), placed at the
+  # discharge of the surgery's stay; MOVER has no ICD-10 codes. The groups are the ICD-9-CM lists of the MIMIC-IV
+  # predicates, rewritten with the dot after the category (three characters, four for E codes); groups that
+  # MIMIC-IV defines with ICD-10-CM codes only are left undefined.
+  heart_failure:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//428" }
+  essential_hypertension:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//401" }
+  acute_myocardial_infarction:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//410" }
+  atrial_fibrillation:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//427\.3' }
+  ischemic_stroke:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(433\.01|433\.11|433\.21|433\.31|433\.81|433\.91|434)',
+      }
+  acute_kidney_failure:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(583\.6|584)' }
+  septicemia:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(038|995\.91)' }
+  pulmonary_embolism:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(415\.0|415\.12|415\.13|415\.19)' }
+  end_stage_renal_disease:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//585\.6' }
+  coronary_artery_disease:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(412|414|429\.2)' }
+  type_2_diabetes:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(250|362\.0)' }
+  pancreatic_cancer:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//157" }
+  acute_myocardial_infarction_i21:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//410" }
+  acute_pancreatitis:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//577\.0' }
+  all_leukemia:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(202\.4|204|205|206|207\.0|207\.2|207\.8|208)',
+      }
+  alzheimer_disease:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//331\.0' }
+  amyotrophic_lateral_sclerosis:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(335\.20|335\.21)' }
+  ankylosing_spondylitis:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//720\.0' }
+  aortic_aneurysm:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//441" }
+  aortic_stenosis:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(395\.0|395\.2|746\.3|747\.22)' }
+  asthma:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(493\.0|493\.1|493\.8|493\.9)' }
+  barrett_esophagus:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//530\.85' }
+  benign_prostatic_hyperplasia:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(600\.0|600\.1|600\.2|600\.9)' }
+  bipolar_disorder:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(296\.4|296\.5|296\.6|296\.7|296\.80|296\.89)',
+      }
+  blindness:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//369" }
+  bone_fracture:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(733\.1|733\.93|733\.94|733\.96|733\.97|733\.98|905\.3|905\.5|V54\.2)',
+      }
+  breast_cancer:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(174|175)" }
+  chronic_hepatitis_or_fatty_liver:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(070\.22|070\.32|070\.33|070\.44|070\.54|070\.59|571\.0|571\.1|571\.4|571\.8|572\.0|572\.1|573\.3)',
+      }
+  chronic_kidney_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//585" }
+  chronic_kidney_disease_stage_3:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//585\.3' }
+  chronic_kidney_disease_stage_3_or_higher:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(585\.3|585\.4|585\.5|585\.6)' }
+  chronic_kidney_disease_stage_4_or_higher:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(585\.4|585\.5|585\.6)' }
+  chronic_lymphocytic_leukemia:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//204\.1' }
+  chronic_obstructive_pulmonary_disease:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(491\.2|493\.2|496)' }
+  chronic_respiratory_failure:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//518\.83' }
+  cirrhosis:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(571\.2|571\.5|571\.6|571\.9)' }
+  colorectal_cancer:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(153|154\.0|154\.1)' }
+  crohn_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//555" }
+  dementia:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(290|294\.2|331\.0|331\.1|331\.82)' }
+  depression:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(296\.2|296\.3|296\.82|298\.0|311|625\.4)',
+      }
+  diabetes_mellitus:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(250|362\.0)' }
+  diabetic_nephropathy:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//250\.42' }
+  diabetic_neuropathy:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//250\.6' }
+  diabetic_retinopathy:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(250\.50|362\.0)' }
+  dyslipidemia:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(272\.0|272\.1|272\.2|272\.3|272\.4|272\.5|272\.8|272\.9)',
+      }
+  epilepsy:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//345" }
+  esophageal_cancer:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//150" }
+  esophageal_varices:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(456\.0|456\.1|456\.2)' }
+  exacerbation:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(491\.21|491\.22|493\.21|493\.22)' }
+  gerd:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(530\.11|530\.81)' }
+  glaucoma:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(365\.0|365\.10|365\.11|365\.12|365\.13|365\.2|365\.3|365\.42|365\.5|365\.6|365\.8|365\.9)',
+      }
+  gout:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(274\.00|274\.01|274\.8|274\.9)' }
+  hepatitis_b:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(070\.2|070\.3)' }
+  hepatitis_c:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(070\.41|070\.44|070\.51|070\.54|070\.7)',
+      }
+  hip_fracture:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(820|821|905\.3|V54\.15)' }
+  hyperthyroidism:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//242" }
+  hypothyroidism:
+    code:
+      { regex: '^DIAGNOSIS//ICD//9CM//(244\.2|244\.3|244\.8|244\.9|246\.8)' }
+  inflammatory_bowel_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(555|556)" }
+  interstitial_lung_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(515|516)" }
+  intracranial_hemorrhage:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(430|431|432)" }
+  iron_deficiency_anemia:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//280" }
+  liver_cancer:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//155" }
+  lung_cancer:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(162\.2|162\.3|162\.4|162\.5|162\.8|162\.9)',
+      }
+  macular_degeneration:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//362\.5' }
+  migraine:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//346" }
+  mild_cognitive_impairment:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//331\.83' }
+  multiple_myeloma:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//203\.0' }
+  multiple_sclerosis:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//340" }
+  myelodysplastic_syndrome:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(238\.72|238\.73|238\.74|238\.75)' }
+  non_alcoholic_fatty_liver_disease:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//571\.8' }
+  non_hodgkin_lymphoma:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(200|202\.0|202\.1|202\.2|202\.7|202\.8)',
+      }
+  obesity:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(278\.00|278\.01|278\.03)' }
+  osteoarthritis:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//715" }
+  osteoporosis:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//733\.0' }
+  osteoporosis_m81:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//733\.0' }
+  palliative_care_encounter:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//V66\.7' }
+  peripheral_artery_disease:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(440\.2|440\.3|443\.9)' }
+  pneumonia:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(481|485|486|514)" }
+  prediabetes:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//790\.29' }
+  psoriasis:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(696\.0|696\.1)' }
+  pulmonary_fibrosis:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(515|516\.31|516\.32|516\.33|516\.34|516\.36|516\.37)',
+      }
+  pulmonary_hypertension:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//416\.8' }
+  pyelonephritis:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(590\.0|590\.1)' }
+  sarcoidosis:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//135" }
+  schizophrenia:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(295\.0|295\.1|295\.2|295\.3|295\.4|295\.5|295\.6|295\.8|295\.9)',
+      }
+  secondary_malignant_neoplasm:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(196|197|198)" }
+  sleep_apnea:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(327\.2|780\.51|780\.53|780\.57)' }
+  steatotic_liver_disease:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(571\.8|571\.9|573\.9)' }
+  stroke:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(430|431|432|433\.01|433\.11|433\.21|433\.31|433\.81|433\.91|434\.01|434\.11|434\.91)',
+      }
+  thyroid_cancer:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//193" }
+  ulcerative_colitis:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//556" }
+  urinary_retention:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(788\.20|788\.29)' }
+  venous_thromboembolism_i26_i81_i82:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(415\.0|415\.12|415\.13|415\.19|452|453)',
+      }
+  vitamin_b12_deficiency_anemia:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(281\.0|281\.1)' }
+  fomoh_acute_myocardial_infarction_at_risk:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(032\.82|036\.41|036\.43|074\.23|093\.0|093\.81|093\.82|098\.83|130\.3|391\.0|391\.2|393|398\.0|410|411\.1|413|414|415\.1|416\.2|420|422|423\.1|423\.2|429\.0|429\.7|429\.83|438|441|512\.0|673\.00|673\.01|673\.02|673\.03|673\.04|673\.2|673\.3|673\.8|722\.4|722\.71)',
+      }
+  fomoh_acute_myocardial_infarction_case:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//410" }
+  fomoh_hypertension_at_risk:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(249|250|272\.0|272\.1|272\.2|272\.3|272\.4|278\.00|278\.01|278\.03|278\.1|291$|291\.1|291\.2|291\.3|291\.4|291\.5|291\.8$|291\.82|291\.89|291\.9|303|305\.0|357\.5|398\.91|401|402|403|404|405|411\.1|412|413|414\.0|414\.3|414\.4|425\.5|426\.4|426\.5|427\.31|428\.0|492|493\.2|496|518\.1|518\.2|535\.3$|535\.30|571\.0|571\.1|571\.2|571\.3|585|588\.0|641\.3|642$|642\.0|642\.1|642\.2|642\.3$|642\.30|642\.32|642\.33|642\.34|642\.4|642\.5|642\.7|642\.9|648\.0|649\.10|649\.13|760\.0|760\.71|775|980\.0|E860|V85\.54)',
+      }
+  fomoh_hypertension_case:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(401|405|641\.3|642$|642\.0|642\.1|642\.2|642\.3$|642\.30|642\.32|642\.33|642\.34|642\.4|642\.5|642\.7|642\.9|760\.0)',
+      }
+  fomoh_ischemic_stroke_at_risk:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(250\.00|250\.10|250\.12|250\.80|250\.82|250\.90|250\.92|278\.00|278\.01|278\.03|278\.1|282\.61|282\.62|282\.68|282\.69|290\.40|290\.41|290\.42|290\.43|346\.6|414|430|431|433\.01|433\.11|433\.21|433\.31|433\.81|433\.91|434\.01|434\.11|434\.91|435|649\.10|649\.13|729\.31|767\.0|772\.1|772\.2|779\.7|852\.0|852\.1|997\.02|V85\.54)',
+      }
+  fomoh_ischemic_stroke_case:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(433\.01|433\.11|433\.21|433\.31|433\.81|433\.91|434\.01|434\.11|434\.91)',
+      }
+  fomoh_osteoporosis_at_risk:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(070\.32|070\.33|070\.42|070\.44|070\.54|303\.03|303\.91|303\.92|303\.93|307\.1|307\.5$|307\.50|307\.51|307\.52|307\.53|307\.59|555|556$|556\.0|556\.1|556\.3|556\.5|556\.6|556\.8|556\.9|571$|571\.2|571\.4$|571\.40|571\.41|571\.49|571\.5|571\.6|571\.8|571\.9|573\.0|584|669\.3|714\.0|714\.2|733\.1|733\.8|733\.93|733\.94|733\.95|733\.96|733\.97|733\.98|767\.2|783\.0|800$|800\.0|800\.1|800\.2$|800\.20|800\.21|800\.22|800\.23|800\.24|800\.25|800\.29|800\.3|800\.4|800\.5|800\.6|800\.7|800\.8|800\.9|801|802|803|804|805|806|807|808|809|810|811|812|813|814|815|816|817|818|819|820|821|822|823|824|825|826|827|828|829|996\.44|E869|E887|SD$)',
+      }
+  fomoh_schizophrenia_at_risk:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(290\.1|290\.2|290\.8|290\.9|291$|291\.1|291\.2|291\.3|291\.5|291\.8$|291\.89|291\.9|292\.1|293\.81|295|296\.05|296\.06|296\.1|296\.2|296\.34|296\.4|296\.5$|296\.50|296\.51|296\.52|296\.55|296\.56|296\.6|296\.81|297|298|300\.1|300\.6|303$|303\.01|303\.03|303\.9|304\.0|304\.1|304\.2|304\.3|304\.4|304\.5|304\.7|305\.0|305\.1|305\.2|305\.3|305\.4|305\.5|305\.6|305\.7|305\.8|309\.4|649\.0|760\.73|967$|967\.1|967\.2|967\.4|967\.5|967\.6|967\.8|967\.9|969\.4|E852\.0|E852\.1|E852\.3|E852\.4|E852\.5|E937$|E937\.1|E937\.2|E937\.4|E937\.5|E937\.6|E937\.8|E937\.9|E939\.4|E939\.5|E980\.2)',
+      }
+  fomoh_schizophrenia_case:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(295$|295\.0|295\.1|295\.2|295\.3|295\.5|295\.6|295\.7|295\.8|295\.9|297\.2)',
+      }
+  fomoh_steatotic_liver_disease_at_risk:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(250\.00|250\.10|250\.12|250\.80|250\.82|250\.90|250\.92|272\.1|272\.3|277\.7|277\.81|278\.00|278\.01|278\.03|278\.1|401|403|404|585|588\.0|649\.10|649\.13|729\.31|V85\.54)',
+      }
+  fomoh_steatotic_liver_disease_case:
+    code: { regex: '^DIAGNOSIS//ICD//9CM//(571\.5|571\.8|571\.9)' }
+  fomoh_type_2_diabetes_case:
+    code:
+      {
+        regex: '^DIAGNOSIS//ICD//9CM//(250\.00|250\.10|250\.20|250\.30|250\.32|250\.40|250\.42|250\.50|250\.52|250\.80|250\.90)',
+      }
