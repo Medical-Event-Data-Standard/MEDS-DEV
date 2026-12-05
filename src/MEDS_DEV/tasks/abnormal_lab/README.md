@@ -27,3 +27,14 @@ lab has one task per severity threshold:
 
 The trigger predicate should match only results that have a numeric value. Each dataset sets the thresholds in its
 `lab_<condition>_<severity>` predicates (e.g. `lab_anemia_moderate_or_worse`), in its own units.
+
+## Perioperative vital signs (`vital/*/*_first_surgery`)
+
+These tasks predict an abnormal vital sign around the first surgery of a hospital stay, from the data up to the entry
+to the operating room (`hypotension/during_first_surgery`: until the exit from it) or up to the exit from it
+(`hypotension/within_24h_after_first_surgery`, `hypoxemia/within_24h_after_first_surgery`: in the next 24 hours, for
+patients still in hospital then). Hypotension is a mean arterial pressure below 65 mmHg, hypoxemia an SpO2 below 90%.
+ACES labels count events, so a single reading below the threshold makes a positive; the tasks cannot require a minimum
+duration. Each dataset's `map` and `spo2` predicates say which readings count (for example, cuff and arterial-line
+pressures, and which artefacts are left out). A stay gives no sample if a surgery, with or without operating-room
+times, precedes the one the task predicts from (the dataset's `surgery` predicate).
