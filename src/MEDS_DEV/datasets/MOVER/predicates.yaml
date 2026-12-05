@@ -1,7 +1,9 @@
 predicates:
-  # Codes are those of MOVER-MEDS 0.4.0, a MEDS-Extract spec of MOVER's EPIC EMR release. The codes were chosen
-  # from a privacy-masked suMEDS catalog of a full build (codes seen in at least 20 subjects, with per-code value
-  # percentiles), without inspecting patient-level data.
+  # Codes are those of MOVER-MEDS 0.5.0 (the default spec, `MOVER`: the EPIC EMR tables and the flowsheet
+  # measurements), a MEDS-Extract spec of MOVER's EPIC release. The codes were chosen from privacy-masked code
+  # summaries of a full build (codes seen in at least 20 subjects, with per-code value percentiles), without
+  # inspecting patient-level data. No predicate uses the `BILLING//...` or `DIAGNOSIS_HISTORY//...` events of the
+  # opt-in spec `MOVER_with_billing`: they have no time and sit at each subject's last event.
   #
   # Timing that matters for the tasks (see README.md):
   # - A hospital stay is `HOSPITAL_ADMISSION` to `HOSPITAL_DISCHARGE//<disposition>`.
@@ -19,10 +21,19 @@ predicates:
   # undefined, so no ICU task can be extracted.
 
   # --- Surgeries (perioperative tasks) ---
-  # `OR_OUT` is the patient's exit from the operating room (OUT_OR_DTTM), one per surgery. The perioperative
-  # tasks predict at the end of the first surgery of a hospital stay.
+  # `OR_IN` and `OR_OUT` are the patient's entry to and exit from the operating room (IN_OR_DTTM, OUT_OR_DTTM),
+  # one each per surgery that has them. The perioperative tasks predict at the entry to or the exit from the
+  # operating room of the first surgery of a hospital stay.
+  surgery_start:
+    code: OR_IN
   surgery_end:
     code: OR_OUT
+  # Every surgery, with or without operating-room times, has a `PRIMARY_PROCEDURE//<name>` event at its time: the
+  # entry to the operating room, else the start of anesthesia, else 23:59:59 of the surgery date capped at the
+  # discharge (MOVER-MEDS 0.5.0; the `text_value` says which). The tasks use it to tell whether an earlier surgery
+  # of the stay, possibly one without operating-room times, precedes the one they predict from.
+  surgery:
+    code: { regex: "^PRIMARY_PROCEDURE//.*" }
 
   # Postoperative complication records (patient_post_op_complications), placed at the discharge of the
   # surgery's stay. The element `AN Post-op Complications` records the categories of the anesthesia
@@ -213,8 +224,42 @@ predicates:
     value_max: 50
     value_max_inclusive: False
 
-  # MOVER-MEDS converts no vital signs (the EPIC patient measurements table is not in the EMR archive), so `map`
-  # and `abnormally_low_map` are undefined.
+  # --- Vital signs (flowsheet measurements, MOVER-MEDS 0.5.0) ---
+  # Codes are `MEASUREMENT//<flowsheet template>//<display name>//<unit or UNK>`, timed at the recording. The same
+  # measurement charted under several templates is several codes: the anaesthesia machine's minute data
+  # (`Devices Testing Template`), ward charting (`Vital Signs`, `CCP Vital Signs`), the emergency department,
+  # dialysis, transfusions and more. Each predicate takes every template.
+
+  # Mean arterial pressure in mmHg, non-invasive (cuff) or from an arterial line. Values below 20 mmHg are
+  # monitoring artefacts (an arterial line being zeroed or flushed reads 0), so they are left out.
+  map:
+    code:
+      {
+        regex: '^MEASUREMENT//[^/]+//(MAP \(mmHg\)|NIBP - MAP|MAP-ART A-line|Arterial Line MAP \(ART\))//(UNK|mmHg)$',
+      }
+    value_min: 20 # mmHg
+    value_min_inclusive: True
+  abnormally_low_map:
+    code:
+      {
+        regex: '^MEASUREMENT//[^/]+//(MAP \(mmHg\)|NIBP - MAP|MAP-ART A-line|Arterial Line MAP \(ART\))//(UNK|mmHg)$',
+      }
+    value_min: 20 # mmHg
+    value_min_inclusive: True
+    value_max: 65 # mmHg
+    value_max_inclusive: False
+
+  # Peripheral oxygen saturation (pulse oximetry), %. A value of 0 is a placeholder and is left out.
+  spo2:
+    code: { regex: "^MEASUREMENT//[^/]+//SpO2//%$" }
+    value_min: 0
+    value_min_inclusive: False
+  abnormally_low_spo2:
+    code: { regex: "^MEASUREMENT//[^/]+//SpO2//%$" }
+    value_min: 0
+    value_min_inclusive: False
+    value_max: 90 # %
+    value_max_inclusive: False
 
   # --- Diagnoses ---
   # Visit diagnoses are dotted ICD-9-CM codes, `DIAGNOSIS//ICD//9CM//<code>` (e.g. 428.0), placed at the
