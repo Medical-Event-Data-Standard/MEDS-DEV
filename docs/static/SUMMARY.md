@@ -1,0 +1,12 @@
+- [Home](index.md)
+- [Datasets](datasets/)
+- [Tasks](tasks/)
+- [Models](models/)
+- Evaluation and results
+    - [Evaluation](evaluation/index.md)
+    - [Results](results/index.md)
+- Contributing
+    - [How to contribute](contributing.md)
+    - [Templates](templates/)
+    - [Website data](web/index.md)
+- [API reference](api/)

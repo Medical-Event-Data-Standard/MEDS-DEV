@@ -1,0 +1,63 @@
+name: Docs
+
+# Builds the documentation site (docs/, see docs/README.md) in strict mode on pull requests, so a broken page, link
+# or API docstring fails the check, and publishes it to GitHub Pages on every push to main. The build never imports
+# MEDS_DEV: mkdocstrings reads the docstrings statically.
+#
+# Publishing needs GitHub Pages enabled once, with "GitHub Actions" as its source (Settings > Pages).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main, "release/*", "dev"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the site
+        run: |
+          pip install -r docs/requirements.txt
+          python docs/gen_pages.py
+          zensical build --strict -f docs/zensical.toml
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

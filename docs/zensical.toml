@@ -1,0 +1,96 @@
+# The MEDS-DEV documentation site, built with Zensical. Everything it needs is in this folder (see README.md):
+#   pip install -r docs/requirements.txt && python docs/gen_pages.py && zensical serve -f docs/zensical.toml
+# Its pages are the repository's markdown files and API reference, which gen_pages.py collects into content/.
+[project]
+site_name = "MEDS-DEV"
+site_url = "https://medical-event-data-standard.github.io/MEDS-DEV/"
+site_description = "Decentralized, extensible validation of health AI models over MEDS datasets."
+repo_url = "https://github.com/Medical-Event-Data-Standard/MEDS-DEV"
+repo_name = "Medical-Event-Data-Standard/MEDS-DEV"
+copyright = "Copyright &copy; Medical Event Data Standard."
+docs_dir = "content"
+site_dir = "site"
+extra_css = ["stylesheets/meds.css"]
+# The nav files are not pages; templates/ holds the repository's templates/*.md, which are.
+exclude_docs = """
+SUMMARY.md
+!/templates/
+"""
+
+[project.theme]
+# The look of the MEDS site (medical-event-data-standard.github.io): its logos, colors and system fonts.
+logo = "assets/logo.svg"
+favicon = "assets/favicon.ico"
+font = false
+icon.repo = "fontawesome/brands/github"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/Medical-Event-Data-Standard/MEDS-DEV"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/python"
+link = "https://pypi.org/project/MEDS-DEV/"
+
+[[project.extra.social]]
+icon = "lucide/globe"
+link = "https://medical-event-data-standard.github.io/"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight = {}
+pymdownx.inlinehilite = {}
+pymdownx.superfences = {}
+pymdownx.tasklist.custom_checkbox = true
+# GitHub alerts (> [!NOTE]) as used in the READMEs.
+github-callouts = {}
+
+[project.plugins.literate-nav]
+nav_file = "SUMMARY.md"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["../src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+# Some docstrings list Hydra config keys or CLI values as arguments; do not warn on those.
+docstring_options = { warn_unknown_params = false, warn_missing_types = false }
+show_root_heading = true
+show_root_full_path = false
+show_source = true
+show_symbol_type_heading = true
+members_order = "source"
+separate_signature = true
+show_signature_annotations = true

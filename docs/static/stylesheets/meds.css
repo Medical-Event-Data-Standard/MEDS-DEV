@@ -1,0 +1,109 @@
+/* The look of the MEDS site (medical-event-data-standard.github.io, Docusaurus with Infima) on Zensical:
+   its colors (src/css/custom.css there), white navbar, system fonts, bold headings, dark footer and logos. */
+
+:root {
+  --md-text-font: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+  --md-code-font: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #1b303d;
+  --md-primary-fg-color--light: #31556b;
+  --md-primary-fg-color--dark: #1b303d;
+  --md-accent-fg-color: #31556b;
+  --md-typeset-a-color: #003584;
+  --md-default-fg-color: #1c1e21;
+  --md-code-bg-color: #f6f8fa;
+  --meds-navbar-bg: #ffffff;
+  --meds-navbar-fg: #1c1e21;
+  --meds-navbar-muted: rgba(28, 30, 33, 0.6);
+  --meds-active-bg: rgba(0, 0, 0, 0.05);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 240;
+  --md-primary-fg-color: #25c2a0;
+  --md-primary-fg-color--light: #29d5b0;
+  --md-primary-fg-color--dark: #1fa588;
+  --md-accent-fg-color: #29d5b0;
+  --md-typeset-a-color: #25c2a0;
+  --md-default-bg-color: #1b1b1d;
+  --md-default-fg-color: #e3e3e3;
+  --md-code-bg-color: #282a36;
+  --md-code-fg-color: #f8f8f2;
+  --meds-navbar-bg: #242526;
+  --meds-navbar-fg: #e3e3e3;
+  --meds-navbar-muted: rgba(227, 227, 227, 0.6);
+  --meds-active-bg: rgba(255, 255, 255, 0.05);
+}
+
+/* Navbar: white (dark grey in dark mode) with a shadow, not the primary color; tabs in the same bar color. */
+.md-header,
+.md-tabs {
+  --md-primary-bg-color: var(--meds-navbar-fg);
+  --md-primary-bg-color--light: var(--meds-navbar-muted);
+  background-color: var(--meds-navbar-bg);
+  color: var(--meds-navbar-fg);
+}
+.md-header {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
+}
+.md-header__title {
+  font-weight: 700;
+}
+.md-search__form {
+  background-color: var(--meds-active-bg);
+}
+.md-tabs__link {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 1;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0.2rem;
+}
+.md-tabs__item--active .md-tabs__link {
+  color: var(--md-primary-fg-color);
+  background-color: var(--meds-active-bg);
+}
+
+/* The logo for dark mode, as on the MEDS site. */
+[data-md-color-scheme="slate"] .md-logo img {
+  content: url("../assets/logo-dark.svg");
+}
+.md-header__button.md-logo img {
+  height: 2rem;
+}
+
+/* Sidebar: Docusaurus menu links, with the current page shaded. */
+.md-nav__link--active {
+  font-weight: 600;
+}
+.md-sidebar--primary .md-nav__link--active,
+.md-sidebar--primary .md-nav__item .md-nav__link:hover {
+  background-color: var(--meds-active-bg);
+  border-radius: 0.25rem;
+}
+.md-sidebar--primary .md-nav__link {
+  padding: 0.15rem 0.4rem;
+}
+
+/* Headings: bold and in the text color (Infima), not light grey. */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+.md-typeset h1 {
+  font-size: 2.2em;
+}
+.md-typeset a:hover {
+  text-decoration: underline;
+}
+
+/* Footer: Docusaurus' dark footer. */
+.md-footer,
+.md-footer-meta {
+  background-color: #303846;
+}
