@@ -137,3 +137,75 @@ def test_classify_changes_returns_all_keys():
         "changed_models",
         "reason",
     }
+
+
+TASK_FILE = "src/MEDS_DEV/tasks/mortality/in_icu/first_24h.yaml"
+
+
+def task_yaml(datasets, trigger="icu_admission"):
+    lines = ["metadata:", "  description: A task.", "  supported_datasets:"]
+    lines += [f"    - {d}" for d in datasets]
+    lines += ["predicates:", "  icu_admission: ???", f"trigger: {trigger}"]
+    return "\n".join(lines) + "\n"
+
+
+# Each case: (label, base contents or None if new, head contents or None if deleted, expected scope).
+TASK_VERSION_CASES = [
+    (
+        "supported_datasets_added_runs_dataset_lane",
+        task_yaml(["MIMIC-IV"]),
+        task_yaml(["MIMIC-IV", "eICU", "NWICU"]),
+        expected_scope(datasets=("NWICU", "eICU")),
+    ),
+    (
+        "supported_datasets_and_other_field_runs_task_lane",
+        task_yaml(["MIMIC-IV"]),
+        task_yaml(["MIMIC-IV", "eICU"], trigger="hospital_admission"),
+        expected_scope(tasks=("mortality/in_icu/first_24h",)),
+    ),
+    (
+        "supported_dataset_removed_runs_nothing",
+        task_yaml(["MIMIC-IV", "eICU"]),
+        task_yaml(["MIMIC-IV"]),
+        expected_scope(),
+    ),
+    (
+        "new_task_file_runs_task_lane",
+        None,
+        task_yaml(["MIMIC-IV"]),
+        expected_scope(tasks=("mortality/in_icu/first_24h",)),
+    ),
+    (
+        "deleted_task_file_runs_task_lane",
+        task_yaml(["MIMIC-IV"]),
+        None,
+        expected_scope(tasks=("mortality/in_icu/first_24h",)),
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    "label,base,head,expected", TASK_VERSION_CASES, ids=[c[0] for c in TASK_VERSION_CASES]
+)
+def test_classify_changes_task_versions(label, base, head, expected):
+    result = classify_changes([TASK_FILE], lambda path: (base, head) if path == TASK_FILE else (None, None))
+    actual = {key: value for key, value in result.items() if key != "reason"}
+    assert actual == expected, f"[{label}] got {actual!r}, want {expected!r}"
+
+
+def test_read_at_ref_compares_git_versions(tmp_path, monkeypatch):
+    """`read_at_ref` reads a file at a git ref and returns None where it does not exist."""
+    import subprocess
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+
+    git("init", "-q")
+    git("config", "user.email", "ci@example.com")
+    git("config", "user.name", "CI")
+    (tmp_path / "a.yaml").write_text("x: 1\n")
+    git("add", "a.yaml")
+    git("commit", "-q", "-m", "init")
+    monkeypatch.chdir(tmp_path)
+    assert select_test_scope.read_at_ref("HEAD", "a.yaml") == "x: 1\n"
+    assert select_test_scope.read_at_ref("HEAD", "missing.yaml") is None
