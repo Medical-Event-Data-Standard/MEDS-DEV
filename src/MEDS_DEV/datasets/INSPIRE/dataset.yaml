@@ -1,6 +1,14 @@
 metadata:
   description: >-
-    A MEDS version of INSPIRE.
+    INSPIRE is a perioperative research dataset of about 130,000 surgical cases at an academic institution in
+    South Korea. The cases, 50% of all surgical cases there, are patients who underwent anesthesia for surgery
+    between 2011 and 2020. It holds patient characteristics (age, sex, ASA physical status, diagnosis,
+    surgical procedure code, department and type of anesthesia), vital signs in the operating theatre, general
+    wards and ICUs, laboratory results from six months before admission to six months after discharge,
+    medications during hospitalization, and outcomes including hospital and ICU length of stay and in-hospital
+    death. MEDS-DEV builds it with INSPIRE-MEDS 1.2.0, which converts INSPIRE 1.4.2 from PhysioNet to MEDS
+    with MEDS-Extract (`meds-extract-run spec=INSPIRE`). It maps the operations, labs, medications, diagnosis,
+    operating-room vitals and ward vitals tables, and there is no demo build.
   links:
     - https://github.com/rvandewater/INSPIRE_MEDS
     - https://physionet.org/content/inspire/
@@ -10,7 +18,7 @@ metadata:
   access_policy: public_with_approval
   access_details: >-
     Requires a credentialed PhysioNet account, completion of the required CITI training, and acceptance
-    of the Korea Credentialed Health Data Use Agreement for INSPIRE.
+    of the Korea Credentialed Health Data Agreement 1.0.0 for INSPIRE.
 
 commands:
   build_full: >-

@@ -1,7 +1,12 @@
 metadata:
   description: >-
-    A MEDS version of the structured EHR modality of INSPECT, a Stanford Medicine dataset of patients who
-    underwent CT pulmonary angiography, converted from its STARR-OMOP tables with meds_etl.
+    INSPECT is a multimodal dataset for pulmonary embolism diagnosis and prognosis from Stanford Hospital. It
+    covers 19,402 patients with 23,248 computed tomography pulmonary angiography (CTPA) studies and combines
+    the CT images, radiology reports and structured electronic health record data, released as 9 STARR-OMOP
+    tables (Stanford Research Repository in the OMOP Common Data Model). MEDS-DEV does not build it but uses a
+    conversion of those tables to MEDS made with meds_etl's `meds_etl_omop` after downloading them under the
+    data use agreement. It holds the structured EHR data only, coded as `<vocabulary>/<code>` with source
+    concepts preferred and without visit or ICU-stay end events, and there is no demo build.
   links:
     - https://som-shahlab.github.io/inspect-website/
     - https://doi.org/10.71718/aqrb-et67

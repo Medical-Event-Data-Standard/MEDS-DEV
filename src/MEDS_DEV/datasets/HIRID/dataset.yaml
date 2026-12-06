@@ -1,7 +1,14 @@
 metadata:
   description: >-
-    A MEDS version of HiRID, a high time-resolution dataset of ICU admissions at the Bern University Hospital,
-    built with MEDS-Extract from the pure-config HIRID_MEDS pipeline.
+    HiRID is a high time-resolution ICU dataset of almost 34 thousand admissions at the Bern University
+    Hospital, Switzerland. The admissions, from January 2008 to June 2016, are to its Department of Intensive
+    Care Medicine, an interdisciplinary 60-bed unit. It holds 681 routinely collected physiological variables,
+    diagnostic test results and treatment parameters, from bedside monitoring, device settings such as
+    mechanical ventilation, lab values, and administered drugs, fluids and nutrition, stored at a resolution
+    of one entry every two minutes. MEDS-DEV builds it with HIRID-MEDS 0.3.0, which converts HiRID 1.1.1 from
+    PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=HIRID`). It maps the general patient table,
+    the variable reference and the raw observation and pharma tables, not the merged or imputed derivatives,
+    and there is no demo build.
   links:
     - https://github.com/rvandewater/HIRID_MEDS
     - https://physionet.org/content/hirid/1.1.1/
