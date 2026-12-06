@@ -1,6 +1,12 @@
 metadata:
   description: >-
-    A MEDS version of the COVID Data for Shared Learning (CDSL) database.
+    COVID Data for Shared Learning (CDSL) is a multimodal database of de-identified COVID-19 hospitalizations
+    in Spain. It covers 4,479 patients hospitalized with confirmed or suspected COVID-19 in the private
+    hospital network HM Hospitales from 2019-12-26 to 2021-02-13. Its 6 relational tables hold structured EHR
+    data on demographics, diagnoses, vital signs, medications and laboratory results, and it adds 1,444,764
+    chest X-ray and CT images of 1,859 patients. MEDS-DEV builds it with CDSL-MEDS 0.2.0, which converts CDSL
+    1.0.0 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=CDSL`). It maps the six tabular
+    tables and the DICOM metadata table but not the images, and there is no demo build.
   links:
     - https://github.com/rvandewater/CDSL_MEDS
     - https://physionet.org/content/covid-data-shared-learning/1.0.0/

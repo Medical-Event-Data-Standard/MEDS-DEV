@@ -1,8 +1,16 @@
 metadata:
   description: >-
-    A MEDS version of MIMIC-IV 3.1, the deidentified electronic health records of patients admitted to the
-    emergency department or an intensive care unit at the Beth Israel Deaconess Medical Center in Boston,
-    built with the MIMIC_IV_MEDS ETL.
+    MIMIC-IV is a deidentified dataset of ED and ICU patients at the Beth Israel Deaconess Medical Center in
+    Boston, MA. It covers admissions between 2008 and 2022, with over 65,000 patients admitted to an ICU and
+    over 200,000 admitted to the emergency department; as of v3.0 it counts 364,627 individuals with 546,028
+    hospitalizations and 94,458 ICU stays. Its hosp module, from the hospital-wide EHR, holds demographics,
+    admissions, transfers, laboratory measurements, microbiology cultures, provider orders, medication
+    prescriptions and administrations, and billing information; its icu module, from the MetaVision ICU
+    information system, holds inputs, outputs, procedures and other charted information. Clinical notes and
+    emergency department observations are separate projects (MIMIC-IV-Note, MIMIC-IV-ED). MEDS-DEV builds it
+    with MIMIC-IV-MEDS 0.4.0, which converts MIMIC-IV 3.1 from PhysioNet to MEDS with MEDS-Extract
+    (`meds-extract-run spec=MIMIC-IV`). It maps the hosp and icu modules, and a demo build from the open
+    100-patient MIMIC-IV demo 2.2 needs no credentials.
   links:
     - https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS
     - https://physionet.org/content/mimiciv/3.1/

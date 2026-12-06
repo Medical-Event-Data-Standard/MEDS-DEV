@@ -1,6 +1,14 @@
 metadata:
   description: >-
-    A MEDS version of the EMR tables of the ALOTT bedside-EMR database.
+    ALOTT (ALarms, Outcomes Telemetry with Timing) is a pilot database of bedside telemetry and medical
+    records from two hospitals. The Ohio State University collected it with General Electric from September
+    2018 through November 2020 at The James Cancer Hospital and Ross Heart Hospital, covering 270 beds and
+    over 15,000 hospital admissions, to support the prediction of emergency response team events. It holds
+    telemetry waveforms such as electrocardiogram and blood oxygen at 60-240 Hz, and electronic medical record
+    (EMR) data on admissions, demographics, diagnoses, history, orders, labs and medications. MEDS-DEV builds
+    it with ALOTT-MEDS 0.2.0, which converts ALOTT 1.0.0 from PhysioNet to MEDS with MEDS-Extract
+    (`meds-extract-run spec=ALOTT`). It maps the EMR tables (admissions, demographics, allergies, flowsheets,
+    ICU stays, bed moves, medications, labs and orders) but not the telemetry, and there is no demo build.
   links:
     - https://github.com/rvandewater/ALOTT_MEDS
     - https://physionet.org/content/alott/1.0.0/
