@@ -4,12 +4,12 @@ metadata:
     at the Beth Israel Deaconess Medical Center in Boston, MA, restricted to patients whose ICU stays were
     charted in Philips CareVue (admissions 2001-2008) and who have no hospitalization in MIMIC-IV, so it does
     not overlap with MIMIC-IV. It holds 23,692 subjects, 26,836 hospital admissions and 28,391 ICU stays,
-    with demographics, admissions, transfers, laboratory measurements, microbiology, prescriptions, CareVue
-    charted vitals, inputs and outputs, and ICD-9 diagnoses and procedures; there are no MetaVision tables
-    and no ICD-10 codes. MEDS-DEV builds it with MIMIC-III-MEDS 0.0.2, which converts the CareVue subset
+    with demographics, admissions, transfers, laboratory measurements, microbiology, prescriptions, notes,
+    CareVue charted observations, inputs and outputs, and ICD-9 diagnoses and procedures; there are no
+    MetaVision tables and no ICD-10 codes. MEDS-DEV builds it with MIMIC-III-MEDS 0.0.2, which converts the CareVue subset
     from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=MIMIC-III-CareVue`). It maps the
-    hospital and ICU tables, and a demo build from the open 100-patient MIMIC-III demo 1.4 needs no
-    credentials.
+    hospital and ICU tables except notes, microbiology and charted dates, and a demo build from the open
+    100-patient MIMIC-III demo 1.4 needs no credentials.
   links:
     - https://github.com/rvandewater/MIMIC_III_MEDS
     - https://physionet.org/content/mimic3-carevue/1.4/
