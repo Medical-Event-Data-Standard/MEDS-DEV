@@ -1,0 +1,246 @@
+# Codes as written by MIMIC-III-MEDS (spec MIMIC-III, dataset_key=carevue), which spells them as
+# MIMIC-IV-MEDS does where the two datasets record the same thing.
+predicates:
+  hospital_admission:
+    code: { regex: "^HOSPITAL_ADMISSION//.*" }
+  hospital_discharge:
+    code: { regex: "^HOSPITAL_DISCHARGE//.*" }
+  icu_admission:
+    code: { regex: "^ICU_ADMISSION//.*" }
+  icu_discharge:
+    code: { regex: "^ICU_DISCHARGE//.*" }
+
+  # Labs, from LABEVENTS (the hospital laboratory, ICU included); a measurement needs a numeric value.
+  # Chemistry and blood-gas items are combined, as are MIMIC-III's two hemoglobin and two WBC items.
+  # Thresholds: MIMIC-IV's (abnormally_*) and EHRShot's (lab_*). MIMIC-IV adds its MetaVision charted
+  # copies of these labs; CareVue has none.
+  creatinine:
+    code: LAB//RESULT//50912//mg/dL
+    value_min: 0 # mg/dL
+    value_min_inclusive: True
+    value_max: null
+  abnormally_high_creatinine:
+    code: LAB//RESULT//50912//mg/dL
+    value_min: 1.3 # mg/dL
+    value_min_inclusive: False
+    value_max: null
+
+  sodium:
+    code: { any: [LAB//RESULT//50983//mEq/L, LAB//RESULT//50824//mEq/L] }
+    value_min: 0 # mEq/L
+    value_min_inclusive: True
+    value_max: null
+  abnormally_low_sodium:
+    code: { any: [LAB//RESULT//50983//mEq/L, LAB//RESULT//50824//mEq/L] }
+    value_min: null
+    value_max: 135 # mEq/L
+    value_max_inclusive: False
+  lab_hyponatremia_mild_or_worse:
+    code: { any: [LAB//RESULT//50983//mEq/L, LAB//RESULT//50824//mEq/L] }
+    value_min: null
+    value_max: 135 # mEq/L
+    value_max_inclusive: True
+  lab_hyponatremia_moderate_or_worse:
+    code: { any: [LAB//RESULT//50983//mEq/L, LAB//RESULT//50824//mEq/L] }
+    value_min: null
+    value_max: 130 # mEq/L
+    value_max_inclusive: False
+  lab_hyponatremia_severe:
+    code: { any: [LAB//RESULT//50983//mEq/L, LAB//RESULT//50824//mEq/L] }
+    value_min: null
+    value_max: 125 # mEq/L
+    value_max_inclusive: False
+
+  potassium:
+    code: { any: [LAB//RESULT//50971//mEq/L, LAB//RESULT//50822//mEq/L] }
+    value_min: 0 # mEq/L
+    value_min_inclusive: True
+    value_max: null
+  lab_hyperkalemia_mild_or_worse:
+    code: { any: [LAB//RESULT//50971//mEq/L, LAB//RESULT//50822//mEq/L] }
+    value_min: 5.5 # mEq/L
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_moderate_or_worse:
+    code: { any: [LAB//RESULT//50971//mEq/L, LAB//RESULT//50822//mEq/L] }
+    value_min: 6 # mEq/L
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_severe:
+    code: { any: [LAB//RESULT//50971//mEq/L, LAB//RESULT//50822//mEq/L] }
+    value_min: 7 # mEq/L
+    value_min_inclusive: False
+    value_max: null
+
+  glucose:
+    code: { any: [LAB//RESULT//50931//mg/dL, LAB//RESULT//50809//mg/dL] }
+    value_min: 0 # mg/dL
+    value_min_inclusive: True
+    value_max: null
+  lab_hypoglycemia_mild_or_worse:
+    code: { any: [LAB//RESULT//50931//mg/dL, LAB//RESULT//50809//mg/dL] }
+    value_min: null
+    value_max: 70.2 # mg/dL
+    value_max_inclusive: True
+  lab_hypoglycemia_moderate_or_worse:
+    code: { any: [LAB//RESULT//50931//mg/dL, LAB//RESULT//50809//mg/dL] }
+    value_min: null
+    value_max: 63 # mg/dL
+    value_max_inclusive: False
+  lab_hypoglycemia_severe:
+    code: { any: [LAB//RESULT//50931//mg/dL, LAB//RESULT//50809//mg/dL] }
+    value_min: null
+    value_max: 54 # mg/dL
+    value_max_inclusive: False
+
+  bicarbonate:
+    code: LAB//RESULT//50882//mEq/L
+    value_min: 0 # mEq/L
+    value_min_inclusive: True
+    value_max: null
+  abnormally_low_bicarbonate:
+    code: LAB//RESULT//50882//mEq/L
+    value_min: null
+    value_max: 22 # mEq/L
+    value_max_inclusive: False
+
+  hemoglobin:
+    code: { any: [LAB//RESULT//51222//g/dL, LAB//RESULT//50811//g/dL] }
+    value_min: 0 # g/dL
+    value_min_inclusive: True
+    value_max: null
+  abnormally_low_hemoglobin:
+    code: { any: [LAB//RESULT//51222//g/dL, LAB//RESULT//50811//g/dL] }
+    value_min: null
+    value_max: 13 # g/dL
+    value_max_inclusive: False
+  lab_anemia_mild_or_worse:
+    code: { any: [LAB//RESULT//51222//g/dL, LAB//RESULT//50811//g/dL] }
+    value_min: null
+    value_max: 12 # g/dL
+    value_max_inclusive: False
+  lab_anemia_moderate_or_worse:
+    code: { any: [LAB//RESULT//51222//g/dL, LAB//RESULT//50811//g/dL] }
+    value_min: null
+    value_max: 11 # g/dL
+    value_max_inclusive: False
+  lab_anemia_severe:
+    code: { any: [LAB//RESULT//51222//g/dL, LAB//RESULT//50811//g/dL] }
+    value_min: null
+    value_max: 7 # g/dL
+    value_max_inclusive: False
+
+  wbc:
+    code: { any: [LAB//RESULT//51301//K/uL, LAB//RESULT//51300//K/uL] }
+    value_min: 0 # K/uL
+    value_min_inclusive: True
+    value_max: null
+  abnormally_high_wbc:
+    code: { any: [LAB//RESULT//51301//K/uL, LAB//RESULT//51300//K/uL] }
+    value_min: 11 # K/uL
+    value_min_inclusive: False
+    value_max: null
+
+  platelets:
+    code: LAB//RESULT//51265//K/uL
+    value_min: 0 # K/uL
+    value_min_inclusive: True
+    value_max: null
+  abnormally_low_platelets:
+    code: LAB//RESULT//51265//K/uL
+    value_min: null
+    value_max: 150 # K/uL
+    value_max_inclusive: False
+  lab_thrombocytopenia_mild_or_worse:
+    code: LAB//RESULT//51265//K/uL
+    value_min: null
+    value_max: 150 # K/uL
+    value_max_inclusive: False
+  lab_thrombocytopenia_moderate_or_worse:
+    code: LAB//RESULT//51265//K/uL
+    value_min: null
+    value_max: 100 # K/uL
+    value_max_inclusive: False
+  lab_thrombocytopenia_severe:
+    code: LAB//RESULT//51265//K/uL
+    value_min: null
+    value_max: 50 # K/uL
+    value_max_inclusive: False
+
+  # Mean arterial pressure, charted in CareVue: Arterial BP Mean (52), NBP Mean (456), Arterial BP
+  # Mean #2 (6702) and Manual BP Mean(calc) (443).
+  map:
+    code:
+      {
+        any:
+          [
+            ICU_CHART//52//mmHg,
+            ICU_CHART//456//mmHg,
+            ICU_CHART//6702//mmHg,
+            ICU_CHART//443//mmHg,
+          ],
+      }
+  abnormally_low_map:
+    code:
+      {
+        any:
+          [
+            ICU_CHART//52//mmHg,
+            ICU_CHART//456//mmHg,
+            ICU_CHART//6702//mmHg,
+            ICU_CHART//443//mmHg,
+          ],
+      }
+    value_min: null
+    value_max: 65 # mmHg
+    value_max_inclusive: False
+
+  # Diagnosis groups: the ICD-9-CM parts of MIMIC-IV's (MIMIC-III codes diagnoses in ICD-9-CM only), for
+  # the groups a supported task uses.
+  # MIMIC-III records diagnoses per admission, without times; MIMIC-III-MEDS times them at discharge.
+  heart_failure:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//428" }
+  essential_hypertension:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//401" }
+  acute_myocardial_infarction:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//410" }
+  atrial_fibrillation:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//4273" }
+  acute_kidney_failure:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(5836|584)" }
+  septicemia:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(038|99591)" }
+  pulmonary_embolism:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(4150|41512|41513|41519)" }
+  end_stage_renal_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//5856" }
+  coronary_artery_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(412|414|4292)" }
+  type_2_diabetes:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(250|3620)" }
+  acute_myocardial_infarction_i21:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//410" }
+  chronic_kidney_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//585" }
+  chronic_obstructive_pulmonary_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(4912|4932|496)" }
+  dyslipidemia:
+    code:
+      {
+        regex: "^DIAGNOSIS//ICD//9CM//(2720|2721|2722|2723|2724|2725|2728|2729)",
+      }
+  hypothyroidism:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(2442|2443|2448|2449|2468)" }
+  peripheral_artery_disease:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(4402|4403|4439)" }
+  pneumonia:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//(481|485|486|514)" }
+  stroke:
+    code:
+      {
+        regex: "^DIAGNOSIS//ICD//9CM//(430|431|432|43301|43311|43321|43331|43381|43391|43401|43411|43491)",
+      }
+
+  # Diagnosis groups no ICD-9-CM entry defines yet, from the ICD-9-CM chapters.
+  hyperlipidemia:
+    code: { regex: "^DIAGNOSIS//ICD//9CM//272[0-4]" }
