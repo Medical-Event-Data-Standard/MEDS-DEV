@@ -139,9 +139,9 @@ Notes on the predicates (`predicates.yaml`):
     combined, as are MIMIC-III's two hemoglobin (51222, 50811) and two WBC (51301, 51300) items. A
     measurement needs a numeric value. CareVue has no charted copies of these labs, unlike MetaVision.
 - **Mean arterial pressure** is charted in CareVue (items 52, 456, 6702 and 443).
-- **Diagnoses** are the ICD-9-CM parts of the MIMIC-IV entry's groups, plus `hyperlipidemia` (ICD-9-CM
-    272.0–272.4). MIMIC-III records diagnoses per admission without times, and MIMIC-III-MEDS times them
-    at discharge, as MIMIC-IV-MEDS does.
+- **Diagnoses** are the ICD-9-CM parts of the MIMIC-IV entry's groups that a supported task uses, plus
+    `hyperlipidemia` (ICD-9-CM 272.0–272.4). MIMIC-III records diagnoses per admission without times, and
+    MIMIC-III-MEDS times them at discharge, as MIMIC-IV-MEDS does.
 - Most `new_diagnosis` and `disease_progression` tasks have too few cases: the subset spans 2001–2008, and
     subjects who came back during MIMIC-IV's period were removed, so few subjects have long follow-up.
 
