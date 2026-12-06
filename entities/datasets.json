@@ -15,7 +15,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of the EMR tables of the ALOTT bedside-EMR database.",
+          "description": "ALOTT (ALarms, Outcomes Telemetry with Timing) is a pilot database of bedside telemetry and medical records from two hospitals. The Ohio State University collected it with General Electric from September 2018 through November 2020 at The James Cancer Hospital and Ross Heart Hospital, covering 270 beds and over 15,000 hospital admissions, to support the prediction of emergency response team events. It holds telemetry waveforms such as electrocardiogram and blood oxygen at 60-240 Hz, and electronic medical record (EMR) data on admissions, demographics, diagnoses, history, orders, labs and medications. MEDS-DEV builds it with ALOTT-MEDS 0.2.0, which converts ALOTT 1.0.0 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=ALOTT`). It maps the EMR tables (admissions, demographics, allergies, flowsheets, ICU stays, bed moves, medications, labs and orders) but not the telemetry, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/ALOTT_MEDS",
             "https://physionet.org/content/alott/1.0.0/",
@@ -1335,7 +1335,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of AUMCdb.",
+          "description": "AmsterdamUMCdb is a de-identified intensive care database from Amsterdam University Medical Center (Amsterdam UMC). It holds the health records of adult patients admitted to the intensive care and high-dependency units between 2003 and 2016, related to tens of thousands of admissions, with demographics, vital signs, laboratory tests and nearly 5 million medication records. MEDS-DEV builds it with AUMCdb-MEDS 0.3.0, which converts AmsterdamUMCdb 1.0.2 from the DANS Data Station to MEDS with MEDS-Extract (`meds-extract-run spec=AUMCdb`). It maps the admissions, numeric, list and free-text item, procedure order, process and drug tables, and there is no demo build.",
           "links": [
             "https://github.com/prockenschaub/AUMCdb_MEDS",
             "https://lifesciences.datastations.nl/dataset.xhtml?persistentId=doi:10.17026/dans-22u-f8vd",
@@ -1533,7 +1533,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of the COVID Data for Shared Learning (CDSL) database.",
+          "description": "COVID Data for Shared Learning (CDSL) is a multimodal database of de-identified COVID-19 hospitalizations in Spain. It covers 4,479 patients hospitalized with confirmed or suspected COVID-19 in the private hospital network HM Hospitales from 2019-12-26 to 2021-02-13. Its 6 relational tables hold structured EHR data on demographics, diagnoses, vital signs, medications and laboratory results, and it adds 1,444,764 chest X-ray and CT images of 1,859 patients. MEDS-DEV builds it with CDSL-MEDS 0.2.0, which converts CDSL 1.0.0 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=CDSL`). It maps the six tabular tables and the DICOM metadata table but not the images, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/CDSL_MEDS",
             "https://physionet.org/content/covid-data-shared-learning/1.0.0/",
@@ -2438,7 +2438,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "EHRShot dataset from Stanford Medicine.",
+          "description": "EHRSHOT is a benchmark dataset of de-identified, longitudinal structured EHR data of 6,739 patients from Stanford Medicine. Unlike ICU- or ED-only datasets, it holds the patients' full longitudinal records, with 41.6 million clinical events and 921,499 visits, and it defines 15 classification tasks for the few-shot evaluation of foundation models. Its authors distribute it on Redivis in three versions: the original release, a MEDS version with the same data, and full OMOP table dumps of the same patients. MEDS-DEV does not build it but uses that MEDS version (`EHRSHOT_MEDS.zip`), which the EHRSHOT authors converted from the original release. It holds the same data as the original release, and there is no demo build.",
           "links": [
             "https://som-shahlab.github.io/ehrshot-website/docs/"
           ]
@@ -3609,7 +3609,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "EHRSHOT from Stanford Medicine, converted to MEDS with OMOP_MEDS 0.7.0 from its OMOP CDM 5.3 release (v3.2). Unlike the `EHRShot` MEDS release, it has visit-end events, ICU stays from `visit_detail`, and standard OMOP codes.",
+          "description": "EHRShot-OMOP is built from the OMOP release of EHRSHOT, a Stanford Medicine benchmark of de-identified EHR data of 6,739 patients. The EHRSHOT authors distribute these full OMOP table dumps on Redivis next to the original and MEDS versions; they cover the same patients as the original release but hold different data, the full OMOP tables. MEDS-DEV builds it with OMOP_MEDS 0.7.0, which converts the OMOP CDM 5.3 tables of EHRSHOT v3.2 from Redivis to MEDS with MEDS-Extract (`meds-extract-run spec=OMOP`). It maps the clinical OMOP tables with standard concepts, including the visit ends and `visit_detail` ICU stays that the `EHRShot` MEDS release lacks, and there is no demo build.",
           "links": [
             "https://som-shahlab.github.io/ehrshot-website/docs/",
             "https://redivis.com/datasets/53gc-8rhx41kgt",
@@ -4448,7 +4448,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of HiRID, a high time-resolution dataset of ICU admissions at the Bern University Hospital, built with MEDS-Extract from the pure-config HIRID_MEDS pipeline.",
+          "description": "HiRID is a high time-resolution ICU dataset of almost 34 thousand admissions at the Bern University Hospital, Switzerland. The admissions, from January 2008 to June 2016, are to its Department of Intensive Care Medicine, an interdisciplinary 60-bed unit. It holds 681 routinely collected physiological variables, diagnostic test results and treatment parameters, from bedside monitoring, device settings such as mechanical ventilation, lab values, and administered drugs, fluids and nutrition, stored at a resolution of one entry every two minutes. MEDS-DEV builds it with HIRID-MEDS 0.3.0, which converts HiRID 1.1.1 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=HIRID`). It maps the general patient table, the variable reference and the raw observation and pharma tables, not the merged or imputed derivatives, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/HIRID_MEDS",
             "https://physionet.org/content/hirid/1.1.1/",
@@ -4591,7 +4591,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of the structured EHR modality of INSPECT, a Stanford Medicine dataset of patients who underwent CT pulmonary angiography, converted from its STARR-OMOP tables with meds_etl.",
+          "description": "INSPECT is a multimodal dataset for pulmonary embolism diagnosis and prognosis from Stanford Hospital. It covers 19,402 patients with 23,248 computed tomography pulmonary angiography (CTPA) studies and combines the CT images, radiology reports and structured electronic health record data, released as 9 STARR-OMOP tables (Stanford Research Repository in the OMOP Common Data Model). MEDS-DEV does not build it but uses a conversion of those tables to MEDS made with meds_etl's `meds_etl_omop` after downloading them under the data use agreement. It holds the structured EHR data only, coded as `<vocabulary>/<code>` with source concepts preferred and without visit or ICU-stay end events, and there is no demo build.",
           "links": [
             "https://som-shahlab.github.io/inspect-website/",
             "https://doi.org/10.71718/aqrb-et67",
@@ -5290,7 +5290,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "INSPECT from Stanford Medicine, converted to MEDS with OMOP_MEDS 0.7.0 (source concepts preferred) from its OMOP CDM 5.3 tables (Redivis shahlab/inspect_ehr, v1.2). Unlike the `INSPECT` meds_etl release, it has visit-end and ICU-end events, so tasks that predict at or after a hospital or ICU discharge can be extracted.",
+          "description": "INSPECT-OMOP is built from the structured EHR data of INSPECT, a Stanford Hospital dataset of 19,402 patients with CT angiography studies. INSPECT pairs 23,248 computed tomography pulmonary angiography (CTPA) studies with radiology reports and structured electronic health record data, released as 9 STARR-OMOP tables on Redivis; only these tables are used here. MEDS-DEV builds it with OMOP_MEDS 0.7.0, which converts the OMOP CDM 5.3 tables of INSPECT v1.2 from Redivis to MEDS with MEDS-Extract (`meds-extract-run spec=OMOP`). It maps the clinical OMOP tables with source concepts preferred, including the visit and ICU-stay ends that the `INSPECT` conversion lacks, and there is no demo build.",
           "links": [
             "https://som-shahlab.github.io/inspect-website/",
             "https://doi.org/10.71718/aqrb-et67",
@@ -6030,7 +6030,7 @@
           "build_full": "meds-extract-run spec=INSPIRE download_dest_dir=\"{raw_input_dir}\" output_dir=\"{output_dir}\""
         },
         "metadata": {
-          "access_details": "Requires a credentialed PhysioNet account, completion of the required CITI training, and acceptance of the Korea Credentialed Health Data Use Agreement for INSPIRE.",
+          "access_details": "Requires a credentialed PhysioNet account, completion of the required CITI training, and acceptance of the Korea Credentialed Health Data Agreement 1.0.0 for INSPIRE.",
           "access_policy": "public_with_approval",
           "contacts": [
             {
@@ -6038,7 +6038,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of INSPIRE.",
+          "description": "INSPIRE is a perioperative research dataset of about 130,000 surgical cases at an academic institution in South Korea. The cases, 50% of all surgical cases there, are patients who underwent anesthesia for surgery between 2011 and 2020. It holds patient characteristics (age, sex, ASA physical status, diagnosis, surgical procedure code, department and type of anesthesia), vital signs in the operating theatre, general wards and ICUs, laboratory results from six months before admission to six months after discharge, medications during hospitalization, and outcomes including hospital and ICU length of stay and in-hospital death. MEDS-DEV builds it with INSPIRE-MEDS 1.2.0, which converts INSPIRE 1.4.2 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=INSPIRE`). It maps the operations, labs, medications, diagnosis, operating-room vitals and ward vitals tables, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/INSPIRE_MEDS",
             "https://physionet.org/content/inspire/"
@@ -6553,7 +6553,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of MC-MED (Multimodal Clinical Monitoring in the Emergency Department), built with MEDS-Extract from the pure-config MC-MED-MEDS pipeline, with its ICD code metadata enriched by suMEDS.",
+          "description": "MC-MED (Multimodal Clinical Monitoring in the Emergency Department) holds 118,385 adult ED visits at Stanford Health Care. The visits, by 70,545 patients aged 18 or older, were to monitored beds of the Stanford adult emergency department between September 2020 and September 2022. It holds structured EHR data (visit data, prior diagnoses, home medications, laboratory results and orders), free-text radiology reports, continuously monitored vital signs, and ECG, photoplethysmography and respiration waveforms. MEDS-DEV builds it with MC-MED-MEDS 0.3.0, which converts MC-MED 1.0.1 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=MC-MED`). It maps the visits, orders, labs, radiology, vital sign, past medical history and home medication tables but not the waveforms, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/MC_MED_MEDS",
             "https://physionet.org/content/mc-med/1.0.1/",
@@ -8165,6 +8165,458 @@
     },
     "name": "MC-MED"
   },
+  "MIMIC-III-CareVue": {
+    "children": [],
+    "data": {
+      "entity": {
+        "commands": {
+          "build_demo": "meds-extract-run spec=MIMIC-III-CareVue dataset_key=demo download_dest_dir=\"{raw_input_dir}\" output_dir=\"{output_dir}\"",
+          "build_full": "meds-extract-run spec=MIMIC-III-CareVue download_dest_dir=\"{raw_input_dir}\" output_dir=\"{output_dir}\""
+        },
+        "metadata": {
+          "access_details": "Requires a credentialed PhysioNet account, completion of the CITI Data or Specimens Only Research training, and signing the PhysioNet Credentialed Health Data Use Agreement 1.5.0 on the CareVue subset's page. The 100-patient MIMIC-III demo used by the demo build is open access under the Open Data Commons Open Database License 1.0.",
+          "access_policy": "public_with_approval",
+          "contacts": [
+            {
+              "github_username": "rvandewater",
+              "name": "Robin P. van de Water"
+            }
+          ],
+          "description": "The MIMIC-III Clinical Database CareVue subset is MIMIC-III v1.4, a deidentified dataset of ICU patients at the Beth Israel Deaconess Medical Center in Boston, MA, restricted to patients whose ICU stays were charted in Philips CareVue (admissions 2001-2008) and who have no hospitalization in MIMIC-IV, so it does not overlap with MIMIC-IV. It holds 23,692 subjects, 26,836 hospital admissions and 28,391 ICU stays, with demographics, admissions, transfers, laboratory measurements, microbiology, prescriptions, notes, CareVue charted observations, inputs and outputs, and ICD-9 diagnoses and procedures; there are no MetaVision tables and no ICD-10 codes. MEDS-DEV builds it with MIMIC-III-MEDS 0.0.2, which converts the CareVue subset from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=MIMIC-III-CareVue`). It maps the hospital and ICU tables except notes, microbiology and charted dates, and a demo build from the open 100-patient MIMIC-III demo 1.4 needs no credentials.",
+          "links": [
+            "https://github.com/rvandewater/MIMIC_III_MEDS",
+            "https://physionet.org/content/mimic3-carevue/1.4/",
+            "https://doi.org/10.13026/8a4q-w170",
+            "https://doi.org/10.1038/sdata.2016.35",
+            "https://physionet.org/content/mimiciii-demo/1.4/"
+          ]
+        }
+      },
+      "predicates": {
+        "predicates": {
+          "abnormally_high_creatinine": {
+            "code": "LAB//RESULT//50912//mg/dL",
+            "value_max": null,
+            "value_min": 1.3,
+            "value_min_inclusive": false
+          },
+          "abnormally_high_wbc": {
+            "code": {
+              "any": [
+                "LAB//RESULT//51301//K/uL",
+                "LAB//RESULT//51300//K/uL"
+              ]
+            },
+            "value_max": null,
+            "value_min": 11,
+            "value_min_inclusive": false
+          },
+          "abnormally_low_bicarbonate": {
+            "code": "LAB//RESULT//50882//mEq/L",
+            "value_max": 22,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "abnormally_low_hemoglobin": {
+            "code": {
+              "any": [
+                "LAB//RESULT//51222//g/dL",
+                "LAB//RESULT//50811//g/dL"
+              ]
+            },
+            "value_max": 13,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "abnormally_low_map": {
+            "code": {
+              "any": [
+                "ICU_CHART//52//mmHg",
+                "ICU_CHART//456//mmHg",
+                "ICU_CHART//6702//mmHg",
+                "ICU_CHART//443//mmHg"
+              ]
+            },
+            "value_max": 65,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "abnormally_low_platelets": {
+            "code": "LAB//RESULT//51265//K/uL",
+            "value_max": 150,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "abnormally_low_sodium": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50983//mEq/L",
+                "LAB//RESULT//50824//mEq/L"
+              ]
+            },
+            "value_max": 135,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "acute_kidney_failure": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(5836|584)"
+            }
+          },
+          "acute_myocardial_infarction": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//410"
+            }
+          },
+          "acute_myocardial_infarction_i21": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//410"
+            }
+          },
+          "atrial_fibrillation": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//4273"
+            }
+          },
+          "bicarbonate": {
+            "code": "LAB//RESULT//50882//mEq/L",
+            "value_max": null,
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "chronic_kidney_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//585"
+            }
+          },
+          "chronic_obstructive_pulmonary_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(4912|4932|496)"
+            }
+          },
+          "coronary_artery_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(412|414|4292)"
+            }
+          },
+          "creatinine": {
+            "code": "LAB//RESULT//50912//mg/dL",
+            "value_max": null,
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "dyslipidemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(2720|2721|2722|2723|2724|2725|2728|2729)"
+            }
+          },
+          "end_stage_renal_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//5856"
+            }
+          },
+          "essential_hypertension": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//401"
+            }
+          },
+          "glucose": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50931//mg/dL",
+                "LAB//RESULT//50809//mg/dL"
+              ]
+            },
+            "value_max": null,
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "heart_failure": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//428"
+            }
+          },
+          "hemoglobin": {
+            "code": {
+              "any": [
+                "LAB//RESULT//51222//g/dL",
+                "LAB//RESULT//50811//g/dL"
+              ]
+            },
+            "value_max": null,
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "hospital_admission": {
+            "code": {
+              "regex": "^HOSPITAL_ADMISSION//.*"
+            }
+          },
+          "hospital_discharge": {
+            "code": {
+              "regex": "^HOSPITAL_DISCHARGE//.*"
+            }
+          },
+          "hyperlipidemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//272[0-4]"
+            }
+          },
+          "hypothyroidism": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(2442|2443|2448|2449|2468)"
+            }
+          },
+          "icu_admission": {
+            "code": {
+              "regex": "^ICU_ADMISSION//.*"
+            }
+          },
+          "icu_discharge": {
+            "code": {
+              "regex": "^ICU_DISCHARGE//.*"
+            }
+          },
+          "lab_anemia_mild_or_worse": {
+            "code": {
+              "any": [
+                "LAB//RESULT//51222//g/dL",
+                "LAB//RESULT//50811//g/dL"
+              ]
+            },
+            "value_max": 12,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_anemia_moderate_or_worse": {
+            "code": {
+              "any": [
+                "LAB//RESULT//51222//g/dL",
+                "LAB//RESULT//50811//g/dL"
+              ]
+            },
+            "value_max": 11,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_anemia_severe": {
+            "code": {
+              "any": [
+                "LAB//RESULT//51222//g/dL",
+                "LAB//RESULT//50811//g/dL"
+              ]
+            },
+            "value_max": 7,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_hyperkalemia_mild_or_worse": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50971//mEq/L",
+                "LAB//RESULT//50822//mEq/L"
+              ]
+            },
+            "value_max": null,
+            "value_min": 5.5,
+            "value_min_inclusive": false
+          },
+          "lab_hyperkalemia_moderate_or_worse": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50971//mEq/L",
+                "LAB//RESULT//50822//mEq/L"
+              ]
+            },
+            "value_max": null,
+            "value_min": 6,
+            "value_min_inclusive": false
+          },
+          "lab_hyperkalemia_severe": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50971//mEq/L",
+                "LAB//RESULT//50822//mEq/L"
+              ]
+            },
+            "value_max": null,
+            "value_min": 7,
+            "value_min_inclusive": false
+          },
+          "lab_hypoglycemia_mild_or_worse": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50931//mg/dL",
+                "LAB//RESULT//50809//mg/dL"
+              ]
+            },
+            "value_max": 70.2,
+            "value_max_inclusive": true,
+            "value_min": null
+          },
+          "lab_hypoglycemia_moderate_or_worse": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50931//mg/dL",
+                "LAB//RESULT//50809//mg/dL"
+              ]
+            },
+            "value_max": 63,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_hypoglycemia_severe": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50931//mg/dL",
+                "LAB//RESULT//50809//mg/dL"
+              ]
+            },
+            "value_max": 54,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_hyponatremia_mild_or_worse": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50983//mEq/L",
+                "LAB//RESULT//50824//mEq/L"
+              ]
+            },
+            "value_max": 135,
+            "value_max_inclusive": true,
+            "value_min": null
+          },
+          "lab_hyponatremia_moderate_or_worse": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50983//mEq/L",
+                "LAB//RESULT//50824//mEq/L"
+              ]
+            },
+            "value_max": 130,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_hyponatremia_severe": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50983//mEq/L",
+                "LAB//RESULT//50824//mEq/L"
+              ]
+            },
+            "value_max": 125,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_thrombocytopenia_mild_or_worse": {
+            "code": "LAB//RESULT//51265//K/uL",
+            "value_max": 150,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_thrombocytopenia_moderate_or_worse": {
+            "code": "LAB//RESULT//51265//K/uL",
+            "value_max": 100,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_thrombocytopenia_severe": {
+            "code": "LAB//RESULT//51265//K/uL",
+            "value_max": 50,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "map": {
+            "code": {
+              "any": [
+                "ICU_CHART//52//mmHg",
+                "ICU_CHART//456//mmHg",
+                "ICU_CHART//6702//mmHg",
+                "ICU_CHART//443//mmHg"
+              ]
+            }
+          },
+          "peripheral_artery_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(4402|4403|4439)"
+            }
+          },
+          "platelets": {
+            "code": "LAB//RESULT//51265//K/uL",
+            "value_max": null,
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "pneumonia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(481|485|486|514)"
+            }
+          },
+          "potassium": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50971//mEq/L",
+                "LAB//RESULT//50822//mEq/L"
+              ]
+            },
+            "value_max": null,
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "pulmonary_embolism": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(4150|41512|41513|41519)"
+            }
+          },
+          "septicemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(038|99591)"
+            }
+          },
+          "sodium": {
+            "code": {
+              "any": [
+                "LAB//RESULT//50983//mEq/L",
+                "LAB//RESULT//50824//mEq/L"
+              ]
+            },
+            "value_max": null,
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "stroke": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(430|431|432|43301|43311|43321|43331|43381|43391|43401|43411|43491)"
+            }
+          },
+          "type_2_diabetes": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(250|3620)"
+            }
+          },
+          "wbc": {
+            "code": {
+              "any": [
+                "LAB//RESULT//51301//K/uL",
+                "LAB//RESULT//51300//K/uL"
+              ]
+            },
+            "value_max": null,
+            "value_min": 0,
+            "value_min_inclusive": true
+          }
+        }
+      },
+      "readme": "# MIMIC-III CareVue subset\n\n## Description\n\nThe MIMIC-III Clinical Database CareVue subset v1.4 is MIMIC-III v1.4 restricted to patients whose ICU\nstays were charted in Philips CareVue (admissions 2001\u20132008) and who have no hospitalization in MIMIC-IV\nv2.0 (6,636 subjects were removed).[1][2] It holds 23,692 subjects, 26,836 hospital admissions and 28,391\nICU stays, with ICD-9 diagnoses and procedures only.\n\nFull MIMIC-III repeats MIMIC-IV's 2008\u20132012 admissions under different identifiers and date shifts, which\ncannot be linked or removed, so it is not offered here. The CareVue subset has **no overlap with MIMIC-IV**,\nwhich makes it safe as an out-of-time and charting-system shift test set for models trained on MIMIC-IV.\nWhere the two datasets record the same thing (hospital lab item ids, admissions, ICU stays, deaths), the\ncodes are spelled as in the MIMIC-IV entry; CareVue chart item ids (below 220000) differ from MIMIC-IV's\nMetaVision ones.\n\nKeep in mind when comparing results:\n\n- **Mortality-biased.** The removed subjects are those who came back to the hospital during MIMIC-IV's\n    period, that is, survivors. Death rates are therefore higher than in MIMIC-III as a whole.\n- **Neonates.** About a third of the subjects (7,870) are neonates (8,100 NICU stays). Task cohorts are not\n    restricted by age.\n- **CareVue only, ICD-9 only.** There are no MetaVision tables and no ICD-10 codes.\n- **Ages over 89** are shifted by MIMIC-III to about 300 years (820 subjects); the date of birth is kept as\n    recorded.\n- Lab results are timed at specimen collection (MIMIC-III has no result time), and prescriptions at day\n    resolution.\n\n## Access Requirements\n\nTaken from [PhysioNet](https://physionet.org/content/mimic3-carevue/1.4/):\n\n- **Access Policy**: Credentialed access\n- **License (for files)**: PhysioNet Credentialed Health Data License Version 1.5.0\n- **Data Use Agreement**: PhysioNet Credentialed Health Data Use Agreement Version 1.5.0\n- **Required training**: CITI Data or Specimens Only Research\n\nThe ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAME` and\n`DATASET_DOWNLOAD_PASSWORD` to the credentials of an account with access before running it.\n\n## Supported Tasks\n\nA task is listed when every split of its cohort on the full CareVue build has at least 10 positive and 10\nnegative labels (cohorts extracted with ACES 0.8.2). That holds for these 88 tasks:\n\n- `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/first_24h.yaml`\n- `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hyperkalemia/next_result_mild_or_worse.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hyperkalemia/next_result_moderate_or_worse.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hyperkalemia/next_result_severe.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hypoglycemia/next_result_mild_or_worse.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hypoglycemia/next_result_moderate_or_worse.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hypoglycemia/next_result_severe.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hyponatremia/first_24h.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hyponatremia/next_result_mild_or_worse.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hyponatremia/next_result_moderate_or_worse.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hyponatremia/next_result_severe.yaml`\n- `tasks/abnormal_lab/blood_chemistry/hyponatremia/until_discharge_after_24h.yaml`\n- `tasks/abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h.yaml`\n- `tasks/abnormal_lab/cbc/anemia/first_24h.yaml`\n- `tasks/abnormal_lab/cbc/anemia/next_result_mild_or_worse.yaml`\n- `tasks/abnormal_lab/cbc/anemia/next_result_moderate_or_worse.yaml`\n- `tasks/abnormal_lab/cbc/anemia/next_result_severe.yaml`\n- `tasks/abnormal_lab/cbc/anemia/until_discharge_after_24h.yaml`\n- `tasks/abnormal_lab/cbc/leukocytosis/first_24h.yaml`\n- `tasks/abnormal_lab/cbc/leukocytosis/until_discharge_after_24h.yaml`\n- `tasks/abnormal_lab/cbc/thrombocytopenia/first_24h.yaml`\n- `tasks/abnormal_lab/cbc/thrombocytopenia/next_result_mild_or_worse.yaml`\n- `tasks/abnormal_lab/cbc/thrombocytopenia/next_result_moderate_or_worse.yaml`\n- `tasks/abnormal_lab/cbc/thrombocytopenia/next_result_severe.yaml`\n- `tasks/abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h.yaml`\n- `tasks/abnormal_lab/vital/hypotension/first_24h.yaml`\n- `tasks/disease_progression/heart_failure_mortality_1095d.yaml`\n- `tasks/disease_progression/heart_failure_to_acute_kidney_failure_1y.yaml`\n- `tasks/disease_progression/hypertension_to_heart_failure_1825d.yaml`\n- `tasks/disease_progression/stroke_mortality_1095d.yaml`\n- `tasks/icu_transfer/in_hospital/first_24h.yaml`\n- `tasks/icu_transfer/next_24h/first_24h.yaml`\n- `tasks/length_of_stay/hospital/discharge_within_7d_after_48h.yaml`\n- `tasks/length_of_stay/hospital/shorter_than_48h_after_24h.yaml`\n- `tasks/length_of_stay/hospital/shorter_than_7d_after_24h.yaml`\n- `tasks/length_of_stay/icu/discharge_in_2h_to_24h_hourly.yaml`\n- `tasks/length_of_stay/icu/shorter_than_3d_after_24h.yaml`\n- `tasks/mortality/decompensation/icu_hourly_24h.yaml`\n- `tasks/mortality/fixed_horizon/1d_after_first_24h_of_icu.yaml`\n- `tasks/mortality/fixed_horizon/28d_after_first_24h_of_icu.yaml`\n- `tasks/mortality/fixed_horizon/2d_after_first_24h_of_icu.yaml`\n- `tasks/mortality/fixed_horizon/365d_after_first_24h_of_icu.yaml`\n- `tasks/mortality/fixed_horizon/3d_after_first_24h_of_icu.yaml`\n- `tasks/mortality/fixed_horizon/7d_after_first_24h_of_icu.yaml`\n- `tasks/mortality/fixed_horizon/90d_after_first_24h_of_icu.yaml`\n- `tasks/mortality/in_hospital/first_12h_of_icu.yaml`\n- `tasks/mortality/in_hospital/first_24h.yaml`\n- `tasks/mortality/in_hospital/first_24h_of_icu.yaml`\n- `tasks/mortality/in_hospital/first_48h.yaml`\n- `tasks/mortality/in_hospital/first_48h_of_icu.yaml`\n- `tasks/mortality/in_hospital/first_72h_of_icu.yaml`\n- `tasks/mortality/in_icu/first_24h.yaml`\n- `tasks/mortality/in_icu/first_24h_gap_2h.yaml`\n- `tasks/mortality/in_icu/first_24h_gap_4h.yaml`\n- `tasks/mortality/in_icu/first_24h_gap_6h.yaml`\n- `tasks/mortality/in_icu/first_24h_gap_8h.yaml`\n- `tasks/mortality/next_24h/first_24h.yaml`\n- `tasks/mortality/post_discharge/32d.yaml`\n- `tasks/new_diagnosis/after_admission/pulmonary_embolism_90d.yaml`\n- `tasks/new_diagnosis/after_discharge/acute_myocardial_infarction_1y.yaml`\n- `tasks/new_diagnosis/after_discharge/essential_hypertension_1y.yaml`\n- `tasks/new_diagnosis/after_discharge/hyperlipidemia_1y.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/acute_myocardial_infarction_365d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/all_cause_mortality_365d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/atrial_fibrillation_1825d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/chronic_ischemic_heart_disease_1825d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/chronic_kidney_disease_1095d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/chronic_obstructive_pulmonary_disease_1825d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/dyslipidemia_1095d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/heart_failure_1095d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/hypertension_1095d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/hypothyroidism_1095d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/peripheral_artery_disease_1825d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/pneumonia_365d.yaml`\n- `tasks/new_diagnosis/after_discharge_30d_blackout/type_2_diabetes_1095d.yaml`\n- `tasks/new_diagnosis/sliding_monthly/end_stage_renal_disease.yaml`\n- `tasks/phenotyping/hospital_stay/heart_failure.yaml`\n- `tasks/phenotyping/hospital_stay/septicemia.yaml`\n- `tasks/phenotyping/icu_stay/acute_kidney_failure.yaml`\n- `tasks/readmission/hospital/30d.yaml`\n- `tasks/readmission/hospital/30d_after_chronic_kidney_disease_stay.yaml`\n- `tasks/readmission/hospital/30d_after_chronic_obstructive_pulmonary_disease_stay.yaml`\n- `tasks/readmission/hospital/30d_after_coronary_artery_disease_stay.yaml`\n- `tasks/readmission/hospital/30d_after_heart_failure_stay.yaml`\n- `tasks/readmission/hospital_or_death/30d.yaml`\n- `tasks/readmission/icu/30d.yaml`\n- `tasks/readmission/icu/same_hospital_stay.yaml`\n\nNotes on the predicates (`predicates.yaml`):\n\n- **Labs** come from LABEVENTS, MIMIC-III's hospital laboratory (ICU included), with the MIMIC-IV entry's\n    thresholds (`abnormally_*`) and the EHRShot entry's (`lab_*`). Chemistry and blood-gas items are\n    combined, as are MIMIC-III's two hemoglobin (51222, 50811) and two WBC (51301, 51300) items. A\n    measurement needs a numeric value. CareVue has no charted copies of these labs, unlike MetaVision.\n- **Mean arterial pressure** is charted in CareVue (items 52, 456, 6702 and 443).\n- **Diagnoses** are the ICD-9-CM parts of the MIMIC-IV entry's groups that a supported task uses, plus\n    `hyperlipidemia` (ICD-9-CM 272.0\u2013272.4). MIMIC-III records diagnoses per admission without times, and\n    MIMIC-III-MEDS times them at discharge, as MIMIC-IV-MEDS does.\n- Most `new_diagnosis` and `disease_progression` tasks have too few cases: the subset spans 2001\u20132008, and\n    subjects who came back during MIMIC-IV's period were removed, so few subjects have long follow-up.\n\n## MEDS Transformation\n\n[`MIMIC-III-MEDS`](https://github.com/rvandewater/MIMIC_III_MEDS) 0.0.2, pinned in `requirements.txt`,\nregisters the `MIMIC-III-CareVue` spec for MEDS-Extract's `meds-extract-run` (next to `MIMIC-III` for the\nfull release), which names its output `MIMIC-III-CareVue`. The demo recipe (`dataset_key=demo`) builds the\n100-patient MIMIC-III demo, which also has MetaVision stays. The run downloads the release into `raw_input_dir`, builds the MEDS dataset and\nenriches `metadata/codes.parquet` with suMEDS. The package requires Python `>=3.11.4,<3.14`. Every code a\nsupported task uses has events in a full build of the CareVue subset. The ETL repository commits\n[meds_summary_stats](https://github.com/Medical-Event-Data-Standard/meds_summary_stats) fingerprints\nof this build and of the demo\n([`tests/regression/`](https://github.com/rvandewater/MIMIC_III_MEDS/tree/main/tests/regression)),\nwhich the [Datasets page](https://medical-event-data-standard.github.io/datasets) of the MEDS website\ncharts.\n\n## Sources\n\n1. [MIMIC-III CareVue subset on PhysioNet](https://physionet.org/content/mimic3-carevue/1.4/)\n2. [MIMIC-III research paper](https://doi.org/10.1038/sdata.2016.35)\n3. [MIMIC-III-MEDS ETL](https://github.com/rvandewater/MIMIC_III_MEDS)\n\n## Disclaimer\n\nPlease refer to the data owners and the most up-to-date information when using this dataset in your research.\n",
+      "refs": "@misc{PhysioNet-mimic3-carevue-1.4,\n  author = {Johnson, Alistair and Pollard, Tom and Mark, Roger},\n  title = {{MIMIC-III Clinical Database CareVue subset}},\n  publisher = {PhysioNet},\n  year = {2022},\n  note = {Version 1.4},\n  doi = {10.13026/8a4q-w170},\n  url = {https://doi.org/10.13026/8a4q-w170},\n}\n\n@article{johnson2016mimic,\n  title = {{MIMIC-III}, a freely accessible critical care database},\n  author = {Johnson, Alistair E. W. and Pollard, Tom J. and Shen, Lu and Lehman, Li-wei H. and Feng, Mengling and Ghassemi, Mohammad and Moody, Benjamin and Szolovits, Peter and Celi, Leo Anthony and Mark, Roger G.},\n  journal = {Scientific Data},\n  volume = {3},\n  pages = {160035},\n  year = {2016},\n  doi = {10.1038/sdata.2016.35},\n}\n",
+      "requirements": [
+        "MIMIC-III-MEDS==0.0.2"
+      ],
+      "type": "dataset"
+    },
+    "name": "MIMIC-III-CareVue"
+  },
   "MIMIC-IV": {
     "children": [],
     "data": {
@@ -8186,7 +8638,7 @@
               "name": "Matthew McDermott"
             }
           ],
-          "description": "A MEDS version of MIMIC-IV 3.1, the deidentified electronic health records of patients admitted to the emergency department or an intensive care unit at the Beth Israel Deaconess Medical Center in Boston, built with the MIMIC_IV_MEDS ETL.",
+          "description": "MIMIC-IV is a deidentified dataset of ED and ICU patients at the Beth Israel Deaconess Medical Center in Boston, MA. It covers admissions between 2008 and 2022, with over 65,000 patients admitted to an ICU and over 200,000 admitted to the emergency department; as of v3.0 it counts 364,627 individuals with 546,028 hospitalizations and 94,458 ICU stays. Its hosp module, from the hospital-wide EHR, holds demographics, admissions, transfers, laboratory measurements, microbiology cultures, provider orders, medication prescriptions and administrations, and billing information; its icu module, from the MetaVision ICU information system, holds inputs, outputs, procedures and other charted information. Clinical notes and emergency department observations are separate projects (MIMIC-IV-Note, MIMIC-IV-ED). MEDS-DEV builds it with MIMIC-IV-MEDS 0.4.0, which converts MIMIC-IV 3.1 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=MIMIC-IV`). It maps the hosp and icu modules, and a demo build from the open 100-patient MIMIC-IV demo 2.2 needs no credentials.",
           "links": [
             "https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS",
             "https://physionet.org/content/mimiciv/3.1/",
@@ -8981,6 +9433,906 @@
     },
     "name": "MIMIC-IV"
   },
+  "MOVER": {
+    "children": [],
+    "data": {
+      "entity": {
+        "commands": {
+          "build_full": "meds-extract-run spec=MOVER do_download=false input_dir=\"{raw_input_dir}\" output_dir=\"{output_dir}\""
+        },
+        "metadata": {
+          "access_details": "Distributed by UC Irvine from the MOVER site after signing the UCI-OR Data UCI Agreement on its download page; download credentials are then sent by email. Download the EPIC EMR archive (EPIC_EMR.tar.gz) and the flowsheet archive (Epic_flowsheets_cleaned.tar.gz), unpack the first, leave the second packed next to its EPIC_EMR folder, and pass the EPIC_EMR/EMR folder as `raw_input_dir`.",
+          "access_policy": "public_with_approval",
+          "contacts": [
+            {
+              "github_username": "rvandewater",
+              "name": "Robin P. van de Water"
+            }
+          ],
+          "description": "A MEDS version of the EPIC EMR dataset of MOVER (Medical Informatics Operating Room Vitals and Events Repository), the records of adult surgical patients of the UC Irvine Medical Center from 2017 to 2022, with its flowsheet measurements, built with MEDS-Extract from the config-only MOVER-MEDS pipeline.",
+          "links": [
+            "https://github.com/HowieRosier/MOVER_MEDS",
+            "https://mover.ics.uci.edu/",
+            "https://doi.org/10.24432/C5VS5G",
+            "https://doi.org/10.1093/jamiaopen/ooad084"
+          ]
+        }
+      },
+      "predicates": {
+        "predicates": {
+          "abnormally_high_creatinine": {
+            "code": {
+              "any": [
+                "LAB//2160-0//mg/dL",
+                "LAB//38483-4//MG/DL"
+              ]
+            },
+            "value_max": null,
+            "value_min": 1.3,
+            "value_min_inclusive": false
+          },
+          "abnormally_high_wbc": {
+            "code": "LAB//33256-9//THOUS/MCL",
+            "value_max": null,
+            "value_min": 11,
+            "value_min_inclusive": false
+          },
+          "abnormally_low_bicarbonate": {
+            "code": {
+              "any": [
+                "LAB//2028-9//mmol/L",
+                "LAB//1959-6//MMOL/L",
+                "LAB//1960-4//mmol/L"
+              ]
+            },
+            "value_max": 22,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "abnormally_low_hemoglobin": {
+            "code": {
+              "any": [
+                "LAB//30350-3//G/DL",
+                "LAB//718-7//G/DL"
+              ]
+            },
+            "value_max": 13,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "abnormally_low_map": {
+            "code": {
+              "regex": "^MEASUREMENT//[^/]+//(MAP \\(mmHg\\)|NIBP - MAP|MAP-ART A-line|Arterial Line MAP \\(ART\\))//(UNK|mmHg)$"
+            },
+            "value_max": 65,
+            "value_max_inclusive": false,
+            "value_min": 20,
+            "value_min_inclusive": true
+          },
+          "abnormally_low_platelets": {
+            "code": "LAB//26515-7//THOUS/MCL",
+            "value_max": 150,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "abnormally_low_sodium": {
+            "code": {
+              "any": [
+                "LAB//2951-2//mmol/L",
+                "LAB//2947-0//MMOL/L"
+              ]
+            },
+            "value_max": 135,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "abnormally_low_spo2": {
+            "code": {
+              "regex": "^MEASUREMENT//[^/]+//SpO2//%$"
+            },
+            "value_max": 90,
+            "value_max_inclusive": false,
+            "value_min": 0,
+            "value_min_inclusive": false
+          },
+          "acute_kidney_failure": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(583\\.6|584)"
+            }
+          },
+          "acute_myocardial_infarction": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//410"
+            }
+          },
+          "acute_myocardial_infarction_i21": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//410"
+            }
+          },
+          "acute_pancreatitis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//577\\.0"
+            }
+          },
+          "all_leukemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(202\\.4|204|205|206|207\\.0|207\\.2|207\\.8|208)"
+            }
+          },
+          "alzheimer_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//331\\.0"
+            }
+          },
+          "amyotrophic_lateral_sclerosis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(335\\.20|335\\.21)"
+            }
+          },
+          "ankylosing_spondylitis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//720\\.0"
+            }
+          },
+          "aortic_aneurysm": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//441"
+            }
+          },
+          "aortic_stenosis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(395\\.0|395\\.2|746\\.3|747\\.22)"
+            }
+          },
+          "asthma": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(493\\.0|493\\.1|493\\.8|493\\.9)"
+            }
+          },
+          "atrial_fibrillation": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//427\\.3"
+            }
+          },
+          "barrett_esophagus": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//530\\.85"
+            }
+          },
+          "benign_prostatic_hyperplasia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(600\\.0|600\\.1|600\\.2|600\\.9)"
+            }
+          },
+          "bicarbonate": {
+            "code": {
+              "any": [
+                "LAB//2028-9//mmol/L",
+                "LAB//1959-6//MMOL/L",
+                "LAB//1960-4//mmol/L"
+              ]
+            }
+          },
+          "bipolar_disorder": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(296\\.4|296\\.5|296\\.6|296\\.7|296\\.80|296\\.89)"
+            }
+          },
+          "blindness": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//369"
+            }
+          },
+          "bone_fracture": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(733\\.1|733\\.93|733\\.94|733\\.96|733\\.97|733\\.98|905\\.3|905\\.5|V54\\.2)"
+            }
+          },
+          "breast_cancer": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(174|175)"
+            }
+          },
+          "chronic_hepatitis_or_fatty_liver": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(070\\.22|070\\.32|070\\.33|070\\.44|070\\.54|070\\.59|571\\.0|571\\.1|571\\.4|571\\.8|572\\.0|572\\.1|573\\.3)"
+            }
+          },
+          "chronic_kidney_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//585"
+            }
+          },
+          "chronic_kidney_disease_stage_3": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//585\\.3"
+            }
+          },
+          "chronic_kidney_disease_stage_3_or_higher": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(585\\.3|585\\.4|585\\.5|585\\.6)"
+            }
+          },
+          "chronic_kidney_disease_stage_4_or_higher": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(585\\.4|585\\.5|585\\.6)"
+            }
+          },
+          "chronic_lymphocytic_leukemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//204\\.1"
+            }
+          },
+          "chronic_obstructive_pulmonary_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(491\\.2|493\\.2|496)"
+            }
+          },
+          "chronic_respiratory_failure": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//518\\.83"
+            }
+          },
+          "cirrhosis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(571\\.2|571\\.5|571\\.6|571\\.9)"
+            }
+          },
+          "colorectal_cancer": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(153|154\\.0|154\\.1)"
+            }
+          },
+          "coronary_artery_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(412|414|429\\.2)"
+            }
+          },
+          "creatinine": {
+            "code": {
+              "any": [
+                "LAB//2160-0//mg/dL",
+                "LAB//38483-4//MG/DL"
+              ]
+            }
+          },
+          "crohn_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//555"
+            }
+          },
+          "dementia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(290|294\\.2|331\\.0|331\\.1|331\\.82)"
+            }
+          },
+          "depression": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(296\\.2|296\\.3|296\\.82|298\\.0|311|625\\.4)"
+            }
+          },
+          "diabetes_mellitus": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(250|362\\.0)"
+            }
+          },
+          "diabetic_nephropathy": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//250\\.42"
+            }
+          },
+          "diabetic_neuropathy": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//250\\.6"
+            }
+          },
+          "diabetic_retinopathy": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(250\\.50|362\\.0)"
+            }
+          },
+          "dyslipidemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(272\\.0|272\\.1|272\\.2|272\\.3|272\\.4|272\\.5|272\\.8|272\\.9)"
+            }
+          },
+          "end_stage_renal_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//585\\.6"
+            }
+          },
+          "epilepsy": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//345"
+            }
+          },
+          "esophageal_cancer": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//150"
+            }
+          },
+          "esophageal_varices": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(456\\.0|456\\.1|456\\.2)"
+            }
+          },
+          "essential_hypertension": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//401"
+            }
+          },
+          "exacerbation": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(491\\.21|491\\.22|493\\.21|493\\.22)"
+            }
+          },
+          "fomoh_acute_myocardial_infarction_at_risk": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(032\\.82|036\\.41|036\\.43|074\\.23|093\\.0|093\\.81|093\\.82|098\\.83|130\\.3|391\\.0|391\\.2|393|398\\.0|410|411\\.1|413|414|415\\.1|416\\.2|420|422|423\\.1|423\\.2|429\\.0|429\\.7|429\\.83|438|441|512\\.0|673\\.00|673\\.01|673\\.02|673\\.03|673\\.04|673\\.2|673\\.3|673\\.8|722\\.4|722\\.71)"
+            }
+          },
+          "fomoh_acute_myocardial_infarction_case": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//410"
+            }
+          },
+          "fomoh_hypertension_at_risk": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(249|250|272\\.0|272\\.1|272\\.2|272\\.3|272\\.4|278\\.00|278\\.01|278\\.03|278\\.1|291$|291\\.1|291\\.2|291\\.3|291\\.4|291\\.5|291\\.8$|291\\.82|291\\.89|291\\.9|303|305\\.0|357\\.5|398\\.91|401|402|403|404|405|411\\.1|412|413|414\\.0|414\\.3|414\\.4|425\\.5|426\\.4|426\\.5|427\\.31|428\\.0|492|493\\.2|496|518\\.1|518\\.2|535\\.3$|535\\.30|571\\.0|571\\.1|571\\.2|571\\.3|585|588\\.0|641\\.3|642$|642\\.0|642\\.1|642\\.2|642\\.3$|642\\.30|642\\.32|642\\.33|642\\.34|642\\.4|642\\.5|642\\.7|642\\.9|648\\.0|649\\.10|649\\.13|760\\.0|760\\.71|775|980\\.0|E860|V85\\.54)"
+            }
+          },
+          "fomoh_hypertension_case": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(401|405|641\\.3|642$|642\\.0|642\\.1|642\\.2|642\\.3$|642\\.30|642\\.32|642\\.33|642\\.34|642\\.4|642\\.5|642\\.7|642\\.9|760\\.0)"
+            }
+          },
+          "fomoh_ischemic_stroke_at_risk": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(250\\.00|250\\.10|250\\.12|250\\.80|250\\.82|250\\.90|250\\.92|278\\.00|278\\.01|278\\.03|278\\.1|282\\.61|282\\.62|282\\.68|282\\.69|290\\.40|290\\.41|290\\.42|290\\.43|346\\.6|414|430|431|433\\.01|433\\.11|433\\.21|433\\.31|433\\.81|433\\.91|434\\.01|434\\.11|434\\.91|435|649\\.10|649\\.13|729\\.31|767\\.0|772\\.1|772\\.2|779\\.7|852\\.0|852\\.1|997\\.02|V85\\.54)"
+            }
+          },
+          "fomoh_ischemic_stroke_case": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(433\\.01|433\\.11|433\\.21|433\\.31|433\\.81|433\\.91|434\\.01|434\\.11|434\\.91)"
+            }
+          },
+          "fomoh_osteoporosis_at_risk": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(070\\.32|070\\.33|070\\.42|070\\.44|070\\.54|303\\.03|303\\.91|303\\.92|303\\.93|307\\.1|307\\.5$|307\\.50|307\\.51|307\\.52|307\\.53|307\\.59|555|556$|556\\.0|556\\.1|556\\.3|556\\.5|556\\.6|556\\.8|556\\.9|571$|571\\.2|571\\.4$|571\\.40|571\\.41|571\\.49|571\\.5|571\\.6|571\\.8|571\\.9|573\\.0|584|669\\.3|714\\.0|714\\.2|733\\.1|733\\.8|733\\.93|733\\.94|733\\.95|733\\.96|733\\.97|733\\.98|767\\.2|783\\.0|800$|800\\.0|800\\.1|800\\.2$|800\\.20|800\\.21|800\\.22|800\\.23|800\\.24|800\\.25|800\\.29|800\\.3|800\\.4|800\\.5|800\\.6|800\\.7|800\\.8|800\\.9|801|802|803|804|805|806|807|808|809|810|811|812|813|814|815|816|817|818|819|820|821|822|823|824|825|826|827|828|829|996\\.44|E869|E887|SD$)"
+            }
+          },
+          "fomoh_schizophrenia_at_risk": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(290\\.1|290\\.2|290\\.8|290\\.9|291$|291\\.1|291\\.2|291\\.3|291\\.5|291\\.8$|291\\.89|291\\.9|292\\.1|293\\.81|295|296\\.05|296\\.06|296\\.1|296\\.2|296\\.34|296\\.4|296\\.5$|296\\.50|296\\.51|296\\.52|296\\.55|296\\.56|296\\.6|296\\.81|297|298|300\\.1|300\\.6|303$|303\\.01|303\\.03|303\\.9|304\\.0|304\\.1|304\\.2|304\\.3|304\\.4|304\\.5|304\\.7|305\\.0|305\\.1|305\\.2|305\\.3|305\\.4|305\\.5|305\\.6|305\\.7|305\\.8|309\\.4|649\\.0|760\\.73|967$|967\\.1|967\\.2|967\\.4|967\\.5|967\\.6|967\\.8|967\\.9|969\\.4|E852\\.0|E852\\.1|E852\\.3|E852\\.4|E852\\.5|E937$|E937\\.1|E937\\.2|E937\\.4|E937\\.5|E937\\.6|E937\\.8|E937\\.9|E939\\.4|E939\\.5|E980\\.2)"
+            }
+          },
+          "fomoh_schizophrenia_case": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(295$|295\\.0|295\\.1|295\\.2|295\\.3|295\\.5|295\\.6|295\\.7|295\\.8|295\\.9|297\\.2)"
+            }
+          },
+          "fomoh_steatotic_liver_disease_at_risk": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(250\\.00|250\\.10|250\\.12|250\\.80|250\\.82|250\\.90|250\\.92|272\\.1|272\\.3|277\\.7|277\\.81|278\\.00|278\\.01|278\\.03|278\\.1|401|403|404|585|588\\.0|649\\.10|649\\.13|729\\.31|V85\\.54)"
+            }
+          },
+          "fomoh_steatotic_liver_disease_case": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(571\\.5|571\\.8|571\\.9)"
+            }
+          },
+          "fomoh_type_2_diabetes_case": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(250\\.00|250\\.10|250\\.20|250\\.30|250\\.32|250\\.40|250\\.42|250\\.50|250\\.52|250\\.80|250\\.90)"
+            }
+          },
+          "gerd": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(530\\.11|530\\.81)"
+            }
+          },
+          "glaucoma": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(365\\.0|365\\.10|365\\.11|365\\.12|365\\.13|365\\.2|365\\.3|365\\.42|365\\.5|365\\.6|365\\.8|365\\.9)"
+            }
+          },
+          "glucose": {
+            "code": {
+              "any": [
+                "LAB//2345-7//mg/dL",
+                "LAB//2345-7//MG/DL",
+                "LAB//2339-0//MG/DL"
+              ]
+            },
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "gout": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(274\\.00|274\\.01|274\\.8|274\\.9)"
+            }
+          },
+          "heart_failure": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//428"
+            }
+          },
+          "hemoglobin": {
+            "code": {
+              "any": [
+                "LAB//30350-3//G/DL",
+                "LAB//718-7//G/DL"
+              ]
+            },
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "hepatitis_b": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(070\\.2|070\\.3)"
+            }
+          },
+          "hepatitis_c": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(070\\.41|070\\.44|070\\.51|070\\.54|070\\.7)"
+            }
+          },
+          "hip_fracture": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(820|821|905\\.3|V54\\.15)"
+            }
+          },
+          "hospital_admission": {
+            "code": "HOSPITAL_ADMISSION"
+          },
+          "hospital_discharge": {
+            "code": {
+              "regex": "^HOSPITAL_DISCHARGE//.*"
+            }
+          },
+          "hyperthyroidism": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//242"
+            }
+          },
+          "hypothyroidism": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(244\\.2|244\\.3|244\\.8|244\\.9|246\\.8)"
+            }
+          },
+          "inflammatory_bowel_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(555|556)"
+            }
+          },
+          "interstitial_lung_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(515|516)"
+            }
+          },
+          "intracranial_hemorrhage": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(430|431|432)"
+            }
+          },
+          "iron_deficiency_anemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//280"
+            }
+          },
+          "ischemic_stroke": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(433\\.01|433\\.11|433\\.21|433\\.31|433\\.81|433\\.91|434)"
+            }
+          },
+          "lab_anemia_mild_or_worse": {
+            "code": {
+              "any": [
+                "LAB//30350-3//G/DL",
+                "LAB//718-7//G/DL"
+              ]
+            },
+            "value_max": 12,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_anemia_moderate_or_worse": {
+            "code": {
+              "any": [
+                "LAB//30350-3//G/DL",
+                "LAB//718-7//G/DL"
+              ]
+            },
+            "value_max": 11,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_anemia_severe": {
+            "code": {
+              "any": [
+                "LAB//30350-3//G/DL",
+                "LAB//718-7//G/DL"
+              ]
+            },
+            "value_max": 7,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_hyperkalemia_mild_or_worse": {
+            "code": {
+              "any": [
+                "LAB//2823-3//mmol/L",
+                "LAB//6298-4//MMOL/L"
+              ]
+            },
+            "value_max": null,
+            "value_min": 5.5,
+            "value_min_inclusive": false
+          },
+          "lab_hyperkalemia_moderate_or_worse": {
+            "code": {
+              "any": [
+                "LAB//2823-3//mmol/L",
+                "LAB//6298-4//MMOL/L"
+              ]
+            },
+            "value_max": null,
+            "value_min": 6,
+            "value_min_inclusive": false
+          },
+          "lab_hyperkalemia_severe": {
+            "code": {
+              "any": [
+                "LAB//2823-3//mmol/L",
+                "LAB//6298-4//MMOL/L"
+              ]
+            },
+            "value_max": null,
+            "value_min": 7,
+            "value_min_inclusive": false
+          },
+          "lab_hypoglycemia_mild_or_worse": {
+            "code": {
+              "any": [
+                "LAB//2345-7//mg/dL",
+                "LAB//2345-7//MG/DL",
+                "LAB//2339-0//MG/DL"
+              ]
+            },
+            "value_max": 70.2,
+            "value_max_inclusive": true,
+            "value_min": null
+          },
+          "lab_hypoglycemia_moderate_or_worse": {
+            "code": {
+              "any": [
+                "LAB//2345-7//mg/dL",
+                "LAB//2345-7//MG/DL",
+                "LAB//2339-0//MG/DL"
+              ]
+            },
+            "value_max": 63,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_hypoglycemia_severe": {
+            "code": {
+              "any": [
+                "LAB//2345-7//mg/dL",
+                "LAB//2345-7//MG/DL",
+                "LAB//2339-0//MG/DL"
+              ]
+            },
+            "value_max": 54,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_hyponatremia_mild_or_worse": {
+            "code": {
+              "any": [
+                "LAB//2951-2//mmol/L",
+                "LAB//2947-0//MMOL/L"
+              ]
+            },
+            "value_max": 135,
+            "value_max_inclusive": true,
+            "value_min": null
+          },
+          "lab_hyponatremia_moderate_or_worse": {
+            "code": {
+              "any": [
+                "LAB//2951-2//mmol/L",
+                "LAB//2947-0//MMOL/L"
+              ]
+            },
+            "value_max": 130,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_hyponatremia_severe": {
+            "code": {
+              "any": [
+                "LAB//2951-2//mmol/L",
+                "LAB//2947-0//MMOL/L"
+              ]
+            },
+            "value_max": 125,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_thrombocytopenia_mild_or_worse": {
+            "code": "LAB//26515-7//THOUS/MCL",
+            "value_max": 150,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_thrombocytopenia_moderate_or_worse": {
+            "code": "LAB//26515-7//THOUS/MCL",
+            "value_max": 100,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "lab_thrombocytopenia_severe": {
+            "code": "LAB//26515-7//THOUS/MCL",
+            "value_max": 50,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "liver_cancer": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//155"
+            }
+          },
+          "lung_cancer": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(162\\.2|162\\.3|162\\.4|162\\.5|162\\.8|162\\.9)"
+            }
+          },
+          "macular_degeneration": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//362\\.5"
+            }
+          },
+          "map": {
+            "code": {
+              "regex": "^MEASUREMENT//[^/]+//(MAP \\(mmHg\\)|NIBP - MAP|MAP-ART A-line|Arterial Line MAP \\(ART\\))//(UNK|mmHg)$"
+            },
+            "value_min": 20,
+            "value_min_inclusive": true
+          },
+          "migraine": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//346"
+            }
+          },
+          "mild_cognitive_impairment": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//331\\.83"
+            }
+          },
+          "multiple_myeloma": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//203\\.0"
+            }
+          },
+          "multiple_sclerosis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//340"
+            }
+          },
+          "myelodysplastic_syndrome": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(238\\.72|238\\.73|238\\.74|238\\.75)"
+            }
+          },
+          "non_alcoholic_fatty_liver_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//571\\.8"
+            }
+          },
+          "non_hodgkin_lymphoma": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(200|202\\.0|202\\.1|202\\.2|202\\.7|202\\.8)"
+            }
+          },
+          "obesity": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(278\\.00|278\\.01|278\\.03)"
+            }
+          },
+          "osteoarthritis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//715"
+            }
+          },
+          "osteoporosis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//733\\.0"
+            }
+          },
+          "osteoporosis_m81": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//733\\.0"
+            }
+          },
+          "palliative_care_encounter": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//V66\\.7"
+            }
+          },
+          "pancreatic_cancer": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//157"
+            }
+          },
+          "peripheral_artery_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(440\\.2|440\\.3|443\\.9)"
+            }
+          },
+          "platelets": {
+            "code": "LAB//26515-7//THOUS/MCL",
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "pneumonia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(481|485|486|514)"
+            }
+          },
+          "postoperative_complication": {
+            "code": {
+              "regex": "^POSTOP_COMPLICATION//AN Post-op Complications//(Airway|Cardiovascular|Chronic Pain|Death|Injury/Infection|Medication|Metabolic|Neurological|Other|Regional|Respiratory)$"
+            }
+          },
+          "potassium": {
+            "code": {
+              "any": [
+                "LAB//2823-3//mmol/L",
+                "LAB//6298-4//MMOL/L"
+              ]
+            },
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "prediabetes": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//790\\.29"
+            }
+          },
+          "psoriasis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(696\\.0|696\\.1)"
+            }
+          },
+          "pulmonary_embolism": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(415\\.0|415\\.12|415\\.13|415\\.19)"
+            }
+          },
+          "pulmonary_fibrosis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(515|516\\.31|516\\.32|516\\.33|516\\.34|516\\.36|516\\.37)"
+            }
+          },
+          "pulmonary_hypertension": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//416\\.8"
+            }
+          },
+          "pyelonephritis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(590\\.0|590\\.1)"
+            }
+          },
+          "sarcoidosis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//135"
+            }
+          },
+          "schizophrenia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(295\\.0|295\\.1|295\\.2|295\\.3|295\\.4|295\\.5|295\\.6|295\\.8|295\\.9)"
+            }
+          },
+          "secondary_malignant_neoplasm": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(196|197|198)"
+            }
+          },
+          "septicemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(038|995\\.91)"
+            }
+          },
+          "sleep_apnea": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(327\\.2|780\\.51|780\\.53|780\\.57)"
+            }
+          },
+          "sodium": {
+            "code": {
+              "any": [
+                "LAB//2951-2//mmol/L",
+                "LAB//2947-0//MMOL/L"
+              ]
+            },
+            "value_min": 0,
+            "value_min_inclusive": true
+          },
+          "spo2": {
+            "code": {
+              "regex": "^MEASUREMENT//[^/]+//SpO2//%$"
+            },
+            "value_min": 0,
+            "value_min_inclusive": false
+          },
+          "steatotic_liver_disease": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(571\\.8|571\\.9|573\\.9)"
+            }
+          },
+          "stroke": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(430|431|432|433\\.01|433\\.11|433\\.21|433\\.31|433\\.81|433\\.91|434\\.01|434\\.11|434\\.91)"
+            }
+          },
+          "surgery": {
+            "code": {
+              "regex": "^PRIMARY_PROCEDURE//.*"
+            }
+          },
+          "surgery_end": {
+            "code": "OR_OUT"
+          },
+          "surgery_start": {
+            "code": "OR_IN"
+          },
+          "thyroid_cancer": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//193"
+            }
+          },
+          "type_2_diabetes": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(250|362\\.0)"
+            }
+          },
+          "ulcerative_colitis": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//556"
+            }
+          },
+          "urinary_retention": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(788\\.20|788\\.29)"
+            }
+          },
+          "venous_thromboembolism_i26_i81_i82": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(415\\.0|415\\.12|415\\.13|415\\.19|452|453)"
+            }
+          },
+          "vitamin_b12_deficiency_anemia": {
+            "code": {
+              "regex": "^DIAGNOSIS//ICD//9CM//(281\\.0|281\\.1)"
+            }
+          },
+          "wbc": {
+            "code": "LAB//33256-9//THOUS/MCL"
+          }
+        }
+      },
+      "readme": "# MOVER: Medical Informatics Operating Room Vitals and Events Repository (EPIC EMR)\n\n## Description\n\nMOVER holds the records of adult patients who had surgery at the University of California, Irvine (UCI) Medical\nCenter. Its EPIC dataset, recorded in the EPIC EHR system that the center used from 2017 to 2022, holds 39,685 patients\nand 64,354 surgeries: the patient and the hospital stay of each surgery (admission, discharge and its disposition, ICU\nflag), the operating room and anesthesia times, ASA class, primary procedure and anesthesia type, laboratory results,\nmedication orders and administrations, lines, drains and airways, perioperative events of the anesthesia record, the\nvisit diagnoses and the postoperative complications, and the flowsheet measurements: the anaesthesia machine's minute\ndata (blood pressure, heart rate, SpO2, ventilation) and the ward vital signs, intake and output, pain scores and\nmore.[1][2] MOVER also has a second EHR dataset (SIS) and waveforms, which MEDS-DEV does not use.\n\n## Access Requirements\n\nTaken from the [MOVER download page](https://mover.ics.uci.edu/download.html):\n\n- **Access Policy**: Anyone can request the data by filling in and signing the \"UCI-OR Data UCI Agreement\" (name,\n    email, phone number, date). Download credentials are sent by email once the email address is verified.\n- **Terms**: Among other terms, signers agree not to attempt to identify any individual, not to redistribute the data,\n    and, if they openly disseminate results, to contribute the code behind them to a repository open to the research\n    community.\n- **Download**: MOVER's download server takes the emailed credentials (HTTP Basic). MEDS-DEV's build command\n    converts archives already downloaded: the EPIC EMR archive (`EPIC_EMR.tar.gz`, about 1.1 GB), unpacked, and the\n    flowsheet archive (`Epic_flowsheets_cleaned.tar.gz`, about 10.7 GB), left packed next to the `EPIC_EMR` folder.\n    Pass the `EPIC_EMR/EMR` folder as `raw_input_dir`. (MOVER-MEDS can also download both itself, see its README.)\n\nThe UCI Machine Learning Repository lists MOVER under [10.24432/C5VS5G](https://doi.org/10.24432/C5VS5G).[3]\n\n## Supported Tasks\n\nEvery task was extracted with ACES 0.8.2 on a full build of the EPIC release with MOVER-MEDS 0.1.0 (`spec=MOVER`: the\nEMR tables and the flowsheet measurements, 39,683 subjects). MOVER is listed on a task when the task yields at least 10\npositive and 10 negative labels (the provisional cut-off used for the datasets being added), and its label means what\nthe task says on this data (see below). It is listed on these 86 tasks, six of them new perioperative tasks (see\n[Perioperative tasks](#perioperative-tasks)). Sample counts are rounded to the nearest 100; positive shares resting on\nfewer than 20 positives are not shown.\n\n| Task                                                                                     | Samples |       Positive |\n| ---------------------------------------------------------------------------------------- | ------: | -------------: |\n| `abnormal_lab/blood_chemistry/elevated_creatinine/first_24h`                             |  14,600 |           2.8% |\n| `abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h`             |  28,900 |           4.4% |\n| `abnormal_lab/blood_chemistry/hyperkalemia/next_result_mild_or_worse`                    | 286,000 |           2.6% |\n| `abnormal_lab/blood_chemistry/hyperkalemia/next_result_moderate_or_worse`                | 286,000 |           1.5% |\n| `abnormal_lab/blood_chemistry/hyperkalemia/next_result_severe`                           | 286,000 |          0.81% |\n| `abnormal_lab/blood_chemistry/hypoglycemia/next_result_mild_or_worse`                    | 284,400 |          0.82% |\n| `abnormal_lab/blood_chemistry/hypoglycemia/next_result_moderate_or_worse`                | 284,400 |          0.36% |\n| `abnormal_lab/blood_chemistry/hypoglycemia/next_result_severe`                           | 284,400 |          0.15% |\n| `abnormal_lab/blood_chemistry/hyponatremia/first_24h`                                    |  11,700 |          14.3% |\n| `abnormal_lab/blood_chemistry/hyponatremia/next_result_mild_or_worse`                    | 301,400 |          31.0% |\n| `abnormal_lab/blood_chemistry/hyponatremia/next_result_moderate_or_worse`                | 301,400 |           3.9% |\n| `abnormal_lab/blood_chemistry/hyponatremia/next_result_severe`                           | 301,400 |          0.71% |\n| `abnormal_lab/blood_chemistry/hyponatremia/until_discharge_after_24h`                    |  25,700 |          22.3% |\n| `abnormal_lab/cbc/anemia/first_24h`                                                      |   4,800 |          50.7% |\n| `abnormal_lab/cbc/anemia/next_result_mild_or_worse`                                      | 274,400 |          77.8% |\n| `abnormal_lab/cbc/anemia/next_result_moderate_or_worse`                                  | 274,400 |          66.8% |\n| `abnormal_lab/cbc/anemia/next_result_severe`                                             | 274,400 |           3.4% |\n| `abnormal_lab/cbc/anemia/until_discharge_after_24h`                                      |  14,200 |          37.5% |\n| `abnormal_lab/cbc/leukocytosis/first_24h`                                                |   9,400 |          18.6% |\n| `abnormal_lab/cbc/leukocytosis/until_discharge_after_24h`                                |  22,000 |          21.7% |\n| `abnormal_lab/cbc/thrombocytopenia/first_24h`                                            |  14,500 |           9.0% |\n| `abnormal_lab/cbc/thrombocytopenia/next_result_mild_or_worse`                            | 248,300 |          25.4% |\n| `abnormal_lab/cbc/thrombocytopenia/next_result_moderate_or_worse`                        | 248,300 |          11.7% |\n| `abnormal_lab/cbc/thrombocytopenia/next_result_severe`                                   | 248,300 |           3.2% |\n| `abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h`                            |  29,200 |          11.4% |\n| `abnormal_lab/vital/hypotension/during_first_surgery`                                    |  44,500 |          61.7% |\n| `abnormal_lab/vital/hypotension/first_24h`                                               |   8,200 |          25.5% |\n| `abnormal_lab/vital/hypotension/within_24h_after_first_surgery`                          |  24,500 |          31.2% |\n| `abnormal_lab/vital/hypoxemia/within_24h_after_first_surgery`                            |  24,500 |           9.8% |\n| `disease_progression/colorectal_cancer_metastasis_1095d`                                 |    ~600 | \\<20 positives |\n| `disease_progression/hypertension_to_chronic_kidney_disease_stage_3_1825d`               |  ~1,000 | \\<20 positives |\n| `length_of_stay/hospital/discharge_within_7d_after_48h`                                  |  24,100 |          74.2% |\n| `length_of_stay/hospital/discharge_within_7d_after_first_surgery`                        |  47,600 |          88.0% |\n| `length_of_stay/hospital/shorter_than_48h_after_24h`                                     |  33,800 |          28.7% |\n| `length_of_stay/hospital/shorter_than_7d_after_24h`                                      |  33,800 |          74.1% |\n| `mortality/in_hospital/after_first_surgery`                                              |  47,600 |          0.70% |\n| `mortality/in_hospital/first_24h`                                                        |  33,800 |           1.1% |\n| `mortality/in_hospital/first_48h`                                                        |  24,100 |           1.4% |\n| `mortality/next_24h/first_24h`                                                           |  33,800 | \\<20 positives |\n| `new_diagnosis/after_admission/pulmonary_embolism_90d`                                   |  52,400 |          0.21% |\n| `new_diagnosis/after_discharge/acute_myocardial_infarction_1y`                           |  51,700 |          0.04% |\n| `new_diagnosis/after_discharge/essential_hypertension_1y`                                |  50,100 |          0.49% |\n| `new_diagnosis/after_discharge/fomoh/type_2_diabetes_1y`                                 |   2,000 | \\<20 positives |\n| `new_diagnosis/after_discharge_30d_blackout/acute_myocardial_infarction_365d`            |  51,700 |          0.04% |\n| `new_diagnosis/after_discharge_30d_blackout/amyotrophic_lateral_sclerosis_1825d`         |  51,900 | \\<20 positives |\n| `new_diagnosis/after_discharge_30d_blackout/aortic_aneurysm_1825d`                       |  51,700 |          0.05% |\n| `new_diagnosis/after_discharge_30d_blackout/asthma_1095d`                                |  51,900 | \\<20 positives |\n| `new_diagnosis/after_discharge_30d_blackout/atrial_fibrillation_1825d`                   |  50,800 |          0.48% |\n| `new_diagnosis/after_discharge_30d_blackout/benign_prostatic_hyperplasia_1095d`          |  25,900 |          0.18% |\n| `new_diagnosis/after_discharge_30d_blackout/breast_cancer_1825d`                         |  25,400 |          0.08% |\n| `new_diagnosis/after_discharge_30d_blackout/chronic_ischemic_heart_disease_1825d`        |  51,100 |          0.24% |\n| `new_diagnosis/after_discharge_30d_blackout/chronic_kidney_disease_1095d`                |  49,400 |          0.66% |\n| `new_diagnosis/after_discharge_30d_blackout/chronic_obstructive_pulmonary_disease_1825d` |  51,800 |          0.04% |\n| `new_diagnosis/after_discharge_30d_blackout/cirrhosis_1825d`                             |  51,800 |          0.04% |\n| `new_diagnosis/after_discharge_30d_blackout/colorectal_cancer_1825d`                     |  50,900 |          0.18% |\n| `new_diagnosis/after_discharge_30d_blackout/crohn_disease_1095d`                         |  51,800 |          0.04% |\n| `new_diagnosis/after_discharge_30d_blackout/depression_365d`                             |  51,800 |          0.05% |\n| `new_diagnosis/after_discharge_30d_blackout/dyslipidemia_1095d`                          |  51,300 |          0.17% |\n| `new_diagnosis/after_discharge_30d_blackout/epilepsy_365d`                               |  51,700 |          0.04% |\n| `new_diagnosis/after_discharge_30d_blackout/glaucoma_1825d`                              |  51,900 | \\<20 positives |\n| `new_diagnosis/after_discharge_30d_blackout/heart_failure_1095d`                         |  51,300 |          0.30% |\n| `new_diagnosis/after_discharge_30d_blackout/hip_fracture_365d`                           |  51,400 |          0.06% |\n| `new_diagnosis/after_discharge_30d_blackout/hypertension_1095d`                          |  50,100 |          0.65% |\n| `new_diagnosis/after_discharge_30d_blackout/hypothyroidism_1095d`                        |  51,800 |          0.07% |\n| `new_diagnosis/after_discharge_30d_blackout/inflammatory_bowel_disease_1095d`            |  51,700 |          0.07% |\n| `new_diagnosis/after_discharge_30d_blackout/intracranial_hemorrhage_365d`                |  51,200 |          0.08% |\n| `new_diagnosis/after_discharge_30d_blackout/iron_deficiency_anemia_365d`                 |  51,700 |          0.05% |\n| `new_diagnosis/after_discharge_30d_blackout/liver_cancer_1825d`                          |  51,700 |          0.05% |\n| `new_diagnosis/after_discharge_30d_blackout/lung_cancer_2190d`                           |  51,900 |          0.06% |\n| `new_diagnosis/after_discharge_30d_blackout/osteoarthritis_1825d`                        |  51,200 |          0.24% |\n| `new_diagnosis/after_discharge_30d_blackout/peripheral_artery_disease_1825d`             |  51,400 |          0.33% |\n| `new_diagnosis/after_discharge_30d_blackout/pneumonia_365d`                              |  51,800 |          0.05% |\n| `new_diagnosis/after_discharge_30d_blackout/sleep_apnea_1095d`                           |  51,800 |          0.06% |\n| `new_diagnosis/after_discharge_30d_blackout/stroke_365d`                                 |  51,000 |          0.13% |\n| `new_diagnosis/after_discharge_30d_blackout/thyroid_cancer_1825d`                        |  51,600 |          0.07% |\n| `new_diagnosis/after_discharge_30d_blackout/type_2_diabetes_1095d`                       |  51,100 |          0.33% |\n| `new_diagnosis/after_discharge_30d_blackout/ulcerative_colitis_1095d`                    |  51,800 | \\<20 positives |\n| `new_diagnosis/after_discharge_30d_blackout/venous_thromboembolism_365d`                 |  51,600 |          0.11% |\n| `new_diagnosis/sliding_monthly/end_stage_renal_disease`                                  |  32,500 |           2.3% |\n| `phenotyping/hospital_stay/heart_failure`                                                |  52,400 |          0.94% |\n| `phenotyping/hospital_stay/septicemia`                                                   |  52,400 |           1.0% |\n| `postoperative_complication/in_hospital/after_first_surgery`                             |  47,600 |           2.6% |\n| `readmission/hospital/30d`                                                               |  52,000 |           4.9% |\n| `readmission/hospital/30d_after_chronic_kidney_disease_stay`                             |   2,000 |           9.2% |\n| `readmission/hospital/30d_after_coronary_artery_disease_stay`                            |    ~600 |           5.1% |\n| `readmission/hospital/30d_after_heart_failure_stay`                                      |    ~500 |           6.9% |\n\nWhat the labels mean on MOVER:\n\n- **Only surgical stays are recorded.** Every hospital stay in MOVER holds a surgery, so a readmission\n    (`readmission/hospital/*`) is a later stay at UCI with a surgery, and stays without one are missed.\n- **Diagnoses are the visit diagnoses of those stays**, ICD-9-CM codes placed at the hospital discharge. Which diagnoses\n    are recorded with a surgery varies, so few diagnoses are recorded. The patient's diagnosis history\n    (`patient_history`) and billing codes (`patient_coding`) have no time; MOVER-MEDS's opt-in spec `MOVER_with_billing`\n    places them at each subject's last event, where they would reveal every later diagnosis of the record, so MEDS-DEV\n    uses the default spec and no predicate reads them. A new-diagnosis label is positive when a later surgical stay\n    records the diagnosis; an earlier stay that did not record it does not show that it was new. The positive shares of\n    the `new_diagnosis/*` and `disease_progression/*` tasks are therefore low, and these tasks are better read as\n    \"recorded at a later surgery\".\n- **Deaths are in-hospital only**, at the hospital discharge whose disposition is `Expired` or `Coroner`. In-hospital\n    mortality and length-of-stay labels are well defined; a death counts as a discharge in the length-of-stay tasks,\n    as in the other datasets.\n- **Labs are timed at the specimen collection**, since MOVER gives no result time, so a result is in the input\n    before it was known. This affects every lab-based input and the `next_result` prediction times, which fall one\n    minute before the collection.\n- **Records extend beyond the stays.** The flowsheets hold clinic visits before and after the stays (about 2% of\n    their events), so a record often goes on after its last discharge (median first-to-last event 31 days, against\n    4.4 days for the EMR tables alone). They add follow-up for the tasks that need later events, such as\n    `new_diagnosis/sliding_monthly/end_stage_renal_disease`, but no outcomes: deaths and diagnoses are still those of\n    the surgical stays.\n- **The first day of a stay often holds its surgery.** `abnormal_lab/vital/hypotension/first_24h` leaves out patients\n    with a MAP below 65 mmHg in the first 24 hours of the stay, intraoperative readings included, so on MOVER its\n    cohort is mostly of patients without intraoperative hypotension or whose surgery came later.\n\nThe predicates define everything 86 other tasks need, and they extract, but MOVER is not listed on them:\n\n- **Fewer than 10 positives** (or negatives): 47 `disease_progression/*` tasks, 35 `new_diagnosis/*` tasks among\n    them six of the seven FoMoH tasks, and `readmission/hospital/30d_after_chronic_obstructive_pulmonary_disease_stay`.\n    `mortality/post_discharge/32d` has fewer than 10 positives too: MOVER records no deaths after discharge.\n- **No follow-up after discharge:** `readmission/hospital_or_death/30d` has the same labels as\n    `readmission/hospital/30d`, since a death after discharge is only recorded in a later stay, which is a\n    readmission. `new_diagnosis/after_discharge_30d_blackout/all_cause_mortality_365d` would count only deaths in a\n    later stay. Other datasets without follow-up after discharge are not listed on such tasks either.\n\nThe other 95 tasks need a predicate MOVER does not define:\n\n- **ICU stays (25 tasks):** MOVER records an ICU stay only as a flag per surgery (`ICU_ADMISSION_FLAG//Yes`, whether\n    the patient was admitted to an ICU during the stay), with no ICU times, so `icu_admission` and `icu_discharge` are\n    undefined. The flag is placed at the hospital discharge; as `icu_admission` it would place every ICU admission at\n    the end of the stay.\n- **CT pulmonary angiography (7 tasks):** the INSPECT tasks.\n- **Diagnosis groups (63 tasks)** that the MIMIC-IV predicates define with ICD-10-CM codes only, or not at all (for\n    example prostate, bladder and kidney cancer, melanoma, Parkinson disease, rheumatoid arthritis). They can be added\n    with ICD-9-CM codes, but few would reach 10 positives.\n\nMOVER has no public demo, so the integration tests do not exercise these pairs.\n\n### Perioperative tasks\n\nMOVER is a surgical dataset, so six tasks predict from the first surgery of a hospital stay. One predicts when the\npatient enters the operating room (`surgery_start`, MOVER's `OR_IN`):\n\n- `abnormal_lab/vital/hypotension/during_first_surgery`: intraoperative hypotension, a mean arterial pressure below\n    65 mmHg (cuff or arterial line) before the exit from the operating room, among the surgeries with a MAP reading\n    there (93% of them).\n\nFive predict when the patient leaves it (`surgery_end`, MOVER's `OR_OUT`):\n\n- `abnormal_lab/vital/hypotension/within_24h_after_first_surgery`: a MAP below 65 mmHg in the next 24 hours.\n\n- `abnormal_lab/vital/hypoxemia/within_24h_after_first_surgery`: an SpO2 below 90% in the next 24 hours.\n\n- `mortality/in_hospital/after_first_surgery`: death before the hospital discharge.\n\n- `length_of_stay/hospital/discharge_within_7d_after_first_surgery`: a discharge (or death) within 7 days of the end\n    of the surgery; its negatives are the prolonged postoperative stays.\n\n- `postoperative_complication/in_hospital/after_first_surgery`: a postoperative complication recorded before the\n    hospital discharge (the `postoperative_complication` predicate: a category of the anesthesia postoperative\n    complication record other than `None`, a missing value and `Administrative`).\n\nThe two 24-hour tasks keep the patients still in hospital 24 hours after the surgery (about half of them) and with a\nreading of the vital sign in that time. ACES labels count events, so one reading below the threshold makes a positive:\nthe tasks cannot ask for a minimum duration. A cuff reading stands for one measurement cycle (usually 3 to 5 minutes),\nan arterial-line value of the anaesthesia machine for about a minute. The `map` predicates take MAP from every flowsheet\ntemplate (the anaesthesia machine, ward charting and others) and leave out values below 20 mmHg, the artefacts of an\narterial line being zeroed or flushed; the `spo2` predicates take SpO2 from every template, without 0.\n\nOnly the first surgery of a stay is a prediction time, and the surgery must lie within a hospital stay. A stay whose\nfirst surgery has no operating-room times (about a tenth of MOVER's surgeries have none; MOVER-MEDS places their events\nat the start of anesthesia or at the end of the surgery date, capped at the discharge) gives no sample: the `surgery`\npredicate, `PRIMARY_PROCEDURE//<name>`, marks every surgery at its time, and the stay before the predicted surgery must\nhold none (2.7% of the stays with an operating-room surgery). The complication records, the visit diagnoses and the ICU\nflag of a stay are placed at its discharge, after the prediction time, so they are never in the input. They are recorded\nper surgery but have no time of their own, so the complications of the surgeries of one stay cannot be told apart: from\nthe first surgery, the label covers the complications of every surgery of the stay, and a later surgery would see the\nearlier surgeries' complications in its label but not in its input. About 6% of the stays have no complication record at\nall; they count as negatives. The ASA class is known at the start of the surgery and is in the input; fewer than 20\nfirst surgeries are of class 6 (brain-dead organ donors, whose in-hospital death is certain), so they are kept.\n\nThese tasks may suit other perioperative datasets (INSPIRE records operation, anesthesia and ICU times and in-hospital\ndeaths), but only MOVER has been checked against them.\n\n## MEDS Transformation\n\n[`MOVER-MEDS`](https://github.com/HowieRosier/MOVER_MEDS) is a config-only\n[MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) pipeline, registered as `spec=MOVER`, with two pre-stages\n(one writes the subject ids and the lab and medication names, the other streams the flowsheet archive into one row per\ndistinct measurement) and suMEDS post-stages that write units in UCUM and add ICD-9-CM and LOINC titles and parents to\n`metadata/codes.parquet`.[4] It reads seven of the nine tables of the EPIC EMR archive and the flowsheet archive.\nMEDS-DEV uses the default spec, `MOVER`; the opt-in spec `MOVER_with_billing` (billing codes and diagnosis history at\neach subject's last event) is not used (see above). MOVER has no public demo, so only `build_full` is provided.\n\nThe predicates were chosen from a privacy-preserving code summary made with\n[suMEDS](https://github.com/rvandewater/suMEDS) (codes seen in at least 20 subjects, with per-code value\npercentiles), without inspecting patient-level data. Notable properties of the conversion:\n\n- **Hospital stays** are `HOSPITAL_ADMISSION` and `HOSPITAL_DISCHARGE//<disposition>` (whose `numeric_value` is\n    MOVER's length of stay in days). MOVER has no stay identifier; a stay is a patient and an admission time.\n- **Surgeries** are `OR_IN` and `OR_OUT` (operating room entry and exit), `ANESTHESIA//START` and `ANESTHESIA//END`,\n    `ASA//<class>`, `PRIMARY_PROCEDURE//<name>`, `PATIENT_CLASS//<name>` and `ANESTHESIA_TYPE//<name>`, each with the\n    surgery's `LOG_ID` as `operation_id`. The events of the surgery itself sit at the entry to the operating room; a\n    surgery without one (about a tenth) has them at the start of anesthesia, else at 23:59:59 of the surgery date\n    capped at the discharge, with a `text_value` that says which. No predicate uses `ANESTHESIA_TYPE//<name>`.\n- **Flowsheet measurements** are `MEASUREMENT//<template>//<display name>//<unit or UNK>` (blood pressures split\n    into `SYSTOLIC` and `DIASTOLIC` parts), timed at the recording, with no `operation_id`. The vital-sign predicates\n    (`map`, `spo2`) take every template the measurement is charted under.\n- **Medication administrations** are `MEDICATION_ADMINISTRATION//<id>//<action>//<route>//<dose unit>` (the route is\n    new in MOVER-MEDS 0.1.0); no predicate uses them.\n- **Birth and death.** MOVER gives the age in whole years (capped at 90), so `MEDS_BIRTH` is the first admission\n    minus that age plus half a year. `MEDS_DEATH` is a discharge disposition of `Expired` or `Coroner`, at the\n    discharge time, so the tasks' default `birth` and `death` predicates apply.\n- **Labs** are `LAB//<LOINC code>//<unit as recorded>`, timed at the specimen collection. Each lab predicate lists\n    the LOINC codes measured in blood, serum or plasma in the threshold's unit (for example creatinine `2160-0` and\n    `38483-4`; hemoglobin `30350-3`, the CBC's venous hemoglobin, and `718-7`; WBC `33256-9`; platelets `26515-7`);\n    `THOUS/MCL` equals K/uL. Urine and body-fluid codes are left out.\n- **Diagnoses** are dotted ICD-9-CM codes, `DIAGNOSIS//ICD//9CM//<code>`. The disease groups are the ICD-9-CM lists\n    of the MIMIC-IV predicates, rewritten with the dot after the category.\n- **Postoperative complications** are `POSTOP_COMPLICATION//<element>//<value>`, and **the ICU flag**\n    `ICU_ADMISSION_FLAG//<Yes|No>`, both placed at the hospital discharge.\n- **Dates are shifted** per patient by the dataset's authors; intervals within a patient are kept.\n\nMEDS-DEV pins `MOVER-MEDS==0.1.0`, the first release on PyPI and the version the predicates and counts above were made\nwith. (Development builds before it stamped versions up to 0.5.0 into `metadata/dataset.json`.) It changes the codes of\nthe earlier development state 0.4 (flowsheet measurements, medication routes, surgery events of surgeries without\noperating-room times, renumbered subjects after the repair of ids a spreadsheet had rewritten): the vital-sign\npredicates and `surgery` match nothing on such a build, and its counts differ.\n\n## Sources\n\n1. Samad et al.,\n    [Medical Informatics Operating Room Vitals and Events Repository (MOVER): a public-access operating room database](https://doi.org/10.1093/jamiaopen/ooad084),\n    JAMIA Open 6(4), ooad084 (2023)\n2. [MOVER website](https://mover.ics.uci.edu/)\n3. [MOVER in the UCI Machine Learning Repository](https://doi.org/10.24432/C5VS5G)\n4. [MOVER-MEDS ETL](https://github.com/HowieRosier/MOVER_MEDS)\n",
+      "refs": "@article{samadMOVER2023,\n  author = {Samad, Muntaha and Angel, Mirana and Rinehart, Joseph and Kanomata, Yuzo and Baldi, Pierre and Cannesson, Maxime},\n  title = {{Medical Informatics Operating Room Vitals and Events Repository (MOVER)}: a public-access operating room database},\n  journal = {JAMIA Open},\n  year = {2023},\n  volume = {6},\n  number = {4},\n  pages = {ooad084},\n  doi = {10.1093/jamiaopen/ooad084},\n  url = {https://doi.org/10.1093/jamiaopen/ooad084}\n}\n\n@misc{moverUCIRepository,\n  title = {{MOVER}: Medical Informatics Operating Room Vitals and Events Repository},\n  howpublished = {UCI Machine Learning Repository},\n  doi = {10.24432/C5VS5G},\n  url = {https://doi.org/10.24432/C5VS5G}\n}\n\n@software{gongMOVERMEDS,\n  author = {Gong, Haoyu},\n  title = {{MOVER\\_MEDS ETL}},\n  version = {0.4.0},\n  url = {https://github.com/HowieRosier/MOVER_MEDS}\n}\n",
+      "requirements": [
+        "MOVER-MEDS==0.1.0"
+      ],
+      "type": "dataset"
+    },
+    "name": "MOVER"
+  },
   "NWICU": {
     "children": [],
     "data": {
@@ -8997,7 +10349,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of the Northwestern ICU (NWICU) database.",
+          "description": "The Northwestern ICU (NWICU) database is a critical care dataset from the Northwestern Medicine hospital network in Chicago. Northwestern Medicine, twelve hospitals in Chicago and the surrounding area, released data from over 25,000 patients from 2020 to 2022. It keeps the MIMIC-IV structure: a hospital module with demographics, admissions, laboratory results, billed diagnoses, prescriptions and medication administration records, and an ICU module with ICU stays, procedures and charted vital signs. MEDS-DEV builds it with NWICU-MEDS 1.2.0, which converts NWICU 0.1.0 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=NWICU`). It maps the admissions, patients, diagnoses, prescriptions, medication administration and lab tables of the hospital module and the ICU stays, chart events and procedure events of the ICU module, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/NWICU_MEDS",
             "https://physionet.org/content/nwicu-northwestern-icu/0.1.0/",
@@ -9990,7 +11342,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of the Paediatric Intensive Care (PIC) database.",
+          "description": "The Paediatric Intensive Care (PIC) database is a single-center paediatric ICU database from Hangzhou, China. It holds the data of patients admitted between 2010 and 2018 to the five intensive care units (general, paediatric, surgical, cardiac and neonatal; 119 beds) of the Children's Hospital of Zhejiang University School of Medicine. Its 16 tables hold vital signs, medications, laboratory measurements, fluid balance, charted observations, symptoms extracted from notes, operating-room vital signs and mortality. MEDS-DEV builds it with PICdb-MEDS 0.2.0, which converts PIC 1.1.0 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=PICdb`). It maps the patients, admissions, ICU stays, diagnoses, lab, chart, input, output, prescription, microbiology, exam report, symptom, surgery and surgery vital sign tables, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/PICdb_MEDS",
             "https://physionet.org/content/picdb/1.1.0/",
@@ -10162,7 +11514,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of the Salzburg Intensive Care database (SICdb), built with MEDS-Extract from the pure-config SICdb_MEDS pipeline.",
+          "description": "SICdb (Salzburg Intensive Care database) holds over 27 thousand ICU admissions at the University Hospital Salzburg, Austria. The deidentified admissions, to four intensive care units between 2013 and 2021, include case information (such as diagnoses, scores and ICD-10 codes), data on preceding surgeries, vital signs, laboratory results, medications, and items with a start and end such as central lines and drainages, with signal data both aggregated once per hour and at once-per-minute resolution. MEDS-DEV builds it with SICdb-MEDS 0.3.0, which converts SICdb 1.0.8 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=SICdb`). It maps the cases, laboratory, medication, `data_ref`, `data_range` and hourly `data_float_h` tables, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/SICdb_MEDS",
             "https://physionet.org/content/sicdb/1.0.8/",
@@ -10612,7 +11964,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of Synthetic-SNUH v4, synthetic OMOP CDM 5.4 records for 10,000 virtual patients modelled on Seoul National University Hospital, 2021-2025, converted with the OMOP_MEDS ETL (MEDS-Extract).",
+          "description": "Synthetic-SNUH is a synthetic EHR dataset of 10,000 virtual patients modelled on Seoul National University Hospital. Version 4 covers 2021-2025 as OMOP CDM 5.4 tables (CSV, Parquet) and HL7 FHIR R4 resources declaring KR Core 1.0.2 profiles. It was generated only from anonymised aggregate statistics and contains no real patient record; it holds conditions (with SNOMED CT and KCD codes), drugs, measurements, procedures and visits, but no clinical notes, vital signs, allergies, immunisations, imaging or pathology, and is intended for building and testing software and AI agents, not for clinical inference. MEDS-DEV builds it with OMOP_MEDS 0.7.0, which converts the OMOP CDM 5.4 Parquet tables of Synthetic-SNUH 4.0.0 from KHDP to MEDS with MEDS-Extract (`meds-extract-run spec=OMOP`). It maps the clinical OMOP tables with standard concepts, and there is no demo build.",
           "links": [
             "https://doi.org/10.23421/2026.03183",
             "https://khdp.net/database/data-search-detail/synthetic-snuh?version=4.0.0",
@@ -11929,7 +13281,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of the Zigong Fourth People's Hospital ICU infection database (PhysioNet release 1.1), built with MEDS-Extract from the pure-config Zigong-MEDS 0.5.0 pipeline.",
+          "description": "The Zigong database holds critical care data of ICU patients with infection from Zigong Fourth People's Hospital in Sichuan, China. It covers patients older than 18 transferred to its ICU from January 2019 to December 2020, a large proportion of them with sepsis or septic shock. Its tables hold baseline characteristics, transfers between departments, ICD codes and diagnoses, laboratory results with reference ranges, physician medication orders, bedside nursing charts, and outcomes, including an SF-36 questionnaire at follow-up. MEDS-DEV builds it with Zigong-MEDS 0.5.0, which converts Zigong 1.1 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=Zigong`). It maps the baseline, transfer, ICD, lab, drug, nursing chart and outcome tables, and there is no demo build.",
           "links": [
             "https://github.com/rvandewater/ZIGONG_MEDS",
             "https://physionet.org/content/icu-infection-zigong-fourth/1.1/",
@@ -12167,7 +13519,7 @@
               "name": "Robin P. van de Water"
             }
           ],
-          "description": "A MEDS version of eICU.",
+          "description": "The eICU Collaborative Research Database is a multi-center ICU database of over 200,000 admissions across the United States. The admissions, in 2014 and 2015, are over 200,000 unit encounters of over 139,000 patients in 335 units at 208 hospitals, collected through the Philips eICU critical care telehealth program. It includes vital sign measurements, care plan documentation, severity of illness measures (APACHE), laboratory measurements, medications, and diagnosis and treatment information. MEDS-DEV builds it with eICU-MEDS 0.4.0, which converts eICU-CRD 2.0 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=eICU`). It maps 22 of the 31 tables, leaving out the APACHE, admission drug, care provider, custom lab, microbiology, note and respiratory care tables, and a demo build from the open eICU-CRD demo 2.0.1 needs no credentials.",
           "links": [
             "https://github.com/Medical-Event-Data-Standard/eICU_MEDS",
             "https://physionet.org/content/eicu-crd/"

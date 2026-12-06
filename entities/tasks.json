@@ -27,10 +27,13 @@
       "abnormal_lab/cbc/thrombocytopenia/next_result_moderate_or_worse",
       "abnormal_lab/cbc/thrombocytopenia/next_result_severe",
       "abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h",
-      "abnormal_lab/vital/hypotension/first_24h"
+      "abnormal_lab/vital/hypotension/during_first_surgery",
+      "abnormal_lab/vital/hypotension/first_24h",
+      "abnormal_lab/vital/hypotension/within_24h_after_first_surgery",
+      "abnormal_lab/vital/hypoxemia/within_24h_after_first_surgery"
     ],
     "data": {
-      "readme": "# Abnormal Lab\n\nThis folder contains tasks for predicting abnormal lab results. Such tasks can be useful for:\n\n1. Identifying patients who are at risk of developing a disease by using lab results as digital biomarkers.\n2. Eliminating the need to perform costly or invasive tests by using predicted lab results based on less\n    expensive or risky tests as a proxy.\n\n## Next result (`*/next_result_*`)\n\nThese tasks come from EHRSHOT's \"anticipating lab results\" tasks (Wornow et al., 2023). Every result of a lab with a\nnumeric value, anywhere in the record, is a prediction time, and the prediction is made one minute before the result\nis recorded. EHRSHOT grades each result as normal, mild, moderate or severe. MEDS-DEV tasks are binary, so each\nlab has one task per severity threshold:\n\n- `next_result_mild_or_worse`: the result is at least mildly abnormal;\n- `next_result_moderate_or_worse`: the result is at least moderately abnormal;\n- `next_result_severe`: the result is severely abnormal.\n\n| Lab                            | Trigger      | Mild           | Moderate | Severe |\n| ------------------------------ | ------------ | -------------- | -------- | ------ |\n| `cbc/thrombocytopenia`         | `platelets`  | < 150 x 10^9/L | < 100    | < 50   |\n| `cbc/anemia`                   | `hemoglobin` | < 120 g/L      | < 110    | < 70   |\n| `blood_chemistry/hyperkalemia` | `potassium`  | > 5.5 mmol/L   | > 6      | > 7    |\n| `blood_chemistry/hypoglycemia` | `glucose`    | \u2264 3.9 mmol/L   | < 3.5    | < 3    |\n| `blood_chemistry/hyponatremia` | `sodium`     | \u2264 135 mmol/L   | < 130    | < 125  |\n\nThe trigger predicate should match only results that have a numeric value. Each dataset sets the thresholds in its\n`lab_<condition>_<severity>` predicates (e.g. `lab_anemia_moderate_or_worse`), in its own units.\n",
+      "readme": "# Abnormal Lab\n\nThis folder contains tasks for predicting abnormal lab results. Such tasks can be useful for:\n\n1. Identifying patients who are at risk of developing a disease by using lab results as digital biomarkers.\n2. Eliminating the need to perform costly or invasive tests by using predicted lab results based on less\n    expensive or risky tests as a proxy.\n\n## Next result (`*/next_result_*`)\n\nThese tasks come from EHRSHOT's \"anticipating lab results\" tasks (Wornow et al., 2023). Every result of a lab with a\nnumeric value, anywhere in the record, is a prediction time, and the prediction is made one minute before the result\nis recorded. EHRSHOT grades each result as normal, mild, moderate or severe. MEDS-DEV tasks are binary, so each\nlab has one task per severity threshold:\n\n- `next_result_mild_or_worse`: the result is at least mildly abnormal;\n- `next_result_moderate_or_worse`: the result is at least moderately abnormal;\n- `next_result_severe`: the result is severely abnormal.\n\n| Lab                            | Trigger      | Mild           | Moderate | Severe |\n| ------------------------------ | ------------ | -------------- | -------- | ------ |\n| `cbc/thrombocytopenia`         | `platelets`  | < 150 x 10^9/L | < 100    | < 50   |\n| `cbc/anemia`                   | `hemoglobin` | < 120 g/L      | < 110    | < 70   |\n| `blood_chemistry/hyperkalemia` | `potassium`  | > 5.5 mmol/L   | > 6      | > 7    |\n| `blood_chemistry/hypoglycemia` | `glucose`    | \u2264 3.9 mmol/L   | < 3.5    | < 3    |\n| `blood_chemistry/hyponatremia` | `sodium`     | \u2264 135 mmol/L   | < 130    | < 125  |\n\nThe trigger predicate should match only results that have a numeric value. Each dataset sets the thresholds in its\n`lab_<condition>_<severity>` predicates (e.g. `lab_anemia_moderate_or_worse`), in its own units.\n\n## Perioperative vital signs (`vital/*/*_first_surgery`)\n\nThese tasks predict an abnormal vital sign around the first surgery of a hospital stay, from the data up to the entry\nto the operating room (`hypotension/during_first_surgery`: until the exit from it) or up to the exit from it\n(`hypotension/within_24h_after_first_surgery`, `hypoxemia/within_24h_after_first_surgery`: in the next 24 hours, for\npatients still in hospital then). Hypotension is a mean arterial pressure below 65 mmHg, hypoxemia an SpO2 below 90%.\nACES labels count events, so a single reading below the threshold makes a positive; the tasks cannot require a minimum\nduration. Each dataset's `map` and `spo2` predicates say which readings count (for example, cuff and arterial-line\npressures, and which artefacts are left out). A stay gives no sample if a surgery, with or without operating-room\ntimes, precedes the one the task predicts from (the dataset's `surgery` predicate).\n",
       "type": "task"
     },
     "name": "abnormal_lab"
@@ -53,10 +56,12 @@
             "CDSL",
             "HIRID",
             "MIMIC-IV",
+            "MOVER",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -154,10 +159,12 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -225,6 +232,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -266,7 +275,9 @@
           ],
           "supported_datasets": [
             "EHRShot",
-            "EHRShot-OMOP"
+            "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER"
           ]
         },
         "predicates": {
@@ -307,7 +318,9 @@
           ],
           "supported_datasets": [
             "EHRShot",
-            "EHRShot-OMOP"
+            "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER"
           ]
         },
         "predicates": {
@@ -349,6 +362,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -391,6 +406,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -433,6 +450,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -474,10 +493,12 @@
             "CDSL",
             "HIRID",
             "MIMIC-IV",
+            "MOVER",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -572,6 +593,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -614,6 +637,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -656,6 +681,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -703,11 +730,13 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -774,6 +803,7 @@
             "CDSL",
             "HIRID",
             "INSPECT-OMOP",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "SICdb",
             "Zigong",
@@ -872,10 +902,12 @@
             "CDSL",
             "HIRID",
             "MIMIC-IV",
+            "MOVER",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -970,6 +1002,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -1012,6 +1046,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -1053,7 +1089,9 @@
           ],
           "supported_datasets": [
             "EHRShot",
-            "EHRShot-OMOP"
+            "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER"
           ]
         },
         "predicates": {
@@ -1099,11 +1137,13 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -1170,10 +1210,12 @@
             "CDSL",
             "HIRID",
             "MIMIC-IV",
+            "MOVER",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -1272,11 +1314,13 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -1343,10 +1387,12 @@
             "CDSL",
             "HIRID",
             "MIMIC-IV",
+            "MOVER",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -1441,6 +1487,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -1483,6 +1531,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -1525,6 +1575,8 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
+            "MIMIC-III-CareVue",
+            "MOVER",
             "Synthetic-SNUH"
           ]
         },
@@ -1572,11 +1624,13 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "SICdb",
             "Zigong",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -1625,6 +1679,86 @@
     },
     "name": "abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h"
   },
+  "abnormal_lab/vital/hypotension/during_first_surgery": {
+    "children": [],
+    "data": {
+      "entity": {
+        "metadata": {
+          "contacts": [
+            {
+              "github_username": "rvandewater",
+              "name": "Robin van de Water"
+            }
+          ],
+          "description": "Intraoperative hypotension, predicted when the patient enters the operating room for the first surgery of a hospital stay, from all data up to then. The label is a mean arterial pressure (MAP) below 65 mmHg, from a cuff or an arterial line, between the entry to and the exit from the operating room. ACES counts events, so one reading below the threshold suffices; a cuff reading stands for one measurement cycle (usually 3 to 5 minutes) and an arterial-line value for about a minute. Surgeries without a MAP reading in the operating room are excluded. Only the first surgery of a stay is a prediction time, so each stay gives at most one sample; a stay with an earlier surgery (with or without operating-room times) gives none, and a surgery outside a hospital stay gives none. Source literature: Walsh et al. (2013). Relationship between Intraoperative Mean Arterial Pressure and Clinical Outcomes after Noncardiac Surgery. Salmasi et al. (2017). Relationship between Intraoperative Hypotension, Defined by Either Reduction from Baseline or Absolute Thresholds, and Acute Kidney and Myocardial Injury after Noncardiac Surgery. Hatib et al. (2018). Machine-learning Algorithm to Predict Hypotension Based on High-fidelity Arterial Pressure Waveform Analysis.",
+          "links": [
+            "https://doi.org/10.1097/ALN.0b013e3182a10e26",
+            "https://doi.org/10.1097/ALN.0000000000001432",
+            "https://doi.org/10.1097/ALN.0000000000002300"
+          ],
+          "supported_datasets": [
+            "MOVER"
+          ]
+        },
+        "predicates": {
+          "abnormally_low_map": {
+            "code": "???",
+            "value_max": 65,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "death": {
+            "code": {
+              "regex": "MEDS_DEATH.*"
+            }
+          },
+          "hospital_admission": "???",
+          "hospital_discharge": "???",
+          "map": {
+            "code": "???"
+          },
+          "surgery": "???",
+          "surgery_end": "???",
+          "surgery_start": "???"
+        },
+        "trigger": "surgery_start",
+        "windows": {
+          "input": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "index_timestamp": "end",
+            "start": null,
+            "start_inclusive": true
+          },
+          "stay_before_surgery": {
+            "end": "trigger",
+            "end_inclusive": false,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)",
+              "surgery": "(None, 0)"
+            },
+            "start": "end <- hospital_admission",
+            "start_inclusive": true
+          },
+          "target": {
+            "end": "start -> surgery_end",
+            "end_inclusive": true,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)",
+              "map": "(1, None)"
+            },
+            "label": "abnormally_low_map",
+            "start": "trigger",
+            "start_inclusive": false
+          }
+        }
+      },
+      "type": "task"
+    },
+    "name": "abnormal_lab/vital/hypotension/during_first_surgery"
+  },
   "abnormal_lab/vital/hypotension/first_24h": {
     "children": [],
     "data": {
@@ -1641,9 +1775,11 @@
           "supported_datasets": [
             "HIRID",
             "MIMIC-IV",
+            "MOVER",
             "SICdb",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -1718,6 +1854,188 @@
       "type": "task"
     },
     "name": "abnormal_lab/vital/hypotension/first_24h"
+  },
+  "abnormal_lab/vital/hypotension/within_24h_after_first_surgery": {
+    "children": [],
+    "data": {
+      "entity": {
+        "metadata": {
+          "contacts": [
+            {
+              "github_username": "rvandewater",
+              "name": "Robin van de Water"
+            }
+          ],
+          "description": "Postoperative hypotension, predicted when the patient leaves the operating room after the first surgery of a hospital stay, from all data up to then. The label is a mean arterial pressure (MAP) below 65 mmHg in the 24 hours that follow. ACES counts events, so one reading below the threshold suffices. Patients discharged or dead within the 24 hours and patients without a MAP reading in them are excluded. Only the first surgery of a stay is a prediction time, so each stay gives at most one sample; a stay with an earlier surgery (with or without operating-room times) gives none, and a surgery outside a hospital stay gives none. Source literature: Sessler et al. (2018). Period-dependent Associations between Hypotension during and for Four Days after Noncardiac Surgery and a Composite of Myocardial Infarction and Death. Liem et al. (2020). Postoperative Hypotension after Noncardiac Surgery and the Association with Myocardial Injury.",
+          "links": [
+            "https://doi.org/10.1097/ALN.0000000000001985",
+            "https://doi.org/10.1097/ALN.0000000000003368"
+          ],
+          "supported_datasets": [
+            "MOVER"
+          ]
+        },
+        "predicates": {
+          "abnormally_low_map": {
+            "code": "???",
+            "value_max": 65,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "death": {
+            "code": {
+              "regex": "MEDS_DEATH.*"
+            }
+          },
+          "discharge_or_death": {
+            "expr": "or(hospital_discharge, death)"
+          },
+          "hospital_admission": "???",
+          "hospital_discharge": "???",
+          "map": {
+            "code": "???"
+          },
+          "surgery": "???",
+          "surgery_end": "???",
+          "surgery_start": "???"
+        },
+        "trigger": "surgery_end",
+        "windows": {
+          "input": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "index_timestamp": "end",
+            "start": null,
+            "start_inclusive": true
+          },
+          "stay_before_surgery": {
+            "end": "this_surgery.start",
+            "end_inclusive": false,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)",
+              "surgery": "(None, 0)"
+            },
+            "start": "end <- hospital_admission",
+            "start_inclusive": true
+          },
+          "target": {
+            "end": "start + 24h",
+            "end_inclusive": true,
+            "has": {
+              "discharge_or_death": "(None, 0)",
+              "map": "(1, None)"
+            },
+            "label": "abnormally_low_map",
+            "start": "trigger",
+            "start_inclusive": false
+          },
+          "this_surgery": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)"
+            },
+            "start": "end <- surgery_start",
+            "start_inclusive": true
+          }
+        }
+      },
+      "type": "task"
+    },
+    "name": "abnormal_lab/vital/hypotension/within_24h_after_first_surgery"
+  },
+  "abnormal_lab/vital/hypoxemia/within_24h_after_first_surgery": {
+    "children": [],
+    "data": {
+      "entity": {
+        "metadata": {
+          "contacts": [
+            {
+              "github_username": "rvandewater",
+              "name": "Robin van de Water"
+            }
+          ],
+          "description": "Postoperative hypoxemia, predicted when the patient leaves the operating room after the first surgery of a hospital stay, from all data up to then. The label is a peripheral oxygen saturation (SpO2) below 90% in the 24 hours that follow. ACES counts events, so one reading below the threshold suffices. Patients discharged or dead within the 24 hours and patients without an SpO2 reading in them are excluded. Only the first surgery of a stay is a prediction time, so each stay gives at most one sample; a stay with an earlier surgery (with or without operating-room times) gives none, and a surgery outside a hospital stay gives none. Source literature: Sun et al. (2015). Postoperative Hypoxemia Is Common and Persistent: A Prospective Blinded Observational Study. Canet et al. (2010). Prediction of Postoperative Pulmonary Complications in a Population-based Surgical Cohort.",
+          "links": [
+            "https://doi.org/10.1213/ANE.0000000000000836",
+            "https://doi.org/10.1097/ALN.0b013e3181fc6e0a"
+          ],
+          "supported_datasets": [
+            "MOVER"
+          ]
+        },
+        "predicates": {
+          "abnormally_low_spo2": {
+            "code": "???",
+            "value_max": 90,
+            "value_max_inclusive": false,
+            "value_min": null
+          },
+          "death": {
+            "code": {
+              "regex": "MEDS_DEATH.*"
+            }
+          },
+          "discharge_or_death": {
+            "expr": "or(hospital_discharge, death)"
+          },
+          "hospital_admission": "???",
+          "hospital_discharge": "???",
+          "spo2": {
+            "code": "???"
+          },
+          "surgery": "???",
+          "surgery_end": "???",
+          "surgery_start": "???"
+        },
+        "trigger": "surgery_end",
+        "windows": {
+          "input": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "index_timestamp": "end",
+            "start": null,
+            "start_inclusive": true
+          },
+          "stay_before_surgery": {
+            "end": "this_surgery.start",
+            "end_inclusive": false,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)",
+              "surgery": "(None, 0)"
+            },
+            "start": "end <- hospital_admission",
+            "start_inclusive": true
+          },
+          "target": {
+            "end": "start + 24h",
+            "end_inclusive": true,
+            "has": {
+              "discharge_or_death": "(None, 0)",
+              "spo2": "(1, None)"
+            },
+            "label": "abnormally_low_spo2",
+            "start": "trigger",
+            "start_inclusive": false
+          },
+          "this_surgery": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)"
+            },
+            "start": "end <- surgery_start",
+            "start_inclusive": true
+          }
+        }
+      },
+      "type": "task"
+    },
+    "name": "abnormal_lab/vital/hypoxemia/within_24h_after_first_surgery"
   },
   "disease_progression": {
     "children": [
@@ -3497,6 +3815,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU"
           ]
         },
@@ -4397,6 +4716,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU"
           ]
@@ -4472,6 +4792,7 @@
             "INSPECT",
             "INSPECT-OMOP",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU"
           ]
@@ -4706,6 +5027,7 @@
             "EHRShot-OMOP",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU"
           ]
         },
@@ -4783,6 +5105,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU"
           ]
@@ -7039,6 +7362,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU"
           ]
@@ -7510,6 +7834,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -7592,6 +7917,7 @@
             "CDSL",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -7656,6 +7982,7 @@
   "length_of_stay/hospital": {
     "children": [
       "length_of_stay/hospital/discharge_within_7d_after_48h",
+      "length_of_stay/hospital/discharge_within_7d_after_first_surgery",
       "length_of_stay/hospital/shorter_than_48h_after_24h",
       "length_of_stay/hospital/shorter_than_7d_after_24h"
     ],
@@ -7688,13 +8015,15 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
             "Zigong",
             "eICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -7738,6 +8067,83 @@
     },
     "name": "length_of_stay/hospital/discharge_within_7d_after_48h"
   },
+  "length_of_stay/hospital/discharge_within_7d_after_first_surgery": {
+    "children": [],
+    "data": {
+      "entity": {
+        "metadata": {
+          "contacts": [
+            {
+              "github_username": "rvandewater",
+              "name": "Robin van de Water"
+            }
+          ],
+          "description": "Whether the patient is discharged from the hospital within 7 days of leaving the operating room after the first surgery of a hospital stay, predicted at that time from all data up to then. A death counts as a discharge. Patients still in hospital after 7 days have a prolonged postoperative stay. Only the first surgery of a stay is a prediction time, so each stay gives at most one sample, and a surgery outside a hospital stay gives none. Source literature: Samad et al. (2023). Medical Informatics Operating Room Vitals and Events Repository (MOVER): a public-access operating room database.",
+          "links": [
+            "https://doi.org/10.1093/jamiaopen/ooad084"
+          ],
+          "supported_datasets": [
+            "MOVER"
+          ]
+        },
+        "predicates": {
+          "death": {
+            "code": {
+              "regex": "MEDS_DEATH.*"
+            }
+          },
+          "discharge_or_death": {
+            "expr": "or(hospital_discharge, death)"
+          },
+          "hospital_admission": "???",
+          "hospital_discharge": "???",
+          "surgery": "???",
+          "surgery_end": "???",
+          "surgery_start": "???"
+        },
+        "trigger": "surgery_end",
+        "windows": {
+          "input": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "index_timestamp": "end",
+            "start": null,
+            "start_inclusive": true
+          },
+          "stay_before_surgery": {
+            "end": "this_surgery.start",
+            "end_inclusive": false,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)",
+              "surgery": "(None, 0)"
+            },
+            "start": "end <- hospital_admission",
+            "start_inclusive": true
+          },
+          "target": {
+            "end": "start + 7d",
+            "end_inclusive": true,
+            "label": "discharge_or_death",
+            "start": "trigger",
+            "start_inclusive": false
+          },
+          "this_surgery": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)"
+            },
+            "start": "end <- surgery_start",
+            "start_inclusive": true
+          }
+        }
+      },
+      "type": "task"
+    },
+    "name": "length_of_stay/hospital/discharge_within_7d_after_first_surgery"
+  },
   "length_of_stay/hospital/shorter_than_48h_after_24h": {
     "children": [],
     "data": {
@@ -7761,13 +8167,15 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
             "Zigong",
             "eICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -7836,13 +8244,15 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
             "Zigong",
             "eICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -7920,6 +8330,7 @@
             "HIRID",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -8000,6 +8411,7 @@
             "HIRID",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -8097,6 +8509,7 @@
             "HIRID",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -8248,6 +8661,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -8312,6 +8726,7 @@
             "INSPECT",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "SICdb",
@@ -8377,6 +8792,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -8567,6 +8983,7 @@
             "INSPECT",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "SICdb",
@@ -8632,6 +9049,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -8699,6 +9117,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -8763,6 +9182,7 @@
             "INSPECT",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "SICdb",
@@ -8804,6 +9224,7 @@
   },
   "mortality/in_hospital": {
     "children": [
+      "mortality/in_hospital/after_first_surgery",
       "mortality/in_hospital/first_12h_of_icu",
       "mortality/in_hospital/first_24h",
       "mortality/in_hospital/first_24h_of_icu",
@@ -8812,10 +9233,88 @@
       "mortality/in_hospital/first_72h_of_icu"
     ],
     "data": {
-      "readme": "# In-Hospital Mortality Prediction\n\nThese tasks predict whether a patient dies before the end of the current hospital stay, from data up to a fixed time\nafter the stay starts. The files differ in where the clock starts (hospital or ICU admission) and in how long the\ninput window is. In-ICU mortality is a different set of tasks (`mortality/in_icu`).\n",
+      "readme": "# In-Hospital Mortality Prediction\n\nThese tasks predict whether a patient dies before the end of the current hospital stay, from data up to a fixed point\nof the stay. The files differ in where the clock starts (hospital or ICU admission, or the end of the first surgery of\nthe stay) and in how long the input window is. In-ICU mortality is a different set of tasks (`mortality/in_icu`).\n",
       "type": "task"
     },
     "name": "mortality/in_hospital"
+  },
+  "mortality/in_hospital/after_first_surgery": {
+    "children": [],
+    "data": {
+      "entity": {
+        "metadata": {
+          "contacts": [
+            {
+              "github_username": "rvandewater",
+              "name": "Robin van de Water"
+            }
+          ],
+          "description": "In-hospital mortality after surgery, predicted when the patient leaves the operating room after the first surgery of a hospital stay, from all data up to then. The label is death before the hospital discharge that ends the stay. Only the first surgery of a stay is a prediction time, so each stay gives at most one sample, and a surgery outside a hospital stay gives none. Source literature: Lee et al. (2018). Development and Validation of a Deep Neural Network Model for Prediction of Postoperative In-hospital Mortality. Samad et al. (2023). Medical Informatics Operating Room Vitals and Events Repository (MOVER): a public-access operating room database.",
+          "links": [
+            "https://doi.org/10.1097/ALN.0000000000002186",
+            "https://doi.org/10.1093/jamiaopen/ooad084"
+          ],
+          "supported_datasets": [
+            "MOVER"
+          ]
+        },
+        "predicates": {
+          "death": {
+            "code": {
+              "regex": "MEDS_DEATH.*"
+            }
+          },
+          "discharge_or_death": {
+            "expr": "or(hospital_discharge, death)"
+          },
+          "hospital_admission": "???",
+          "hospital_discharge": "???",
+          "surgery": "???",
+          "surgery_end": "???",
+          "surgery_start": "???"
+        },
+        "trigger": "surgery_end",
+        "windows": {
+          "input": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "index_timestamp": "end",
+            "start": null,
+            "start_inclusive": true
+          },
+          "stay_before_surgery": {
+            "end": "this_surgery.start",
+            "end_inclusive": false,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)",
+              "surgery": "(None, 0)"
+            },
+            "start": "end <- hospital_admission",
+            "start_inclusive": true
+          },
+          "target": {
+            "end": "start -> discharge_or_death",
+            "end_inclusive": true,
+            "label": "death",
+            "start": "trigger",
+            "start_inclusive": false
+          },
+          "this_surgery": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)"
+            },
+            "start": "end <- surgery_start",
+            "start_inclusive": true
+          }
+        }
+      },
+      "type": "task"
+    },
+    "name": "mortality/in_hospital/after_first_surgery"
   },
   "mortality/in_hospital/first_12h_of_icu": {
     "children": [],
@@ -8839,6 +9338,7 @@
             "HIRID",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -8913,7 +9413,9 @@
             "HIRID",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
@@ -8987,6 +9489,7 @@
             "HIRID",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -9060,7 +9563,9 @@
             "HIRID",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
@@ -9134,6 +9639,7 @@
             "HIRID",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -9208,6 +9714,7 @@
             "HIRID",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -9291,6 +9798,7 @@
             "AUMCdb",
             "CDSL",
             "HIRID",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "PICdb",
             "SICdb",
@@ -9361,6 +9869,7 @@
             "CDSL",
             "HIRID",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -9443,6 +9952,7 @@
             "CDSL",
             "HIRID",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -9525,6 +10035,7 @@
             "CDSL",
             "HIRID",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -9607,6 +10118,7 @@
             "CDSL",
             "HIRID",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -9700,7 +10212,9 @@
             "HIRID",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
@@ -9777,6 +10291,7 @@
           "supported_datasets": [
             "AUMCdb",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "SICdb",
@@ -9861,7 +10376,9 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
+            "MOVER",
             "NWICU"
           ]
         },
@@ -10013,8 +10530,10 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -10210,9 +10729,11 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -10849,7 +11370,8 @@
           "supported_datasets": [
             "INSPIRE",
             "MC-MED",
-            "MIMIC-IV"
+            "MIMIC-IV",
+            "MOVER"
           ]
         },
         "predicates": {
@@ -10947,6 +11469,7 @@
             "https://github.com/som-shahlab/ehrshot-benchmark/blob/main/ehrshot/labelers/ehrshot.py#L712"
           ],
           "supported_datasets": [
+            "MIMIC-III-CareVue",
             "Synthetic-SNUH"
           ]
         },
@@ -11514,8 +12037,10 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -11723,7 +12248,8 @@
             "PICdb",
             "SICdb",
             "Zigong",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -11927,7 +12453,8 @@
           ],
           "supported_datasets": [
             "MC-MED",
-            "MIMIC-IV"
+            "MIMIC-IV",
+            "MOVER"
           ]
         },
         "predicates": {
@@ -12062,6 +12589,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -12273,6 +12801,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -12345,8 +12874,10 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -12416,6 +12947,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -12634,6 +13166,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -12776,9 +13309,11 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -12848,9 +13383,11 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -13059,9 +13596,11 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -13199,6 +13738,7 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "SICdb",
             "INSPECT-OMOP",
@@ -13272,6 +13812,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -13343,6 +13884,7 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -13477,6 +14019,7 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -13547,9 +14090,11 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -13770,6 +14315,7 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -13909,6 +14455,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -14122,8 +14669,10 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -14396,6 +14945,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -14531,11 +15081,13 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -14676,9 +15228,11 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -14816,6 +15370,7 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -14957,6 +15512,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -15028,6 +15584,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -15171,6 +15728,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -15243,6 +15801,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -16142,6 +16701,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -16504,9 +17064,11 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "SICdb",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -16645,8 +17207,10 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -17416,6 +17980,7 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "SICdb",
             "INSPECT-OMOP"
@@ -17488,6 +18053,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -17692,6 +18258,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "SICdb"
           ]
@@ -17763,9 +18330,11 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
-            "Synthetic-SNUH"
+            "Synthetic-SNUH",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -17834,6 +18403,7 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -17905,6 +18475,7 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -18050,7 +18621,9 @@
           "supported_datasets": [
             "ALOTT",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
+            "MOVER",
             "NWICU"
           ]
         },
@@ -18155,9 +18728,11 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -18202,9 +18777,11 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "eICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -18257,6 +18834,7 @@
             "ALOTT",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "eICU"
@@ -18282,6 +18860,101 @@
       "type": "task"
     },
     "name": "phenotyping/icu_stay/acute_kidney_failure"
+  },
+  "postoperative_complication": {
+    "children": [
+      "postoperative_complication/in_hospital"
+    ],
+    "data": {
+      "readme": "# Postoperative Complications\n\nTasks that predict whether a complication is recorded after a surgery, from the data up to the end of the\nsurgery. What counts as a complication is the dataset's `postoperative_complication` predicate; its README says\nwhich records it matches.\n",
+      "type": "task"
+    },
+    "name": "postoperative_complication"
+  },
+  "postoperative_complication/in_hospital": {
+    "children": [
+      "postoperative_complication/in_hospital/after_first_surgery"
+    ],
+    "data": {
+      "readme": "# Postoperative Complications During the Hospital Stay\n\nThese tasks predict, when the patient leaves the operating room after the first surgery of a hospital stay, whether a\npostoperative complication is recorded before the stay ends. Only the first surgery of a stay is a prediction time:\ndatasets that record complications without a time of their own (MOVER places them at the hospital discharge) cannot tell\nthe complications of one surgery of a stay from those of the next, and a later prediction time would see the earlier\nsurgeries' complications in its label but not in its input. A stay whose first surgery has no operating-room times gives\nno sample: the dataset's `surgery` predicate marks every surgery at its time, and the stay before the predicted surgery\nmust hold none.\n",
+      "type": "task"
+    },
+    "name": "postoperative_complication/in_hospital"
+  },
+  "postoperative_complication/in_hospital/after_first_surgery": {
+    "children": [],
+    "data": {
+      "entity": {
+        "metadata": {
+          "contacts": [
+            {
+              "github_username": "rvandewater",
+              "name": "Robin van de Water"
+            }
+          ],
+          "description": "A postoperative complication recorded during the rest of the hospital stay, predicted when the patient leaves the operating room after the first surgery of the stay, from all data up to then. The label is the dataset's `postoperative_complication` predicate between that time and the hospital discharge; it includes complications of later surgeries in the same stay. Only the first surgery of a stay is a prediction time, so each stay gives at most one sample, and a surgery outside a hospital stay gives none. Source literature: Samad et al. (2023). Medical Informatics Operating Room Vitals and Events Repository (MOVER): a public-access operating room database.",
+          "links": [
+            "https://doi.org/10.1093/jamiaopen/ooad084"
+          ],
+          "supported_datasets": [
+            "MOVER"
+          ]
+        },
+        "predicates": {
+          "death": {
+            "code": {
+              "regex": "MEDS_DEATH.*"
+            }
+          },
+          "hospital_admission": "???",
+          "hospital_discharge": "???",
+          "postoperative_complication": "???",
+          "surgery": "???",
+          "surgery_end": "???",
+          "surgery_start": "???"
+        },
+        "trigger": "surgery_end",
+        "windows": {
+          "input": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "index_timestamp": "end",
+            "start": null,
+            "start_inclusive": true
+          },
+          "stay_before_surgery": {
+            "end": "this_surgery.start",
+            "end_inclusive": false,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)",
+              "surgery": "(None, 0)"
+            },
+            "start": "end <- hospital_admission",
+            "start_inclusive": true
+          },
+          "target": {
+            "end": "start -> hospital_discharge",
+            "end_inclusive": true,
+            "label": "postoperative_complication",
+            "start": "trigger",
+            "start_inclusive": false
+          },
+          "this_surgery": {
+            "end": "trigger",
+            "end_inclusive": true,
+            "has": {
+              "death": "(None, 0)",
+              "hospital_discharge": "(None, 0)"
+            },
+            "start": "end <- surgery_start",
+            "start_inclusive": true
+          }
+        }
+      },
+      "type": "task"
+    },
+    "name": "postoperative_complication/in_hospital/after_first_surgery"
   },
   "readmission": {
     "children": [
@@ -18544,10 +19217,12 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -18604,8 +19279,10 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -18674,7 +19351,8 @@
             "MC-MED",
             "MIMIC-IV",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -18742,8 +19420,10 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -18812,8 +19492,10 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
+            "MOVER",
             "NWICU",
-            "INSPECT-OMOP"
+            "INSPECT-OMOP",
+            "MIMIC-III-CareVue"
           ]
         },
         "predicates": {
@@ -18891,6 +19573,7 @@
             "AUMCdb",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -18967,6 +19650,7 @@
             "EHRShot-OMOP",
             "INSPECT-OMOP",
             "INSPIRE",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
@@ -19029,6 +19713,7 @@
             "INSPECT-OMOP",
             "INSPIRE",
             "MC-MED",
+            "MIMIC-III-CareVue",
             "MIMIC-IV",
             "NWICU",
             "PICdb",
