@@ -147,13 +147,12 @@ Notes on the predicates (`predicates.yaml`):
 
 ## MEDS Transformation
 
-[`MIMIC-III-MEDS`](https://github.com/rvandewater/MIMIC_III_MEDS) 0.0.1, pinned in `requirements.txt`,
-registers the `MIMIC-III` spec for MEDS-Extract's `meds-extract-run`. One spec builds full MIMIC-III, the
-CareVue subset and the open demo; the recipes select the CareVue subset with `dataset_key=carevue` (the demo
-recipe uses the 100-patient MIMIC-III demo, which also has MetaVision stays) and name the output
-`MIMIC-III-CareVue`. The run downloads the release into `raw_input_dir`, builds the MEDS dataset and
+[`MIMIC-III-MEDS`](https://github.com/rvandewater/MIMIC_III_MEDS) 0.0.2, pinned in `requirements.txt`,
+registers the `MIMIC-III-CareVue` spec for MEDS-Extract's `meds-extract-run` (next to `MIMIC-III` for the
+full release), which names its output `MIMIC-III-CareVue`. The demo recipe (`dataset_key=demo`) builds the
+100-patient MIMIC-III demo, which also has MetaVision stays. The run downloads the release into `raw_input_dir`, builds the MEDS dataset and
 enriches `metadata/codes.parquet` with suMEDS. The package requires Python `>=3.11.4,<3.14`. Every code a
-supported task uses has events in a full 0.0.1 build. The ETL repository commits
+supported task uses has events in a full build of the CareVue subset. The ETL repository commits
 [meds_summary_stats](https://github.com/Medical-Event-Data-Standard/meds_summary_stats) fingerprints
 of this build and of the demo
 ([`tests/regression/`](https://github.com/rvandewater/MIMIC_III_MEDS/tree/main/tests/regression)),
