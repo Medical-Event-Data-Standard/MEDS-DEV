@@ -29,7 +29,7 @@ The UCI Machine Learning Repository lists MOVER under [10.24432/C5VS5G](https://
 
 ## Supported Tasks
 
-Every task was extracted with ACES 0.8.2 on a full build of the EPIC release with MOVER-MEDS 0.5.0 (`spec=MOVER`: the
+Every task was extracted with ACES 0.8.2 on a full build of the EPIC release with MOVER-MEDS 0.1.0 (`spec=MOVER`: the
 EMR tables and the flowsheet measurements, 39,683 subjects). MOVER is listed on a task when the task yields at least 10
 positive and 10 negative labels (the provisional cut-off used for the datasets being added), and its label means what
 the task says on this data (see below). It is listed on these 86 tasks, six of them new perioperative tasks (see
@@ -246,7 +246,7 @@ percentiles), without inspecting patient-level data. Notable properties of the c
     into `SYSTOLIC` and `DIASTOLIC` parts), timed at the recording, with no `operation_id`. The vital-sign predicates
     (`map`, `spo2`) take every template the measurement is charted under.
 - **Medication administrations** are `MEDICATION_ADMINISTRATION//<id>//<action>//<route>//<dose unit>` (the route is
-    new in MOVER-MEDS 0.5.0); no predicate uses them.
+    new in MOVER-MEDS 0.1.0); no predicate uses them.
 - **Birth and death.** MOVER gives the age in whole years (capped at 90), so `MEDS_BIRTH` is the first admission
     minus that age plus half a year. `MEDS_DEATH` is a discharge disposition of `Expired` or `Coroner`, at the
     discharge time, so the tasks' default `birth` and `death` predicates apply.
@@ -260,10 +260,11 @@ percentiles), without inspecting patient-level data. Notable properties of the c
     `ICU_ADMISSION_FLAG//<Yes|No>`, both placed at the hospital discharge.
 - **Dates are shifted** per patient by the dataset's authors; intervals within a patient are kept.
 
-MEDS-DEV pins `MOVER-MEDS==0.5.0`, the version the predicates and counts above were made with. It changes the codes
-of 0.4.0 (flowsheet measurements, medication routes, surgery events of surgeries without operating-room times,
-renumbered subjects after the repair of ids a spreadsheet had rewritten): the vital-sign predicates and `surgery`
-match nothing on a 0.4.0 build, and its counts differ.
+MEDS-DEV pins `MOVER-MEDS==0.1.0`, the first release on PyPI and the version the predicates and counts above were made
+with. (Development builds before it stamped versions up to 0.5.0 into `metadata/dataset.json`.) It changes the codes of
+the earlier development state 0.4 (flowsheet measurements, medication routes, surgery events of surgeries without
+operating-room times, renumbered subjects after the repair of ids a spreadsheet had rewritten): the vital-sign
+predicates and `surgery` match nothing on such a build, and its counts differ.
 
 ## Sources
 

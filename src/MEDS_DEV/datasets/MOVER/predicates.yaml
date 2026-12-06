@@ -1,5 +1,5 @@
 predicates:
-  # Codes are those of MOVER-MEDS 0.5.0 (the default spec, `MOVER`: the EPIC EMR tables and the flowsheet
+  # Codes are those of MOVER-MEDS 0.1.0 (the default spec, `MOVER`: the EPIC EMR tables and the flowsheet
   # measurements), a MEDS-Extract spec of MOVER's EPIC release. The codes were chosen from privacy-masked code
   # summaries of a full build (codes seen in at least 20 subjects, with per-code value percentiles), without
   # inspecting patient-level data. No predicate uses the `BILLING//...` or `DIAGNOSIS_HISTORY//...` events of the
@@ -30,7 +30,7 @@ predicates:
     code: OR_OUT
   # Every surgery, with or without operating-room times, has a `PRIMARY_PROCEDURE//<name>` event at its time: the
   # entry to the operating room, else the start of anesthesia, else 23:59:59 of the surgery date capped at the
-  # discharge (MOVER-MEDS 0.5.0; the `text_value` says which). The tasks use it to tell whether an earlier surgery
+  # discharge (MOVER-MEDS 0.1.0; the `text_value` says which). The tasks use it to tell whether an earlier surgery
   # of the stay, possibly one without operating-room times, precedes the one they predict from.
   surgery:
     code: { regex: "^PRIMARY_PROCEDURE//.*" }
@@ -224,7 +224,7 @@ predicates:
     value_max: 50
     value_max_inclusive: False
 
-  # --- Vital signs (flowsheet measurements, MOVER-MEDS 0.5.0) ---
+  # --- Vital signs (flowsheet measurements, MOVER-MEDS 0.1.0) ---
   # Codes are `MEASUREMENT//<flowsheet template>//<display name>//<unit or UNK>`, timed at the recording. The same
   # measurement charted under several templates is several codes: the anaesthesia machine's minute data
   # (`Devices Testing Template`), ward charting (`Vital Signs`, `CCP Vital Signs`), the emergency department,
