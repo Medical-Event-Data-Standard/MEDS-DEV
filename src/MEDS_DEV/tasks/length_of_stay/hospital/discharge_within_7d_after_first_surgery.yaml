@@ -1,0 +1,59 @@
+metadata:
+  description:
+    "Whether the patient is discharged from the hospital within 7 days of leaving the operating room after the first
+    surgery of a hospital stay, predicted at that time from all data up to then. A death counts as a discharge. Patients
+    still in hospital after 7 days have a prolonged postoperative stay. Only the first surgery of a stay is a prediction
+    time, so each stay gives at most one sample, and a surgery outside a hospital stay gives none. Source literature:
+    Samad et al. (2023). Medical Informatics Operating Room Vitals and Events Repository (MOVER): a public-access
+    operating room database."
+  links:
+    - https://doi.org/10.1093/jamiaopen/ooad084
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MOVER
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  surgery: ???
+  surgery_start: ???
+  surgery_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: surgery_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  # The surgery that ends at the trigger, from its entry to the operating room.
+  this_surgery:
+    start: end <- surgery_start
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  # The stay up to that surgery: it holds no earlier surgery, with or without operating-room times.
+  stay_before_surgery:
+    start: end <- hospital_admission
+    end: this_surgery.start
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      surgery: (None, 0)
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 7d
+    start_inclusive: false
+    end_inclusive: true
+    label: discharge_or_death

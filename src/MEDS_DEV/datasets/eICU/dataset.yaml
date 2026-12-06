@@ -1,6 +1,14 @@
 metadata:
   description: >-
-    A MEDS version of eICU.
+    The eICU Collaborative Research Database is a multi-center ICU database of over 200,000 admissions across
+    the United States. The admissions, in 2014 and 2015, are over 200,000 unit encounters of over 139,000
+    patients in 335 units at 208 hospitals, collected through the Philips eICU critical care telehealth
+    program. It includes vital sign measurements, care plan documentation, severity of illness measures
+    (APACHE), laboratory measurements, medications, and diagnosis and treatment information. MEDS-DEV builds
+    it with eICU-MEDS 0.4.0, which converts eICU-CRD 2.0 from PhysioNet to MEDS with MEDS-Extract
+    (`meds-extract-run spec=eICU`). It maps 22 of the 31 tables, leaving out the APACHE, admission drug, care
+    provider, custom lab, microbiology, note and respiratory care tables, and a demo build from the open
+    eICU-CRD demo 2.0.1 needs no credentials.
   links:
     - https://github.com/Medical-Event-Data-Standard/eICU_MEDS
     - https://physionet.org/content/eicu-crd/

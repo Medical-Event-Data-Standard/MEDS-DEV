@@ -1,7 +1,13 @@
 metadata:
   description: >-
-    A MEDS version of MC-MED (Multimodal Clinical Monitoring in the Emergency Department), built with
-    MEDS-Extract from the pure-config MC-MED-MEDS pipeline, with its ICD code metadata enriched by suMEDS.
+    MC-MED (Multimodal Clinical Monitoring in the Emergency Department) holds 118,385 adult ED visits at
+    Stanford Health Care. The visits, by 70,545 patients aged 18 or older, were to monitored beds of the
+    Stanford adult emergency department between September 2020 and September 2022. It holds structured EHR
+    data (visit data, prior diagnoses, home medications, laboratory results and orders), free-text radiology
+    reports, continuously monitored vital signs, and ECG, photoplethysmography and respiration waveforms.
+    MEDS-DEV builds it with MC-MED-MEDS 0.3.0, which converts MC-MED 1.0.1 from PhysioNet to MEDS with
+    MEDS-Extract (`meds-extract-run spec=MC-MED`). It maps the visits, orders, labs, radiology, vital sign,
+    past medical history and home medication tables but not the waveforms, and there is no demo build.
   links:
     - https://github.com/rvandewater/MC_MED_MEDS
     - https://physionet.org/content/mc-med/1.0.1/

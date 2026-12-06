@@ -1,6 +1,14 @@
 metadata:
   description: >-
-    A MEDS version of the Northwestern ICU (NWICU) database.
+    The Northwestern ICU (NWICU) database is a critical care dataset from the Northwestern Medicine hospital
+    network in Chicago. Northwestern Medicine, twelve hospitals in Chicago and the surrounding area, released
+    data from over 25,000 patients from 2020 to 2022. It keeps the MIMIC-IV structure: a hospital module with
+    demographics, admissions, laboratory results, billed diagnoses, prescriptions and medication
+    administration records, and an ICU module with ICU stays, procedures and charted vital signs. MEDS-DEV
+    builds it with NWICU-MEDS 1.2.0, which converts NWICU 0.1.0 from PhysioNet to MEDS with MEDS-Extract
+    (`meds-extract-run spec=NWICU`). It maps the admissions, patients, diagnoses, prescriptions, medication
+    administration and lab tables of the hospital module and the ICU stays, chart events and procedure events
+    of the ICU module, and there is no demo build.
   links:
     - https://github.com/rvandewater/NWICU_MEDS
     - https://physionet.org/content/nwicu-northwestern-icu/0.1.0/
