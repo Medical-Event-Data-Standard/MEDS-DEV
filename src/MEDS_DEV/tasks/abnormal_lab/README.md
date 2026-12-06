@@ -31,9 +31,10 @@ The trigger predicate should match only results that have a numeric value. Each 
 ## Perioperative vital signs (`vital/*/*_first_surgery`)
 
 These tasks predict an abnormal vital sign around the first surgery of a hospital stay, from the data up to the entry
-to the operating room (`hypotension/during_first_surgery`: until the exit from it) or up to the exit from it
+to the operating room (`hypotension/during_first_surgery` and its `_severe` variant: until the exit from it) or up to the exit from it
 (`hypotension/within_24h_after_first_surgery`, `hypoxemia/within_24h_after_first_surgery`: in the next 24 hours, for
-patients still in hospital then). Hypotension is a mean arterial pressure below 65 mmHg, hypoxemia an SpO2 below 90%.
+patients still in hospital then). Hypotension is a mean arterial pressure below 65 mmHg (below 55 mmHg for `hypotension/during_first_surgery_severe`,
+with its own `severely_low_map` predicate), hypoxemia an SpO2 below 90%.
 ACES labels count events, so a single reading below the threshold makes a positive; the tasks cannot require a minimum
 duration. Each dataset's `map` and `spo2` predicates say which readings count (for example, cuff and arterial-line
 pressures, and which artefacts are left out). A stay gives no sample if a surgery, with or without operating-room
