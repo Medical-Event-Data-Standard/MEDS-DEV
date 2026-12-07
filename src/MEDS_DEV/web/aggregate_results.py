@@ -39,8 +39,9 @@ def aggregate_results(
     nothing. Callers (including doctests below) inspect the result by reading the file back.
 
     Args:
-        input_dir: Directory whose subdirectories each contain a ``result.json``. The subdirectory
-            name (typically a GitHub issue number) becomes the aggregate key.
+        input_dir: Directory whose subdirectories each contain a ``result.json``. The subdirectory's
+            path relative to ``input_dir`` becomes the aggregate key: a GitHub issue number, or
+            ``"<issue_number>/<k>"`` for entry ``k`` of a batch submission.
         output_path: Path to write the aggregated JSON to.
         error_threshold: Maximum number of per-file parse failures tolerated before aborting.
         do_overwrite: If ``False`` (default) and ``output_path`` already exists, its existing
@@ -177,7 +178,7 @@ def aggregate_results(
     new_results = 0
     for result_fp in result_fps:
         # "<issue>" for one result, "<issue>/<k>" for entry k of a batch submission
-        issue_num = result_fp.parent.relative_to(input_dir).as_posix()
+        key = result_fp.parent.relative_to(input_dir).as_posix()
         try:
             new_content = _sanitize_nan_inf(json.loads(result_fp.read_text()))
         except (json.JSONDecodeError, OSError) as e:
@@ -190,18 +191,18 @@ def aggregate_results(
                 ) from e
             continue
 
-        if issue_num in results:
-            if results[issue_num] != new_content:
+        if key in results:
+            if results[key] != new_content:
                 logger.warning(
-                    f"Content mismatch for issue {issue_num}: aggregated entry in {output_path} "
+                    f"Content mismatch for issue {key}: aggregated entry in {output_path} "
                     f"does not match on-disk {result_fp}. Keeping the existing aggregated entry; "
                     f"pass do_overwrite=True to rebuild from scratch."
                 )
             else:
-                logger.info(f"Skipping {issue_num} (already aggregated)")
+                logger.info(f"Skipping {key} (already aggregated)")
             continue
 
-        results[issue_num] = new_content
+        results[key] = new_content
         new_results += 1
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -217,7 +218,10 @@ def main() -> None:
         "--input_dir",
         type=Path,
         default=Path("_results"),
-        help="Directory containing <issue_number>/result.json subdirectories (default: _results).",
+        help=(
+            "Directory containing <issue_number>/result.json, or <issue_number>/<k>/result.json for a batch "
+            "(default: _results)."
+        ),
     )
     parser.add_argument(
         "--output_path",

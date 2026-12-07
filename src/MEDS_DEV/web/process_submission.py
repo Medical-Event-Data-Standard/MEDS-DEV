@@ -31,7 +31,8 @@ from ..results import Result
 
 JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 
-# A GitHub issue body holds at most 65,536 characters (roughly 80 results); the cap keeps a batch reviewable.
+# A GitHub issue body holds at most 65,536 characters: about 100 results of ~650 characters each (as indented
+# JSON). The cap keeps a batch reviewable.
 MAX_BATCH_SIZE = 100
 
 
@@ -42,8 +43,8 @@ def extract_result_dict_from_issue_body(body: str) -> dict[str, Any] | list[Any]
     :func:`validate_submission`.
 
     The benchmark-result submission template asks contributors to paste a JSON blob inside a fenced
-    code block. This helper returns the parsed dict so a caller can hand it to
-    :meth:`MEDS_DEV.results.Result.from_dict` for validation.
+    code block. This helper returns the parsed JSON (a dict, or a list for a batch) without validating
+    it; :func:`validate_submission` checks it entry by entry with :meth:`MEDS_DEV.results.Result.from_dict`.
 
     Raises:
         ValueError: If no fenced ```json``` block is found, or if the block isn't valid JSON.
@@ -163,6 +164,65 @@ def validate_submission(submission: Any) -> list[Result]:
     return results
 
 
+def _clear_output_dir(output_dir: Path, do_overwrite: bool) -> None:
+    """Remove an earlier run's results from one issue's folder, and refuse any other folder.
+
+    An issue's folder holds either ``result.json`` (one result) or the entry folders ``0/``, ``1/``, ...,
+    ``<n-1>/``, each holding only ``result.json`` (a batch). Anything else, such as the ``_results`` folder
+    itself (its issue folders are numbered from 1, never 0), is not cleared: nothing is removed and an error
+    is raised, so a wrong ``--output_dir`` cannot delete other issues' results.
+
+    Examples:
+        >>> import tempfile
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     d = Path(d)
+        ...     _ = (d / "result.json").write_text("{}")
+        ...     for k in ("0", "1"):
+        ...         (d / k).mkdir()
+        ...         _ = (d / k / "result.json").write_text("{}")
+        ...     try:
+        ...         _clear_output_dir(d, do_overwrite=False)
+        ...     except FileExistsError:
+        ...         print("not cleared without do_overwrite")
+        ...     _clear_output_dir(d, do_overwrite=True)
+        ...     print(sorted(p.name for p in d.iterdir()))
+        not cleared without do_overwrite
+        []
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     d = Path(d)
+        ...     for issue in ("41", "42"):
+        ...         (d / issue).mkdir()
+        ...         _ = (d / issue / "result.json").write_text("{}")
+        ...     _clear_output_dir(d, do_overwrite=True)
+        Traceback (most recent call last):
+            ...
+        ValueError: ... does not look like one issue's result folder (it holds 41, 42); not clearing it.
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     _clear_output_dir(Path(d) / "new", do_overwrite=False)  # missing or empty: nothing to do
+    """
+    if not output_dir.exists() or not any(output_dir.iterdir()):
+        return
+    if not do_overwrite:
+        raise FileExistsError(f"{output_dir} is not empty; pass do_overwrite to replace it.")
+    children = list(output_dir.iterdir())
+    entries = sorted((p for p in children if p.is_dir() and p.name.isdigit()), key=lambda p: int(p.name))
+    single = output_dir / "result.json"
+    is_issue_folder = (
+        all(p == single or p in entries for p in children)
+        and (not single.exists() or single.is_file())
+        and [p.name for p in entries] == [str(k) for k in range(len(entries))]
+        and all([c.name for c in p.iterdir()] == ["result.json"] for p in entries)
+    )
+    if not is_issue_folder:
+        names = ", ".join(sorted(p.name for p in children)[:5])
+        raise ValueError(
+            f"{output_dir} does not look like one issue's result folder (it holds {names}); not clearing it."
+        )
+    single.unlink(missing_ok=True)
+    for p in entries:
+        shutil.rmtree(p)
+
+
 def process_submission(
     body: str,
     result_fp: Path | None = None,
@@ -173,7 +233,8 @@ def process_submission(
 
     With ``output_dir``, one result goes to ``output_dir/result.json`` and a batch to
     ``output_dir/<k>/result.json``; ``do_overwrite`` first clears ``output_dir`` (a re-labelled issue whose
-    body changed between one result and a batch leaves nothing stale). ``result_fp`` (one result only) is
+    body changed between one result and a batch leaves nothing stale; see :func:`_clear_output_dir`).
+    ``result_fp`` (one result only) is
     kept for single-result callers. Returns the number of results written.
     """
     submission = extract_result_dict_from_issue_body(body)
@@ -186,10 +247,7 @@ def process_submission(
             raise ValueError("A batch submission needs output_dir (one result.json per entry).")
         results[0].to_json(result_fp, do_overwrite=do_overwrite)
         return 1
-    if output_dir.exists() and any(output_dir.iterdir()):
-        if not do_overwrite:
-            raise FileExistsError(f"{output_dir} is not empty; pass do_overwrite to replace it.")
-        shutil.rmtree(output_dir)
+    _clear_output_dir(output_dir, do_overwrite)
     if not batch:
         results[0].to_json(output_dir / "result.json")
         return 1
