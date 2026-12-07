@@ -2323,7 +2323,7 @@
         "sections": [
           {
             "kind": "text",
-            "text": "Aggregate per-issue benchmark result JSON files into a single ``all_results.json`` blob.\n\nEach benchmark submission lives at ``_results/<issue_number>/result.json`` on the ``_results`` orphan\nbranch. The MEDS-DEV website consumes a single aggregated file at ``_web/results/all_results.json``,\nkeyed by issue number.\n\nDefault behavior is append-only: existing keys in the output file are preserved as-is, and new keys\nfrom the input directory are added. Each ``result.json`` represents one canonical experimental\nresult, so once a submission has been aggregated, re-running the aggregator should not silently\nmutate that entry.\n\nIf a result.json's on-disk content has drifted from the aggregated entry (e.g., past corrupted run,\nmanual edit), the aggregator logs a loud warning but keeps the existing entry \u2014 silent drift is\nworse than a noisy diagnostic. Pass ``do_overwrite=True`` (CLI: ``--do_overwrite``) to ignore the\nexisting aggregate and rebuild from scratch."
+            "text": "Aggregate per-issue benchmark result JSON files into a single ``all_results.json`` blob.\n\nEach benchmark submission lives at ``_results/<issue_number>/result.json`` on the ``_results`` orphan\nbranch, or, for a batch submission, at ``_results/<issue_number>/<k>/result.json`` (one per entry),\nkeyed ``\"<issue_number>/<k>\"``. The MEDS-DEV website consumes a single aggregated file at\n``_web/results/all_results.json``, keyed by issue number (``\"<issue_number>/<k>\"`` for batch entries).\n\nDefault behavior is append-only: existing keys in the output file are preserved as-is, and new keys\nfrom the input directory are added. Each ``result.json`` represents one canonical experimental\nresult, so once a submission has been aggregated, re-running the aggregator should not silently\nmutate that entry.\n\nIf a result.json's on-disk content has drifted from the aggregated entry (e.g., past corrupted run,\nmanual edit), the aggregator logs a loud warning but keeps the existing entry \u2014 silent drift is\nworse than a noisy diagnostic. Pass ``do_overwrite=True`` (CLI: ``--do_overwrite``) to ignore the\nexisting aggregate and rebuild from scratch."
           }
         ]
       },
@@ -2332,9 +2332,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 26,
+          "endlineno": 27,
           "kind": "attribute",
-          "lineno": 26,
+          "lineno": 27,
           "members": [],
           "name": "logger",
           "path": "MEDS_DEV.web.aggregate_results.logger",
@@ -2351,7 +2351,7 @@
                 "items": [
                   {
                     "annotation": "Path",
-                    "description": "Directory whose subdirectories each contain a ``result.json``. The subdirectory\nname (typically a GitHub issue number) becomes the aggregate key.",
+                    "description": "Directory whose subdirectories each contain a ``result.json``. The subdirectory's\npath relative to ``input_dir`` becomes the aggregate key: a GitHub issue number, or\n``\"<issue_number>/<k>\"`` for entry ``k`` of a batch submission.",
                     "name": "input_dir"
                   },
                   {
@@ -2443,9 +2443,9 @@
               }
             ]
           },
-          "endlineno": 209,
+          "endlineno": 212,
           "kind": "function",
-          "lineno": 29,
+          "lineno": 30,
           "members": [],
           "name": "aggregate_results",
           "path": "MEDS_DEV.web.aggregate_results.aggregate_results",
@@ -2453,9 +2453,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 241,
+          "endlineno": 247,
           "kind": "function",
-          "lineno": 212,
+          "lineno": 215,
           "members": [],
           "name": "main",
           "path": "MEDS_DEV.web.aggregate_results.main",
@@ -3194,7 +3194,7 @@
         "sections": [
           {
             "kind": "text",
-            "text": "Process a GitHub issue benchmark-result submission.\n\nDrives the ``upload_benchmark_result.yaml`` workflow's per-submission step: read the issue body,\nextract the fenced ``\\`\\`\\`json`` block, validate it against :class:`MEDS_DEV.results.Result`, and\nwrite the canonical (NaN-sanitized) JSON to disk for the workflow to commit to the ``_results``\nbranch.\n\nThe CLI (``meds-dev-process-submission``) accepts the issue body via, in priority order:\n\n1. ``--issue_body <text>`` \u2014 the body as a direct string argument. Use this from CI (the workflow\n    expands ``$ISSUE_BODY`` into the argument under safe quoting).\n2. ``--issue_body_fp <path>`` \u2014 read from a file.\n3. Stdin \u2014 for ad-hoc local invocation, e.g., ``cat body.txt | meds-dev-process-submission ...``."
+            "text": "Process a GitHub issue benchmark-result submission.\n\nDrives the ``upload_benchmark_result.yaml`` workflow's per-submission step: read the issue body,\nextract the fenced ``\\`\\`\\`json`` block, validate it against :class:`MEDS_DEV.results.Result`, and\nwrite the canonical (NaN-sanitized) JSON to disk for the workflow to commit to the ``_results``\nbranch.\n\nThe block holds either one result (a JSON object) or a batch of results (a JSON list of objects, at most\n``MAX_BATCH_SIZE``), so a grid of experiments can be submitted in a few issues instead of one issue per\nresult. With ``--output_dir DIR``, one result is written to ``DIR/result.json`` and a batch to\n``DIR/<k>/result.json`` (``k`` = 0, 1, ... in list order). A batch is validated as a whole: if any entry is\ninvalid, or two entries share a (dataset, task, model), nothing is written.\n\nThe CLI (``meds-dev-process-submission``) accepts the issue body via, in priority order:\n\n1. ``--issue_body <text>`` \u2014 the body as a direct string argument. Use this from CI (the workflow\n    expands ``$ISSUE_BODY`` into the argument under safe quoting).\n2. ``--issue_body_fp <path>`` \u2014 read from a file.\n3. Stdin \u2014 for ad-hoc local invocation, e.g., ``cat body.txt | meds-dev-process-submission ...``."
           }
         ]
       },
@@ -3203,20 +3203,30 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 25,
+          "endlineno": 32,
           "kind": "attribute",
-          "lineno": 25,
+          "lineno": 32,
           "members": [],
           "name": "JSON_BLOCK_RE",
           "path": "MEDS_DEV.web.process_submission.JSON_BLOCK_RE",
           "signature": "JSON_BLOCK_RE = re.compile('```json\\\\s*\\\\n(.*?)\\\\n```', re.DOTALL)"
         },
         {
+          "docstring": null,
+          "endlineno": 36,
+          "kind": "attribute",
+          "lineno": 36,
+          "members": [],
+          "name": "MAX_BATCH_SIZE",
+          "path": "MEDS_DEV.web.process_submission.MAX_BATCH_SIZE",
+          "signature": "MAX_BATCH_SIZE = 100"
+        },
+        {
           "docstring": {
             "sections": [
               {
                 "kind": "text",
-                "text": "Extract the first fenced ```json ... ``` block from a GitHub issue body.\n\nThe benchmark-result submission template asks contributors to paste a JSON blob inside a fenced\ncode block. This helper returns the parsed dict so a caller can hand it to\n:meth:`MEDS_DEV.results.Result.from_dict` for validation."
+                "text": "Extract the first fenced ```json ... ``` block from a GitHub issue body.\n\nThe block is one result (an object) or a batch of results (a list of objects); see\n:func:`validate_submission`.\n\nThe benchmark-result submission template asks contributors to paste a JSON blob inside a fenced\ncode block. This helper returns the parsed JSON (a dict, or a list for a batch) without validating\nit; :func:`validate_submission` checks it entry by entry with :meth:`MEDS_DEV.results.Result.from_dict`."
               },
               {
                 "items": [
@@ -3267,36 +3277,62 @@
               }
             ]
           },
-          "endlineno": 88,
+          "endlineno": 102,
           "kind": "function",
-          "lineno": 28,
+          "lineno": 39,
           "members": [],
           "name": "extract_result_dict_from_issue_body",
           "path": "MEDS_DEV.web.process_submission.extract_result_dict_from_issue_body",
-          "signature": "extract_result_dict_from_issue_body(body: str) -> dict[str, Any]"
+          "signature": "extract_result_dict_from_issue_body(body: str) -> dict[str, Any] | list[Any]"
         },
         {
           "docstring": {
             "sections": [
               {
                 "kind": "text",
-                "text": "Extract a result from an issue body, validate it, and write the canonical JSON to disk."
+                "text": "Validate one result (a dict) or a batch of results (a list of dicts), all or nothing."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> one = {\"dataset\": \"MIMIC-IV\", \"task\": \"t\", \"model\": \"m\", \"result\": {\"acc\": 0.5},\n...        \"timestamp\": \"2026-01-01T00:00:00+00:00\", \"version\": \"foo\"}\n>>> [r.model for r in validate_submission(one)]\n['m']\n>>> [r.model for r in validate_submission([one, dict(one, model=\"m2\")])]\n['m', 'm2']\n>>> validate_submission([])\nTraceback (most recent call last):\n    ...\nValueError: A batch submission must list at least one result.\n>>> validate_submission([one] * (MAX_BATCH_SIZE + 1))\nTraceback (most recent call last):\n    ...\nValueError: A batch submission holds at most 100 results (got 101); split it over several issues.\n>>> validate_submission([one, one])\nTraceback (most recent call last):\n    ...\nValueError: Batch entries 0 and 1 are both a result for (MIMIC-IV, t, m).\n>>> validate_submission([one, \"not a result\"])\nTraceback (most recent call last):\n    ...\nValueError: Batch entry 1 is not a JSON object.\n>>> validate_submission([one, {\"dataset\": \"MIMIC-IV\"}])\nTraceback (most recent call last):\n    ...\nValueError: Batch entry 1 is not a valid result: ...\n>>> validate_submission(3)\nTraceback (most recent call last):\n    ...\nValueError: The ```json``` block must hold a result object or a list of result objects."
+                  }
+                ],
+                "kind": "examples"
               }
             ]
           },
-          "endlineno": 95,
+          "endlineno": 164,
           "kind": "function",
-          "lineno": 91,
+          "lineno": 105,
+          "members": [],
+          "name": "validate_submission",
+          "path": "MEDS_DEV.web.process_submission.validate_submission",
+          "signature": "validate_submission(submission: Any) -> list[Result]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Extract one result or a batch from an issue body, validate it, and write the canonical JSON to disk.\n\nWith ``output_dir``, one result goes to ``output_dir/result.json`` and a batch to\n``output_dir/<k>/result.json``; ``do_overwrite`` first clears ``output_dir`` (a re-labelled issue whose\nbody changed between one result and a batch leaves nothing stale; see :func:`_clear_output_dir`).\n``result_fp`` (one result only) is\nkept for single-result callers. Returns the number of results written."
+              }
+            ]
+          },
+          "endlineno": 256,
+          "kind": "function",
+          "lineno": 226,
           "members": [],
           "name": "process_submission",
           "path": "MEDS_DEV.web.process_submission.process_submission",
-          "signature": "process_submission(body: str, result_fp: Path, do_overwrite: bool = False) -> None"
+          "signature": "process_submission(body: str, result_fp: Path | None = None, do_overwrite: bool = False, output_dir: Path | None = None) -> int"
         },
         {
           "docstring": null,
-          "endlineno": 139,
+          "endlineno": 306,
           "kind": "function",
-          "lineno": 98,
+          "lineno": 259,
           "members": [],
           "name": "main",
           "path": "MEDS_DEV.web.process_submission.main",
