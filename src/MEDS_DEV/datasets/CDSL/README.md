@@ -21,15 +21,12 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 
 ## Supported Tasks
 
-Every current task except hypotension, each extracted on the full 1.0.0 release:
+Two of the current tasks, each extracted on the full 1.0.0 release:
 
 - `tasks/mortality/in_icu/first_24h.yaml`
-- `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/first_24h.yaml`
-- `tasks/abnormal_lab/blood_chemistry/hyponatremia/first_24h.yaml`
-- `tasks/abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h.yaml`
 - `tasks/abnormal_lab/cbc/anemia/first_24h.yaml`
-- `tasks/abnormal_lab/cbc/leukocytosis/first_24h.yaml`
-- `tasks/abnormal_lab/cbc/thrombocytopenia/first_24h.yaml`
+
+The other current tasks are not listed: each has fewer than 10 positives or 10 negatives in at least one split.
 
 `tasks/abnormal_lab/vital/hypotension/first_24h.yaml` is not supported: CDSL records systolic and diastolic
 blood pressure but no mean arterial pressure. CDSL has no demo, so the integration tests do not exercise
