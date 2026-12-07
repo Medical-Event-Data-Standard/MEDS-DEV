@@ -24,6 +24,7 @@ def run_module(*args: str) -> subprocess.CompletedProcess:
         (["MEDS_DEV.results", "pack"], "MEDS-DEV Result Packager"),
         (["MEDS_DEV.results", "validate"], "MEDS-DEV Result Validator"),
         (["MEDS_DEV.web.collate_entities"], "Collate MEDS-DEV entity manifests"),
+        (["MEDS_DEV.web.collate_api"], "Collate the MEDS_DEV API reference"),
         (["MEDS_DEV.web.count_badges"], "Write shields.io badges counting MEDS-DEV entities"),
     ],
 )

@@ -188,7 +188,9 @@ def main() -> None:
     repository = os.environ["GITHUB_REPOSITORY"]
     run_id = int(os.environ["GITHUB_RUN_ID"])
     report = build_report(
-        combos=json.loads(os.environ["EXPECTED_COMBOS_JSON"]),
+        # A file, not an environment variable: with hundreds of tasks the list outgrows the size Linux allows
+        # for one environment variable, and the step fails with "Argument list too long".
+        combos=json.loads(Path(os.environ["EXPECTED_COMBOS_FILE"]).read_text()),
         jobs=fetch_jobs(repository, run_id),
         repository=repository,
         run_id=run_id,
