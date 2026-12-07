@@ -1,7 +1,14 @@
 metadata:
   description: >-
-    A MEDS version of Synthetic-SNUH v4, synthetic OMOP CDM 5.4 records for 10,000 virtual patients modelled on
-    Seoul National University Hospital, 2021-2025, converted with the OMOP_MEDS ETL (MEDS-Extract).
+    Synthetic-SNUH is a synthetic EHR dataset of 10,000 virtual patients modelled on Seoul National University
+    Hospital. Version 4 covers 2021-2025 as OMOP CDM 5.4 tables (CSV, Parquet) and HL7 FHIR R4 resources
+    declaring KR Core 1.0.2 profiles. It was generated only from anonymised aggregate statistics and contains
+    no real patient record; it holds conditions (with SNOMED CT and KCD codes), drugs, measurements,
+    procedures and visits, but no clinical notes, vital signs, allergies, immunisations, imaging or pathology,
+    and is intended for building and testing software and AI agents, not for clinical inference. MEDS-DEV
+    builds it with OMOP_MEDS 0.7.0, which converts the OMOP CDM 5.4 Parquet tables of Synthetic-SNUH 4.0.0
+    from KHDP to MEDS with MEDS-Extract (`meds-extract-run spec=OMOP`). It maps the clinical OMOP tables with
+    standard concepts, and there is no demo build.
   links:
     - https://doi.org/10.23421/2026.03183
     - https://khdp.net/database/data-search-detail/synthetic-snuh?version=4.0.0

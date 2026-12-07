@@ -34,6 +34,10 @@ classifiers = [
 ]
 dependencies = ["meds==0.4.1", "es-aces==0.8.2", "hydra-core", "meds-eval==0.1.1", "validators", "uv"]
 
+[project.optional-dependencies]
+# Tooling for the website's JSON manifests (``meds-dev-collate-api``); not needed to run benchmarks.
+web = ["griffe>=1"]
+
 [dependency-groups]
 dev = [
   "pre-commit<4",
@@ -43,7 +47,15 @@ dev = [
   "meds_testing_helpers",
   "yaml-to-disk",
   "pretty-print-directory",
+  "griffe>=1",
+  {include-group = "web"},
 ]
+# Renders task figures for the website (MEDS_DEV.web.task_figures, regenerate_entities.yaml).
+web = ["taskviz"]
+
+[tool.uv.sources]
+# Not on PyPI; pinned to a commit. Used only to render task figures for the website (MEDS_DEV.web.task_figures).
+taskviz = { git = "https://github.com/rvandewater/Taskviz", rev = "ce99074a7814c30f15d84e9cb6097951b60b7ce2" }
 
 [tool.setuptools.package-data]
 # Ship every registry file (dataset/task/model YAMLs, READMEs, requirements, citations) with the code.
@@ -77,9 +89,11 @@ meds-dev-evaluation = "MEDS_DEV.evaluation.__main__:main"
 meds-dev-pack-result = "MEDS_DEV.results.__main__:pack_result"
 meds-dev-validate-result = "MEDS_DEV.results.__main__:validate_result"
 meds-dev-collate-entities = "MEDS_DEV.web.collate_entities:main"
+meds-dev-collate-api = "MEDS_DEV.web.collate_api:main"
 meds-dev-write-count-badges = "MEDS_DEV.web.count_badges:main"
 meds-dev-aggregate-results = "MEDS_DEV.web.aggregate_results:main"
 meds-dev-process-submission = "MEDS_DEV.web.process_submission:main"
+meds-dev-render-task-figures = "MEDS_DEV.web.task_figures:main"
 
 [project.urls]
 Homepage = "https://github.com/Medical-Event-Data-Standard/MEDS-DEV"

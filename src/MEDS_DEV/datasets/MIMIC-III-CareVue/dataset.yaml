@@ -1,0 +1,38 @@
+metadata:
+  description: >-
+    The MIMIC-III Clinical Database CareVue subset is MIMIC-III v1.4, a deidentified dataset of ICU patients
+    at the Beth Israel Deaconess Medical Center in Boston, MA, restricted to patients whose ICU stays were
+    charted in Philips CareVue (admissions 2001-2008) and who have no hospitalization in MIMIC-IV, so it does
+    not overlap with MIMIC-IV. It holds 23,692 subjects, 26,836 hospital admissions and 28,391 ICU stays,
+    with demographics, admissions, transfers, laboratory measurements, microbiology, prescriptions, notes,
+    CareVue charted observations, inputs and outputs, and ICD-9 diagnoses and procedures; there are no
+    MetaVision tables and no ICD-10 codes. MEDS-DEV builds it with MIMIC-III-MEDS 0.0.2, which converts the CareVue subset
+    from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=MIMIC-III-CareVue`). It maps the
+    hospital and ICU tables except notes, microbiology and charted dates, and a demo build from the open
+    100-patient MIMIC-III demo 1.4 needs no credentials.
+  links:
+    - https://github.com/rvandewater/MIMIC_III_MEDS
+    - https://physionet.org/content/mimic3-carevue/1.4/
+    - https://doi.org/10.13026/8a4q-w170
+    - https://doi.org/10.1038/sdata.2016.35
+    - https://physionet.org/content/mimiciii-demo/1.4/
+  contacts:
+    - name: "Robin P. van de Water"
+      github_username: "rvandewater"
+  access_policy: public_with_approval
+  access_details: >-
+    Requires a credentialed PhysioNet account, completion of the CITI Data or Specimens Only Research
+    training, and signing the PhysioNet Credentialed Health Data Use Agreement 1.5.0 on the CareVue subset's
+    page. The 100-patient MIMIC-III demo used by the demo build is open access under the Open Data Commons
+    Open Database License 1.0.
+commands:
+  build_full: >-
+    meds-extract-run spec=MIMIC-III-CareVue
+    download_dest_dir="{raw_input_dir}"
+    output_dir="{output_dir}"
+
+  build_demo: >-
+    meds-extract-run spec=MIMIC-III-CareVue
+    dataset_key=demo
+    download_dest_dir="{raw_input_dir}"
+    output_dir="{output_dir}"
