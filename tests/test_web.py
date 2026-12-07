@@ -417,3 +417,77 @@ def test_process_submission_main_errors_without_body(monkeypatch, tmp_path) -> N
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
     with pytest.raises(SystemExit):
         main()
+
+
+BATCH_BODY = """A grid of results.
+
+```json
+[
+  {"dataset": "MIMIC-IV", "task": "mortality/in_icu/first_24h", "model": "random_predictor",
+   "timestamp": "2025-01-01T00:00:00", "result": {"auc": 0.5}, "version": "v0.1.0"},
+  {"dataset": "MIMIC-IV", "task": "mortality/in_icu/first_24h", "model": "meds_tab/tiny",
+   "timestamp": "2025-01-01T00:00:00", "result": {"auc": NaN}, "version": "v0.1.0"}
+]
+```
+"""
+
+
+def test_process_submission_batch_then_aggregate(tmp_path) -> None:
+    """A batch issue writes ``_results/<issue>/<k>/result.json``; aggregation keys them ``<issue>/<k>`` next
+    to single-result issues, which keep their ``<issue>`` key."""
+    results = tmp_path / "_results"
+    (results / "41").mkdir(parents=True)
+    (results / "41" / "result.json").write_text('{"model": "single"}')
+    out = subprocess.run(
+        [
+            "meds-dev-process-submission",
+            "--issue_body",
+            BATCH_BODY,
+            "--output_dir",
+            str(results / "42"),
+            "--do_overwrite",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "Wrote 2 validated result(s)." in out.stdout
+    assert sorted(p.relative_to(results).as_posix() for p in results.rglob("result.json")) == [
+        "41/result.json",
+        "42/0/result.json",
+        "42/1/result.json",
+    ]
+    assert json.loads((results / "42" / "1" / "result.json").read_text())["result"] == {"auc": None}
+
+    aggregate_results(results, tmp_path / "all_results.json")
+    agg = json.loads((tmp_path / "all_results.json").read_text())
+    assert sorted(agg) == ["41", "42/0", "42/1"]
+    assert [agg["42/0"]["model"], agg["42/1"]["model"]] == ["random_predictor", "meds_tab/tiny"]
+
+
+def test_process_submission_output_dir_single_and_relabel(tmp_path) -> None:
+    """``--output_dir`` with one result writes ``DIR/result.json``; re-labelling with a batch body and
+    ``do_overwrite`` replaces it without leaving the old file behind; without it, nothing is replaced."""
+    from MEDS_DEV.web.process_submission import process_submission
+
+    d = tmp_path / "_results" / "7"
+    assert process_submission(ISSUE_BODY, output_dir=d) == 1
+    _assert_canonical_result_written(d / "result.json")
+    with pytest.raises(FileExistsError):
+        process_submission(BATCH_BODY, output_dir=d)
+    assert process_submission(BATCH_BODY, output_dir=d, do_overwrite=True) == 2
+    written = sorted(p.relative_to(d).as_posix() for p in d.rglob("result.json"))
+    assert written == ["0/result.json", "1/result.json"]
+
+
+def test_process_submission_batch_is_all_or_nothing(tmp_path) -> None:
+    """An invalid entry, or a batch passed to ``result_fp``, writes nothing."""
+    from MEDS_DEV.web.process_submission import process_submission
+
+    bad = BATCH_BODY.replace('"model": "meds_tab/tiny",', "")
+    with pytest.raises(ValueError, match="Batch entry 1 is not a valid result"):
+        process_submission(bad, output_dir=tmp_path / "8")
+    assert not (tmp_path / "8").exists()
+    with pytest.raises(ValueError, match="needs output_dir"):
+        process_submission(BATCH_BODY, result_fp=tmp_path / "r.json")
+    assert not (tmp_path / "r.json").exists()

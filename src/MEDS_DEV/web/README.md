@@ -115,9 +115,13 @@ _results/
 └── ...
 ```
 
+A batch submission (an issue whose `json` block is a list of results, at most 100) is stored as
+`_results/<issue>/<k>/result.json`, one per entry in list order, and aggregated under the keys
+`"<issue>/<k>"`. The website keeps the newest result per (dataset, task, model), whatever the key.
+
 Each `result.json` matches the schema in [`MEDS_DEV.results.Result`](../results/__init__.py)
-— `dataset`, `task`, `model`, `timestamp`, `result`, `version`. The directory name is the GitHub issue
-number that submitted it.
+— `dataset`, `task`, `model`, `timestamp`, `result`, `version`. The top-level directory name is the
+GitHub issue number that submitted it.
 
 ### `_web`
 
