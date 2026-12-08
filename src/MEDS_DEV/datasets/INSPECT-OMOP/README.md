@@ -91,7 +91,7 @@ are defined per CTPA study in its cohort file, which is distributed with the ima
 
 ## Supported Tasks
 
-`INSPECT-OMOP` supports 179 tasks. Of the 235 MEDS-DEV tasks, 196 are definable on it (69 on `INSPECT`). A task lists
+`INSPECT-OMOP` supports 185 tasks. Of the 235 MEDS-DEV tasks, 196 are definable on it (69 on `INSPECT`). A task lists
 this dataset when it is definable, its ACES 0.8.2 extraction has at least 11 positive and 11 negative samples, and its
 label doesn't depend on ordering a date-only death against a hospital or ICU stay boundary on the same day (see
 Caveats). The listed tasks are:
@@ -111,7 +111,9 @@ Caveats). The listed tasks are:
     stay, 5 hospital readmission, 2 hospital-stay phenotyping, and 83 new-diagnosis-after-discharge tasks;
 - 9 more ICU tasks, which need `icu_discharge` or `hospital_discharge`: 2 ICU length of stay, 2 ICU transfer, 2 ICU
     readmission, ICU decompensation, acute kidney failure in an ICU stay, and
-    `abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h`.
+    `abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h`;
+- the 6 `mortality/in_hospital_or_24h_after_discharge/*` tasks, which count a death on the discharge date as an
+    in-hospital death (see below and the tasks' [README](../../tasks/mortality/in_hospital_or_24h_after_discharge/README.md)).
 
 Definable but not listed:
 
@@ -122,7 +124,9 @@ Definable but not listed:
     `mortality/in_icu/*` tasks depend on whether a death comes before or after a discharge. INSPECT's deaths have a
     date only, and both conversions place them at 23:59:59, after a discharge on the same day. Of the deaths within
     32 days after a discharge, 67% are on the discharge date, so these are mostly in-hospital deaths. In-hospital
-    mortality is therefore 0.1–0.3%, and post-discharge mortality counts in-hospital deaths.
+    mortality is therefore 0.1–0.3%, and post-discharge mortality counts in-hospital deaths. The six in-hospital
+    tasks are listed instead as `mortality/in_hospital_or_24h_after_discharge/*`, which count deaths up to 24 hours
+    after the discharge, and so a death on the discharge date.
 
 Not definable: 39 tasks that need diagnosis groups that the predicates don't define, as for `INSPECT`.
 
