@@ -51,8 +51,13 @@ The files so far come from open-access demo datasets and are examples of the for
 `mortality/in_hospital/first_24h_of_icu` on the eICU demo, extracted twice from the same labels: once with
 the default thresholds (the hosted file), and once with the floors and the rounding turned off
 (`--min-cell-size 1 --min-outcome-cell-size 1 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`).
-The second column can be shown because the demo is open data. It must never be produced for publication
-from a dataset with access restrictions, and such a file does not belong in this folder.
+The first output is the hosted file,
+[`eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`](eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json).
+The second is kept with `aces_cohort_stats`, as
+[`docs/examples/eicu_demo/unprotected.json`](https://github.com/rvandewater/aces_cohort_stats/blob/main/docs/examples/eicu_demo/unprotected.json),
+next to a copy of the first. Each records the thresholds it was extracted with in its `config` block. The
+second one can be shown because the demo is open data. It must never be produced for publication from a
+dataset with access restrictions, and such a file does not belong in this folder.
 
 | Field                            | Default protections (hosted)       | Floors and rounding off            |
 | -------------------------------- | ---------------------------------- | ---------------------------------- |
