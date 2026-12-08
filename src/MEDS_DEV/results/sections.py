@@ -254,8 +254,8 @@ def withhold_threshold_metrics(evaluation: Any) -> tuple[Any, list[str]]:
 def read_manifests(model_output_dir: Path | str) -> dict[str, dict[str, Any]]:
     """The ``meds-algorithm`` manifests under a model run's output directory, by command name.
 
-    Manifests are read as YAML and only used through the section builders below. When a command ran more
-    than once (one manifest per task, say), the most recently modified manifest wins.
+    Manifests are read as YAML and only used through the section builders below. When a command ran more than
+    once (one manifest per task, say), the most recently modified manifest wins.
     """
     found: dict[str, tuple[float, dict[str, Any]]] = {}
     for fp in sorted(Path(model_output_dir).rglob("manifest.yaml")):
