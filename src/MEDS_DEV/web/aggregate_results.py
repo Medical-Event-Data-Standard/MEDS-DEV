@@ -248,9 +248,10 @@ def aggregate_results(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(results, indent=2, sort_keys=True, allow_nan=False))
     logger.info(
-        f"Wrote {len(results)} results ({new_results} new, {len(parse_errors)} errors, "
-        f"{removed} skipped for removed tasks) to {output_path}"
+        f"Wrote {len(results)} results ({new_results} new, {len(parse_errors)} errors) to {output_path}"
     )
+    if removed:
+        logger.info(f"Left out {removed} results for tasks no longer in MEDS-DEV")
 
 
 def main() -> None:
