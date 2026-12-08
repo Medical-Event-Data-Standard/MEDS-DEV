@@ -6,7 +6,7 @@ thousands of future events (a piecewise-exponential time-to-event head). This im
 ([zilinjing/femr_chao_meds_v3](https://github.com/zilinjing/femr_chao_meds_v3)), a FEMR-based MOTOR codebase.
 
 Both models below run the [`meds-algorithm-motor`](https://pypi.org/project/meds-algorithm-motor/) package
-(pinned to `0.1.1`, [source](https://github.com/florian6973/meds-algorithm-motor)), built with the
+(pinned to `0.1.2`, [source](https://github.com/florian6973/meds-algorithm-motor)), built with the
 [MEDS algorithm template](https://github.com/McDermottHealthAI/MEDS_algorithm_template). The package vendors
 ORA `5adf7c6` with two later FEMR fixes applied; its README lists every source file and change. These
 directories hold no code: each `model.yaml` calls the package's `motor` command with one profile.
@@ -46,6 +46,8 @@ steps, every step on CPU if no GPU is visible). It is a smoke test, not a scient
     prediction time (a second label in the same gap, which is most labels of an hourly task) is scored from
     the latest position at or before that time, ORA's own many-to-one join (`uncovered_key_policy=asof` in
     both presets, since `0.1.1`). A label with no earlier position at all (before the subject's first
-    in-vocabulary event) still makes the step fail instead of receiving a filled-in value.
+    in-vocabulary event) is left out of the probe's fit, as ORA's `linear_probe.py` does, and receives the
+    training prevalence at prediction time (`unreachable_key_policy`, since `0.1.2`). Both counts are
+    recorded in the step summaries.
 - A fine-tune whose tuning loss never plateaued, or a probe whose solver did not converge, is refused at
     predict time unless explicitly allowed.
