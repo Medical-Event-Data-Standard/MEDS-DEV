@@ -7,4 +7,3 @@ This model runs the MEDS-Tab library (`meds-tab==0.7.1`) with its defaults:
     (`static/present`, `code/count`, `code/recency`, `value/sum`, `value/min`, `value/max`);
 - `meds-tab-model`, which trains a single `medsboost` classifier (MEDS-Tab's gradient-boosted trees) with its
     default hyperparameters, without a hyperparameter sweep.
-

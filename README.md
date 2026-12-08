@@ -540,10 +540,10 @@ that chain as your arguments need. By default it builds a demo dataset (MIMIC-IV
 `--dataset_dir` it uses any MEDS dataset you already have on disk instead:
 
 ```bash
-python scripts/smoke_test.py                                                  # MIMIC-IV demo, mortality/in_icu/first_24h, random_predictor
+python scripts/smoke_test.py                                                   # MIMIC-IV demo, mortality/in_icu/first_24h, random_predictor
 python scripts/smoke_test.py --model meds_tab/large --task readmission/icu/30d # a model on a task
-python scripts/smoke_test.py --dataset eICU --task readmission/icu/30d        # a task (dataset + labels)
-python scripts/smoke_test.py --dataset eICU                                   # a dataset (its demo build)
+python scripts/smoke_test.py --dataset eICU --task readmission/icu/30d         # a task (dataset + labels)
+python scripts/smoke_test.py --dataset eICU                                    # a dataset (its demo build)
 python scripts/smoke_test.py --dataset MIMIC-IV --dataset_dir /path/to/MEDS --model random_predictor
 ```
 
