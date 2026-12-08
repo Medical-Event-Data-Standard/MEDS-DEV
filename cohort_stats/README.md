@@ -37,9 +37,62 @@ cohort_stats/<dataset>/<dataset_version>/<task>.json
 - No hash or digest of a cohort, of its labels or of its subjects, here or in a result. A public digest proves
     nothing, because it can be copied into a submission.
 
-The only file so far, `MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json`, comes from the open-access
-[MIMIC-IV demo](https://physionet.org/content/mimic-iv-demo/2.2/) (100 patients) and is an example of the
-format: with 55 subjects in the cohort, nearly every cell is suppressed.
+The files so far come from open-access demo datasets and are examples of the format:
+
+- `MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json`, from the
+    [MIMIC-IV demo](https://physionet.org/content/mimic-iv-demo/2.2/) (100 patients). With 55 subjects in
+    the cohort, nearly every cell is suppressed.
+- `eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`, from the
+    [eICU-CRD demo](https://physionet.org/content/eicu-crd-demo/2.0.1/). With about 1,900 subjects, most of
+    the file is reported; see the next section.
+
+## Example: a larger cohort, with and without the protections
+
+`mortality/in_hospital/first_24h_of_icu` on the eICU demo, extracted twice from the same labels: once with
+the default thresholds (the hosted file), and once with the floors and the rounding turned off
+(`--min-cell-size 1 --min-outcome-cell-size 1 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`).
+The second column can be shown because the demo is open data. It must never be produced for publication
+from a dataset with access restrictions, and such a file does not belong in this folder.
+
+| Field                            | Default protections (hosted)       | Floors and rounding off            |
+| -------------------------------- | ---------------------------------- | ---------------------------------- |
+| `counts`: samples / subjects     | 2205 / 1920                        | 2206 / 1919                        |
+| `counts`: positives, prevalence  | 160, 0.0724                        | 158, 0.0716                        |
+| `splits`: `train`                | 1755 / 1535, 130 positives, 0.0739 | 1757 / 1534, 128 positives, 0.0729 |
+| `splits`: `held_out`             | 215 / 185, outcome suppressed      | 216 / 185, 11 positives, 0.0509    |
+| `splits`: `tuning`               | 235 / 200, outcome suppressed      | 233 / 200, 19 positives, 0.0815    |
+| `time`: 2014                     | 1065 / 930, 80 positives, 0.0751   | 1064 / 929, 79 positives, 0.0742   |
+| `age`: `30-39`                   | 140 / 125, outcome suppressed      | 142 / 127, 2 positives, 0.0141     |
+| `age`: `70-79`                   | 525 / 445, 45 positives, 0.0865    | 524 / 445, 47 positives, 0.0897    |
+| `age`: `0-17`                    | suppressed                         | 2 / 2, outcome withheld            |
+| `age`: `90+`                     | suppressed                         | 90 / 82, 15 positives, 0.1667      |
+| `sex`: `male`                    | 1310 / 1145, 85 positives, 0.0649  | 1310 / 1146, 86 positives, 0.0656  |
+| `sex`: `female`                  | suppressed                         | 895 / 772, outcome withheld        |
+| `sex`: `<other>`                 | suppressed                         | 1 / 1, outcome withheld            |
+| Quantiles (age, history, volume) | p5, p25, p50, p75, p95             | also p1 and p99                    |
+| `quality`: samples without birth | 5                                  | 3                                  |
+
+Cells are samples / subjects. What the protections did:
+
+- **Rounding.** Every count is a multiple of 5, and prevalence is the ratio of the rounded counts, so the
+    headline prevalence moves from 0.0716 to 0.0724. The comparison policy (counts fail at 1%, prevalence at
+    1 point) is far wider than that.
+- **Small cells.** The 2 subjects under 18 and the 1 subject with no mapped sex are dropped.
+- **No recovery by subtraction.** Totals are published, so hiding one cell is not enough: the next-smallest
+    cell is hidden with it. That is why `90+` (82 subjects) and `female` (772 subjects) are gone, and why the
+    outcome of `tuning` is withheld together with that of `held_out`. This is the main cost of the
+    protections on a cohort of this size.
+- **Small outcomes.** Positives and prevalence need 10 subjects with a positive sample and 10 with a negative
+    one. `held_out` has 11 positive samples, from fewer than 10 subjects.
+- **Tails.** p1 and p99 need 20 observations beyond them on each side, which 2,206 samples do not give.
+
+Some protections hold even with every threshold at 1: an outcome that is all negative or all positive is
+never reported (`0-17`, `<other>`, and `female` with it), ages are top-coded at 90, and no minimum or maximum
+is written.
+
+A result packaged for this cohort carries the `held_out` cell without positives or prevalence, so on a
+cohort of this size the submission check compares the sizes of the held-out split, not its outcome rate. On
+a full dataset the held-out cell is reported in full.
 
 ## Adding or regenerating a file
 
