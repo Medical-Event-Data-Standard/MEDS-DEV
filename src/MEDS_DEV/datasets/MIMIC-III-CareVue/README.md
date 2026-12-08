@@ -41,7 +41,7 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 ## Supported Tasks
 
 A task is listed when every split of its cohort on the full CareVue build has at least 10 positive and 10
-negative labels (cohorts extracted with ACES 0.8.2). That holds for these 88 tasks:
+negative labels (cohorts extracted with ACES 0.8.2). That holds for these 85 tasks:
 
 - `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/first_24h.yaml`
 - `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h.yaml`
@@ -120,9 +120,6 @@ negative labels (cohorts extracted with ACES 0.8.2). That holds for these 88 tas
 - `tasks/new_diagnosis/after_discharge_30d_blackout/pneumonia_365d.yaml`
 - `tasks/new_diagnosis/after_discharge_30d_blackout/type_2_diabetes_1095d.yaml`
 - `tasks/new_diagnosis/sliding_monthly/end_stage_renal_disease.yaml`
-- `tasks/phenotyping/hospital_stay/heart_failure.yaml`
-- `tasks/phenotyping/hospital_stay/septicemia.yaml`
-- `tasks/phenotyping/icu_stay/acute_kidney_failure.yaml`
 - `tasks/readmission/hospital/30d.yaml`
 - `tasks/readmission/hospital/30d_after_chronic_kidney_disease_stay.yaml`
 - `tasks/readmission/hospital/30d_after_chronic_obstructive_pulmonary_disease_stay.yaml`

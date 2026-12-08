@@ -32,7 +32,7 @@ The UCI Machine Learning Repository lists MOVER under [10.24432/C5VS5G](https://
 Every task was extracted with ACES 0.8.2 on a full build of the EPIC release with MOVER-MEDS 0.1.0 (`spec=MOVER`: the
 EMR tables and the flowsheet measurements, 39,683 subjects). MOVER is listed on a task when the task yields at least 10
 positive and 10 negative labels (the provisional cut-off used for the datasets being added), and its label means what
-the task says on this data (see below). It is listed on these 86 tasks, six of them new perioperative tasks (see
+the task says on this data (see below). It is listed on these 84 tasks, six of them new perioperative tasks (see
 [Perioperative tasks](#perioperative-tasks)). Sample counts are rounded to the nearest 100; positive shares resting on
 fewer than 20 positives are not shown.
 
@@ -117,8 +117,6 @@ fewer than 20 positives are not shown.
 | `new_diagnosis/after_discharge_30d_blackout/ulcerative_colitis_1095d`                    |  51,800 | \<20 positives |
 | `new_diagnosis/after_discharge_30d_blackout/venous_thromboembolism_365d`                 |  51,600 |          0.11% |
 | `new_diagnosis/sliding_monthly/end_stage_renal_disease`                                  |  32,500 |           2.3% |
-| `phenotyping/hospital_stay/heart_failure`                                                |  52,400 |          0.94% |
-| `phenotyping/hospital_stay/septicemia`                                                   |  52,400 |           1.0% |
 | `postoperative_complication/in_hospital/after_first_surgery`                             |  47,600 |           2.6% |
 | `readmission/hospital/30d`                                                               |  52,000 |           4.9% |
 | `readmission/hospital/30d_after_chronic_kidney_disease_stay`                             |   2,000 |           9.2% |
@@ -162,9 +160,9 @@ The predicates define everything 86 other tasks need, and they extract, but MOVE
     readmission. `new_diagnosis/after_discharge_30d_blackout/all_cause_mortality_365d` would count only deaths in a
     later stay. Other datasets without follow-up after discharge are not listed on such tasks either.
 
-The other 95 tasks need a predicate MOVER does not define:
+The other 94 tasks need a predicate MOVER does not define:
 
-- **ICU stays (25 tasks):** MOVER records an ICU stay only as a flag per surgery (`ICU_ADMISSION_FLAG//Yes`, whether
+- **ICU stays (24 tasks):** MOVER records an ICU stay only as a flag per surgery (`ICU_ADMISSION_FLAG//Yes`, whether
     the patient was admitted to an ICU during the stay), with no ICU times, so `icu_admission` and `icu_discharge` are
     undefined. The flag is placed at the hospital discharge; as `icu_admission` it would place every ICU admission at
     the end of the stay.
