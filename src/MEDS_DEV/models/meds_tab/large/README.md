@@ -8,4 +8,3 @@ This model runs the MEDS-Tab library (`meds-tab==0.7.1`) with its defaults:
 - `meds-tab-model`, which trains a single `medsboost` classifier (MEDS-Tab's gradient-boosted trees) with its
     default hyperparameters, without a hyperparameter sweep.
 
-See [`meds_tab/tiny`](../tiny/) for a cheaper variant with fewer codes, windows and aggregations.

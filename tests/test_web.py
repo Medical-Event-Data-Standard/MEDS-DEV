@@ -460,7 +460,7 @@ BATCH_BODY = """A grid of results.
 [
   {"dataset": "MIMIC-IV", "task": "mortality/in_icu/first_24h", "model": "random_predictor",
    "timestamp": "2025-01-01T00:00:00", "result": {"auc": 0.5}, "version": "v0.1.0"},
-  {"dataset": "MIMIC-IV", "task": "mortality/in_icu/first_24h", "model": "meds_tab/tiny",
+  {"dataset": "MIMIC-IV", "task": "mortality/in_icu/first_24h", "model": "meds_tab/large",
    "timestamp": "2025-01-01T00:00:00", "result": {"auc": NaN}, "version": "v0.1.0"}
 ]
 ```
@@ -497,7 +497,7 @@ def test_process_submission_batch_then_aggregate(tmp_path) -> None:
     aggregate_results(results, tmp_path / "all_results.json")
     agg = json.loads((tmp_path / "all_results.json").read_text())
     assert sorted(agg) == ["41", "42/0", "42/1"]
-    assert [agg["42/0"]["model"], agg["42/1"]["model"]] == ["random_predictor", "meds_tab/tiny"]
+    assert [agg["42/0"]["model"], agg["42/1"]["model"]] == ["random_predictor", "meds_tab/large"]
 
 
 def test_process_submission_output_dir_single_and_relabel(tmp_path) -> None:
@@ -519,7 +519,7 @@ def test_process_submission_batch_is_all_or_nothing(tmp_path) -> None:
     """An invalid entry, or a batch passed to ``result_fp``, writes nothing."""
     from MEDS_DEV.web.process_submission import process_submission
 
-    bad = BATCH_BODY.replace('"model": "meds_tab/tiny",', "")
+    bad = BATCH_BODY.replace('"model": "meds_tab/large",', "")
     with pytest.raises(ValueError, match="Batch entry 1 is not a valid result"):
         process_submission(bad, output_dir=tmp_path / "8")
     assert not (tmp_path / "8").exists()
