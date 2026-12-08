@@ -14,11 +14,17 @@ If a result.json's on-disk content has drifted from the aggregated entry (e.g., 
 manual edit), the aggregator logs a loud warning but keeps the existing entry — silent drift is
 worse than a noisy diagnostic. Pass ``do_overwrite=True`` (CLI: ``--do_overwrite``) to ignore the
 existing aggregate and rebuild from scratch.
+
+A result whose ``task`` is no longer a MEDS-DEV task (its YAML was removed from ``src/MEDS_DEV/tasks/``)
+is left out of the aggregate, with a warning naming it. Its ``result.json`` stays on ``_results`` as the
+record of the submission; only the website stops showing it. Removing a task therefore withdraws its
+results at the next aggregation, with no edit to ``_results``.
 """
 
 import argparse
 import json
 import logging
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +38,7 @@ def aggregate_results(
     output_path: Path,
     error_threshold: int = 10,
     do_overwrite: bool = False,
+    known_tasks: Collection[str] | None = None,
 ) -> None:
     """Aggregate ``result.json`` files under ``input_dir`` into ``output_path``.
 
@@ -47,6 +54,10 @@ def aggregate_results(
         do_overwrite: If ``False`` (default) and ``output_path`` already exists, its existing
             entries are preserved as-is; only keys not present are added. If ``True``, the existing
             output is ignored and the aggregate is rebuilt from scratch.
+        known_tasks: The task names a result may have to be aggregated. A result whose ``task`` is not
+            among them, i.e. a task removed from MEDS-DEV, is left out with a warning, and so is an
+            entry for such a task already in the existing output. A result with no ``task`` field is
+            kept. Defaults to the tasks of the installed package (``MEDS_DEV.tasks.TASKS``).
 
     Raises:
         FileNotFoundError: If ``input_dir`` does not exist or contains no ``result.json`` files.
@@ -132,6 +143,23 @@ def aggregate_results(
         WARNING: Failed to read ...result.json: ...
         {'1': {'valid': 'json'}}
 
+        A result for a task that is no longer in MEDS-DEV is left out, both when it is read from disk
+        and when it was already in the aggregate, and each skip is logged:
+
+        >>> tree = {
+        ...     "1": {"result.json": {"task": "mortality/in_icu/first_24h", "score": 0.8}},
+        ...     "2": {"result.json": {"task": "removed/task", "score": 1.0}},
+        ... }
+        >>> with capture_log_to_stdout(__name__, logging.WARNING):
+        ...   with yaml_disk(tree) as d:
+        ...     out = d / "all_results.json"
+        ...     _ = out.write_text('{"0": {"task": "removed/task", "score": 0.99}}')
+        ...     aggregate_results(d, out, known_tasks={"mortality/in_icu/first_24h"})
+        ...     print(sorted(json.loads(out.read_text())))
+        WARNING: Skipping 0: task 'removed/task' is no longer a MEDS-DEV task
+        WARNING: Skipping 2: task 'removed/task' is no longer a MEDS-DEV task
+        ['1']
+
     Errors:
 
         >>> aggregate_results(Path("/nonexistent_xyz"), Path("/tmp/o.json"))
@@ -205,10 +233,23 @@ def aggregate_results(
         results[key] = new_content
         new_results += 1
 
+    if known_tasks is None:
+        from ..tasks import TASKS
+
+        known_tasks = TASKS
+    removed = 0
+    for key in sorted(results):
+        task = results[key].get("task") if isinstance(results[key], dict) else None
+        if isinstance(task, str) and task not in known_tasks:
+            logger.warning(f"Skipping {key}: task {task!r} is no longer a MEDS-DEV task")
+            del results[key]
+            removed += 1
+
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(results, indent=2, sort_keys=True, allow_nan=False))
     logger.info(
-        f"Wrote {len(results)} results ({new_results} new, {len(parse_errors)} errors) to {output_path}"
+        f"Wrote {len(results)} results ({new_results} new, {len(parse_errors)} errors, "
+        f"{removed} skipped for removed tasks) to {output_path}"
     )
 
 

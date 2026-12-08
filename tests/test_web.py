@@ -353,6 +353,21 @@ def test_aggregate_results_sanitizes_legacy_nan(tmp_path) -> None:
     assert json.loads(output.read_text()) == {"42": {"metric": None}, "old": {"metric": None}}
 
 
+def test_aggregate_results_skips_removed_tasks(tmp_path, caplog) -> None:
+    """By default, results for a task not in the installed package's ``TASKS`` are left out and logged."""
+    kept_task = sorted(TASKS)[0]
+    for key, task in {"1": kept_task, "2": "removed_family/no_longer_a_task"}.items():
+        (tmp_path / "_results" / key).mkdir(parents=True)
+        (tmp_path / "_results" / key / "result.json").write_text(json.dumps({"task": task, "score": 0.5}))
+    output = tmp_path / "all_results.json"
+
+    with caplog.at_level("WARNING", logger="MEDS_DEV.web.aggregate_results"):
+        aggregate_results(tmp_path / "_results", output, do_overwrite=True)
+
+    assert json.loads(output.read_text()) == {"1": {"task": kept_task, "score": 0.5}}
+    assert "Skipping 2: task 'removed_family/no_longer_a_task' is no longer a MEDS-DEV task" in caplog.text
+
+
 def test_process_submission_cli_issue_body_arg() -> None:
     """``--issue_body`` (direct string): extract → validate → canonical JSON."""
     with yaml_disk({".gitkeep": ""}) as d:
