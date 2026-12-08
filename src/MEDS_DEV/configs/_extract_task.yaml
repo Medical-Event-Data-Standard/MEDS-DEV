@@ -7,6 +7,8 @@ dataset_predicates_path: null
 task: ???
 output_dir: ???
 do_overwrite: False
+# Run even if dataset_dir was built by another ETL version than the one MEDS-DEV pins for the dataset.
+allow_dataset_version_mismatch: False
 
 hydra:
   job:
@@ -26,3 +28,7 @@ hydra:
       should be stored on disk, and "task" to dictate which task should be extracted. If you overwrite
       "dataset_predicates_path", then it will look at that location for the predicates file, rather than in
       the MEDS-DEV repository location. This is useful for local datasets.
+
+      With the registered predicates, "dataset_dir" must have been built by the ETL version pinned in the
+      dataset's requirements.txt (read from its metadata/dataset.json); pass
+      "allow_dataset_version_mismatch=true" to run on another build anyway.

@@ -27,6 +27,9 @@ step_dirs: {} # existing outputs to use for these steps instead of running them,
 overwrite: null # none | task | all; which step directories to clear first (defaults to all if do_overwrite)
 do_overwrite: false # same as overwrite=all
 lock_timeout: 86400 # seconds to wait for another run that holds the lock of a shared step
+# When dataset_name is a MEDS-DEV dataset, dataset_dir must be built by the ETL version it pins (metadata/dataset.json);
+# set true to run on another build anyway.
+allow_dataset_version_mismatch: false
 
 venv_dir: ${output_dir}/.venv
 temp_dir: null

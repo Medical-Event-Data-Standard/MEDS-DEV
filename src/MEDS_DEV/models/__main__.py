@@ -5,6 +5,8 @@ import hydra
 import meds
 from omegaconf import DictConfig, OmegaConf
 
+from ..datasets import DATASETS
+from ..datasets.version import check_dataset_version
 from ..utils import run_in_env, temp_env
 from . import CFG_YAML, MODELS, task_criteria_path
 from .steps import (
@@ -93,6 +95,16 @@ def main(cfg: DictConfig):
         raise ValueError(f"Model {cfg.model} not currently configured. Available models: {MODELS.keys()}")
 
     model = MODELS[cfg.model]
+
+    # A result is reported for a MEDS-DEV dataset: its build must be the ETL version MEDS-DEV pins for it.
+    dataset_name = cfg.get("dataset_name", None)
+    if dataset_name in DATASETS:
+        check_dataset_version(
+            dataset_name,
+            cfg.dataset_dir,
+            DATASETS[dataset_name]["requirements"],
+            allow_mismatch=cfg.get("allow_dataset_version_mismatch", False),
+        )
 
     # Plan (and validate) every step before creating environments or running anything.
     planned = plan_from_cfg(cfg, model["step_graph"], model["model_dir"])
