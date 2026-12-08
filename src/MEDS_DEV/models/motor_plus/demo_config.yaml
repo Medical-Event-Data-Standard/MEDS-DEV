@@ -1,0 +1,25 @@
+# MOTOR+ demo configuration: the package's MIMIC-IV demo gate setting (`demo_subset_config` in its tests).
+# femr_runner's tokenizer (12,000 codes), task head (8,192 tasks, 8 bins) and 256-event window are kept, so
+# the demo exercises femr_runner's code paths on real data; the architecture is small and pretraining stops
+# after 5 steps with one evaluation. It is a smoke test: its predictions only show that the pipeline runs.
+# num_proc stays at 16: femr 0.2.4 hands num_proc // 4 to `datasets`, and the package refuses values below 4.
+preprocess:
+  convert_num_threads: 16
+pretrain:
+  num_proc: 16
+  db_num_threads: 16
+  n_layers: 2
+  hidden_size: 32
+  intermediate_size: 64
+  n_heads: 2
+  attention_width: 16
+  num_train_epochs: 0.05
+  max_steps: 5
+  eval_steps: 5
+  save_steps: 5
+  logging_steps: 1
+  dataloader_num_workers: 0
+  device: auto
+predict:
+  num_proc: 16
+  device: cpu
