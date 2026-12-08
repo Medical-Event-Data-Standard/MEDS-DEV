@@ -50,7 +50,8 @@ The files so far come from open-access demo datasets and are examples of the for
 
 `mortality/in_hospital/first_24h_of_icu` on the eICU demo, extracted twice from the same labels: once with
 the default thresholds (the hosted file), and once with the floors and the rounding turned off
-(`--min-cell-size 1 --min-outcome-cell-size 1 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`).
+(`--min-cell-size 1 --min-outcome-cell-size 0 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`;
+turning the outcome floor off with 0 needs a version of `aces_cohort_stats` newer than the one pinned here).
 The first output is the hosted file,
 [`eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`](eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json).
 The second is kept with `aces_cohort_stats`, as
@@ -69,11 +70,12 @@ dataset with access restrictions, and such a file does not belong in this folder
 | `time`: 2014                     | 1065 / 930, 80 positives, 0.0751   | 1064 / 929, 79 positives, 0.0742   |
 | `age`: `30-39`                   | 140 / 125, outcome suppressed      | 142 / 127, 2 positives, 0.0141     |
 | `age`: `70-79`                   | 525 / 445, 45 positives, 0.0865    | 524 / 445, 47 positives, 0.0897    |
-| `age`: `0-17`                    | suppressed                         | 2 / 2, outcome withheld            |
+| `age`: `0-17`                    | suppressed                         | 2 / 2, 0 positives, 0.0            |
+| `age`: `18-29`                   | 120 / 115, outcome suppressed      | 120 / 115, 1 positive, 0.0083      |
 | `age`: `90+`                     | suppressed                         | 90 / 82, 15 positives, 0.1667      |
 | `sex`: `male`                    | 1310 / 1145, 85 positives, 0.0649  | 1310 / 1146, 86 positives, 0.0656  |
-| `sex`: `female`                  | suppressed                         | 895 / 772, outcome withheld        |
-| `sex`: `<other>`                 | suppressed                         | 1 / 1, outcome withheld            |
+| `sex`: `female`                  | suppressed                         | 895 / 772, 71 positives, 0.0793    |
+| `sex`: `<other>`                 | suppressed                         | 1 / 1, 1 positive, 1.0             |
 | Quantiles (age, history, volume) | p5, p25, p50, p75, p95             | also p1 and p99                    |
 | `quality`: samples without birth | 5                                  | 3                                  |
 
@@ -91,9 +93,9 @@ Cells are samples / subjects. What the protections did:
     one. `held_out` has 11 positive samples, from fewer than 10 subjects.
 - **Tails.** p1 and p99 need 20 observations beyond them on each side, which 2,206 samples do not give.
 
-Some protections hold even with every threshold at 1: an outcome that is all negative or all positive is
-never reported (`0-17`, `<other>`, and `female` with it), ages are top-coded at 90, and no minimum or maximum
-is written.
+With the floors off, every cell reports its outcome, whether that is 0, 1 or anything between: the one subject
+with no mapped sex has a prevalence of 1.0, which is that person's label. Two protections have no switch: ages
+are top-coded at 90, and no minimum or maximum is written.
 
 A result packaged for this cohort carries the `held_out` cell without positives or prevalence, so on a
 cohort of this size the submission check compares the sizes of the held-out split, not its outcome rate. On
