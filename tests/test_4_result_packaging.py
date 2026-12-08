@@ -1,3 +1,4 @@
+import json
 import random
 import subprocess
 import tempfile
@@ -95,3 +96,227 @@ def test_packages_result(packaged_result: Path):
         subprocess.run(["meds-dev-validate-result", f"result_fp={results_fp}"], check=True)
     except subprocess.CalledProcessError as e:
         raise AssertionError("Result should be valid according to MEDS-DEV validator") from e
+
+
+# --------------------------------------------------------------------------------------------------------
+# Version 2 results
+# --------------------------------------------------------------------------------------------------------
+
+V2_TASK = "mortality/in_icu/first_24h"
+V2_EVALUATION = {
+    "samples_equally_weighted": {"binary_accuracy": 0.9, "f1_score": 0.3, "roc_auc_score": 0.8},
+    "subjects_equally_weighted": {"binary_accuracy": 0.9, "roc_auc_score": 0.79},
+    "bootstrap": {
+        "n_resamples": 1000,
+        "seed": 0,
+        "level": 0.95,
+        "method": "percentile",
+        "ci": {
+            "subject": {"roc_auc_score": [0.77, 0.83], "binary_accuracy": [0.88, 0.92]},
+            "row": {"roc_auc_score": [0.78, 0.82]},
+        },
+        "n_failed": {"subject": 0, "row": 0},
+    },
+}
+
+
+def _cohort_stats(held_out: dict, task_digest: str | None = None) -> dict:
+    from MEDS_DEV.models import task_criteria_path
+    from MEDS_DEV.results.sections import sha256_file
+
+    return {
+        "stats_schema_version": "1",
+        "aces_cohort_stats_version": "0.1.0",
+        "dataset": {"dataset_name": "MIMIC-IV", "dataset_version": "3.1:0.4.0", "etl_name": "x"},
+        "task": {"name": V2_TASK, "config_sha256": task_digest or sha256_file(task_criteria_path(V2_TASK))},
+        "config": {
+            "min_cell_size": 20,
+            "min_cohort_size": 20,
+            "min_outcome_cell_size": 10,
+            "round_counts": 5,
+        },
+        "splits": {"by_split": {"held_out": held_out}},
+    }
+
+
+def _manifest(name: str, **reported) -> dict:
+    m = {
+        "contract_version": 4,
+        "command": {"name": name, "config_digest": "sha256:" + "a" * 64},
+        "code": {"repository": "/home/someone/algo", "git_commit": "c" * 40, "dirty": False},
+        "resources": {
+            "wall_seconds": 100.0,
+            "memory": {"peak_process_tree_pss_bytes": 2**30, "peak_process_tree_rss_bytes": 2**31},
+            "gpu": {"peak_allocated_bytes": None, "peak_reserved_bytes": None, "source": None},
+            "hardware": {"cpu_model": "AMD EPYC 7763", "logical_cpus": 64, "hostname": "node042"},
+        },
+    }
+    if reported:
+        m["reported"] = reported
+    return m
+
+
+def _write_run(root: Path, manifests: list[dict]) -> Path:
+    import yaml
+
+    for m in manifests:
+        d = root / m["command"]["name"]
+        d.mkdir(parents=True)
+        (d / "manifest.yaml").write_text(yaml.safe_dump(m))
+    return root
+
+
+def test_build_result_v2_without_optional_inputs(tmp_path: Path):
+    from MEDS_DEV.results.__main__ import build_result
+
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    result = build_result(dataset="MIMIC-IV", task=V2_TASK, model="random_predictor", evaluation_fp=eval_fp)
+
+    assert result.schema_version == "2"
+    assert result.result == V2_EVALUATION
+    assert result.cohort is None and result.compute is None
+    assert len(result.model_identity["definition_sha256"]) == 64
+
+
+def test_build_result_withholds_threshold_metrics_when_outcome_suppressed(tmp_path: Path):
+    from MEDS_DEV.results.__main__ import build_result
+
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    stats_fp = tmp_path / "stats.json"
+
+    stats_fp.write_text(
+        json.dumps(_cohort_stats({"n_samples": 215, "n_subjects": 185, "outcome_suppressed": True}))
+    )
+    result = build_result(
+        dataset="MIMIC-IV",
+        task=V2_TASK,
+        model="random_predictor",
+        evaluation_fp=eval_fp,
+        cohort_stats_fp=stats_fp,
+    )
+    assert "binary_accuracy" not in json.dumps(result.result)
+    assert "f1_score" not in json.dumps(result.result)
+    assert result.result["samples_equally_weighted"] == {"roc_auc_score": 0.8}
+    assert result.cohort["withheld_metrics"] == ["binary_accuracy", "f1_score"]
+    assert result.cohort["split"] == {
+        "name": "held_out",
+        "n_samples": 215,
+        "n_subjects": 185,
+        "outcome_suppressed": True,
+    }
+
+    stats_fp.write_text(
+        json.dumps(
+            _cohort_stats({"n_samples": 2150, "n_subjects": 1850, "n_positive": 160, "prevalence": 0.0744})
+        )
+    )
+    result = build_result(
+        dataset="MIMIC-IV",
+        task=V2_TASK,
+        model="random_predictor",
+        evaluation_fp=eval_fp,
+        cohort_stats_fp=stats_fp,
+    )
+    assert result.result == V2_EVALUATION
+    assert "withheld_metrics" not in result.cohort
+
+
+def test_build_result_rejects_stale_cohort_stats(tmp_path: Path):
+    from MEDS_DEV.results.__main__ import build_result
+
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    stats_fp = tmp_path / "stats.json"
+    stats_fp.write_text(json.dumps(_cohort_stats({"n_samples": 215}, task_digest="0" * 64)))
+    with pytest.raises(ValueError, match="another definition of task"):
+        build_result(
+            dataset="MIMIC-IV",
+            task=V2_TASK,
+            model="random_predictor",
+            evaluation_fp=eval_fp,
+            cohort_stats_fp=stats_fp,
+        )
+
+
+def test_build_result_reads_manifests_and_drops_identifying_fields(tmp_path: Path):
+    from MEDS_DEV.results.__main__ import build_result
+
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    top = {
+        "config": {"min_subjects": 20, "top_k": 2},
+        "features": [{"rank": 1, "code": "LAB//50912//mg/dL", "importance": 0.12}],
+    }
+    run = _write_run(
+        tmp_path / "run",
+        [
+            _manifest(
+                "train",
+                training={"status": "early_stopped", "n_iterations": 40, "best_iteration": 32},
+                compute={"flops": {"total": 1.5e12, "method": "estimate"}},
+                top_features=top,
+            ),
+            _manifest("predict"),
+        ],
+    )
+
+    result = build_result(
+        dataset="MIMIC-IV",
+        task=V2_TASK,
+        model="random_predictor",
+        evaluation_fp=eval_fp,
+        model_output_dir=run,
+    )
+    as_text = json.dumps(result.as_dict())
+    assert "node042" not in as_text and "/home/someone" not in as_text
+    assert result.compute["hardware"] == {"cpu_model": "AMD EPYC 7763", "logical_cpus": 64}
+    assert result.compute["commands"]["train"]["flops"] == {"total": 1.5e12, "method": "estimate"}
+    assert result.compute["commands"]["predict"]["peak_memory_bytes"] == 2**30
+    assert result.training == {"train": {"status": "early_stopped", "n_iterations": 40, "best_iteration": 32}}
+    assert set(result.model_identity["commands"]) == {"predict", "train"}
+    assert result.extras is None, "top features are opt-in"
+    assert "LAB//" not in as_text
+
+    result = build_result(
+        dataset="MIMIC-IV",
+        task=V2_TASK,
+        model="random_predictor",
+        evaluation_fp=eval_fp,
+        model_output_dir=run,
+        extras=["top_features"],
+    )
+    assert result.extras["top_features"]["train"]["features"][0]["code"] == "LAB//50912//mg/dL"
+
+
+def test_pack_and_validate_v2_cli(tmp_path: Path):
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    stats_fp = tmp_path / "stats.json"
+    stats_fp.write_text(
+        json.dumps(_cohort_stats({"n_samples": 215, "n_subjects": 185, "outcome_suppressed": True}))
+    )
+    run = _write_run(
+        tmp_path / "run", [_manifest("train", training={"status": "converged"}), _manifest("predict")]
+    )
+    result_fp = tmp_path / "result.json"
+
+    subprocess.run(
+        [
+            "meds-dev-pack-result",
+            "dataset=MIMIC-IV",
+            f"task={V2_TASK}",
+            "model=random_predictor",
+            f"evaluation_fp={eval_fp}",
+            f"result_fp={result_fp}",
+            f"cohort_stats_fp={stats_fp}",
+            f"model_output_dir={run}",
+        ],
+        check=True,
+    )
+    on_disk = json.loads(result_fp.read_text())
+    assert on_disk["schema_version"] == "2"
+    assert {"cohort", "compute", "training", "model_identity"} <= set(on_disk)
+    assert result_fp.stat().st_size / 1024 < 8.0
+    subprocess.run(["meds-dev-validate-result", f"result_fp={result_fp}"], check=True)

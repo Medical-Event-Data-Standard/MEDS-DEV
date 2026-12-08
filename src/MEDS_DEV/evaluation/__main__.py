@@ -17,6 +17,11 @@ def main(cfg: DictConfig):
         f'predictions_path="{cfg.predictions_path}"',
         f'output_file="{Path(cfg.output_dir) / "results.json"}"',
     ]
+    if cfg.get("bootstrap_n_resamples", None) is not None:
+        cmd_parts += [
+            f"bootstrap.n_resamples={int(cfg.bootstrap_n_resamples)}",
+            f"bootstrap.seed={int(cfg.get('bootstrap_seed', 0))}",
+        ]
     cmd = " ".join(cmd_parts)
 
     logger.info(f"Running MEDS-Evaluation: {cmd}")

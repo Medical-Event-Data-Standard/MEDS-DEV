@@ -3,4 +3,175 @@
 This directory contains code to help package and load MEDS-DEV results. Results can then be submitted to
 MEDS-DEV and stored in the results database by submitting GitHub issues and attaching these packaged files.
 
-More to come on this later!
+## Packaging a result
+
+```bash
+meds-dev-pack-result dataset=MIMIC-IV task=mortality/in_icu/first_24h model=random_predictor \
+	evaluation_fp=eval/results.json result_fp=result.json \
+	cohort_stats_fp=cohort_stats.json \
+	model_output_dir=model_run/
+meds-dev-validate-result result_fp=result.json
+```
+
+Only `evaluation_fp` is required. The other inputs each add a section:
+
+| Input                   | Adds                                             | From                                                         |
+| ----------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
+| (always)                | `model_identity.definition_sha256`               | the model's registered `model.yaml` and requirements         |
+| `cohort_stats_fp`       | `cohort`                                         | `extract_ACES_cohort_stats` (package `aces_cohort_stats`)    |
+| `model_output_dir`      | `model_identity.commands`, `compute`, `training` | the `manifest.yaml` that `meds-algorithm` writes per command |
+| `extras=[top_features]` | `extras.top_features` (opt-in)                   | the same manifests                                           |
+
+To get confidence intervals, run the evaluation with bootstrapping (needs a `meds-eval` version that
+supports it):
+
+```bash
+meds-dev-evaluation predictions_dir=... output_dir=eval bootstrap_n_resamples=1000
+```
+
+The cohort statistics come from [`aces_cohort_stats`](https://github.com/rvandewater/meds_cohort_stats), run
+where the data is:
+
+```bash
+extract_ACES_cohort_stats labels/ meds/ -o cohort_stats.json \
+	--task-config src/MEDS_DEV/tasks/mortality/in_icu/first_24h.yaml --task-name mortality/in_icu/first_24h
+```
+
+## Version 2 result format
+
+```json
+{
+  "dataset": "MIMIC-IV",
+  "task": "mortality/in_icu/first_24h",
+  "model": "random_predictor",
+  "timestamp": "2026-12-08T12:00:00+00:00",
+  "version": "0.2.0",
+  "result": {
+    "samples_equally_weighted": {
+      "roc_auc_score": 0.81
+    },
+    "subjects_equally_weighted": {
+      "roc_auc_score": 0.8
+    },
+    "bootstrap": {
+      "n_resamples": 1000,
+      "seed": 0,
+      "level": 0.95,
+      "method": "percentile",
+      "ci": {
+        "subject": {
+          "roc_auc_score": [
+            0.79,
+            0.83
+          ]
+        },
+        "row": {
+          "roc_auc_score": [
+            0.8,
+            0.82
+          ]
+        }
+      },
+      "n_failed": {
+        "subject": 0,
+        "row": 0
+      }
+    }
+  },
+  "schema_version": "2",
+  "model_identity": {
+    "definition_sha256": "\u2026",
+    "commands": {
+      "train": {
+        "config_digest": "sha256:\u2026",
+        "git_commit": "\u2026",
+        "dirty": false
+      }
+    }
+  },
+  "cohort": {
+    "stats_version": "0.1.0",
+    "dataset": {
+      "dataset_name": "MIMIC-IV",
+      "dataset_version": "3.1:0.4.0",
+      "etl_version": "\u2026"
+    },
+    "task_config_sha256": "\u2026",
+    "config": {
+      "min_cell_size": 20,
+      "min_cohort_size": 20,
+      "min_outcome_cell_size": 10,
+      "round_counts": 5
+    },
+    "split": {
+      "name": "held_out",
+      "n_samples": 215,
+      "n_subjects": 185,
+      "outcome_suppressed": true
+    },
+    "withheld_metrics": [
+      "binary_accuracy",
+      "f1_score"
+    ]
+  },
+  "compute": {
+    "hardware": {
+      "cpu_model": "AMD EPYC 7763",
+      "logical_cpus": 64,
+      "gpus": [
+        {
+          "name": "NVIDIA A100-SXM4-80GB",
+          "memory_total_bytes": 85899345920
+        }
+      ]
+    },
+    "commands": {
+      "train": {
+        "wall_seconds": 3600.0,
+        "peak_memory_bytes": 42000000000,
+        "peak_gpu_memory_bytes": 22000000000,
+        "flops": {
+          "total": 1.2e+18,
+          "method": "profiler"
+        }
+      }
+    }
+  },
+  "training": {
+    "train": {
+      "status": "early_stopped",
+      "n_iterations": 40,
+      "best_iteration": 32
+    }
+  }
+}
+```
+
+A result without `schema_version` is a version 1 result and is read and validated as before. A version 2
+result may be up to 8 KB (version 1: 1.5 KB).
+
+## Privacy
+
+Result files are posted publicly in GitHub issues, so the packager copies only the fields it knows, never
+whole input blocks:
+
+- **No identifiers or digests of them.** No subject IDs, event timestamps, hostnames, usernames or paths, and
+    no hash over rows or over the set of subject IDs: such a digest lets anyone test a guessed membership list,
+    and a published digest can be copied into another submission. The cohort is identified by the task
+    definition's sha256, the dataset and ETL versions, and rounded counts. `Result` rejects a version 2 file
+    that holds keys such as `subject_id`, `hostname` or `repository` anywhere.
+- **Cohort counts follow `aces_cohort_stats`.** Its floors count subjects, its counts are rounded, and it
+    reports an outcome only when enough subjects are positive and negative. The packager keeps only the
+    evaluated split and the thresholds used.
+- **Threshold metrics follow the outcome floor.** When the cohort statistics suppress the evaluated split's
+    outcome, metrics computed from thresholded predictions (accuracy, F1, …) are removed from `result` and
+    listed in `cohort.withheld_metrics`: on a split of known size they give back the confusion matrix. Rank and
+    probability metrics (AUROC, AUPRC, Brier, calibration) stay. Without `cohort_stats_fp` this check cannot be
+    made, and the packager warns.
+- **Hardware is coarse.** CPU model, core count, total memory, GPU model and memory; nothing that names the
+    machine or the site.
+- **Top features are opt-in.** Feature codes are dataset vocabulary and can be rare or site-specific. They are
+    published only with `extras=[top_features]`, and only if `meds-algorithm` filtered them to codes seen in at
+    least 20 subjects (`min_subjects`); the packager refuses lower floors and caps the list at 50.
+
+Self-reported fields (digests, compute) document a run; they do not prove it. Only a rerun does.

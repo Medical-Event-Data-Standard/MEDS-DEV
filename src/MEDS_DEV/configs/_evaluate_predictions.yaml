@@ -5,6 +5,10 @@ predictions_dir: ???
 predictions_path: ${predictions_dir}/**/*.parquet
 output_dir: ???
 do_overwrite: False
+# Bootstrapped confidence intervals (subject-level and row-level), passed to meds-eval as
+# `bootstrap.n_resamples`. null leaves the option out, for meds-eval versions without bootstrapping.
+bootstrap_n_resamples: null
+bootstrap_seed: 0
 
 hydra:
   job:
