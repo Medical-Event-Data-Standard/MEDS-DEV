@@ -41,11 +41,9 @@ Running several tasks with the same `output_dir` therefore pretrains the model o
     built with that version whatever interpreter MEDS-DEV runs on.
 - A full run uses [`full_config.yaml`](full_config.yaml): EveryQuery's own defaults (codes seen in at least
     1000 subjects, subjects with at least 10 events, and EveryQuery's production training configuration),
-    with two changes. Pretraining logs to no external service: EveryQuery's production configuration logs to
+    except that pretraining logs to no external service. EveryQuery's production configuration logs to
     Weights & Biases and refuses to start without a W&B entity, so the logger is turned off
-    (`trainer.logger=false`). And the run is written to the pretraining output directory itself
-    (`trainer.default_root_dir=${output_dir}`, as in the demo configuration) instead of Hydra's dated
-    subdirectory, which the prediction step does not look in. Pretraining needs a GPU at that scale.
+    (`trainer.logger=false`). Pretraining needs a GPU at that scale.
 - A demo run (`demo=True`) uses [`demo_config.yaml`](demo_config.yaml): a small model trained for 5 epochs
     on CPU, with the code and subject filters lowered for demo-sized datasets. Its predictions only show
     that the pipeline runs.
