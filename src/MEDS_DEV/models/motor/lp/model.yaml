@@ -1,0 +1,50 @@
+metadata:
+  display_name: "MOTOR (linear probe)"
+  description: >-
+    MOTOR linear probe: a time-to-event foundation model pretrained with ORA's MOTOR loss, read out by ORA's
+    default linear probe (a cross-validated logistic regression on the frozen model's representation at the
+    prediction time). Run from the meds-algorithm-motor package.
+  links:
+    - https://proceedings.iclr.cc/paper_files/paper/2024/hash/b36554b97da741b1c48c9de05c73993e-Abstract-Conference.html
+    - https://github.com/zilinjing/femr_chao_meds_v3
+    - https://github.com/florian6973/meds-algorithm-motor
+    - https://pypi.org/project/meds-algorithm-motor/
+  contacts:
+    - name: "Florent Pollet"
+      github_username: "florian6973"
+# The package supports Python 3.11 and 3.12.
+python: "3.12"
+profile: probe
+steps:
+  # demo=True selects the package's smoke-sized preset (2 layers, 60 pretraining steps, CPU-capable);
+  # demo=False the sources' defaults.
+
+  # meds_reader conversion, flat ontology, tokenizer and MOTOR task fitted on the train split, batch caches.
+  preprocess_data: >-
+    motor preprocess_data --profile probe config_file="$(motor preset demo_{demo})"
+    external_meds_dir={dataset_dir} output_data_dir={step_dir}/data do_overwrite=true
+
+  # MOTOR pretraining (time-to-event loss over the fitted tasks, no labels); shared by every task.
+  pretrain: >-
+    motor pretrain --profile probe config_file="$(motor preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data output_pretrained_algorithm_dir={step_dir}/pretrained
+
+  # Embeds every labelled key of every split with the frozen model.
+  infer_embeddings: >-
+    motor infer_embeddings --profile probe config_file="$(motor preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data input_pretrained_algorithm_dir={pretrain_dir}/pretrained
+    external_index_dir={labels_dir} splits=[train,tuning,held_out]
+    output_embeddings_dir={step_dir}/embeddings do_overwrite=true
+
+  # Fits ORA's linear probe on the train labels (cross-validated logistic regression, scored by AUROC).
+  train_probe: >-
+    motor train_probe --profile probe config_file="$(motor preset demo_{demo})"
+    input_embeddings_dir={infer_embeddings_dir}/embeddings external_labels_dir={labels_dir}
+    output_probe_algorithm_dir={step_dir}/algorithm
+
+  # Applies the probe to the stored embeddings of the requested split, then attaches their labels.
+  predict_probe: >-
+    motor predict_probe --profile probe config_file="$(motor preset demo_{demo})"
+    input_embeddings_dir={infer_embeddings_dir}/embeddings input_probe_algorithm_dir={train_probe_dir}/algorithm
+    external_index_dir={labels_dir} splits=[{split}] external_evaluation_labels_dir={labels_dir}
+    output_predictions_dir={step_dir}/predictions do_overwrite=true

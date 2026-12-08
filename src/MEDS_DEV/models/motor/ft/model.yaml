@@ -1,0 +1,44 @@
+metadata:
+  display_name: "MOTOR (fine-tuned)"
+  description: >-
+    MOTOR fine-tuned: a time-to-event foundation model pretrained with ORA's MOTOR loss, then fine-tuned end to
+    end (encoder and a two-class head) on the task's labels, as in ORA's fine-tuning script. Run from the
+    meds-algorithm-motor package.
+  links:
+    - https://proceedings.iclr.cc/paper_files/paper/2024/hash/b36554b97da741b1c48c9de05c73993e-Abstract-Conference.html
+    - https://github.com/zilinjing/femr_chao_meds_v3
+    - https://github.com/florian6973/meds-algorithm-motor
+    - https://pypi.org/project/meds-algorithm-motor/
+  contacts:
+    - name: "Florent Pollet"
+      github_username: "florian6973"
+# The package supports Python 3.11 and 3.12.
+python: "3.12"
+profile: finetune
+steps:
+  # demo=True selects the package's smoke-sized preset (2 layers, 60 pretraining steps, CPU-capable);
+  # demo=False the sources' defaults.
+
+  # meds_reader conversion, flat ontology, tokenizer and MOTOR task fitted on the train split, batch caches.
+  preprocess_data: >-
+    motor preprocess_data --profile finetune config_file="$(motor preset demo_{demo})"
+    external_meds_dir={dataset_dir} output_data_dir={step_dir}/data do_overwrite=true
+
+  # MOTOR pretraining (time-to-event loss over the fitted tasks, no labels); shared by every task.
+  pretrain: >-
+    motor pretrain --profile finetune config_file="$(motor preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data output_pretrained_algorithm_dir={step_dir}/pretrained
+
+  # Fine-tunes encoder and head on the train labels; the tuning labels drive early stopping and the
+  # learning-rate grid.
+  train_finetune: >-
+    motor train_finetune --profile finetune config_file="$(motor preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data input_pretrained_algorithm_dir={pretrain_dir}/pretrained
+    external_labels_dir={labels_dir} output_finetuned_algorithm_dir={step_dir}/algorithm
+
+  # Scores the keys of the requested split, then attaches their labels for evaluation.
+  predict_finetune: >-
+    motor predict_finetune --profile finetune config_file="$(motor preset demo_{demo})"
+    input_data_dir={preprocess_data_dir}/data input_finetuned_algorithm_dir={train_finetune_dir}/algorithm
+    external_index_dir={labels_dir} splits=[{split}] external_evaluation_labels_dir={labels_dir}
+    output_predictions_dir={step_dir}/predictions do_overwrite=true
