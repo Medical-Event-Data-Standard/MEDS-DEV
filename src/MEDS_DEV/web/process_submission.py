@@ -28,12 +28,17 @@ from pathlib import Path
 from typing import Any
 
 from ..results import Result
+from ..results.cohort_stats import check_block
 
 JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 
 # A GitHub issue body holds at most 65,536 characters: about 100 results of ~650 characters each (as indented
 # JSON). The cap keeps a batch reviewable.
 MAX_BATCH_SIZE = 100
+
+# Prefix of the lines `main` prints for results whose cohort block could not be checked; the upload workflow
+# greps for it to tell the maintainers.
+COHORT_FLAG_PREFIX = "Cohort check flag:"
 
 
 def extract_result_dict_from_issue_body(body: str) -> dict[str, Any] | list[Any]:
@@ -223,11 +228,43 @@ def _clear_output_dir(output_dir: Path, do_overwrite: bool) -> None:
         shutil.rmtree(p)
 
 
+def check_cohort_blocks(results: list[Result], cohort_stats_dir: Path | None) -> list[str]:
+    """Compare each result's cohort block, if it has one, with the hosted stats file of its dataset version.
+
+    A result without a block is not checked. A block that does not match rejects the submission (a
+    ``ValueError``); a block with no hosted file to compare with is flagged, not rejected. Returns the flags.
+
+    Examples:
+        >>> one = {"dataset": "MIMIC-IV", "task": "t", "model": "m", "result": {"acc": 0.5},
+        ...        "timestamp": "2026-01-01T00:00:00+00:00", "version": "foo"}
+        >>> block = {"dataset": {"dataset_version": "3.1"}, "task": {"config_sha256": "ab" * 32},
+        ...          "counts": {"n_samples": 1280, "n_subjects": 600}}
+        >>> results = validate_submission([one, dict(one, model="m2", cohort_stats=block)])
+        >>> import tempfile
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     check_cohort_blocks(results, Path(d))
+        ['(MIMIC-IV, t, m2): no cohort stats are hosted for MIMIC-IV 3.1 t; the cohort block was not
+          checked.']
+        >>> check_cohort_blocks(results[:1], None)
+        []
+    """
+    flags = []
+    for result in results:
+        if result.cohort_stats is None:
+            continue
+        flag = check_block(result.cohort_stats, result.dataset, result.task, cohort_stats_dir)
+        if flag:
+            flags.append(f"({result.dataset}, {result.task}, {result.model}): {flag}")
+    return flags
+
+
 def process_submission(
     body: str,
     result_fp: Path | None = None,
     do_overwrite: bool = False,
     output_dir: Path | None = None,
+    cohort_stats_dir: Path | None = None,
+    flags: list[str] | None = None,
 ) -> int:
     """Extract one result or a batch from an issue body, validate it, and write the canonical JSON to disk.
 
@@ -236,9 +273,16 @@ def process_submission(
     body changed between one result and a batch leaves nothing stale; see :func:`_clear_output_dir`).
     ``result_fp`` (one result only) is
     kept for single-result callers. Returns the number of results written.
+
+    A result that carries a cohort block is compared with the stats file hosted under ``cohort_stats_dir``
+    (see :func:`check_cohort_blocks`): a mismatch rejects the whole submission before anything is written, and
+    the flags (e.g. no hosted file) are appended to ``flags``.
     """
     submission = extract_result_dict_from_issue_body(body)
     results = validate_submission(submission)
+    cohort_flags = check_cohort_blocks(results, cohort_stats_dir)
+    if flags is not None:
+        flags.extend(cohort_flags)
     batch = isinstance(submission, list)
     if output_dir is None:
         if result_fp is None:
@@ -291,6 +335,15 @@ def main() -> None:
         action="store_true",
         help="Overwrite the output file if it already exists.",
     )
+    parser.add_argument(
+        "--cohort_stats_dir",
+        type=Path,
+        default=None,
+        help=(
+            "Directory of hosted cohort stats files (the repository's cohort_stats/). Results that carry a "
+            "cohort block are compared with the file of their dataset version."
+        ),
+    )
     args = parser.parse_args()
 
     if args.issue_body is not None:
@@ -302,5 +355,15 @@ def main() -> None:
     else:
         parser.error("No issue body provided. Pass --issue_body, --issue_body_fp, or pipe on stdin.")
 
-    n = process_submission(body, args.result_fp, do_overwrite=args.do_overwrite, output_dir=args.output_dir)
+    flags: list[str] = []
+    n = process_submission(
+        body,
+        args.result_fp,
+        do_overwrite=args.do_overwrite,
+        output_dir=args.output_dir,
+        cohort_stats_dir=args.cohort_stats_dir,
+        flags=flags,
+    )
     print(f"Wrote {n} validated result(s).")
+    for flag in flags:
+        print(f"{COHORT_FLAG_PREFIX} {flag}")

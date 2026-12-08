@@ -39,6 +39,8 @@ DOCS_ONLY_PATTERNS = [
     r"^\.pre-commit-config\.yaml$",
     r"^src/MEDS_DEV/.+/README\.md$",
     r"^src/MEDS_DEV/.+/refs\.bib$",
+    # Hosted cohort stats: data read by the fast checks only (tests/test_cohort_stats.py), never by a lane.
+    r"^cohort_stats/",
 ]
 
 # Patterns for shared/core files that should trigger a full run.

@@ -1,0 +1,149 @@
+{
+  "aces_cohort_stats_version": "0.0.1.dev1+g895b0b379",
+  "age_at_prediction": {
+    "by_bin": {
+      "<suppressed>": {
+        "n_keys": 8
+      }
+    },
+    "mean": 63.0,
+    "n": 75,
+    "present": true,
+    "quantiles": {
+      "p50": 63.8232
+    },
+    "std": 16.0,
+    "top_coded_at": 90
+  },
+  "config": {
+    "min_cell_size": 20,
+    "min_cohort_size": 20,
+    "min_numeric_cell_size": 20,
+    "min_outcome_cell_size": 10,
+    "quantiles": [
+      0.01,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      0.99
+    ],
+    "round_counts": 5
+  },
+  "counts": {
+    "n_null_labels": 0,
+    "n_samples": 75,
+    "n_subjects": 55,
+    "outcome_suppressed": true
+  },
+  "dataset": {
+    "dataset_name": "MIMIC-IV",
+    "dataset_version": "2.2:0.4.0",
+    "etl_name": "MEDS_transforms",
+    "etl_version": "0.7.4",
+    "meds_version": "0.4.1"
+  },
+  "demographics": {
+    "sex": {
+      "by_category": {
+        "female": {
+          "n_samples": 40,
+          "n_subjects": 30,
+          "outcome_suppressed": true
+        },
+        "male": {
+          "n_samples": 35,
+          "n_subjects": 30,
+          "outcome_suppressed": true
+        }
+      },
+      "present": true
+    }
+  },
+  "extracted_at": "2026-12-08T14:19:07+00:00",
+  "history": {
+    "days": {
+      "mean": 400.0,
+      "n": 75,
+      "quantiles": {
+        "p50": 35.8022
+      },
+      "std": 600.0
+    },
+    "n_measurements": 348395,
+    "n_unique_codes": 6195,
+    "per_sample": {
+      "n_events": {
+        "mean": 600.0,
+        "n": 75,
+        "quantiles": {
+          "p50": 277.0
+        },
+        "std": 700.0
+      },
+      "n_measurements": {
+        "mean": 7000.0,
+        "n": 75,
+        "quantiles": {
+          "p50": 2875.0
+        },
+        "std": 7000.0
+      },
+      "n_unique_codes": {
+        "mean": 770.0,
+        "n": 75,
+        "quantiles": {
+          "p50": 691.5
+        },
+        "std": 310.0
+      }
+    },
+    "present": true
+  },
+  "layout": {
+    "label_columns": {
+      "boolean_value": "Boolean",
+      "prediction_time": "Datetime(time_unit='us', time_zone=None)",
+      "subject_id": "Int64"
+    },
+    "n_label_shards": 3
+  },
+  "per_subject": {
+    "n_samples": {
+      "mean": 1.3,
+      "n": 55,
+      "quantiles": {
+        "p50": 1.0
+      },
+      "std": 0.8
+    }
+  },
+  "quality": {
+    "n_duplicate_samples": 0,
+    "n_null_prediction_time": 0,
+    "n_samples_before_birth": 0,
+    "n_samples_without_birth": 0,
+    "n_samples_without_history": 0
+  },
+  "splits": {
+    "by_split": {
+      "<suppressed>": {
+        "n_keys": 3
+      }
+    },
+    "present": true
+  },
+  "stats_schema_version": 1,
+  "task": {
+    "config_sha256": "5dcb02a204497dd5b997a2c50046f829fa6675c70d64b451caaef13184da917f",
+    "name": "mortality/in_icu/first_24h"
+  },
+  "time": {
+    "by_year": {
+      "<suppressed>": {
+        "n_keys": 45
+      }
+    }
+  }
+}

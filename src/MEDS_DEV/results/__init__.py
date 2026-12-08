@@ -96,6 +96,8 @@ class Result:
         version: The version of the MEDS-DEV package used to generate the result. If this is set to the
             current package version, the dataset, task, and model names will be validated to ensure they are
             supported by the current version of the package.
+        cohort_stats: Optional rounded, privacy-protected aggregates of the cohort the result was computed
+            on (see :mod:`MEDS_DEV.results.cohort_stats`). Left out of the JSON file when it is not set.
 
     Examples:
         >>> result = Result(
@@ -282,6 +284,30 @@ class Result:
         >>> Result.from_json(legacy_fp).result
         {'auc': None}
         >>> legacy_fp.unlink()
+
+        A result may carry a cohort block. It round-trips through JSON, and it may hold only the expected
+        aggregates:
+
+        >>> block = {"dataset": {"dataset_version": "3.1"}, "task": {"config_sha256": "ab" * 32},
+        ...          "counts": {"n_samples": 1280, "n_subjects": 600, "n_positive": 130}}
+        >>> with_cohort = Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...                      cohort_stats=block)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     with_cohort.to_json(Path(d) / "result.json")
+        ...     Result.from_json(Path(d) / "result.json") == with_cohort
+        True
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        cohort_stats={**block, "subject_ids": [1, 2]})
+        Traceback (most recent call last):
+            ...
+        ValueError: cohort_stats has unexpected keys ['subject_ids']; allowed: counts, dataset, splits, task.
+
+        Without one, the JSON file has no ``cohort_stats`` key, as before:
+
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     nan_result.to_json(Path(d) / "result.json")
+        ...     "cohort_stats" in (Path(d) / "result.json").read_text()
+        False
     """
 
     dataset: str
@@ -291,6 +317,7 @@ class Result:
     result: dict[str, Any]
 
     version: str = __version__
+    cohort_stats: dict[str, Any] | None = None
 
     def __post_init__(self):
         if not isinstance(self.timestamp, datetime.datetime):
@@ -312,6 +339,11 @@ class Result:
             json.dumps(self.result, allow_nan=False)
         except Exception as e:
             raise ValueError(f"Result must be JSON serializable! Got {self.result}") from e
+
+        if self.cohort_stats is not None:
+            from .cohort_stats import validate_block
+
+            validate_block(self.cohort_stats)
 
         if self.version == __version__:
             if self.dataset not in DATASETS:
@@ -349,6 +381,8 @@ class Result:
 
         as_dict = dataclasses.asdict(self)
         as_dict["timestamp"] = self.timestamp.isoformat()
+        if as_dict["cohort_stats"] is None:
+            del as_dict["cohort_stats"]
 
         try:
             fp.write_text(json.dumps(as_dict, allow_nan=False))
