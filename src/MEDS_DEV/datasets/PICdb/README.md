@@ -39,9 +39,9 @@ WBC `LAB//5141//×10^9/L` (LOINC 26464-8) and platelets `LAB//5129//×10^9/L` (L
 mean arterial pressure: the chart data has only systolic and diastolic pressure, and MAP is recorded only
 during surgery (`SURGERY_VITAL//SV5`, `SURGERY_VITAL//SV12`).
 
-`icu_transfer/in_hospital/first_24h` is not supported: 99.4% of hospital stays have an ICU admission, and most
-ICU admissions are stamped before their hospital admission, so the task's negatives are almost all ICU stays its
-windows miss (rvandewater/PICdb_MEDS#24).
+The `icu_transfer` tasks are not supported: PIC is an ICU database (99.4% of hospital stays have an ICU admission),
+so there is no transfer to the ICU to predict. Most ICU admissions are also stamped before their hospital admission
+(rvandewater/PICdb_MEDS#24).
 
 PICdb has no demo, so the integration tests do not exercise these pairs.
 

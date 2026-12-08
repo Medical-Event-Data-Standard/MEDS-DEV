@@ -13,10 +13,10 @@ metadata:
       github_username: rvandewater
   # Audit 2026-11: SICdb removed: its cohort has 42 samples, all positive, so AUROC is undefined (infeasible).
   # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MC-MED
-  # Audit 2026-12 (#449): PICdb and eICU removed: they are ICU populations (99.4% and 99.8% of hospital stays have an
-  # ICU admission), so the cohort keeps only late ICU admissions (prevalence 0.748 and 0.964) and its negatives are
-  # mostly ICU admissions stamped before the hospital admission (at least 96.7% and 73.6%), which the windows miss.
-  # Reported to the ETLs: rvandewater/PICdb_MEDS#24, Medical-Event-Data-Standard/eICU_MEDS#61.
+  # Audit 2026-12 (#449): PICdb and eICU removed: they are ICU databases (99.4% and 99.8% of hospital stays have an ICU
+  # admission), so there is no transfer to the ICU to predict. Their cohorts are near-all-positive (prevalence 0.748 and
+  # 0.964), and their negatives are mostly ICU stays stamped before the hospital admission (rvandewater/PICdb_MEDS#24,
+  # Medical-Event-Data-Standard/eICU_MEDS#61).
   supported_datasets:
     - ALOTT
     - CDSL
