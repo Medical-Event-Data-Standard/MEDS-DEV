@@ -1,5 +1,4 @@
 {
-  "aces_cohort_stats_version": "0.0.1.dev1+g895b0b379",
   "age_at_prediction": {
     "by_bin": {
       "18-29": {
@@ -18,10 +17,9 @@
         "outcome_suppressed": true
       },
       "50-59": {
-        "n_positive": 15,
         "n_samples": 350,
         "n_subjects": 315,
-        "prevalence": 0.0435
+        "outcome_suppressed": true
       },
       "60-69": {
         "n_positive": 25,
@@ -62,7 +60,7 @@
     "min_cell_size": 20,
     "min_cohort_size": 20,
     "min_numeric_cell_size": 20,
-    "min_outcome_cell_size": 10,
+    "min_outcome_cell_size": 20,
     "quantiles": [
       0.01,
       0.05,
@@ -106,7 +104,7 @@
       "present": true
     }
   },
-  "extracted_at": "2026-12-08T14:36:53+00:00",
+  "extracted_at": "2026-12-08T15:53:15+00:00",
   "history": {
     "days": {
       "mean": 2.66,
@@ -170,6 +168,7 @@
     },
     "n_label_shards": 4
   },
+  "meds_cohort_stats_version": "0.0.1.dev9+g5ff468d2f",
   "per_subject": {
     "n_samples": {
       "mean": 1.15,
@@ -185,10 +184,12 @@
     }
   },
   "quality": {
+    "<suppressed>": [
+      "n_samples_without_birth"
+    ],
     "n_duplicate_samples": 0,
     "n_null_prediction_time": 0,
     "n_samples_before_birth": 0,
-    "n_samples_without_birth": 5,
     "n_samples_without_history": 0
   },
   "splits": {

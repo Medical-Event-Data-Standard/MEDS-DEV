@@ -92,14 +92,14 @@ def build_cohort(
 
 @pytest.fixture
 def cohort(tmp_path: Path) -> tuple[Path, Path]:
-    pytest.importorskip("aces_cohort_stats")
+    pytest.importorskip("meds_cohort_stats")
     return build_cohort(tmp_path / "cohort")
 
 
 @pytest.fixture
 def hosted_dir(tmp_path: Path, cohort: tuple[Path, Path]) -> Path:
     """A cohort_stats directory that hosts the stats of the synthetic cohort."""
-    from aces_cohort_stats import extract_cohort_stats, write_cohort_stats
+    from meds_cohort_stats import extract_cohort_stats, write_cohort_stats
 
     stats = extract_cohort_stats(*cohort, task_config=TASKS[TASK]["criteria_fp"], task_name=TASK)
     root = tmp_path / "cohort_stats"

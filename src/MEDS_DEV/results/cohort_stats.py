@@ -2,7 +2,7 @@
 
 MEDS-DEV hosts one privacy-protected stats file per dataset, dataset version and task under ``cohort_stats/``
 at the root of the repository (see ``cohort_stats/README.md``), produced by
-`aces_cohort_stats <https://github.com/rvandewater/aces_cohort_stats>`_. This module
+`meds_cohort_stats <https://github.com/rvandewater/meds_cohort_stats>`_. This module
 
 - places those files (:func:`hosted_stats_fp`),
 - reduces a stats document to the compact block a result carries (:func:`compact_block`,
@@ -16,7 +16,7 @@ cohort. They do not prove that a result is genuine, because every number in the 
 the same reason no digest of a cohort or of its labels is stored anywhere: it could be copied into a
 submission just as easily.
 
-``aces_cohort_stats`` is an optional dependency (the ``cohort_stats`` extra; Python 3.12+), imported only by
+``meds_cohort_stats`` is an optional dependency (the ``cohort_stats`` extra; Python 3.12+), imported only by
 the functions that extract or compare.
 """
 
@@ -96,7 +96,7 @@ def compact_block(stats: dict[str, Any]) -> dict[str, Any]:
 
     The block keeps the headline counts, the ``held_out`` cell, the dataset version and the sha256 of the task
     definition, at the paths they have in the stats document. The counts are already rounded and suppressed
-    by ``aces_cohort_stats``; nothing is computed here.
+    by ``meds_cohort_stats``; nothing is computed here.
 
     Examples:
         >>> stats = {
@@ -230,17 +230,17 @@ def _project(doc: Any, like: Any) -> Any:
     return {k: _project(doc[k], v) for k, v in like.items() if k in doc}
 
 
-def _aces_cohort_stats() -> Any:
-    """Imports ``aces_cohort_stats``, with an install hint if it is missing."""
+def _meds_cohort_stats() -> Any:
+    """Imports ``meds_cohort_stats``, with an install hint if it is missing."""
     try:
-        import aces_cohort_stats
+        import meds_cohort_stats
     except ImportError as e:
         raise ImportError(
-            "Cohort checks need the aces_cohort_stats package (Python 3.12+), which is not on PyPI yet: "
-            "pip install 'aces_cohort_stats @ git+https://github.com/rvandewater/aces_cohort_stats' "
+            "Cohort checks need the meds_cohort_stats package (Python 3.12+), which is not on PyPI yet: "
+            "pip install 'meds_cohort_stats @ git+https://github.com/rvandewater/meds_cohort_stats' "
             "(in a MEDS-DEV checkout: uv sync --extra cohort_stats)."
         ) from e
-    return aces_cohort_stats
+    return meds_cohort_stats
 
 
 def _failures(report: Any) -> str:
@@ -279,8 +279,8 @@ def cohort_block_for_result(
     Raises:
         ValueError: The cohort does not match the hosted stats file.
     """
-    acs = _aces_cohort_stats()
-    stats = acs.extract_cohort_stats(
+    mcs = _meds_cohort_stats()
+    stats = mcs.extract_cohort_stats(
         labels_dir,
         dataset_dir,
         dataset_version=dataset_version,
@@ -297,7 +297,7 @@ def cohort_block_for_result(
         )
         return compact_block(stats)
 
-    report = acs.compare_cohort_stats(acs.read_cohort_stats(hosted_fp), stats)
+    report = mcs.compare_cohort_stats(mcs.read_cohort_stats(hosted_fp), stats)
     if report.failed:
         raise ValueError(
             f"The cohort does not match the hosted cohort stats ({hosted_fp}):\n{_failures(report)}\n"
@@ -339,11 +339,11 @@ def check_block(
     if not hosted_fp.is_file():
         return f"no cohort stats are hosted for {dataset} {version} {task}; the cohort block was not checked."
     try:
-        acs = _aces_cohort_stats()
+        mcs = _meds_cohort_stats()
     except ImportError:
-        return "aces_cohort_stats is not installed; the cohort block was not checked."
+        return "meds_cohort_stats is not installed; the cohort block was not checked."
 
-    report = acs.compare_cohort_stats(_project(acs.read_cohort_stats(hosted_fp), block), block)
+    report = mcs.compare_cohort_stats(_project(mcs.read_cohort_stats(hosted_fp), block), block)
     if report.failed:
         raise ValueError(
             f"The cohort block of the result for ({dataset}, {task}) does not match the hosted cohort stats "

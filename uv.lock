@@ -7,16 +7,6 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "aces-cohort-stats"
-version = "0.0.1.dev1+g895b0b379"
-source = { git = "https://github.com/rvandewater/aces_cohort_stats?rev=895b0b3792898a21bb8ba975671ec7aef747707d#895b0b3792898a21bb8ba975671ec7aef747707d" }
-dependencies = [
-    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'" },
-    { name = "polars", marker = "python_full_version >= '3.12'" },
-    { name = "pyyaml", marker = "python_full_version >= '3.12'" },
-]
-
-[[package]]
 name = "annotated-types"
 version = "0.7.0"
 source = { registry = "https://pypi.org/simple" }
@@ -330,6 +320,16 @@ wheels = [
 ]
 
 [[package]]
+name = "meds-cohort-stats"
+version = "0.0.1.dev9+g5ff468d2f"
+source = { git = "https://github.com/rvandewater/meds_cohort_stats?rev=5ff468d2f290ff5164878b07e412dc9e358b2a09#5ff468d2f290ff5164878b07e412dc9e358b2a09" }
+dependencies = [
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'" },
+    { name = "polars", marker = "python_full_version >= '3.12'" },
+    { name = "pyyaml", marker = "python_full_version >= '3.12'" },
+]
+
+[[package]]
 name = "meds-dev"
 version = "0.2.0"
 source = { editable = "." }
@@ -344,7 +344,7 @@ dependencies = [
 
 [package.optional-dependencies]
 cohort-stats = [
-    { name = "aces-cohort-stats", marker = "python_full_version >= '3.12'" },
+    { name = "meds-cohort-stats", marker = "python_full_version >= '3.12'" },
 ]
 web = [
     { name = "griffe" },
@@ -352,8 +352,8 @@ web = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "aces-cohort-stats", marker = "python_full_version >= '3.12'" },
     { name = "griffe" },
+    { name = "meds-cohort-stats", marker = "python_full_version >= '3.12'" },
     { name = "meds-testing-helpers" },
     { name = "pre-commit" },
     { name = "pretty-print-directory" },
@@ -369,11 +369,11 @@ web = [
 
 [package.metadata]
 requires-dist = [
-    { name = "aces-cohort-stats", marker = "python_full_version >= '3.12' and extra == 'cohort-stats'", git = "https://github.com/rvandewater/aces_cohort_stats?rev=895b0b3792898a21bb8ba975671ec7aef747707d" },
     { name = "es-aces", specifier = "==0.8.2" },
     { name = "griffe", marker = "extra == 'web'", specifier = ">=1" },
     { name = "hydra-core" },
     { name = "meds", specifier = "==0.4.1" },
+    { name = "meds-cohort-stats", marker = "python_full_version >= '3.12' and extra == 'cohort-stats'", git = "https://github.com/rvandewater/meds_cohort_stats?rev=5ff468d2f290ff5164878b07e412dc9e358b2a09" },
     { name = "meds-eval", specifier = "==0.1.1" },
     { name = "uv" },
     { name = "validators" },
@@ -382,8 +382,8 @@ provides-extras = ["web", "cohort-stats"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "aces-cohort-stats", marker = "python_full_version >= '3.12'", git = "https://github.com/rvandewater/aces_cohort_stats?rev=895b0b3792898a21bb8ba975671ec7aef747707d" },
     { name = "griffe", specifier = ">=1" },
+    { name = "meds-cohort-stats", marker = "python_full_version >= '3.12'", git = "https://github.com/rvandewater/meds_cohort_stats?rev=5ff468d2f290ff5164878b07e412dc9e358b2a09" },
     { name = "meds-testing-helpers" },
     { name = "pre-commit", specifier = "<4" },
     { name = "pretty-print-directory" },

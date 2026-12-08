@@ -39,8 +39,8 @@ dependencies = ["meds==0.4.1", "es-aces==0.8.2", "hydra-core", "meds-eval==0.1.1
 web = ["griffe>=1"]
 # Cohort checks for result packaging and submission processing (see cohort_stats/README.md). The package needs
 # Python 3.12+ and is not on PyPI yet: uv installs it from the pinned commit under [tool.uv.sources]; with pip,
-# install it from https://github.com/rvandewater/aces_cohort_stats first.
-cohort_stats = ["aces_cohort_stats; python_version >= '3.12'"]
+# install it from https://github.com/rvandewater/meds_cohort_stats first.
+cohort_stats = ["meds_cohort_stats; python_version >= '3.12'"]
 
 [dependency-groups]
 dev = [
@@ -52,7 +52,7 @@ dev = [
   "yaml-to-disk",
   "pretty-print-directory",
   "griffe>=1",
-  "aces_cohort_stats; python_version >= '3.12'",
+  "meds_cohort_stats; python_version >= '3.12'",
   {include-group = "web"},
 ]
 # Renders task figures for the website (MEDS_DEV.web.task_figures, regenerate_entities.yaml).
@@ -61,7 +61,7 @@ web = ["taskviz"]
 [tool.uv.sources]
 # Not on PyPI; pinned to a commit. Used only to render task figures for the website (MEDS_DEV.web.task_figures).
 # Not on PyPI yet; pinned to a commit. Replace with a version pin once it is released.
-aces_cohort_stats = { git = "https://github.com/rvandewater/aces_cohort_stats", rev = "895b0b3792898a21bb8ba975671ec7aef747707d" }
+meds_cohort_stats = { git = "https://github.com/rvandewater/meds_cohort_stats", rev = "5ff468d2f290ff5164878b07e412dc9e358b2a09" }
 taskviz = { git = "https://github.com/rvandewater/Taskviz", rev = "ce99074a7814c30f15d84e9cb6097951b60b7ce2" }
 
 [tool.setuptools.package-data]

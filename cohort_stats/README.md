@@ -3,7 +3,7 @@
 One file per dataset, dataset version and task, describing the cohort that the task extracts from that
 dataset: how many samples and subjects, the prevalence, the same per split, and the age, history, year and
 sex distributions. The files are written by
-[`aces_cohort_stats`](https://github.com/rvandewater/aces_cohort_stats) and hold aggregates only: small cells
+[`meds_cohort_stats`](https://github.com/rvandewater/meds_cohort_stats) and hold aggregates only: small cells
 are suppressed, counts are rounded, and there are no subject identifiers, timestamps, codes or digests of
 rows.
 
@@ -31,7 +31,7 @@ cohort_stats/<dataset>/<dataset_version>/<task>.json
 
 ## What may be committed here
 
-- Only files written by `extract_ACES_cohort_stats` with its default thresholds. Never edit one by hand.
+- Only files written by `extract_MEDS_cohort_stats` with its default thresholds. Never edit one by hand.
 - For a dataset with access restrictions, check that its data use agreement allows publishing aggregate
     statistics before opening a pull request, and say so in the pull request.
 - No hash or digest of a cohort, of its labels or of its subjects, here or in a result. A public digest proves
@@ -50,12 +50,11 @@ The files so far come from open-access demo datasets and are examples of the for
 
 `mortality/in_hospital/first_24h_of_icu` on the eICU demo, extracted twice from the same labels: once with
 the default thresholds (the hosted file), and once with the floors and the rounding turned off
-(`--min-cell-size 1 --min-outcome-cell-size 0 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`;
-turning the outcome floor off with 0 needs a version of `aces_cohort_stats` newer than the one pinned here).
+(`--min-cell-size 1 --min-outcome-cell-size 0 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`).
 The first output is the hosted file,
 [`eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`](eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json).
-The second is kept with `aces_cohort_stats`, as
-[`docs/examples/eicu_demo/unprotected.json`](https://github.com/rvandewater/aces_cohort_stats/blob/main/docs/examples/eicu_demo/unprotected.json),
+The second is kept with `meds_cohort_stats`, as
+[`docs/examples/eicu_demo/unprotected.json`](https://github.com/rvandewater/meds_cohort_stats/blob/main/docs/examples/eicu_demo/unprotected.json),
 next to a copy of the first. Each records the thresholds it was extracted with in its `config` block. The
 second one can be shown because the demo is open data. It must never be produced for publication from a
 dataset with access restrictions, and such a file does not belong in this folder.
@@ -69,6 +68,7 @@ dataset with access restrictions, and such a file does not belong in this folder
 | `splits`: `tuning`               | 235 / 200, outcome suppressed      | 233 / 200, 19 positives, 0.0815    |
 | `time`: 2014                     | 1065 / 930, 80 positives, 0.0751   | 1064 / 929, 79 positives, 0.0742   |
 | `age`: `30-39`                   | 140 / 125, outcome suppressed      | 142 / 127, 2 positives, 0.0141     |
+| `age`: `50-59`                   | 350 / 315, outcome suppressed      | 348 / 313, 17 positives, 0.0489    |
 | `age`: `70-79`                   | 525 / 445, 45 positives, 0.0865    | 524 / 445, 47 positives, 0.0897    |
 | `age`: `0-17`                    | suppressed                         | 2 / 2, 0 positives, 0.0            |
 | `age`: `18-29`                   | 120 / 115, outcome suppressed      | 120 / 115, 1 positive, 0.0083      |
@@ -77,20 +77,22 @@ dataset with access restrictions, and such a file does not belong in this folder
 | `sex`: `female`                  | suppressed                         | 895 / 772, 71 positives, 0.0793    |
 | `sex`: `<other>`                 | suppressed                         | 1 / 1, 1 positive, 1.0             |
 | Quantiles (age, history, volume) | p5, p25, p50, p75, p95             | also p1 and p99                    |
-| `quality`: samples without birth | 5                                  | 3                                  |
+| `quality`: samples without birth | withheld (between 1 and 19)        | 3                                  |
 
 Cells are samples / subjects. What the protections did:
 
 - **Rounding.** Every count is a multiple of 5, and prevalence is the ratio of the rounded counts, so the
     headline prevalence moves from 0.0716 to 0.0724. The comparison policy (counts fail at 1%, prevalence at
     1 point) is far wider than that.
-- **Small cells.** The 2 subjects under 18 and the 1 subject with no mapped sex are dropped.
+- **Small cells and counts.** The 2 subjects under 18 and the 1 subject with no mapped sex are dropped, and
+    so is the count of samples with no birth date (3), which is named under `quality.<suppressed>` instead.
 - **No recovery by subtraction.** Totals are published, so hiding one cell is not enough: the next-smallest
-    cell is hidden with it. That is why `90+` (82 subjects) and `female` (772 subjects) are gone, and why the
-    outcome of `tuning` is withheld together with that of `held_out`. This is the main cost of the
-    protections on a cohort of this size.
-- **Small outcomes.** Positives and prevalence need 10 subjects with a positive sample and 10 with a negative
-    one. `held_out` has 11 positive samples, from fewer than 10 subjects.
+    cell is hidden with it. That is why `90+` (82 subjects) and `female` (772 subjects) are gone.
+- **Small outcomes.** Positives and prevalence need 20 subjects with a positive sample and 20 with a negative
+    one. `held_out` (9 subjects with a positive sample), `tuning` (17) and every age bin under 60 (at most 17)
+    fall short, so among the splits only `train` reports its outcome. This is the main cost of the
+    protections on a cohort of this size: with a 7% outcome, a cell needs roughly 300 subjects before its
+    prevalence can be shown.
 - **Tails.** p1 and p99 need 20 observations beyond them on each side, which 2,206 samples do not give.
 
 With the floors off, every cell reports its outcome, whether that is 0, 1 or anything between: the one subject
@@ -103,7 +105,7 @@ a full dataset the held-out cell is reported in full.
 
 ## Adding or regenerating a file
 
-`aces_cohort_stats` is not on PyPI yet and needs Python 3.12 or later. In a MEDS-DEV checkout,
+`meds_cohort_stats` is not on PyPI yet and needs Python 3.12 or later. In a MEDS-DEV checkout,
 `uv sync --extra cohort_stats` installs it from the commit pinned in `pyproject.toml`.
 
 ```bash
@@ -111,7 +113,7 @@ DATASET=MIMIC-IV
 TASK=mortality/in_icu/first_24h
 meds-dev-task dataset=$DATASET task=$TASK dataset_dir=$DATASET_DIR output_dir=$LABELS_DIR
 
-extract_ACES_cohort_stats $LABELS_DIR $DATASET_DIR -o stats.json \
+extract_MEDS_cohort_stats $LABELS_DIR $DATASET_DIR -o stats.json \
 	--task-config src/MEDS_DEV/tasks/$TASK.yaml --task-name $TASK
 ```
 
@@ -120,7 +122,7 @@ Then move `stats.json` to the path above. The extractor prints only the output p
 ## Freshness check
 
 ```bash
-check_ACES_cohort_stats cohort_stats --tasks-dir src/MEDS_DEV/tasks
+check_MEDS_cohort_stats cohort_stats --tasks-dir src/MEDS_DEV/tasks
 ```
 
 lists each file as `fresh`, `stale` (the task file has changed since), `task_missing` or `no_digest`. The
@@ -141,7 +143,7 @@ meds-dev-pack-result evaluation_fp=$EVALUATION_DIR/results.json result_fp=result
 ```
 
 This extracts the stats of your cohort, compares them with the hosted file for your dataset version under the
-default policy of `compare_ACES_cohort_stats` (counts fail at 1%, prevalence at 1 point, a different task
+default policy of `compare_MEDS_cohort_stats` (counts fail at 1%, prevalence at 1 point, a different task
 definition always fails), and stops if they do not match. If no file is hosted for your dataset version, the
 result is packaged with a warning. `cohort_stats_dir=...` points to this folder when MEDS-DEV is installed
 from PyPI and not run from a checkout; `dataset_version=...` supplies a version that `dataset.json` lacks.

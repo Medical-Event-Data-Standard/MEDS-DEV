@@ -43,9 +43,9 @@ jobs:
       # Compares the cohort block of a result with the hosted stats. Not on PyPI yet, so it is installed from
       # the commit pinned in pyproject.toml ([tool.uv.sources]); keep the two in sync. If this fails, results
       # are still recorded and their cohort blocks are flagged as not checked.
-      - name: Install aces_cohort_stats
+      - name: Install meds_cohort_stats
         continue-on-error: true
-        run: pip install "aces_cohort_stats @ git+https://github.com/rvandewater/aces_cohort_stats@895b0b3792898a21bb8ba975671ec7aef747707d"
+        run: pip install "meds_cohort_stats @ git+https://github.com/rvandewater/meds_cohort_stats@5ff468d2f290ff5164878b07e412dc9e358b2a09"
 
       - name: Extract result and write to _results tree
         id: process
