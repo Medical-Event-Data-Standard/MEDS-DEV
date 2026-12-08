@@ -438,6 +438,7 @@ A `model.yaml` names the model's `profile` and gives one shell command per step 
 
 ```yaml
 metadata:
+  display_name: My Model (fine-tuned)
   description: My model.
   contacts:
     - name: Jane Doe
@@ -449,7 +450,13 @@ steps:
   predict_finetune: m predict {train_finetune_dir} {split} {step_dir}
 ```
 
-(`m` stands for the model's own command-line tool.) The profiles and their steps are those of the
+(`m` stands for the model's own command-line tool.) `metadata` holds a `description`, at least one entry in
+`contacts`, and optionally `links` and a `display_name`. The `display_name` is the name readers see, e.g. on the
+MEDS-DEV website, instead of the model's key (its directory under `src/MEDS_DEV/models/`, e.g. `meds_tab/tiny`),
+which commands and results keep using. Write the model's name as its authors do, with the variant in
+parentheses, e.g. `MEDS-Tab (tiny)`.
+
+The profiles and their steps are those of the
 [`meds-algorithm`](https://meds-algorithm.readthedocs.io/en/latest/) package, which the MEDS algorithm
 template builds on:
 
