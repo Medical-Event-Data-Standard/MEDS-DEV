@@ -2,7 +2,7 @@
 
 MEDS-DEV hosts one privacy-protected stats file per dataset, dataset version and task under ``cohort_stats/``
 at the root of the repository (see ``cohort_stats/README.md``), produced by
-`meds_cohort_stats <https://github.com/rvandewater/meds_cohort_stats>`_. This module
+``meds_summary_stats.cohort`` (https://github.com/Medical-Event-Data-Standard/meds_summary_stats). This module
 
 - places those files (:func:`hosted_stats_fp`),
 - reduces a stats document to the compact block a result carries (:func:`compact_block`,
@@ -16,8 +16,8 @@ cohort. They do not prove that a result is genuine, because every number in the 
 the same reason no digest of a cohort or of its labels is stored anywhere: it could be copied into a
 submission just as easily.
 
-``meds_cohort_stats`` is an optional dependency (the ``cohort_stats`` extra; Python 3.12+), imported only by
-the functions that extract or compare.
+``meds_summary_stats.cohort`` is an optional dependency (the ``cohort_stats`` extra; Python 3.12+), imported
+only by the functions that extract or compare.
 """
 
 import logging
@@ -96,7 +96,7 @@ def compact_block(stats: dict[str, Any]) -> dict[str, Any]:
 
     The block keeps the headline counts, the ``held_out`` cell, the dataset version and the sha256 of the task
     definition, at the paths they have in the stats document. The counts are already rounded and suppressed
-    by ``meds_cohort_stats``; nothing is computed here.
+    by ``meds_summary_stats.cohort``; nothing is computed here.
 
     Examples:
         >>> stats = {
@@ -230,17 +230,19 @@ def _project(doc: Any, like: Any) -> Any:
     return {k: _project(doc[k], v) for k, v in like.items() if k in doc}
 
 
-def _meds_cohort_stats() -> Any:
-    """Imports ``meds_cohort_stats``, with an install hint if it is missing."""
+def _cohort_stats() -> Any:
+    """Imports ``meds_summary_stats.cohort``, with an install hint if it is missing."""
     try:
-        import meds_cohort_stats
+        from meds_summary_stats import cohort
     except ImportError as e:
         raise ImportError(
-            "Cohort checks need the meds_cohort_stats package (Python 3.12+), which is not on PyPI yet: "
-            "pip install 'meds_cohort_stats @ git+https://github.com/rvandewater/meds_cohort_stats' "
+            "Cohort checks need meds_summary_stats with its cohort module (Python 3.12+), which no release "
+            "includes yet: pip install 'meds_summary_stats @ "
+            "git+https://github.com/Medical-Event-Data-Standard/meds_summary_stats"
+            "@3f04a8a406a89a9404e210a3de823f591aff9186' "
             "(in a MEDS-DEV checkout: uv sync --extra cohort_stats)."
         ) from e
-    return meds_cohort_stats
+    return cohort
 
 
 def _failures(report: Any) -> str:
@@ -279,7 +281,7 @@ def cohort_block_for_result(
     Raises:
         ValueError: The cohort does not match the hosted stats file.
     """
-    mcs = _meds_cohort_stats()
+    mcs = _cohort_stats()
     stats = mcs.extract_cohort_stats(
         labels_dir,
         dataset_dir,
@@ -339,9 +341,9 @@ def check_block(
     if not hosted_fp.is_file():
         return f"no cohort stats are hosted for {dataset} {version} {task}; the cohort block was not checked."
     try:
-        mcs = _meds_cohort_stats()
+        mcs = _cohort_stats()
     except ImportError:
-        return "meds_cohort_stats is not installed; the cohort block was not checked."
+        return "meds_summary_stats.cohort is not installed; the cohort block was not checked."
 
     report = mcs.compare_cohort_stats(_project(mcs.read_cohort_stats(hosted_fp), block), block)
     if report.failed:

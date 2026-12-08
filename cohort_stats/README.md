@@ -2,8 +2,8 @@
 
 One file per dataset, dataset version and task, describing the cohort that the task extracts from that
 dataset: how many samples and subjects, the prevalence, the same per split, and the age, history, year and
-sex distributions. The files are written by
-[`meds_cohort_stats`](https://github.com/rvandewater/meds_cohort_stats) and hold aggregates only: small cells
+sex distributions. The files are written by the cohort module of
+[`meds_summary_stats`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats) and hold aggregates only: small cells
 are suppressed, counts are rounded, and there are no subject identifiers, timestamps, codes or digests of
 rows.
 
@@ -53,8 +53,8 @@ the default thresholds (the hosted file), and once with the floors and the round
 (`--min-cell-size 1 --min-outcome-cell-size 0 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`).
 The first output is the hosted file,
 [`eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`](eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json).
-The second is kept with `meds_cohort_stats`, as
-[`docs/examples/eicu_demo/unprotected.json`](https://github.com/rvandewater/meds_cohort_stats/blob/main/docs/examples/eicu_demo/unprotected.json),
+The second is kept with `meds_summary_stats`, as
+[`docs/cohort-examples/eicu_demo/unprotected.json`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats/blob/main/docs/cohort-examples/eicu_demo/unprotected.json),
 next to a copy of the first. Each records the thresholds it was extracted with in its `config` block. The
 second one can be shown because the demo is open data. It must never be produced for publication from a
 dataset with access restrictions, and such a file does not belong in this folder.
@@ -105,8 +105,10 @@ a full dataset the held-out cell is reported in full.
 
 ## Adding or regenerating a file
 
-`meds_cohort_stats` is not on PyPI yet and needs Python 3.12 or later. In a MEDS-DEV checkout,
-`uv sync --extra cohort_stats` installs it from the commit pinned in `pyproject.toml`.
+The extractor is the cohort module of `meds_summary_stats`, which needs Python 3.12 or later. No release
+includes it yet; in a MEDS-DEV checkout, `uv sync --extra cohort_stats` installs it from the commit pinned in
+`pyproject.toml`. Its documentation is
+[`docs/cohort-stats.md`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats/blob/main/docs/cohort-stats.md).
 
 ```bash
 DATASET=MIMIC-IV

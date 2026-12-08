@@ -40,12 +40,12 @@ jobs:
       - name: Install MEDS-DEV at this workflow's commit
         run: pip install "git+https://github.com/${GITHUB_REPOSITORY}@${GITHUB_SHA}"
 
-      # Compares the cohort block of a result with the hosted stats. Not on PyPI yet, so it is installed from
-      # the commit pinned in pyproject.toml ([tool.uv.sources]); keep the two in sync. If this fails, results
-      # are still recorded and their cohort blocks are flagged as not checked.
-      - name: Install meds_cohort_stats
+      # Compares the cohort block of a result with the hosted stats (meds_summary_stats.cohort). No release has
+      # it yet, so it is installed from the commit pinned in pyproject.toml ([tool.uv.sources]); keep the two in
+      # sync. If this fails, results are still recorded and their cohort blocks are flagged as not checked.
+      - name: Install meds_summary_stats
         continue-on-error: true
-        run: pip install "meds_cohort_stats @ git+https://github.com/rvandewater/meds_cohort_stats@5ff468d2f290ff5164878b07e412dc9e358b2a09"
+        run: pip install "meds_summary_stats @ git+https://github.com/Medical-Event-Data-Standard/meds_summary_stats@3f04a8a406a89a9404e210a3de823f591aff9186"
 
       - name: Extract result and write to _results tree
         id: process
