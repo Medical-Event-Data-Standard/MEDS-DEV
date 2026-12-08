@@ -143,22 +143,22 @@
                 "items": [
                   {
                     "kind": "code",
-                    "text": ">>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nDatasetMetadata(description='foo',\n                contacts=[Contact(name='bar', email=None, github_username=None)],\n                links=None,\n                access_policy=<AccessPolicy.PRIVATE_SINGLE_USE: 'private_single_use'>,\n                access_details=None)\n>>> DatasetMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"public_unrestricted\",\n...     access_details=\"baz\"\n... )\nDatasetMetadata(description='foo',\n                contacts=[Contact(name='bar', email=None, github_username=None)],\n                links=None,\n                access_policy=<AccessPolicy.PUBLIC_UNRESTRICTED: 'public_unrestricted'>,\n                access_details='baz')\n>>> DatasetMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"foo\"\n... )\nTraceback (most recent call last):\n    ...\nValueError: Invalid access policy foo. Must be one of\n    'public_with_approval', 'public_unrestricted', 'institutional', 'private_single_use', 'other'\n>>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=None)\nTraceback (most recent call last):\n    ...\nValueError: 'access_policy' must be an instance of AccessPolicy, got <class 'NoneType'>\n>>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"other\")\nTraceback (most recent call last):\n    ...\nValueError: access_details must be provided if access_policy is set to AccessPolicy.OTHER"
+                    "text": ">>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nDatasetMetadata(description='foo',\n                contacts=[Contact(name='bar', email=None, github_username=None)],\n                links=None,\n                display_name=None,\n                access_policy=<AccessPolicy.PRIVATE_SINGLE_USE: 'private_single_use'>,\n                access_details=None)\n>>> DatasetMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"public_unrestricted\",\n...     access_details=\"baz\"\n... )\nDatasetMetadata(description='foo',\n                contacts=[Contact(name='bar', email=None, github_username=None)],\n                links=None,\n                display_name=None,\n                access_policy=<AccessPolicy.PUBLIC_UNRESTRICTED: 'public_unrestricted'>,\n                access_details='baz')\n>>> DatasetMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"foo\"\n... )\nTraceback (most recent call last):\n    ...\nValueError: Invalid access policy foo. Must be one of\n    'public_with_approval', 'public_unrestricted', 'institutional', 'private_single_use', 'other'\n>>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=None)\nTraceback (most recent call last):\n    ...\nValueError: 'access_policy' must be an instance of AccessPolicy, got <class 'NoneType'>\n>>> DatasetMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], access_policy=\"other\")\nTraceback (most recent call last):\n    ...\nValueError: access_details must be provided if access_policy is set to AccessPolicy.OTHER"
                   }
                 ],
                 "kind": "examples"
               }
             ]
           },
-          "endlineno": 97,
+          "endlineno": 99,
           "kind": "class",
           "lineno": 31,
           "members": [
             {
               "docstring": null,
-              "endlineno": 75,
+              "endlineno": 77,
               "kind": "attribute",
-              "lineno": 75,
+              "lineno": 77,
               "members": [],
               "name": "access_policy",
               "path": "MEDS_DEV.datasets.DatasetMetadata.access_policy",
@@ -166,9 +166,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 76,
+              "endlineno": 78,
               "kind": "attribute",
-              "lineno": 76,
+              "lineno": 78,
               "members": [],
               "name": "access_details",
               "path": "MEDS_DEV.datasets.DatasetMetadata.access_details",
@@ -177,13 +177,13 @@
           ],
           "name": "DatasetMetadata",
           "path": "MEDS_DEV.datasets.DatasetMetadata",
-          "signature": "DatasetMetadata(description: str, contacts: list[Contact], links: list[str] | None = None, access_policy: AccessPolicy = AccessPolicy.PRIVATE_SINGLE_USE, access_details: str | None = None)"
+          "signature": "DatasetMetadata(description: str, contacts: list[Contact], links: list[str] | None = None, display_name: str | None = None, access_policy: AccessPolicy = AccessPolicy.PRIVATE_SINGLE_USE, access_details: str | None = None)"
         },
         {
           "docstring": null,
-          "endlineno": 100,
+          "endlineno": 102,
           "kind": "attribute",
-          "lineno": 100,
+          "lineno": 102,
           "members": [],
           "name": "dataset_files",
           "path": "MEDS_DEV.datasets.dataset_files",
@@ -191,9 +191,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 101,
+          "endlineno": 103,
           "kind": "attribute",
-          "lineno": 101,
+          "lineno": 103,
           "members": [],
           "name": "CFG_YAML",
           "path": "MEDS_DEV.datasets.CFG_YAML",
@@ -201,9 +201,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 103,
+          "endlineno": 105,
           "kind": "attribute",
-          "lineno": 103,
+          "lineno": 105,
           "members": [],
           "name": "DATASETS",
           "path": "MEDS_DEV.datasets.DATASETS",
@@ -1693,22 +1693,22 @@
                 "items": [
                   {
                     "kind": "code",
-                    "text": ">>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n            links=None,\n            supported_datasets=None)\n>>> TaskMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[]\n... )\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n             links=None,\n             supported_datasets=[])\n>>> TaskMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[\"MIMIC-IV\"]\n... )\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n             links=None,\n             supported_datasets=['MIMIC-IV'])\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=3)\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets must be a list. Got <class 'int'>\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[3])\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets[0] must be a string. Got <class 'int'>\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[\"_not_real\"])\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets[0] = '_not_real' is not a MEDS-DEV dataset. Valid datasets are: ..."
+                    "text": ">>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n            links=None,\n            display_name=None,\n            supported_datasets=None)\n>>> TaskMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[]\n... )\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n             links=None,\n             display_name=None,\n             supported_datasets=[])\n>>> TaskMetadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[\"MIMIC-IV\"]\n... )\nTaskMetadata(description='foo',\n             contacts=[Contact(name='bar', email=None, github_username=None)],\n             links=None,\n             display_name=None,\n             supported_datasets=['MIMIC-IV'])\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=3)\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets must be a list. Got <class 'int'>\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[3])\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets[0] must be a string. Got <class 'int'>\n>>> TaskMetadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], supported_datasets=[\"_not_real\"])\nTraceback (most recent call last):\n    ...\nValueError: supported_datasets[0] = '_not_real' is not a MEDS-DEV dataset. Valid datasets are: ..."
                   }
                 ],
                 "kind": "examples"
               }
             ]
           },
-          "endlineno": 67,
+          "endlineno": 70,
           "kind": "class",
           "lineno": 10,
           "members": [
             {
               "docstring": null,
-              "endlineno": 51,
+              "endlineno": 54,
               "kind": "attribute",
-              "lineno": 51,
+              "lineno": 54,
               "members": [],
               "name": "supported_datasets",
               "path": "MEDS_DEV.tasks.TaskMetadata.supported_datasets",
@@ -1717,13 +1717,13 @@
           ],
           "name": "TaskMetadata",
           "path": "MEDS_DEV.tasks.TaskMetadata",
-          "signature": "TaskMetadata(description: str, contacts: list[Contact], links: list[str] | None = None, supported_datasets: list[str] | None = None)"
+          "signature": "TaskMetadata(description: str, contacts: list[Contact], links: list[str] | None = None, display_name: str | None = None, supported_datasets: list[str] | None = None)"
         },
         {
           "docstring": null,
-          "endlineno": 70,
+          "endlineno": 73,
           "kind": "attribute",
-          "lineno": 70,
+          "lineno": 73,
           "members": [],
           "name": "task_files",
           "path": "MEDS_DEV.tasks.task_files",
@@ -1731,9 +1731,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 71,
+          "endlineno": 74,
           "kind": "attribute",
-          "lineno": 71,
+          "lineno": 74,
           "members": [],
           "name": "CFG_YAML",
           "path": "MEDS_DEV.tasks.CFG_YAML",
@@ -1741,9 +1741,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 72,
+          "endlineno": 75,
           "kind": "attribute",
-          "lineno": 72,
+          "lineno": 75,
           "members": [],
           "name": "ACES_CFG_YAML",
           "path": "MEDS_DEV.tasks.ACES_CFG_YAML",
@@ -1751,9 +1751,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 74,
+          "endlineno": 77,
           "kind": "attribute",
-          "lineno": 74,
+          "lineno": 77,
           "members": [],
           "name": "TASKS",
           "path": "MEDS_DEV.tasks.TASKS",
@@ -1997,6 +1997,11 @@
                     "annotation": "list[str] | None",
                     "description": "Optional list of links to additional resources.",
                     "name": "links"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "Optional human-readable name, e.g. ``\"MEDS-Tab (large)\"`` for the model\n``meds_tab/large``, for places such as the MEDS-DEV website to show instead of the entity's key.\nCommands, results and URLs keep using the key.",
+                    "name": "display_name"
                   }
                 ],
                 "kind": "attributes"
@@ -2005,22 +2010,22 @@
                 "items": [
                   {
                     "kind": "code",
-                    "text": ">>> Metadata(description=\"foo\", contacts=[Contact(name=\"bar\")])\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=None)\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=None)\n>>> Metadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[\"www.example.com\"]\n... )\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=['www.example.com'])\n>>> Metadata(description=None, contacts=[Contact(name=\"bar\")])\nTraceback (most recent call last):\n    ...\nValueError: 'description' must be a string. Got None\n>>> Metadata(description=\"foo\", contacts=None)\nTraceback (most recent call last):\n    ...\nValueError: 'contacts' must be a list. Got None\n>>> Metadata(description=\"foo\", contacts=[None])\nTraceback (most recent call last):\n    ...\nValueError: Contact at index 0 must be a Contact or dictionary. Got <class 'NoneType'>\n>>> Metadata(description=\"foo\", contacts=[{\"baz\": \"bar\"}])\nTraceback (most recent call last):\n    ...\nValueError: Contact at index 0 is invalid...\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=3)\nTraceback (most recent call last):\n    ...\nValueError: If specified, 'links' must be a list. Got 3\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[3])\nTraceback (most recent call last):\n    ...\nValueError: Link at index 0 must be a string. Got <class 'int'>\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[\"3\"])\nTraceback (most recent call last):\n    ...\nValueError: Link at index 0 must be a valid URL. Got 3"
+                    "text": ">>> Metadata(description=\"foo\", contacts=[Contact(name=\"bar\")])\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=None,\n         display_name=None)\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}])\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=None,\n         display_name=None)\n>>> Metadata(\n...     description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[\"www.example.com\"]\n... )\nMetadata(description='foo',\n         contacts=[Contact(name='bar', email=None, github_username=None)],\n         links=['www.example.com'],\n         display_name=None)\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], display_name=\"Foo (tiny)\").display_name\n'Foo (tiny)'\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}]).display_name is None\nTrue\n>>> Metadata(description=None, contacts=[Contact(name=\"bar\")])\nTraceback (most recent call last):\n    ...\nValueError: 'description' must be a string. Got None\n>>> Metadata(description=\"foo\", contacts=None)\nTraceback (most recent call last):\n    ...\nValueError: 'contacts' must be a list. Got None\n>>> Metadata(description=\"foo\", contacts=[None])\nTraceback (most recent call last):\n    ...\nValueError: Contact at index 0 must be a Contact or dictionary. Got <class 'NoneType'>\n>>> Metadata(description=\"foo\", contacts=[{\"baz\": \"bar\"}])\nTraceback (most recent call last):\n    ...\nValueError: Contact at index 0 is invalid...\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=3)\nTraceback (most recent call last):\n    ...\nValueError: If specified, 'links' must be a list. Got 3\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[3])\nTraceback (most recent call last):\n    ...\nValueError: Link at index 0 must be a string. Got <class 'int'>\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], links=[\"3\"])\nTraceback (most recent call last):\n    ...\nValueError: Link at index 0 must be a valid URL. Got 3\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], display_name=3)\nTraceback (most recent call last):\n    ...\nValueError: If specified, 'display_name' must be a string. Got 3\n>>> Metadata(description=\"foo\", contacts=[{\"name\": \"bar\"}], display_name=\"  \")\nTraceback (most recent call last):\n    ...\nValueError: If specified, 'display_name' must not be empty."
                   }
                 ],
                 "kind": "examples"
               }
             ]
           },
-          "endlineno": 198,
+          "endlineno": 222,
           "kind": "class",
           "lineno": 117,
           "members": [
             {
               "docstring": null,
-              "endlineno": 171,
+              "endlineno": 189,
               "kind": "attribute",
-              "lineno": 171,
+              "lineno": 189,
               "members": [],
               "name": "description",
               "path": "MEDS_DEV.utils.Metadata.description",
@@ -2028,9 +2033,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 172,
+              "endlineno": 190,
               "kind": "attribute",
-              "lineno": 172,
+              "lineno": 190,
               "members": [],
               "name": "contacts",
               "path": "MEDS_DEV.utils.Metadata.contacts",
@@ -2038,18 +2043,28 @@
             },
             {
               "docstring": null,
-              "endlineno": 173,
+              "endlineno": 191,
               "kind": "attribute",
-              "lineno": 173,
+              "lineno": 191,
               "members": [],
               "name": "links",
               "path": "MEDS_DEV.utils.Metadata.links",
               "signature": "links: list[str] | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 192,
+              "kind": "attribute",
+              "lineno": 192,
+              "members": [],
+              "name": "display_name",
+              "path": "MEDS_DEV.utils.Metadata.display_name",
+              "signature": "display_name: str | None = None"
             }
           ],
           "name": "Metadata",
           "path": "MEDS_DEV.utils.Metadata",
-          "signature": "Metadata(description: str, contacts: list[Contact], links: list[str] | None = None)"
+          "signature": "Metadata(description: str, contacts: list[Contact], links: list[str] | None = None, display_name: str | None = None)"
         },
         {
           "docstring": {
@@ -2089,9 +2104,9 @@
               }
             ]
           },
-          "endlineno": 219,
+          "endlineno": 243,
           "kind": "function",
-          "lineno": 201,
+          "lineno": 225,
           "members": [],
           "name": "get_venv_bin_path",
           "path": "MEDS_DEV.utils.get_venv_bin_path",
@@ -2139,9 +2154,9 @@
               }
             ]
           },
-          "endlineno": 262,
+          "endlineno": 286,
           "kind": "function",
-          "lineno": 222,
+          "lineno": 246,
           "members": [],
           "name": "tempdir_ctx",
           "path": "MEDS_DEV.utils.tempdir_ctx",
@@ -2180,9 +2195,9 @@
               }
             ]
           },
-          "endlineno": 307,
+          "endlineno": 331,
           "kind": "function",
-          "lineno": 265,
+          "lineno": 289,
           "members": [],
           "name": "install_venv",
           "path": "MEDS_DEV.utils.install_venv",
@@ -2190,9 +2205,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 315,
+          "endlineno": 339,
           "kind": "function",
-          "lineno": 310,
+          "lineno": 334,
           "members": [],
           "name": "file_hash",
           "path": "MEDS_DEV.utils.file_hash",
@@ -2231,9 +2246,9 @@
               }
             ]
           },
-          "endlineno": 348,
+          "endlineno": 372,
           "kind": "function",
-          "lineno": 318,
+          "lineno": 342,
           "members": [],
           "name": "clear_output_dir",
           "path": "MEDS_DEV.utils.clear_output_dir",
@@ -2283,9 +2298,9 @@
               }
             ]
           },
-          "endlineno": 401,
+          "endlineno": 425,
           "kind": "function",
-          "lineno": 351,
+          "lineno": 375,
           "members": [],
           "name": "temp_env",
           "path": "MEDS_DEV.utils.temp_env",
@@ -2293,9 +2308,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 487,
+          "endlineno": 511,
           "kind": "function",
-          "lineno": 404,
+          "lineno": 428,
           "members": [],
           "name": "run_in_env",
           "path": "MEDS_DEV.utils.run_in_env",
@@ -2323,7 +2338,7 @@
         "sections": [
           {
             "kind": "text",
-            "text": "Aggregate per-issue benchmark result JSON files into a single ``all_results.json`` blob.\n\nEach benchmark submission lives at ``_results/<issue_number>/result.json`` on the ``_results`` orphan\nbranch, or, for a batch submission, at ``_results/<issue_number>/<k>/result.json`` (one per entry),\nkeyed ``\"<issue_number>/<k>\"``. The MEDS-DEV website consumes a single aggregated file at\n``_web/results/all_results.json``, keyed by issue number (``\"<issue_number>/<k>\"`` for batch entries).\n\nDefault behavior is append-only: existing keys in the output file are preserved as-is, and new keys\nfrom the input directory are added. Each ``result.json`` represents one canonical experimental\nresult, so once a submission has been aggregated, re-running the aggregator should not silently\nmutate that entry.\n\nIf a result.json's on-disk content has drifted from the aggregated entry (e.g., past corrupted run,\nmanual edit), the aggregator logs a loud warning but keeps the existing entry \u2014 silent drift is\nworse than a noisy diagnostic. Pass ``do_overwrite=True`` (CLI: ``--do_overwrite``) to ignore the\nexisting aggregate and rebuild from scratch."
+            "text": "Aggregate per-issue benchmark result JSON files into a single ``all_results.json`` blob.\n\nEach benchmark submission lives at ``_results/<issue_number>/result.json`` on the ``_results`` orphan\nbranch, or, for a batch submission, at ``_results/<issue_number>/<k>/result.json`` (one per entry),\nkeyed ``\"<issue_number>/<k>\"``. The MEDS-DEV website consumes a single aggregated file at\n``_web/results/all_results.json``, keyed by issue number (``\"<issue_number>/<k>\"`` for batch entries).\n\nDefault behavior is append-only: existing keys in the output file are preserved as-is, and new keys\nfrom the input directory are added. Each ``result.json`` represents one canonical experimental\nresult, so once a submission has been aggregated, re-running the aggregator should not silently\nmutate that entry.\n\nIf a result.json's on-disk content has drifted from the aggregated entry (e.g., past corrupted run,\nmanual edit), the aggregator logs a loud warning but keeps the existing entry \u2014 silent drift is\nworse than a noisy diagnostic. Pass ``do_overwrite=True`` (CLI: ``--do_overwrite``) to ignore the\nexisting aggregate and rebuild from scratch.\n\nA result is left out of the aggregate, with a warning naming the reason, when its ``task``, ``model`` or\n``dataset`` is no longer part of MEDS-DEV (its directory was removed from ``src/MEDS_DEV/``), or when its\ndataset is no longer in its task's ``supported_datasets``. Its ``result.json`` stays on ``_results`` as the\nrecord of the submission; only the website stops showing it. Removing a task, model or dataset, or dropping\na dataset from a task, therefore withdraws the matching results at the next aggregation, with no edit to\n``_results``."
           }
         ]
       },
@@ -2332,9 +2347,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 27,
+          "endlineno": 35,
           "kind": "attribute",
-          "lineno": 27,
+          "lineno": 35,
           "members": [],
           "name": "logger",
           "path": "MEDS_DEV.web.aggregate_results.logger",
@@ -2368,6 +2383,21 @@
                     "annotation": "bool",
                     "description": "If ``False`` (default) and ``output_path`` already exists, its existing\nentries are preserved as-is; only keys not present are added. If ``True``, the existing\noutput is ignored and the aggregate is rebuilt from scratch.",
                     "name": "do_overwrite"
+                  },
+                  {
+                    "annotation": "Mapping[str, Collection[str] | None] | Collection[str] | None",
+                    "description": "The tasks a result may have to be aggregated. Either a mapping from task name to\nthe datasets it supports (``None`` for any dataset), or just the task names, which checks\nno dataset support. Defaults to the tasks of the installed package\n(``MEDS_DEV.tasks.TASKS``) with each task's ``supported_datasets``.",
+                    "name": "known_tasks"
+                  },
+                  {
+                    "annotation": "Collection[str] | None",
+                    "description": "The models a result may have. Defaults to ``MEDS_DEV.models.MODELS``.",
+                    "name": "known_models"
+                  },
+                  {
+                    "annotation": "Collection[str] | None",
+                    "description": "The datasets a result may have. Defaults to ``MEDS_DEV.datasets.DATASETS``.",
+                    "name": "known_datasets"
                   }
                 ],
                 "kind": "parameters"
@@ -2433,6 +2463,22 @@
                   {
                     "kind": "code",
                     "text": ">>> with capture_log_to_stdout(__name__, logging.WARNING):\n...   with yaml_disk({\"1\": {\"result.json\": {\"valid\": \"json\"}}}) as d:\n...     _ = (d / \"2\").mkdir()\n...     _ = (d / \"2\" / \"result.json\").write_text(\"{not valid json\")\n...     out = d / \"all_results.json\"\n...     aggregate_results(d, out)\n...     print(json.loads(out.read_text()))\nWARNING: Failed to read ...result.json: ...\n{'1': {'valid': 'json'}}"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "A result for a task, model or dataset that is no longer in MEDS-DEV, or for a dataset its task\nno longer supports, is left out, both when it is read from disk and when it was already in the\naggregate, and each skip is logged:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> def res(task=\"t/kept\", model=\"m\", dataset=\"A\"):\n...     return {\"result.json\": {\"task\": task, \"model\": model, \"dataset\": dataset}}\n>>> tree = {\n...     \"1\": res(),\n...     \"2\": res(task=\"t/removed\"),\n...     \"3\": res(model=\"removed_model\"),\n...     \"4\": res(dataset=\"removed_dataset\"),\n...     \"5\": res(dataset=\"B\"),\n...     \"6\": res(task=\"t/any_dataset\", dataset=\"B\"),\n... }\n>>> with capture_log_to_stdout(__name__, logging.WARNING):\n...   with yaml_disk(tree) as d:\n...     out = d / \"all_results.json\"\n...     _ = out.write_text('{\"0\": {\"task\": \"t/removed\", \"model\": \"m\", \"dataset\": \"A\"}}')\n...     aggregate_results(\n...         d, out, known_tasks={\"t/kept\": [\"A\"], \"t/any_dataset\": None},\n...         known_models={\"m\"}, known_datasets={\"A\", \"B\"},\n...     )\n...     print(sorted(json.loads(out.read_text())))\nWARNING: Skipping 0: task 't/removed' is no longer a MEDS-DEV task\nWARNING: Skipping 2: task 't/removed' is no longer a MEDS-DEV task\nWARNING: Skipping 3: model 'removed_model' is no longer a MEDS-DEV model\nWARNING: Skipping 4: dataset 'removed_dataset' is no longer a MEDS-DEV dataset\nWARNING: Skipping 5: dataset 'B' is no longer supported by task 't/kept'\n['1', '6']"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Task names alone check no dataset support:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with yaml_disk({\"1\": res(dataset=\"B\")}) as d:\n...     out = d / \"all_results.json\"\n...     aggregate_results(d, out, known_tasks={\"t/kept\"}, known_models={\"m\"}, known_datasets={\"B\"})\n...     print(sorted(json.loads(out.read_text())))\n['1']"
                   }
                 ],
                 "kind": "examples"
@@ -2443,19 +2489,19 @@
               }
             ]
           },
-          "endlineno": 212,
+          "endlineno": 297,
           "kind": "function",
-          "lineno": 30,
+          "lineno": 38,
           "members": [],
           "name": "aggregate_results",
           "path": "MEDS_DEV.web.aggregate_results.aggregate_results",
-          "signature": "aggregate_results(input_dir: Path, output_path: Path, error_threshold: int = 10, do_overwrite: bool = False) -> None"
+          "signature": "aggregate_results(input_dir: Path, output_path: Path, error_threshold: int = 10, do_overwrite: bool = False, known_tasks: Mapping[str, Collection[str] | None] | Collection[str] | None = None, known_models: Collection[str] | None = None, known_datasets: Collection[str] | None = None) -> None"
         },
         {
           "docstring": null,
-          "endlineno": 247,
+          "endlineno": 371,
           "kind": "function",
-          "lineno": 215,
+          "lineno": 339,
           "members": [],
           "name": "main",
           "path": "MEDS_DEV.web.aggregate_results.main",
@@ -2997,7 +3043,7 @@
         "sections": [
           {
             "kind": "text",
-            "text": "Write shields.io badges showing how many datasets, tasks, and models MEDS-DEV registers.\n\nThe badges in the top-level README are rendered by shields.io from three JSON files on the ``_web`` orphan\nbranch of this repo:\n\n- ``badges/datasets.json``\n- ``badges/tasks.json``\n- ``badges/models.json``\n\n``regenerate_entities.yaml`` rewrites them together with the entity manifests on every push to ``main`` that\ntouches a dataset, task, or model, so the counts follow ``main`` without anyone editing the README. Each file\nuses the shields.io [endpoint schema](https://shields.io/badges/endpoint-badge)::\n\n    {\"schemaVersion\": 1, \"label\": \"datasets\", \"message\": \"10\", \"color\": \"blue\"}\n\nThe counts use the same globs as the ``DATASETS``, ``TASKS`` and ``MODELS`` registries: a dataset is a\ndirectory holding a ``dataset.yaml``, a model is a directory holding a ``model.yaml`` (so each size of a\nmodel, such as ``meds_tab/tiny``, counts once), and a task is a ``.yaml`` file under ``tasks/``. Category\ndirectories that only hold a ``README.md`` are not counted."
+            "text": "Write shields.io badges showing how many datasets, tasks, and models MEDS-DEV registers.\n\nThe badges in the top-level README are rendered by shields.io from three JSON files on the ``_web`` orphan\nbranch of this repo:\n\n- ``badges/datasets.json``\n- ``badges/tasks.json``\n- ``badges/models.json``\n\n``regenerate_entities.yaml`` rewrites them together with the entity manifests on every push to ``main`` that\ntouches a dataset, task, or model, so the counts follow ``main`` without anyone editing the README. Each file\nuses the shields.io [endpoint schema](https://shields.io/badges/endpoint-badge)::\n\n    {\"schemaVersion\": 1, \"label\": \"datasets\", \"message\": \"10\", \"color\": \"blue\"}\n\nThe counts use the same globs as the ``DATASETS``, ``TASKS`` and ``MODELS`` registries: a dataset is a\ndirectory holding a ``dataset.yaml``, a model is a directory holding a ``model.yaml`` (so each size of a\nmodel, such as ``meds_tab/large``, counts once), and a task is a ``.yaml`` file under ``tasks/``. Category\ndirectories that only hold a ``README.md`` are not counted."
           }
         ]
       },

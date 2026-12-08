@@ -11,6 +11,7 @@
             }
           ],
           "description": "The CEHR-BERT model. See the referenced paper for full details. This version of the CEHR-BERT model uses default hyperparameters. TODO(@ChaoPang): Add more details here.",
+          "display_name": "CEHR-BERT",
           "links": [
             "https://proceedings.mlr.press/v158/pang21a.html"
           ]
@@ -61,6 +62,7 @@
             }
           ],
           "description": "MEDS-EIC-AR fine-tuned: upstream MEDS_EIC_AR's autoregressive pretraining, then a linear head on the hidden state of the last token at or before the prediction time, with every parameter updated on the task's labels. A MEDS-EIC-AR-derived baseline (upstream has no fine-tuning head), run from the meds-algorithm-eic-ar package.",
+          "display_name": "MEDS-EIC-AR (fine-tuned)",
           "links": [
             "https://github.com/mmcdermott/MEDS_EIC_AR",
             "https://github.com/florian6973/meds-algo-eic-ar-dual",
@@ -95,6 +97,7 @@
             }
           ],
           "description": "MEDS-EIC-AR linear probe: upstream MEDS_EIC_AR's autoregressive pretraining, then a standardized L2 logistic regression on the frozen model's hidden state at the prediction time (C chosen on the tuning split). A MEDS-EIC-AR-derived baseline (upstream has no probe), run from the meds-algorithm-eic-ar package.",
+          "display_name": "MEDS-EIC-AR (linear probe)",
           "links": [
             "https://github.com/mmcdermott/MEDS_EIC_AR",
             "https://github.com/florian6973/meds-algo-eic-ar-dual",
@@ -130,6 +133,7 @@
             }
           ],
           "description": "MEDS-EIC-AR used as a supervised classifier: upstream MEDS_EIC_AR's Llama-style model, randomly initialized, with a linear head on the hidden state of the last token at or before the prediction time, trained end to end on the task's labels. A MEDS-EIC-AR-derived baseline (upstream has no supervised head), run from the meds-algorithm-eic-ar package.",
+          "display_name": "MEDS-EIC-AR (supervised)",
           "links": [
             "https://github.com/mmcdermott/MEDS_EIC_AR",
             "https://github.com/florian6973/meds-algo-eic-ar-dual",
@@ -163,6 +167,7 @@
             }
           ],
           "description": "MEDS-EIC-AR used zero-shot: upstream MEDS_EIC_AR's autoregressive pretraining and trajectory generation, then the task's full ACES criteria are evaluated on each key's real history plus each generated future; the probability is the fraction of resolved futures in which the label is true. Approximations are recorded next to the predictions, in relaxations.yaml. Run from the meds-algorithm-eic-ar package.",
+          "display_name": "MEDS-EIC-AR (zero-shot)",
           "links": [
             "https://github.com/mmcdermott/MEDS_EIC_AR",
             "https://github.com/florian6973/meds-algo-eic-ar-dual",
@@ -197,6 +202,7 @@
             }
           ],
           "description": "EveryQuery (conditional multitask) used zero-shot. The model is pretrained, without any task or label, to answer \"does code c occur in window W, given these answers about earlier windows?\". A task's ACES criteria are translated into such queries, the model scores them, and the scores are decoded into one probability per prediction time. Every difference between the task and the quantity that is answered is recorded next to the predictions, in `relaxations.yaml`.",
+          "display_name": "EveryQuery (zero-shot)",
           "links": [
             "https://github.com/payalchandak/EveryQuery",
             "https://pypi.org/project/meds-algorithm-everyquery/"
@@ -230,6 +236,7 @@
             }
           ],
           "description": "The count baseline of FEMR: FEMR's age and count featurizers (one column per code, and per code and text value pair, counted over each subject's history up to the prediction time), followed by an XGBoost classifier with default hyperparameters. It follows FEMR's \"Count Featurization And Modeling\" tutorial.",
+          "display_name": "FEMR (count baseline)",
           "links": [
             "https://github.com/som-shahlab/femr"
           ]
@@ -266,6 +273,7 @@
             }
           ],
           "description": "The GenHPF model. See the referenced paper for full details. This version of the GenHPF model uses default hyperparameters. Note that we need to preprocess MEDS dataset to match the input format for the GenHPF model, so the `train_supervised` step preprocesses the data before training the model, which makes it take quite a long time. The processed data will be saved in the `data` directory of that step, and the trained model checkpoint in its `checkpoints` directory. The `predict_supervised` step will load the trained checkpoint `checkpoints/checkpoint_best.pt` and output predictions for the test subset (specified by `split`; e.g., `held_out`) in its `predictions.parquet` file, which should be compatible with the meds-eval pipeline.",
+          "display_name": "GenHPF",
           "links": [
             "https://arxiv.org/abs/2207.09858"
           ]
@@ -290,11 +298,10 @@
     "children": [
       "meds_tab/ensemble",
       "meds_tab/large",
-      "meds_tab/lr",
-      "meds_tab/tiny"
+      "meds_tab/lr"
     ],
     "data": {
-      "readme": "# MEDS-Tab Model\n\nMEDS-Tab is a tool for tabularizing and modeling complex medical time-series data. It works by:\n\n- Leveraging sparse representations during tabularization\n- Utilizing parallelism over shards\n- Computing aggregations over various time windows and codes\n\nThis approach significantly reduces the computation required to generate high-quality tree-based baseline models for any supervised learning task, while leveraging as many features as possible.\n\n## Feature Generation\n\nMEDS-Tab generates features by computing the cross product of three elements:\n\n1. A MEDS `code`\n2. User-defined time windows (e.g., 1 day, 1 year, full patient history)\n3. The following aggregation functions for the subset of observations that fall within the time window:\n\n- `code/count`: Number of times a `code` was observed\n- `code/recency`: 1 / (1 + days since the last observation of a `code`), over the full history only\n- `value/count`: Number of times a `code` had a `numeric_value`\n- `value/sum`: Sum of `numeric_value` for a `code`\n- `value/sum_sqd`: Sum of squared `numeric_value` for a `code`\n- `value/min`: Minimum `numeric_value` for a `code`\n- `value/max`: Maximum `numeric_value` for a `code`\n- `static/present`: Binary indicator for presence of a `code` with null `time`\n- `static/mean`: Mean `numeric_value` of a `code` with null `time`\n\n## Models\n\nAll models pin `meds-tab==0.7.1`. `meds_tab/tiny` and `meds_tab/large` train `medsboost`, MEDS-Tab's\ngradient-boosted trees for wide, sparse tabularized data; `meds_tab/ensemble` averages 6 `medsboost` models\n(`model_launcher=medsboost_mix6`) and `meds_tab/lr` fits a logistic regression, both on the features of\n`meds_tab/large`.\n\n| Model                            | Codes                             | Windows                    | Aggregations                                                                          | Training                                                        |\n| -------------------------------- | --------------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |\n| [`meds_tab/tiny`](tiny/)         | the 100 most frequent             | 7d, 30d                    | `code/count`, `value/sum`                                                             | `medsboost`, 20-trial hyperparameter sweep                      |\n| [`meds_tab/large`](large/)       | every code seen at least 10 times | 2h, 12h, 1d, 7d, 30d, full | `static/present`, `code/count`, `code/recency`, `value/sum`, `value/min`, `value/max` | one `medsboost` model, default hyperparameters                  |\n| [`meds_tab/ensemble`](ensemble/) | as `meds_tab/large`               | as `meds_tab/large`        | as `meds_tab/large`                                                                   | 6 bagged `medsboost` models, averaged (`medsboost_mix6`)        |\n| [`meds_tab/lr`](lr/)             | as `meds_tab/large`               | as `meds_tab/large`        | as `meds_tab/large`                                                                   | one logistic regression (`C=1`, `lbfgs`, up to 1000 iterations) |\n\nSince `meds-tab` 0.6.0, the `medsboost` defaults depend on the training prevalence: tasks with at most 3%\npositive training labels use MEDS-Tab's low-prevalence profile, so `meds_tab/tiny` and `meds_tab/large` may\ngive different results on them than with 0.5.1.\n\nSince `meds-tab` 0.7, `medsboost` trains from a compact store filled shard by shard, in about a quarter of the\nmemory (a single model on MIMIC-IV peaks at 2.9 GB instead of 13.0 GB), and with no limit on the number of rows.\nModels differ slightly from 0.6.0: a dense column's bins come from a sample of its values, and the standard\nprofile uses 7 column layouts instead of 14. Accuracy is the same within seed-to-seed spread. From 1M training\nrows, `meds-tab` 0.7.1 also uses double-precision histograms, as single precision loses accuracy at that scale.\n\nAll use the `supervised` profile, with three steps:\n\n1. `preprocess_data` (run once per dataset and shared by every task): the code frequencies over the training\n    split;\n2. `train_supervised` (per task): the features at the task's prediction times, then the model;\n3. `predict_supervised` (per task): the model's predictions for the requested split.\n\n## Citation\n\nIf you use MEDS-Tab in your research, please cite:\n\n```bibtex\n@misc{oufattole2024medstabautomatedtabularizationbaseline,\n      title={MEDS-Tab: Automated tabularization and baseline methods for MEDS datasets},\n      author={Nassim Oufattole and Teya Bergamaschi and Aleksia Kolo and Hyewon Jeong and Hanna Gaggin and Collin M. Stultz and Matthew B. A. McDermott},\n      year={2024},\n      eprint={2411.00200},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2411.00200},\n}\n```\n",
+      "readme": "# MEDS-Tab Model\n\nMEDS-Tab is a tool for tabularizing and modeling complex medical time-series data. It works by:\n\n- Leveraging sparse representations during tabularization\n- Utilizing parallelism over shards\n- Computing aggregations over various time windows and codes\n\nThis approach significantly reduces the computation required to generate high-quality tree-based baseline models for any supervised learning task, while leveraging as many features as possible.\n\n## Feature Generation\n\nMEDS-Tab generates features by computing the cross product of three elements:\n\n1. A MEDS `code`\n2. User-defined time windows (e.g., 1 day, 1 year, full patient history)\n3. The following aggregation functions for the subset of observations that fall within the time window:\n\n- `code/count`: Number of times a `code` was observed\n- `code/recency`: 1 / (1 + days since the last observation of a `code`), over the full history only\n- `value/count`: Number of times a `code` had a `numeric_value`\n- `value/sum`: Sum of `numeric_value` for a `code`\n- `value/sum_sqd`: Sum of squared `numeric_value` for a `code`\n- `value/min`: Minimum `numeric_value` for a `code`\n- `value/max`: Maximum `numeric_value` for a `code`\n- `static/present`: Binary indicator for presence of a `code` with null `time`\n- `static/mean`: Mean `numeric_value` of a `code` with null `time`\n\n## Models\n\nAll models pin `meds-tab==0.7.1`. `meds_tab/large` trains `medsboost`, MEDS-Tab's\ngradient-boosted trees for wide, sparse tabularized data; `meds_tab/ensemble` averages 6 `medsboost` models\n(`model_launcher=medsboost_mix6`) and `meds_tab/lr` fits a logistic regression, both on the features of\n`meds_tab/large`.\n\n| Model                            | Codes                             | Windows                    | Aggregations                                                                          | Training                                                        |\n| -------------------------------- | --------------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |\n| [`meds_tab/large`](large/)       | every code seen at least 10 times | 2h, 12h, 1d, 7d, 30d, full | `static/present`, `code/count`, `code/recency`, `value/sum`, `value/min`, `value/max` | one `medsboost` model, default hyperparameters                  |\n| [`meds_tab/ensemble`](ensemble/) | as `meds_tab/large`               | as `meds_tab/large`        | as `meds_tab/large`                                                                   | 6 bagged `medsboost` models, averaged (`medsboost_mix6`)        |\n| [`meds_tab/lr`](lr/)             | as `meds_tab/large`               | as `meds_tab/large`        | as `meds_tab/large`                                                                   | one logistic regression (`C=1`, `lbfgs`, up to 1000 iterations) |\n\nSince `meds-tab` 0.6.0, the `medsboost` defaults depend on the training prevalence: tasks with at most 3%\npositive training labels use MEDS-Tab's low-prevalence profile, so `meds_tab/large` may\ngive different results on them than with 0.5.1.\n\nSince `meds-tab` 0.7, `medsboost` trains from a compact store filled shard by shard, in about a quarter of the\nmemory (a single model on MIMIC-IV peaks at 2.9 GB instead of 13.0 GB), and with no limit on the number of rows.\nModels differ slightly from 0.6.0: a dense column's bins come from a sample of its values, and the standard\nprofile uses 7 column layouts instead of 14. Accuracy is the same within seed-to-seed spread. From 1M training\nrows, `meds-tab` 0.7.1 also uses double-precision histograms, as single precision loses accuracy at that scale.\n\nAll use the `supervised` profile, with three steps:\n\n1. `preprocess_data` (run once per dataset and shared by every task): the code frequencies over the training\n    split;\n2. `train_supervised` (per task): the features at the task's prediction times, then the model;\n3. `predict_supervised` (per task): the model's predictions for the requested split.\n\n## Citation\n\nIf you use MEDS-Tab in your research, please cite:\n\n```bibtex\n@misc{oufattole2024medstabautomatedtabularizationbaseline,\n      title={MEDS-Tab: Automated tabularization and baseline methods for MEDS datasets},\n      author={Nassim Oufattole and Teya Bergamaschi and Aleksia Kolo and Hyewon Jeong and Hanna Gaggin and Collin M. Stultz and Matthew B. A. McDermott},\n      year={2024},\n      eprint={2411.00200},\n      archivePrefix={arXiv},\n      primaryClass={cs.LG},\n      url={https://arxiv.org/abs/2411.00200},\n}\n```\n",
       "type": "model"
     },
     "name": "meds_tab"
@@ -323,6 +330,7 @@
             }
           ],
           "description": "The features of `meds_tab/large` (every code seen at least 10 times in the training split, tabularized over MEDS-Tab's default windows and aggregations) with MEDS-Tab's bagged `medsboost` ensemble (`model_launcher=medsboost_mix6`): 6 `medsboost` models trained on train+tuning, alternating strongly regularized members and the default ones, each early-stopping on its own 11% of the subjects, with their predicted probabilities averaged.",
+          "display_name": "MEDS-Tab (ensemble)",
           "links": [
             "https://arxiv.org/abs/2411.00200",
             "https://github.com/mmcdermott/MEDS_Tabular_AutoML"
@@ -367,6 +375,7 @@
             }
           ],
           "description": "The default MEDS-Tab baseline: every code seen at least 10 times in the training split is tabularized over MEDS-Tab's default windows (2h, 12h, 1d, 7d, 30d, and the full history) and aggregations (static presence, code counts and recency, and value sums, minimums and maximums), and a single `medsboost` model (MEDS-Tab's gradient-boosted trees for wide, sparse matrices) is trained with its default hyperparameters.",
+          "display_name": "MEDS-Tab (large)",
           "links": [
             "https://arxiv.org/abs/2411.00200",
             "https://github.com/mmcdermott/MEDS_Tabular_AutoML"
@@ -379,7 +388,7 @@
           "train_supervised": "meds-tab-tabularize \\\n    \"input_dir={dataset_dir}/data\" \"output_dir={step_dir}\" \\\n    do_overwrite=False \"input_label_dir={labels_dir}\" \\\n    \"input_code_metadata_fp={preprocess_data_dir}/metadata/codes.parquet\"\n\nmeds-tab-model \\\n    \"input_dir={dataset_dir}/data\" \"output_dir={step_dir}\" \\\n    \"output_model_dir={step_dir}/results\" \"task_name=null\" do_overwrite=False \\\n    \"input_label_dir={labels_dir}\" \\\n    \"input_tabularized_dir={step_dir}/tabularize\" \\\n    \"tabularization.filtered_code_metadata_fp={step_dir}/metadata/codes.parquet\""
         }
       },
-      "readme": "# MEDS-Tab Large Model\n\nThis model runs the MEDS-Tab library (`meds-tab==0.7.1`) with its defaults:\n\n- `meds-tab-tabularize` over every code seen at least 10 times in the training split, with the default time\n    windows (2 hours, 12 hours, 1 day, 7 days, 30 days, and the full history) and aggregations\n    (`static/present`, `code/count`, `code/recency`, `value/sum`, `value/min`, `value/max`);\n- `meds-tab-model`, which trains a single `medsboost` classifier (MEDS-Tab's gradient-boosted trees) with its\n    default hyperparameters, without a hyperparameter sweep.\n\nSee [`meds_tab/tiny`](../tiny/) for a cheaper variant with fewer codes, windows and aggregations.\n",
+      "readme": "# MEDS-Tab Large Model\n\nThis model runs the MEDS-Tab library (`meds-tab==0.7.1`) with its defaults:\n\n- `meds-tab-tabularize` over every code seen at least 10 times in the training split, with the default time\n    windows (2 hours, 12 hours, 1 day, 7 days, 30 days, and the full history) and aggregations\n    (`static/present`, `code/count`, `code/recency`, `value/sum`, `value/min`, `value/max`);\n- `meds-tab-model`, which trains a single `medsboost` classifier (MEDS-Tab's gradient-boosted trees) with its\n    default hyperparameters, without a hyperparameter sweep.\n",
       "requirements": [
         "meds-tab==0.7.1"
       ],
@@ -411,6 +420,7 @@
             }
           ],
           "description": "A logistic regression on the features of `meds_tab/large`: every code seen at least 10 times in the training split is tabularized over MEDS-Tab's default windows (2h, 12h, 1d, 7d, 30d, and the full history) and aggregations (static presence, code counts and recency, and value sums, minimums and maximums), and a single l2-regularized scikit-learn `LogisticRegression` (C=1, `lbfgs`, up to 1000 iterations) is fitted.",
+          "display_name": "MEDS-Tab (logistic regression)",
           "links": [
             "https://arxiv.org/abs/2411.00200",
             "https://github.com/mmcdermott/MEDS_Tabular_AutoML"
@@ -431,49 +441,127 @@
     },
     "name": "meds_tab/lr"
   },
-  "meds_tab/tiny": {
+  "motor": {
+    "children": [
+      "motor/ft",
+      "motor/lp"
+    ],
+    "data": {
+      "readme": "# MOTOR\n\n[MOTOR](https://proceedings.iclr.cc/paper_files/paper/2024/hash/b36554b97da741b1c48c9de05c73993e-Abstract-Conference.html)\nis a foundation model over a patient's event timeline, pretrained without labels to predict the time to\nthousands of future events (a piecewise-exponential time-to-event head). This implementation follows ORA\n([zilinjing/femr_chao_meds_v3](https://github.com/zilinjing/femr_chao_meds_v3)), a FEMR-based MOTOR codebase.\n\nBoth models below run the [`meds-algorithm-motor`](https://pypi.org/project/meds-algorithm-motor/) package\n(pinned to `0.1.0`, [source](https://github.com/florian6973/meds-algorithm-motor)), built with the\n[MEDS algorithm template](https://github.com/McDermottHealthAI/MEDS_algorithm_template). The package vendors\nORA `5adf7c6` with two later FEMR fixes applied; its README lists every source file and change. These\ndirectories hold no code: each `model.yaml` calls the package's `motor` command with one profile.\n\n| Model             | Profile    | What it is                                                                                |\n| ----------------- | ---------- | ----------------------------------------------------------------------------------------- |\n| [`motor/ft`](ft/) | `finetune` | The pretrained model with a two-class head, every parameter updated on the task's labels. |\n| [`motor/lp`](lp/) | `probe`    | ORA's linear probe: a logistic regression on the frozen pretrained representation.        |\n\nMOTOR used zero-shot, from its pretraining head and with no task-specific training, is a separate model:\n[`motor_plus`](../motor_plus/).\n\n## Shared steps\n\n- `preprocess_data` (once per dataset): conversion to a `meds_reader` database, a flat ontology, and the\n    tokenizer and MOTOR task (the set of time-to-event targets), fitted on the train split.\n- `pretrain` (once per dataset): MOTOR pretraining with ORA's settings (an 11-layer, 768-wide transformer,\n    early stopping on the tuning split). Each model directory pretrains its own copy: MEDS-DEV does not share\n    a step between models.\n\n`demo=True` uses the package's smoke-sized preset (`motor preset demo_True`: 2 layers, 60 pretraining\nsteps, every step on CPU if no GPU is visible). It is a smoke test, not a scientific setting.\n\n## Requirements and settings\n\n- Linux x86_64 only: `xformers` and `meds_reader` publish no wheels elsewhere. `model.yaml` sets\n    `python: \"3.12\"` (the package supports 3.11 and 3.12).\n- A full run needs a GPU: fine-tuning and embedding default to `cuda:0`, as in ORA.\n- Runs are bit-for-bit reproducible on CPU for a fixed seed.\n\n## Known limitations\n\n- The ontology is flat (ORA's Athena hierarchy is not used), and MOTOR's task-family filter is off; both\n    follow the ported repositories and are marked provisional in the package's\n    [implementation report](https://github.com/florian6973/meds-algorithm-motor/blob/main/IMPLEMENTATION_REPORT.md).\n- A requested key that no model position covers (its prediction time is before the subject's first\n    in-vocabulary event) makes the predict step fail by default instead of receiving a filled-in value.\n- A fine-tune whose tuning loss never plateaued, or a probe whose solver did not converge, is refused at\n    predict time unless explicitly allowed.\n",
+      "type": "model"
+    },
+    "name": "motor"
+  },
+  "motor/ft": {
     "children": [],
     "data": {
       "entity": {
         "metadata": {
           "contacts": [
             {
-              "github_username": "Oufattole",
-              "name": "Nassim Oufattole"
-            },
-            {
-              "github_username": "teyaberg",
-              "name": "Teya Bergamaschi"
-            },
-            {
-              "github_username": "mmcdermott",
-              "name": "Matthew McDermott"
-            },
+              "github_username": "florian6973",
+              "name": "Florent Pollet"
+            }
+          ],
+          "description": "MOTOR fine-tuned: a time-to-event foundation model pretrained with ORA's MOTOR loss, then fine-tuned end to end (encoder and a two-class head) on the task's labels, as in ORA's fine-tuning script. Run from the meds-algorithm-motor package.",
+          "display_name": "MOTOR (fine-tuned)",
+          "links": [
+            "https://proceedings.iclr.cc/paper_files/paper/2024/hash/b36554b97da741b1c48c9de05c73993e-Abstract-Conference.html",
+            "https://github.com/zilinjing/femr_chao_meds_v3",
+            "https://github.com/florian6973/meds-algorithm-motor",
+            "https://pypi.org/project/meds-algorithm-motor/"
+          ]
+        },
+        "profile": "finetune",
+        "python": "3.12",
+        "steps": {
+          "predict_finetune": "motor predict_finetune --profile finetune config_file=\"$(motor preset demo_{demo})\" input_data_dir={preprocess_data_dir}/data input_finetuned_algorithm_dir={train_finetune_dir}/algorithm external_index_dir={labels_dir} splits=[{split}] external_evaluation_labels_dir={labels_dir} output_predictions_dir={step_dir}/predictions do_overwrite=true",
+          "preprocess_data": "motor preprocess_data --profile finetune config_file=\"$(motor preset demo_{demo})\" external_meds_dir={dataset_dir} output_data_dir={step_dir}/data do_overwrite=true",
+          "pretrain": "motor pretrain --profile finetune config_file=\"$(motor preset demo_{demo})\" input_data_dir={preprocess_data_dir}/data output_pretrained_algorithm_dir={step_dir}/pretrained",
+          "train_finetune": "motor train_finetune --profile finetune config_file=\"$(motor preset demo_{demo})\" input_data_dir={preprocess_data_dir}/data input_pretrained_algorithm_dir={pretrain_dir}/pretrained external_labels_dir={labels_dir} output_finetuned_algorithm_dir={step_dir}/algorithm"
+        }
+      },
+      "readme": "# MOTOR, fine-tuned\n\nSee [the MOTOR overview](../README.md). Profile `finetune`, ported from ORA's fine-tuning script:\n\n1. `preprocess_data` and `pretrain` (once per dataset): conversion, tokenizer and MOTOR task, then MOTOR\n    pretraining;\n2. `train_finetune` (per task): the pretrained encoder with a two-class head, every parameter updated on the\n    train labels; a learning-rate grid and early stopping both read the tuning labels only;\n3. `predict_finetune` (per task): scores the keys of the requested split.\n",
+      "requirements": [
+        "meds-algorithm-motor==0.1.0"
+      ],
+      "type": "model"
+    },
+    "name": "motor/ft"
+  },
+  "motor/lp": {
+    "children": [],
+    "data": {
+      "entity": {
+        "metadata": {
+          "contacts": [
             {
               "github_username": "florian6973",
               "name": "Florent Pollet"
             }
           ],
-          "description": "A tiny, low-cost gradient-boosted tree baseline using the MEDS-Tab framework. It tabularizes the 100 most frequent codes over 7-day and 30-day windows with two aggregations (code counts and value sums), then tunes a `medsboost` model (MEDS-Tab's gradient-boosted trees for wide, sparse matrices) over 20 trials.",
+          "description": "MOTOR linear probe: a time-to-event foundation model pretrained with ORA's MOTOR loss, read out by ORA's default linear probe (a cross-validated logistic regression on the frozen model's representation at the prediction time). Run from the meds-algorithm-motor package.",
+          "display_name": "MOTOR (linear probe)",
           "links": [
-            "https://arxiv.org/abs/2411.00200",
-            "https://github.com/mmcdermott/MEDS_Tabular_AutoML"
+            "https://proceedings.iclr.cc/paper_files/paper/2024/hash/b36554b97da741b1c48c9de05c73993e-Abstract-Conference.html",
+            "https://github.com/zilinjing/femr_chao_meds_v3",
+            "https://github.com/florian6973/meds-algorithm-motor",
+            "https://pypi.org/project/meds-algorithm-motor/"
           ]
         },
-        "profile": "supervised",
+        "profile": "probe",
+        "python": "3.12",
         "steps": {
-          "predict_supervised": "LATEST_TRAIN_DIR=$(ls -td {train_supervised_dir}/results/*/ | head -n 1)\ncp $LATEST_TRAIN_DIR/best_trial/{split}_predictions.parquet {step_dir}/predictions.parquet",
-          "preprocess_data": "meds-tab-describe \"input_dir={dataset_dir}/data\" \"output_dir={step_dir}\"",
-          "train_supervised": "meds-tab-tabularize \\\n    \"input_dir={dataset_dir}/data\" \"output_dir={step_dir}\" \\\n    do_overwrite=False \"input_label_dir={labels_dir}\" \\\n    \"input_code_metadata_fp={preprocess_data_dir}/metadata/codes.parquet\" \\\n    \"tabularization.aggs=[code/count,value/sum]\" \\\n    \"tabularization.window_sizes=[7d,30d]\" \\\n    \"tabularization.max_included_codes=100\"\n\nmeds-tab-model \\\n    --multirun \\\n    \"input_dir={dataset_dir}/data\" \"output_dir={step_dir}\" \\\n    \"output_model_dir={step_dir}/results\" \"task_name=null\" do_overwrite=False \\\n    \"hydra.sweeper.n_trials=20\" \"hydra.sweeper.n_jobs=1\" \\\n    \"input_label_dir={labels_dir}\" \\\n    \"input_tabularized_dir={step_dir}/tabularize\" \\\n    \"tabularization.filtered_code_metadata_fp={step_dir}/metadata/codes.parquet\" \\\n    \"tabularization.aggs=[code/count,value/sum]\" \\\n    \"tabularization.window_sizes=[7d,30d]\" \\\n    \"tabularization.max_included_codes=100\" tabularization.min_code_inclusion_count=null"
+          "infer_embeddings": "motor infer_embeddings --profile probe config_file=\"$(motor preset demo_{demo})\" input_data_dir={preprocess_data_dir}/data input_pretrained_algorithm_dir={pretrain_dir}/pretrained external_index_dir={labels_dir} splits=[train,tuning,held_out] output_embeddings_dir={step_dir}/embeddings do_overwrite=true",
+          "predict_probe": "motor predict_probe --profile probe config_file=\"$(motor preset demo_{demo})\" input_embeddings_dir={infer_embeddings_dir}/embeddings input_probe_algorithm_dir={train_probe_dir}/algorithm external_index_dir={labels_dir} splits=[{split}] external_evaluation_labels_dir={labels_dir} output_predictions_dir={step_dir}/predictions do_overwrite=true",
+          "preprocess_data": "motor preprocess_data --profile probe config_file=\"$(motor preset demo_{demo})\" external_meds_dir={dataset_dir} output_data_dir={step_dir}/data do_overwrite=true",
+          "pretrain": "motor pretrain --profile probe config_file=\"$(motor preset demo_{demo})\" input_data_dir={preprocess_data_dir}/data output_pretrained_algorithm_dir={step_dir}/pretrained",
+          "train_probe": "motor train_probe --profile probe config_file=\"$(motor preset demo_{demo})\" input_embeddings_dir={infer_embeddings_dir}/embeddings external_labels_dir={labels_dir} output_probe_algorithm_dir={step_dir}/algorithm"
         }
       },
-      "readme": "# MEDS-Tab Tiny Model\n\nThis is a tiny model that uses the MEDS-Tab library (`meds-tab==0.7.1`) to tabularize data with\n`meds-tab-tabularize` and then tunes a `medsboost` classifier (MEDS-Tab's gradient-boosted trees) over 20\ntrials to make predictions. Only the top 100 most prevalent codes are used, with time windows of 7 days and 30\ndays. Two aggregation methods are used in tabularization: counting code occurrences and summing numeric\nvalues.\n",
+      "readme": "# MOTOR, linear probe\n\nSee [the MOTOR overview](../README.md). Profile `probe`, ORA's default evaluation path:\n\n1. `preprocess_data` and `pretrain` (once per dataset): conversion, tokenizer and MOTOR task, then MOTOR\n    pretraining;\n2. `infer_embeddings` (per task): the frozen model's representation at each labelled key's prediction time,\n    for every split;\n3. `train_probe` (per task): ORA's linear probe, a cross-validated logistic regression scored by AUROC, fitted\n    on the train labels;\n4. `predict_probe` (per task): applies the probe to the stored embeddings of the requested split.\n",
       "requirements": [
-        "meds-tab==0.7.1"
+        "meds-algorithm-motor==0.1.0"
       ],
       "type": "model"
     },
-    "name": "meds_tab/tiny"
+    "name": "motor/lp"
+  },
+  "motor_plus": {
+    "children": [],
+    "data": {
+      "entity": {
+        "metadata": {
+          "contacts": [
+            {
+              "github_username": "florian6973",
+              "name": "Florent Pollet"
+            }
+          ],
+          "description": "MOTOR+ (MOTOR used zero-shot): one MOTOR backbone, pretrained with femr's time-to-event head as in femr_runner, answers a task without any task-specific training. The task's ACES criteria are translated into a time-to-event query (aces-to-motor), scored with the pretraining head, and decoded into one probability per prediction time. Every difference between the task and the quantity that is answered is recorded next to the predictions, in `relaxations.yaml`.",
+          "display_name": "MOTOR+ (zero-shot)",
+          "links": [
+            "https://proceedings.iclr.cc/paper_files/paper/2024/hash/b36554b97da741b1c48c9de05c73993e-Abstract-Conference.html",
+            "https://github.com/gkondas/femr_runner",
+            "https://github.com/florian6973/meds-algorithm-motor-plus",
+            "https://pypi.org/project/meds-algorithm-motor-plus/"
+          ]
+        },
+        "profile": "zero_shot_direct",
+        "python": "3.12",
+        "steps": {
+          "predict_zero_shot_direct": "CONFIG=$([ \"{demo}\" = \"True\" ] && echo \"config_file={model_dir}/demo_config.yaml\" || true)\nmotor-plus predict_zero_shot_direct --profile zero_shot_direct \\\n    \"input_data_dir={preprocess_data_dir}/data\" \\\n    \"input_pretrained_algorithm_dir={pretrain_dir}/pretrained\" \\\n    \"external_index_dir={labels_dir}\" \"splits=[{split}]\" \\\n    \"external_task_criteria_file={task_criteria_path}\" \"external_predicates_file={predicates_path}\" \\\n    \"external_evaluation_labels_dir={labels_dir}\" \\\n    \"output_predictions_dir={step_dir}/predictions\" do_overwrite=true $CONFIG",
+          "preprocess_data": "CONFIG=$([ \"{demo}\" = \"True\" ] && echo \"config_file={model_dir}/demo_config.yaml\" || true)\nmotor-plus preprocess_data --profile zero_shot_direct \\\n    \"external_meds_dir={dataset_dir}\" \"external_predicates_file={predicates_path}\" \\\n    \"output_data_dir={step_dir}/data\" do_overwrite=true $CONFIG",
+          "pretrain": "CONFIG=$([ \"{demo}\" = \"True\" ] && echo \"config_file={model_dir}/demo_config.yaml\" || true)\nmotor-plus pretrain --profile zero_shot_direct \\\n    \"input_data_dir={preprocess_data_dir}/data\" \\\n    \"output_pretrained_algorithm_dir={step_dir}/pretrained\" $CONFIG"
+        }
+      },
+      "readme": "# MOTOR+ (zero-shot MOTOR)\n\n[MOTOR](https://proceedings.iclr.cc/paper_files/paper/2024/hash/b36554b97da741b1c48c9de05c73993e-Abstract-Conference.html)\nis pretrained, without labels, to predict the time to thousands of future events. MOTOR+ uses that\npretraining head **zero-shot**: one pretrained backbone answers each task directly, and is never trained on a\ntask's labels. For MOTOR trained or probed on a task's labels, see [`motor`](../motor/).\n\nThe model is run through the\n[`meds-algorithm-motor-plus`](https://pypi.org/project/meds-algorithm-motor-plus/) package (pinned to\n`0.1.0`, [source](https://github.com/florian6973/meds-algorithm-motor-plus)), generated from the\n[MEDS algorithm template](https://github.com/McDermottHealthAI/MEDS_algorithm_template). Pretraining is\nported from [femr_runner](https://github.com/gkondas/femr_runner) (FEMR 0.2.4), with its configuration as\ndefaults; the task translation is a fork of aces-to-motor kept in the package.\n\n## How a task is answered\n\nA task is given to the model as its ACES criteria file and the dataset's predicates, not as labels:\n\n1. the criteria are translated into a time-to-event query over the codes MOTOR was pretrained to predict;\n2. MOTOR's pretraining head scores the query for each prediction time (hazards);\n3. the hazards are decoded into one probability per prediction time.\n\nThe task that is answered is not always exactly the task that was asked. Every difference is recorded in\n`relaxations.yaml`, next to the predictions, with the translation bundle.\n\n## Steps\n\nIt uses the `zero_shot_direct` profile:\n\n1. `preprocess_data` (once per dataset, shared by every task): conversion to a `meds_reader` database and a\n    flat ontology;\n2. `pretrain` (once per dataset, shared by every task): tokenizer and MOTOR task fitted on the train split,\n    then MOTOR pretraining, without any task or label;\n3. `predict_zero_shot_direct` (per task): translates the task, scores it and decodes the predictions.\n\n## Requirements and settings\n\n- The package requires **Python 3.12** and Linux; `model.yaml` sets `python: \"3.12\"`.\n- The task translation needs `meds>=0.4`, which FEMR 0.2.4 does not allow, so it runs in a second, pinned\n    environment. The package builds it with `uv`, from PyPI, the first time `predict_zero_shot_direct` runs\n    (cached under `~/.cache/motor_plus/`), so that step needs network access.\n- A full run uses femr_runner's configuration (an 8-layer, 768-wide model, a 12,000-code vocabulary,\n    8,192 time-to-event tasks); pretraining needs a GPU at that scale.\n- A demo run (`demo=True`) uses [`demo_config.yaml`](demo_config.yaml): femr_runner's tokenizer, task head\n    and window with a small architecture and 5 training steps. Its predictions only show that the pipeline\n    runs.\n- Runs are bit-for-bit reproducible on CPU for a fixed seed.\n\n## Known limitations\n\n- Pretraining places one window per subject at its end (femr's own windowing); femr_runner's exact\n    windowing is off by default because its batch building is quadratic in history length.\n",
+      "requirements": [
+        "meds-algorithm-motor-plus==0.1.0"
+      ],
+      "type": "model"
+    },
+    "name": "motor_plus"
   },
   "random_predictor": {
     "children": [],
@@ -487,6 +575,7 @@
             }
           ],
           "description": "This is a model that simply generates proabilities randomly from a uniform distribution between 0 and 1 for each sample in the task. It should never be used for anything other than testing or establishing an empirical chance baseline for complex metrics.",
+          "display_name": "Random Predictor",
           "links": []
         },
         "profile": "predict_only",
@@ -511,6 +600,7 @@
             }
           ],
           "description": "RETAIN (Choi et al., NeurIPS 2016): a reverse-time attention model over a subject's sequence of visits, where a visit is the set of codes recorded in one day. It is run from the `meds-algorithm-retain` package, a PyTorch reimplementation of the official code with the official default hyperparameters.",
+          "display_name": "RETAIN",
           "links": [
             "https://proceedings.neurips.cc/paper/2016/hash/231141b34c82aa95e48810a9d1b33a79-Abstract.html",
             "https://github.com/mp2893/retain",
