@@ -248,6 +248,15 @@ predicates:
     value_min_inclusive: True
     value_max: 65 # mmHg
     value_max_inclusive: False
+  severely_low_map:
+    code:
+      {
+        regex: '^MEASUREMENT//[^/]+//(MAP \(mmHg\)|NIBP - MAP|MAP-ART A-line|Arterial Line MAP \(ART\))//(UNK|mmHg)$',
+      }
+    value_min: 20 # mmHg
+    value_min_inclusive: True
+    value_max: 55 # mmHg
+    value_max_inclusive: False
 
   # Peripheral oxygen saturation (pulse oximetry), %. A value of 0 is a placeholder and is left out.
   spo2:

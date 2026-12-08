@@ -32,7 +32,7 @@ The UCI Machine Learning Repository lists MOVER under [10.24432/C5VS5G](https://
 Every task was extracted with ACES 0.8.2 on a full build of the EPIC release with MOVER-MEDS 0.1.0 (`spec=MOVER`: the
 EMR tables and the flowsheet measurements, 39,683 subjects). MOVER is listed on a task when the task yields at least 10
 positive and 10 negative labels (the provisional cut-off used for the datasets being added), and its label means what
-the task says on this data (see below). It is listed on these 86 tasks, six of them new perioperative tasks (see
+the task says on this data (see below). It is listed on these 87 tasks, seven of them new perioperative tasks (see
 [Perioperative tasks](#perioperative-tasks)). Sample counts are rounded to the nearest 100; positive shares resting on
 fewer than 20 positives are not shown.
 
@@ -64,6 +64,7 @@ fewer than 20 positives are not shown.
 | `abnormal_lab/cbc/thrombocytopenia/next_result_severe`                                   | 248,300 |           3.2% |
 | `abnormal_lab/cbc/thrombocytopenia/until_discharge_after_24h`                            |  29,200 |          11.4% |
 | `abnormal_lab/vital/hypotension/during_first_surgery`                                    |  44,500 |          61.7% |
+| `abnormal_lab/vital/hypotension/during_first_surgery_severe`                             |  44,500 |          25.0% |
 | `abnormal_lab/vital/hypotension/first_24h`                                               |   8,200 |          25.5% |
 | `abnormal_lab/vital/hypotension/within_24h_after_first_surgery`                          |  24,500 |          31.2% |
 | `abnormal_lab/vital/hypoxemia/within_24h_after_first_surgery`                            |  24,500 |           9.8% |
@@ -177,12 +178,16 @@ MOVER has no public demo, so the integration tests do not exercise these pairs.
 
 ### Perioperative tasks
 
-MOVER is a surgical dataset, so six tasks predict from the first surgery of a hospital stay. One predicts when the
+MOVER is a surgical dataset, so seven tasks predict from the first surgery of a hospital stay. Two predict when the
 patient enters the operating room (`surgery_start`, MOVER's `OR_IN`):
 
 - `abnormal_lab/vital/hypotension/during_first_surgery`: intraoperative hypotension, a mean arterial pressure below
     65 mmHg (cuff or arterial line) before the exit from the operating room, among the surgeries with a MAP reading
     there (93% of them).
+
+- `abnormal_lab/vital/hypotension/during_first_surgery_severe`: the same with a MAP below 55 mmHg. A single reading
+    below 65 mmHg occurs in most surgeries, so this variant separates the deeper hypotension that outcomes depend on
+    most (Walsh et al., 2013).
 
 Five predict when the patient leaves it (`surgery_end`, MOVER's `OR_OUT`):
 
