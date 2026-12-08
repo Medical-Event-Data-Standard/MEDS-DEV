@@ -309,11 +309,12 @@ def test_every_task_renders_with_taskviz(tmp_path) -> None:
 
 def test_aggregate_results_cli() -> None:
     """``meds-dev-aggregate-results`` writes all results to a single aggregated file."""
+    a, b, c = sorted(MODELS)[:3]
     tree = {
         "_results/": {
-            "42/result.json": {"model": "a", "score": 0.91},
-            "43/result.json": {"model": "b", "score": 0.85},
-            "44/result.json": {"model": "c", "score": 0.78},
+            "42/result.json": {"model": a, "score": 0.91},
+            "43/result.json": {"model": b, "score": 0.85},
+            "44/result.json": {"model": c, "score": 0.78},
         }
     }
     with yaml_disk(tree) as d:
@@ -333,9 +334,9 @@ def test_aggregate_results_cli() -> None:
 
         assert result.returncode == 0
         assert json.loads(out.read_text()) == {
-            "42": {"model": "a", "score": 0.91},
-            "43": {"model": "b", "score": 0.85},
-            "44": {"model": "c", "score": 0.78},
+            "42": {"model": a, "score": 0.91},
+            "43": {"model": b, "score": 0.85},
+            "44": {"model": c, "score": 0.78},
         }
 
 
@@ -354,18 +355,37 @@ def test_aggregate_results_sanitizes_legacy_nan(tmp_path) -> None:
 
 
 def test_aggregate_results_skips_removed_tasks(tmp_path, caplog) -> None:
-    """By default, results for a task not in the installed package's ``TASKS`` are left out and logged."""
-    kept_task = sorted(TASKS)[0]
-    for key, task in {"1": kept_task, "2": "removed_family/no_longer_a_task"}.items():
+    """By default, results for a task, model or dataset not in the installed package, or for a dataset the
+    task does not support, are left out and logged."""
+    task, entry = next(
+        (t, e) for t, e in sorted(TASKS.items()) if e["metadata"] and e["metadata"].supported_datasets
+    )
+    supported = entry["metadata"].supported_datasets
+    unsupported = next((d for d in sorted(DATASETS) if d not in supported), None)
+    model = sorted(MODELS)[0]
+    kept = {"task": task, "model": model, "dataset": supported[0]}
+    cases = {
+        "1": kept,
+        "2": {**kept, "task": "removed_family/no_longer_a_task"},
+        "3": {**kept, "model": "no_longer_a_model"},
+        "4": {**kept, "dataset": "no_longer_a_dataset"},
+    }
+    if unsupported is not None:
+        cases["5"] = {**kept, "dataset": unsupported}
+    for key, result in cases.items():
         (tmp_path / "_results" / key).mkdir(parents=True)
-        (tmp_path / "_results" / key / "result.json").write_text(json.dumps({"task": task, "score": 0.5}))
+        (tmp_path / "_results" / key / "result.json").write_text(json.dumps(result))
     output = tmp_path / "all_results.json"
 
     with caplog.at_level("WARNING", logger="MEDS_DEV.web.aggregate_results"):
         aggregate_results(tmp_path / "_results", output, do_overwrite=True)
 
-    assert json.loads(output.read_text()) == {"1": {"task": kept_task, "score": 0.5}}
+    assert json.loads(output.read_text()) == {"1": kept}
     assert "Skipping 2: task 'removed_family/no_longer_a_task' is no longer a MEDS-DEV task" in caplog.text
+    assert "Skipping 3: model 'no_longer_a_model' is no longer a MEDS-DEV model" in caplog.text
+    assert "Skipping 4: dataset 'no_longer_a_dataset' is no longer a MEDS-DEV dataset" in caplog.text
+    if unsupported is not None:
+        assert f"Skipping 5: dataset {unsupported!r} is no longer supported by task {task!r}" in caplog.text
 
 
 def test_process_submission_cli_issue_body_arg() -> None:
@@ -452,7 +472,7 @@ def test_process_submission_batch_then_aggregate(tmp_path) -> None:
     to single-result issues, which keep their ``<issue>`` key."""
     results = tmp_path / "_results"
     (results / "41").mkdir(parents=True)
-    (results / "41" / "result.json").write_text('{"model": "single"}')
+    (results / "41" / "result.json").write_text('{"model": "random_predictor"}')
     out = subprocess.run(
         [
             "meds-dev-process-submission",
