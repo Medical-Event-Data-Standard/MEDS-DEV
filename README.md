@@ -452,9 +452,9 @@ steps:
 
 (`m` stands for the model's own command-line tool.) `metadata` holds a `description`, at least one entry in
 `contacts`, and optionally `links` and a `display_name`. The `display_name` is the name readers see, e.g. on the
-MEDS-DEV website, instead of the model's key (its directory under `src/MEDS_DEV/models/`, e.g. `meds_tab/tiny`),
+MEDS-DEV website, instead of the model's key (its directory under `src/MEDS_DEV/models/`, e.g. `meds_tab/large`),
 which commands and results keep using. Write the model's name as its authors do, with the variant in
-parentheses, e.g. `MEDS-Tab (tiny)`.
+parentheses, e.g. `MEDS-Tab (large)`.
 
 The profiles and their steps are those of the
 [`meds-algorithm`](https://meds-algorithm.readthedocs.io/en/latest/) package, which the MEDS algorithm
@@ -502,7 +502,7 @@ they already finished), and nothing else has to be declared. `{task_criteria_pat
 `task_criteria_path` argument or, by default, the registered criteria file of the task. See
 [Using a model](#using-a-model) for where steps are stored and how they are run, and the help string of
 `meds-dev-model` for more information. The existing models are examples: `random_predictor`
-(`predict_only`), `meds_tab/tiny` and `genhpf` (`supervised`), `cehrbert` (`finetune`), and `everyquery`
+(`predict_only`), `meds_tab/large` and `genhpf` (`supervised`), `cehrbert` (`finetune`), and `everyquery`
 (`zero_shot_direct`).
 
 #### Migrating a `model.yaml` with a `commands` block
@@ -540,10 +540,10 @@ that chain as your arguments need. By default it builds a demo dataset (MIMIC-IV
 `--dataset_dir` it uses any MEDS dataset you already have on disk instead:
 
 ```bash
-python scripts/smoke_test.py                                                  # MIMIC-IV demo, mortality/in_icu/first_24h, random_predictor
-python scripts/smoke_test.py --model meds_tab/tiny --task readmission/icu/30d # a model on a task
-python scripts/smoke_test.py --dataset eICU --task readmission/icu/30d        # a task (dataset + labels)
-python scripts/smoke_test.py --dataset eICU                                   # a dataset (its demo build)
+python scripts/smoke_test.py                                                   # MIMIC-IV demo, mortality/in_icu/first_24h, random_predictor
+python scripts/smoke_test.py --model meds_tab/large --task readmission/icu/30d # a model on a task
+python scripts/smoke_test.py --dataset eICU --task readmission/icu/30d         # a task (dataset + labels)
+python scripts/smoke_test.py --dataset eICU                                    # a dataset (its demo build)
 python scripts/smoke_test.py --dataset MIMIC-IV --dataset_dir /path/to/MEDS --model random_predictor
 ```
 

@@ -122,8 +122,8 @@ class Metadata:
         description: Description of the task, dataset, or model.
         contacts: List of contact persons for the task, dataset, or model. Must have at least one contact.
         links: Optional list of links to additional resources.
-        display_name: Optional human-readable name, e.g. ``"MEDS-Tab (tiny)"`` for the model
-            ``meds_tab/tiny``, for places such as the MEDS-DEV website to show instead of the entity's key.
+        display_name: Optional human-readable name, e.g. ``"MEDS-Tab (large)"`` for the model
+            ``meds_tab/large``, for places such as the MEDS-DEV website to show instead of the entity's key.
             Commands, results and URLs keep using the key.
 
     Examples:

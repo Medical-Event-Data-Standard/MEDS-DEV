@@ -309,11 +309,12 @@ def test_every_task_renders_with_taskviz(tmp_path) -> None:
 
 def test_aggregate_results_cli() -> None:
     """``meds-dev-aggregate-results`` writes all results to a single aggregated file."""
+    a, b, c = sorted(MODELS)[:3]
     tree = {
         "_results/": {
-            "42/result.json": {"model": "a", "score": 0.91},
-            "43/result.json": {"model": "b", "score": 0.85},
-            "44/result.json": {"model": "c", "score": 0.78},
+            "42/result.json": {"model": a, "score": 0.91},
+            "43/result.json": {"model": b, "score": 0.85},
+            "44/result.json": {"model": c, "score": 0.78},
         }
     }
     with yaml_disk(tree) as d:
@@ -333,9 +334,9 @@ def test_aggregate_results_cli() -> None:
 
         assert result.returncode == 0
         assert json.loads(out.read_text()) == {
-            "42": {"model": "a", "score": 0.91},
-            "43": {"model": "b", "score": 0.85},
-            "44": {"model": "c", "score": 0.78},
+            "42": {"model": a, "score": 0.91},
+            "43": {"model": b, "score": 0.85},
+            "44": {"model": c, "score": 0.78},
         }
 
 
@@ -351,6 +352,40 @@ def test_aggregate_results_sanitizes_legacy_nan(tmp_path) -> None:
 
     assert "NaN" not in output.read_text()
     assert json.loads(output.read_text()) == {"42": {"metric": None}, "old": {"metric": None}}
+
+
+def test_aggregate_results_skips_removed_tasks(tmp_path, caplog) -> None:
+    """By default, results for a task, model or dataset not in the installed package, or for a dataset the
+    task does not support, are left out and logged."""
+    task, entry = next(
+        (t, e) for t, e in sorted(TASKS.items()) if e["metadata"] and e["metadata"].supported_datasets
+    )
+    supported = entry["metadata"].supported_datasets
+    unsupported = next((d for d in sorted(DATASETS) if d not in supported), None)
+    model = sorted(MODELS)[0]
+    kept = {"task": task, "model": model, "dataset": supported[0]}
+    cases = {
+        "1": kept,
+        "2": {**kept, "task": "removed_family/no_longer_a_task"},
+        "3": {**kept, "model": "no_longer_a_model"},
+        "4": {**kept, "dataset": "no_longer_a_dataset"},
+    }
+    if unsupported is not None:
+        cases["5"] = {**kept, "dataset": unsupported}
+    for key, result in cases.items():
+        (tmp_path / "_results" / key).mkdir(parents=True)
+        (tmp_path / "_results" / key / "result.json").write_text(json.dumps(result))
+    output = tmp_path / "all_results.json"
+
+    with caplog.at_level("WARNING", logger="MEDS_DEV.web.aggregate_results"):
+        aggregate_results(tmp_path / "_results", output, do_overwrite=True)
+
+    assert json.loads(output.read_text()) == {"1": kept}
+    assert "Skipping 2: task 'removed_family/no_longer_a_task' is no longer a MEDS-DEV task" in caplog.text
+    assert "Skipping 3: model 'no_longer_a_model' is no longer a MEDS-DEV model" in caplog.text
+    assert "Skipping 4: dataset 'no_longer_a_dataset' is no longer a MEDS-DEV dataset" in caplog.text
+    if unsupported is not None:
+        assert f"Skipping 5: dataset {unsupported!r} is no longer supported by task {task!r}" in caplog.text
 
 
 def test_process_submission_cli_issue_body_arg() -> None:
@@ -425,7 +460,7 @@ BATCH_BODY = """A grid of results.
 [
   {"dataset": "MIMIC-IV", "task": "mortality/in_icu/first_24h", "model": "random_predictor",
    "timestamp": "2025-01-01T00:00:00", "result": {"auc": 0.5}, "version": "v0.1.0"},
-  {"dataset": "MIMIC-IV", "task": "mortality/in_icu/first_24h", "model": "meds_tab/tiny",
+  {"dataset": "MIMIC-IV", "task": "mortality/in_icu/first_24h", "model": "meds_tab/large",
    "timestamp": "2025-01-01T00:00:00", "result": {"auc": NaN}, "version": "v0.1.0"}
 ]
 ```
@@ -437,7 +472,7 @@ def test_process_submission_batch_then_aggregate(tmp_path) -> None:
     to single-result issues, which keep their ``<issue>`` key."""
     results = tmp_path / "_results"
     (results / "41").mkdir(parents=True)
-    (results / "41" / "result.json").write_text('{"model": "single"}')
+    (results / "41" / "result.json").write_text('{"model": "random_predictor"}')
     out = subprocess.run(
         [
             "meds-dev-process-submission",
@@ -462,7 +497,7 @@ def test_process_submission_batch_then_aggregate(tmp_path) -> None:
     aggregate_results(results, tmp_path / "all_results.json")
     agg = json.loads((tmp_path / "all_results.json").read_text())
     assert sorted(agg) == ["41", "42/0", "42/1"]
-    assert [agg["42/0"]["model"], agg["42/1"]["model"]] == ["random_predictor", "meds_tab/tiny"]
+    assert [agg["42/0"]["model"], agg["42/1"]["model"]] == ["random_predictor", "meds_tab/large"]
 
 
 def test_process_submission_output_dir_single_and_relabel(tmp_path) -> None:
@@ -484,7 +519,7 @@ def test_process_submission_batch_is_all_or_nothing(tmp_path) -> None:
     """An invalid entry, or a batch passed to ``result_fp``, writes nothing."""
     from MEDS_DEV.web.process_submission import process_submission
 
-    bad = BATCH_BODY.replace('"model": "meds_tab/tiny",', "")
+    bad = BATCH_BODY.replace('"model": "meds_tab/large",', "")
     with pytest.raises(ValueError, match="Batch entry 1 is not a valid result"):
         process_submission(bad, output_dir=tmp_path / "8")
     assert not (tmp_path / "8").exists()
