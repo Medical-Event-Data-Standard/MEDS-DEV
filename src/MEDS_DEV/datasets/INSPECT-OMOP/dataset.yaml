@@ -21,17 +21,29 @@ metadata:
     agreement. The EHR tables are distributed through Stanford's Redivis platform and the CT images through
     the Stanford AIMI shared datasets portal.
 
-# The OMOP tables can only be downloaded after accepting the data use agreement, so pass them as `raw_input_dir`
-# (see README.md). Without them, the check below stops the build with instructions. `prefer_source=true` keeps the
-# source concepts (STANFORD_VISIT, ICD10CM, CPT4) that `predicates.yaml` uses. `midnight_is_unknown_time=auto`
-# times STARR's date-only rows (stored at 00:00:00) at the end of their day, as OMOP_MEDS' pre-check recommends for
-# this export (see README.md).
+# The OMOP tables can only be downloaded after accepting the data use agreement. Pass them as `raw_input_dir`,
+# or export REDIVIS_API_TOKEN and the build downloads them into `raw_input_dir` first with MEDS-Extract's
+# Redivis source (`meds-extract-download`; the token is read from the environment, never written to the spec or
+# the log). Without either, the check below stops the build with instructions (see README.md).
+# `prefer_source=true` keeps the source concepts (STANFORD_VISIT, ICD10CM, CPT4) that `predicates.yaml` uses.
+# `midnight_is_unknown_time=auto` times STARR's date-only rows (stored at 00:00:00) at the end of their day, as
+# OMOP_MEDS' pre-check recommends for this export (see README.md).
 commands:
   build_full: >-
     if ! ls -d "{raw_input_dir}"/person* >/dev/null 2>&1; then
-    echo "INSPECT-OMOP is built from the INSPECT OMOP CDM 5.3 tables (Redivis shahlab/inspect_ehr, version v1.2),
-    which must be downloaded after accepting the INSPECT data use agreement. Pass the folder holding them as
-    raw_input_dir (see src/MEDS_DEV/datasets/INSPECT-OMOP/README.md)." >&2; exit 1; fi;
+    if [ -z "$REDIVIS_API_TOKEN" ]; then
+    echo "INSPECT-OMOP is built from the INSPECT OMOP CDM 5.3 tables (Redivis shahlab/inspect_ehr, version
+    v1.2), which can only be downloaded after accepting the INSPECT data use agreement. Either pass the folder
+    holding them as raw_input_dir, or export REDIVIS_API_TOKEN (a Redivis API token of an account with access)
+    to download them into raw_input_dir first (see src/MEDS_DEV/datasets/INSPECT-OMOP/README.md)." >&2;
+    exit 1; fi;
+    printf '%s\n'
+    'sources:' '  dataset_version: v1.2' '  dataset:' '    - type: redivis' '      organization: shahlab'
+    '      dataset: inspect_ehr:dzc6' '      version: v1.2' "      tables: '*'"
+    > "{temp_dir}/redivis_download.yaml";
+    meds-extract-download spec="{temp_dir}/redivis_download.yaml" output_dir="{raw_input_dir}";
+    ls -d "{raw_input_dir}"/person* >/dev/null 2>&1 || {{ echo "The Redivis download finished without a person table
+    in raw_input_dir" >&2; exit 1; }}; fi;
     OMOP_VERSION=5.3 meds-extract-run spec=OMOP
     input_dir="{raw_input_dir}"
     output_dir="{output_dir}"
