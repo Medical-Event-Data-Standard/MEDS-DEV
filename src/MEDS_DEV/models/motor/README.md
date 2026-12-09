@@ -6,7 +6,7 @@ thousands of future events (a piecewise-exponential time-to-event head). This im
 ([zilinjing/femr_chao_meds_v3](https://github.com/zilinjing/femr_chao_meds_v3)), a FEMR-based MOTOR codebase.
 
 Both models below run the [`meds-algorithm-motor`](https://pypi.org/project/meds-algorithm-motor/) package
-(pinned to `0.1.3`, [source](https://github.com/florian6973/meds-algorithm-motor)), built with the
+(pinned to `0.1.4`, [source](https://github.com/florian6973/meds-algorithm-motor)), built with the
 [MEDS algorithm template](https://github.com/McDermottHealthAI/MEDS_algorithm_template). The package vendors
 ORA `5adf7c6` with two later FEMR fixes applied; its README lists every source file and change. These
 directories hold no code: each `model.yaml` calls the package's `motor` command with one profile.
