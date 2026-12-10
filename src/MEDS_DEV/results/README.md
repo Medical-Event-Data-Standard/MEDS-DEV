@@ -177,6 +177,15 @@ same keys whatever it is built on. Each `compute` record has exactly one `source
 step wrote a manifest (timed from inside the process), else `meds-dev` (timed around the step's command,
 start-up included). FLOPs only come from the algorithm.
 
+Runners that measure whole jobs rather than steps (e.g. smstl, from SLURM accounting) report them in
+`compute.jobs`, with `source: "scheduler"`: `run` (task labels and every model step of this task) and, when
+dataset-scoped steps such as pretraining ran once in their own job, `shared`. Only `wall_seconds` and
+`peak_memory_bytes` (SLURM's MaxRSS):
+
+```json
+"compute": {"jobs": {"run": {"wall_seconds": 5400, "peak_memory_bytes": 31700000000, "source": "scheduler"}}}
+```
+
 A result without `schema_version` is a version 1 result and is read and validated as before. A version 2
 result may be up to 16 KB (version 1: 1.5 KB).
 

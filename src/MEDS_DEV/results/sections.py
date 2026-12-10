@@ -480,7 +480,11 @@ def _flops(reported: Mapping[str, Any]) -> dict[str, Any] | None:
     return {**out, "method": flops["method"]} if out else None
 
 
-COMPUTE_SOURCES = ("meds-algorithm", "meds-dev")
+COMPUTE_SOURCES = ("meds-algorithm", "meds-dev", "scheduler")
+#: Jobs a scheduler accounted for (``compute.jobs``): the model run (task labels and every model step of this
+#: task) and, when dataset-scoped steps such as pretraining ran once in a job of their own, that shared job.
+COMPUTE_JOBS = ("run", "shared")
+JOB_FIELDS = frozenset({"wall_seconds", "peak_memory_bytes", "source"})
 
 
 def _step_measurement(m: Mapping[str, Any]) -> dict[str, Any]:
@@ -580,6 +584,10 @@ def compute_section(
 def validate_compute(compute: Any) -> None:
     """Checks the ``compute`` section: one record per step, each with a known source.
 
+    ``compute.jobs`` holds what a job scheduler accounted for a whole job (``source: "scheduler"``, e.g.
+    SLURM's elapsed time and MaxRSS), for runners that measure jobs rather than steps: the ``run`` job and, if
+    any, the ``shared`` job of dataset-scoped steps (pretraining). Only time and peak memory.
+
     Examples:
         >>> validate_compute({"steps": {"train": {"wall_seconds": 1.0, "source": "meds-dev"}}})
         >>> validate_compute({"steps": {"train": {"wall_seconds": 1.0}}})
@@ -590,12 +598,31 @@ def validate_compute(compute: Any) -> None:
         Traceback (most recent call last):
             ...
         ValueError: compute.steps.train.flops can only be reported by the algorithm (source 'meds-algorithm').
+        >>> validate_compute({"jobs": {"run": {"wall_seconds": 600, "peak_memory_bytes": 2**30,
+        ...                                    "source": "scheduler"}}})
+        >>> validate_compute({"jobs": {"run": {"wall_seconds": 600, "gpu": "A100", "source": "scheduler"}}})
+        Traceback (most recent call last):
+            ...
+        ValueError: compute.jobs.run: unknown job or fields.
     """
     if compute is None:
         return
     if not isinstance(compute, Mapping) or not isinstance(compute.get("steps", {}), Mapping):
         raise ValueError("compute.steps must be a mapping of step name to record.")
+    if unknown := sorted(set(compute) - {"steps", "hardware", "jobs"}):
+        raise ValueError(f"compute has unknown fields: {unknown}.")
+    jobs = compute.get("jobs", {})
+    if not isinstance(jobs, Mapping):
+        raise ValueError("compute.jobs must be a mapping of job name to record.")
+    for name, record in jobs.items():
+        if name not in COMPUTE_JOBS or not isinstance(record, Mapping) or set(record) - JOB_FIELDS:
+            raise ValueError(f"compute.jobs.{name}: unknown job or fields.")
+        for key in ("wall_seconds", "peak_memory_bytes"):
+            v = record.get(key)
+            if v is not None and (isinstance(v, bool) or not isinstance(v, int | float) or v < 0):
+                raise ValueError(f"compute.jobs.{name}.{key} must be a non-negative number.")
     records = {f"compute.steps.{n}": r for n, r in compute.get("steps", {}).items()}
+    records.update({f"compute.jobs.{n}": r for n, r in jobs.items()})
     if "hardware" in compute:
         records["compute.hardware"] = compute["hardware"]
     for path, record in records.items():

@@ -504,3 +504,33 @@ def test_training_section_is_validated():
     assert Result.from_dict(entry).training["train"]["status"] == "converged"
     with pytest.raises(ValueError, match="status must be one of"):
         Result.from_dict(dict(entry, training={"train": {"status": "max_iterations"}}))
+
+
+def test_scheduler_job_compute_is_accepted():
+    """A runner like smstl adds SLURM's per-job time and memory to a result: a valid version 2 result."""
+    from MEDS_DEV.results import Result
+
+    entry = {
+        "dataset": "MIMIC-IV",
+        "task": V2_TASK,
+        "model": "random_predictor",
+        "timestamp": "2026-12-09T00:00:00+00:00",
+        "version": "meds-dev@" + "a" * 40,
+        "result": {"samples_equally_weighted": {"roc_auc_score": 0.8}},
+        "schema_version": "2",
+        "compute": {
+            "jobs": {
+                "run": {"wall_seconds": 5400, "peak_memory_bytes": 31_700_000_000, "source": "scheduler"},
+                "shared": {"wall_seconds": 86_000, "source": "scheduler"},
+            }
+        },
+    }
+    assert Result.from_dict(entry).compute["jobs"]["run"]["wall_seconds"] == 5400
+    for bad in (
+        {"jobs": {"pretrain": {"wall_seconds": 1, "source": "scheduler"}}},
+        {"jobs": {"run": {"wall_seconds": 1}}},
+        {"jobs": {"run": {"wall_seconds": -1, "source": "scheduler"}}},
+        {"cost_usd": 3},
+    ):
+        with pytest.raises(ValueError):
+            Result.from_dict({**entry, "compute": bad})
