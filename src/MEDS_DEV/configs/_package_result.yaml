@@ -10,6 +10,24 @@ evaluation_fp: ???
 result_fp: ???
 do_overwrite: False
 
+# Optional inputs for a version 2 result.
+# A cohort statistics file from `extract_ACES_cohort_stats` (package `aces_cohort_stats`) for this dataset and
+# task. It adds the `cohort` section and withholds threshold metrics when the split's outcome is suppressed.
+cohort_stats_fp: null
+# The model run's output directory; its meds-algorithm manifest.yaml files give `model_identity`, `compute`
+# and `training`.
+model_output_dir: null
+# The split the predictions were made on.
+split: held_out
+# Opt-in extras, off by default. Known: [top_features]. Feature codes are dataset vocabulary: read the
+# privacy notes in src/MEDS_DEV/results/README.md before publishing them.
+extras: []
+# For a packager that scores runs made with another MEDS-DEV commit (e.g. smstl's pinned trusted stage): the
+# task YAML and model definition directory that run used, and the result's version. null: this install's.
+task_config_fp: null
+model_definition_dir: null
+version: null
+
 hydra:
   output_subdir: null
   job:

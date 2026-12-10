@@ -7,13 +7,14 @@ body:
   - type: markdown
     attributes:
       value: >-
-        Please fill out the following information to submit a benchmark result. You can attach a result file
-        (produced via the `meds-dev-pack-result` command) or paste the JSON directly into the issue body. To submit
-        several results at once (e.g., a grid of tasks), paste a JSON list of result objects instead, at most 100 per
-        issue; each entry is validated and recorded separately, and an invalid entry rejects the whole issue. The
-        dataset, task, and model names should match, but this is neither validated nor are those entered into
-        the issue used for anything other than display purposes; only results in the attached file or JSON
-        blob are used.
+        Please fill out the following information to submit a benchmark result. Paste the content of the result
+        file written by `meds-dev-pack-result` into the "Result JSON" field below, as is (compact, not re-indented);
+        attached files are not read. To submit several results at once (e.g., a grid of tasks), paste a JSON list
+        of result objects instead, at most 100 per issue; each entry is validated and recorded separately, and an
+        invalid entry rejects the whole issue. GitHub limits an issue to 65,536 characters: that fits about 100
+        results without bootstrap draws but only 10 to 20 with them, so split larger batches over several issues.
+        The dataset, task, and model names should match, but this is neither validated nor are those entered into
+        the issue used for anything other than display purposes; only results in the JSON blob are used.
   - type: input
     id: dataset
     attributes:
@@ -39,7 +40,7 @@ body:
     id: result
     attributes:
       label: "Result JSON"
-      description: "Paste the result JSON here."
+      description: "Paste the result JSON here (one object, or a list of objects for a batch)."
       render: json
   - type: textarea
     id: description

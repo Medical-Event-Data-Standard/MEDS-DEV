@@ -11,8 +11,30 @@ from .. import __version__
 from ..datasets import DATASETS
 from ..models import MODELS
 from ..tasks import TASKS
+from .sections import (
+    SCHEMA_VERSION,
+    find_forbidden_keys,
+    validate_compute,
+    validate_draws,
+    validate_training,
+)
 
 logger = logging.getLogger(__name__)
+
+# Size caps for a serialized result. A large result may mean row-level data slipped in. A version 2 result
+# carries more sections (and up to 1000 bootstrap draws per metric), so it gets a larger, still small, cap.
+MAX_SIZE_KB = 1.5
+MAX_SIZE_KB_V2 = 16.0
+
+
+def max_size_kb(schema_version: str | None) -> float:
+    """The size cap, in KB, of a result with this schema version.
+
+    Examples:
+        >>> max_size_kb(None), max_size_kb("2")
+        (1.5, 16.0)
+    """
+    return MAX_SIZE_KB_V2 if schema_version == SCHEMA_VERSION else MAX_SIZE_KB
 
 
 def _sanitize_nan_inf(obj: Any) -> Any:
@@ -96,6 +118,13 @@ class Result:
         version: The version of the MEDS-DEV package used to generate the result. If this is set to the
             current package version, the dataset, task, and model names will be validated to ensure they are
             supported by the current version of the package.
+        schema_version: ``None`` for a version 1 result (only the fields above), ``"2"`` for a result that
+            may also carry the sections below. See ``MEDS_DEV.results.sections`` for how they are built.
+        model_identity: Digests identifying the model definition and each command's configuration and code.
+        cohort: The identity and size of the evaluated cohort, from ``aces_cohort_stats``.
+        compute: Time, memory, FLOPs and hardware per MEDS-DEV step, each record with its ``source``.
+        training: Training status each step reported (converged, early stopped, ...).
+        extras: Opt-in extras, such as top features. Absent unless asked for when packaging.
 
     Examples:
         >>> result = Result(
@@ -282,6 +311,50 @@ class Result:
         >>> Result.from_json(legacy_fp).result
         {'auc': None}
         >>> legacy_fp.unlink()
+
+        A version 2 result carries optional sections. Sections left as ``None`` are not written, so a
+        version 1 result is written exactly as before:
+
+        >>> v2 = Result(
+        ...     dataset="d", task="t", model="m", timestamp=now, result={"auc": 0.8}, version="v",
+        ...     schema_version="2", cohort={"split": {"name": "held_out", "n_subjects": 185}},
+        ...     compute={"steps": {"train": {"wall_seconds": 10.0, "source": "meds-dev"}}},
+        ... )
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     v2.to_json(Path(d) / "r.json")
+        ...     on_disk = json.loads((Path(d) / "r.json").read_text())
+        ...     back = Result.from_json(Path(d) / "r.json")
+        >>> sorted(on_disk)
+        ['cohort', 'compute', 'dataset', 'model', 'result', 'schema_version', 'task', 'timestamp', 'version']
+        >>> back == v2
+        True
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     nan_result.to_json(Path(d) / "r.json")
+        ...     sorted(json.loads((Path(d) / "r.json").read_text()))
+        ['dataset', 'model', 'result', 'task', 'timestamp', 'version']
+
+        Sections must be mappings, and version 2 results must not hold identifying keys anywhere:
+
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        schema_version="2", compute=[1])
+        Traceback (most recent call last):
+            ...
+        TypeError: compute must be a dictionary or None, not <class 'list'>
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        schema_version="2", compute={"hardware": {"hostname": "node7"}})
+        Traceback (most recent call last):
+            ...
+        ValueError: A version 2 result must not contain these keys: ['compute.hardware.hostname']
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        cohort={"split": {}})
+        Traceback (most recent call last):
+            ...
+        ValueError: Sections ['cohort'] need schema_version='2'.
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        schema_version="3")
+        Traceback (most recent call last):
+            ...
+        ValueError: Unknown schema_version '3'; supported: None (version 1) or '2'.
     """
 
     dataset: str
@@ -291,6 +364,15 @@ class Result:
     result: dict[str, Any]
 
     version: str = __version__
+
+    schema_version: str | None = None
+    model_identity: dict[str, Any] | None = None
+    cohort: dict[str, Any] | None = None
+    compute: dict[str, Any] | None = None
+    training: dict[str, Any] | None = None
+    extras: dict[str, Any] | None = None
+
+    SECTIONS = ("model_identity", "cohort", "compute", "training", "extras")
 
     def __post_init__(self):
         if not isinstance(self.timestamp, datetime.datetime):
@@ -313,6 +395,8 @@ class Result:
         except Exception as e:
             raise ValueError(f"Result must be JSON serializable! Got {self.result}") from e
 
+        self._validate_sections()
+
         if self.version == __version__:
             if self.dataset not in DATASETS:
                 raise ValueError(
@@ -332,6 +416,51 @@ class Result:
                 "Assuming this is a historical result and not validating dataset, task, and model names."
             )
 
+    def _validate_sections(self):
+        if self.schema_version not in (None, SCHEMA_VERSION):
+            raise ValueError(
+                f"Unknown schema_version {self.schema_version!r}; supported: None (version 1) or "
+                f"{SCHEMA_VERSION!r}."
+            )
+        present = [k for k in self.SECTIONS if getattr(self, k) is not None]
+        for k in present:
+            if not isinstance(getattr(self, k), dict):
+                raise TypeError(f"{k} must be a dictionary or None, not {type(getattr(self, k))}")
+        if self.schema_version is None:
+            if present:
+                raise ValueError(f"Sections {present} need schema_version={SCHEMA_VERSION!r}.")
+            return
+        for k in present:
+            setattr(self, k, _sanitize_nan_inf(getattr(self, k)))
+            try:
+                json.dumps(getattr(self, k), allow_nan=False)
+            except Exception as e:
+                raise ValueError(f"{k} must be JSON serializable! Got {getattr(self, k)}") from e
+        if forbidden := find_forbidden_keys(self.as_dict()):
+            raise ValueError(f"A version 2 result must not contain these keys: {forbidden}")
+        validate_draws(self.result)
+        validate_compute(self.compute)
+        validate_training(self.training)
+
+    def as_dict(self) -> dict[str, Any]:
+        """The result as written to JSON: the timestamp as ISO text, unset sections left out."""
+        as_dict = dataclasses.asdict(self)
+        as_dict["timestamp"] = self.timestamp.isoformat()
+        for k in ("schema_version", *self.SECTIONS):
+            if as_dict[k] is None:
+                del as_dict[k]
+        return as_dict
+
+    def size_kb(self) -> float:
+        """The size of the result as `to_json` writes it, in KB."""
+        return len(json.dumps(self.as_dict(), allow_nan=False).encode()) / 1024
+
+    def check_size(self) -> None:
+        """Raises ``ValueError`` if the result is over its schema version's size cap."""
+        size, cap = self.size_kb(), max_size_kb(self.schema_version)
+        if size > cap:
+            raise ValueError(f"Result is too large ({size:.2f} KB > {cap} KB)")
+
     def to_json(self, fp: Path | str, do_overwrite: bool = False):
         """Write the result to a JSON file."""
 
@@ -347,8 +476,7 @@ class Result:
         else:
             fp.parent.mkdir(parents=True, exist_ok=True)
 
-        as_dict = dataclasses.asdict(self)
-        as_dict["timestamp"] = self.timestamp.isoformat()
+        as_dict = self.as_dict()
 
         try:
             fp.write_text(json.dumps(as_dict, allow_nan=False))
@@ -412,4 +540,4 @@ PACK_YAML = files("MEDS_DEV.configs") / "_package_result.yaml"
 VALIDATE_YAML = files("MEDS_DEV.configs") / "_validate_result.yaml"
 
 
-__all__ = ["PACK_YAML", "VALIDATE_YAML", "Result"]
+__all__ = ["MAX_SIZE_KB", "MAX_SIZE_KB_V2", "PACK_YAML", "VALIDATE_YAML", "Result", "max_size_kb"]
