@@ -11,6 +11,8 @@ from . import PACK_YAML, VALIDATE_YAML, Result
 
 logger = logging.getLogger(__name__)
 
+# A packaged result is about 0.6 KB of names and metrics. A full cohort block (see `cohort_stats.py`) adds
+# at most about 0.5 KB, so a result that carries one stays under the limit (about 1.1 KB).
 MAX_SIZE_KB = 1.5
 
 
@@ -25,12 +27,30 @@ def pack_result(cfg: DictConfig):
     eval_result = json.loads(eval_fp.read_text())
     timestamp = datetime.fromtimestamp(eval_fp.stat().st_mtime, tz=UTC)
 
+    # The cohort check is off unless both the labels and the dataset are given.
+    labels_dir, dataset_dir = cfg.get("labels_dir"), cfg.get("dataset_dir")
+    cohort_block = None
+    if labels_dir or dataset_dir:
+        if not (labels_dir and dataset_dir):
+            raise ValueError("The cohort check needs both labels_dir and dataset_dir.")
+        from .cohort_stats import cohort_block_for_result
+
+        cohort_block = cohort_block_for_result(
+            dataset=cfg.dataset,
+            task=cfg.task,
+            labels_dir=labels_dir,
+            dataset_dir=dataset_dir,
+            cohort_stats_dir=cfg.get("cohort_stats_dir"),
+            dataset_version=cfg.get("dataset_version"),
+        )
+
     result = Result(
         dataset=cfg.dataset,
         task=cfg.task,
         model=cfg.model,
         result=eval_result,
         timestamp=timestamp,
+        cohort_stats=cohort_block,
     )
     result.to_json(cfg.result_fp, do_overwrite=cfg.get("do_overwrite", False))
 
