@@ -25,15 +25,10 @@ Only `evaluation_fp` is required. The other inputs each add a section:
 | `model_output_dir`      | `model_identity.commands`, `compute`, `training` | the `manifest.yaml` that `meds-algorithm` writes per command |
 | `extras=[top_features]` | `extras.top_features` (opt-in)                   | the same manifests                                           |
 
-To get confidence intervals, run the evaluation with bootstrapping (needs a `meds-eval` version that
-supports it):
-
-```bash
-meds-dev-evaluation predictions_dir=... output_dir=eval bootstrap_n_resamples=1000
-```
-
-This also publishes 200 per-draw AUROC and AUPRC values (`bootstrap_n_draws`) for paired comparisons; see
-[Paired comparisons](#paired-comparisons).
+`meds-dev-evaluation` bootstraps by default (1000 resamples, `bootstrap_n_resamples`), so the evaluation file
+has subject- and row-level confidence intervals and 200 per-draw AUROC and AUPRC values (`bootstrap_n_draws`)
+for paired comparisons; see [Paired comparisons](#paired-comparisons). Turn it off with
+`bootstrap_n_resamples=0`.
 
 The cohort statistics come from [`aces_cohort_stats`](https://github.com/rvandewater/meds_cohort_stats), run
 where the data is:

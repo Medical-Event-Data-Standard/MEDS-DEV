@@ -6,8 +6,8 @@ predictions_path: ${predictions_dir}/**/*.parquet
 output_dir: ???
 do_overwrite: False
 # Bootstrapped confidence intervals (subject-level and row-level), passed to meds-eval as
-# `bootstrap.n_resamples`. null leaves the bootstrap options out, for meds-eval versions without them.
-bootstrap_n_resamples: null
+# `bootstrap.n_resamples`. 0 or null turns bootstrapping off.
+bootstrap_n_resamples: 1000
 # Per-draw AUROC/AUPRC values to publish (`bootstrap.draws.n`), for paired comparisons between models. meds-eval
 # uses shared hash-based draws with its default key, so results from different submitters can be paired.
 bootstrap_n_draws: 200
