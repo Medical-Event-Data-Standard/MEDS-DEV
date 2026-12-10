@@ -279,11 +279,15 @@ def test_build_result_reads_manifests_and_drops_identifying_fields(tmp_path: Pat
     )
     as_text = json.dumps(result.as_dict())
     assert "node042" not in as_text and "/home/someone" not in as_text
-    assert result.compute["hardware"] == {"cpu_model": "AMD EPYC 7763", "logical_cpus": 64}
-    assert result.compute["commands"]["train"]["flops"] == {"total": 1.5e12, "method": "estimate"}
-    assert result.compute["commands"]["predict"]["peak_memory_bytes"] == 2**30
+    assert result.compute["hardware"] == {
+        "cpu_model": "AMD EPYC 7763",
+        "logical_cpus": 64,
+        "source": "meds-algorithm",
+    }
+    assert result.compute["steps"]["train"]["flops"] == {"total": 1.5e12, "method": "estimate"}
+    assert result.compute["steps"]["predict"]["peak_memory_bytes"] == 2**30
     assert result.training == {"train": {"status": "early_stopped", "n_iterations": 40, "best_iteration": 32}}
-    assert set(result.model_identity["commands"]) == {"predict", "train"}
+    assert set(result.model_identity["steps"]) == {"predict", "train"}
     assert result.extras is None, "top features are opt-in"
     assert "LAB//" not in as_text
 
@@ -424,3 +428,25 @@ def test_v2_submissions_are_size_checked_and_fit_an_issue(tmp_path: Path):
     too_large["result"] = dict(entry["result"], padding=list(range(5000)))
     with pytest.raises(ValueError, match="too large"):
         validate_submission(too_large)
+
+
+def test_manifests_are_matched_to_the_result_steps(tmp_path: Path):
+    """In a meds-dev-model output directory, only this task's and the shared steps are read."""
+    from MEDS_DEV.results.__main__ import build_result
+
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    root = tmp_path / "out"
+    _write_run(root / "MIMIC-IV" / "_shared", [_manifest("pretrain")])
+    _write_run(root / "MIMIC-IV" / V2_TASK, [_manifest("finetune"), _manifest("predict")])
+    _write_run(root / "MIMIC-IV" / "other" / "task", [_manifest("other_step")])
+
+    result = build_result(
+        dataset="MIMIC-IV",
+        task=V2_TASK,
+        model="random_predictor",
+        evaluation_fp=eval_fp,
+        model_output_dir=root,
+    )
+    assert set(result.compute["steps"]) == {"pretrain", "finetune", "predict"}
+    assert {r["source"] for r in result.compute["steps"].values()} == {"meds-algorithm"}

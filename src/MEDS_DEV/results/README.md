@@ -18,12 +18,12 @@ meds-dev-validate-result result_fp=result.json
 
 Only `evaluation_fp` is required. The other inputs each add a section:
 
-| Input                   | Adds                                             | From                                                         |
-| ----------------------- | ------------------------------------------------ | ------------------------------------------------------------ |
-| (always)                | `model_identity.definition_sha256`               | the model's registered `model.yaml` and requirements         |
-| `cohort_stats_fp`       | `cohort`                                         | `extract_ACES_cohort_stats` (package `aces_cohort_stats`)    |
-| `model_output_dir`      | `model_identity.commands`, `compute`, `training` | the `manifest.yaml` that `meds-algorithm` writes per command |
-| `extras=[top_features]` | `extras.top_features` (opt-in)                   | the same manifests                                           |
+| Input                   | Adds                                          | From                                                                      |
+| ----------------------- | --------------------------------------------- | ------------------------------------------------------------------------- |
+| (always)                | `model_identity.definition_sha256`            | the model's registered `model.yaml` and requirements                      |
+| `cohort_stats_fp`       | `cohort`                                      | `extract_ACES_cohort_stats` (package `aces_cohort_stats`)                 |
+| `model_output_dir`      | `model_identity.steps`, `compute`, `training` | the `manifest.yaml` that `meds-algorithm` writes in each step's directory |
+| `extras=[top_features]` | `extras.top_features` (opt-in)                | the same manifests                                                        |
 
 `meds-dev-evaluation` bootstraps by default (1000 resamples, `bootstrap_n_resamples`), so the evaluation file
 has subject- and row-level confidence intervals and 200 per-draw AUROC and AUPRC values (`bootstrap_n_draws`)
@@ -103,7 +103,7 @@ extract_ACES_cohort_stats labels/ meds/ -o cohort_stats.json \
   "schema_version": "2",
   "model_identity": {
     "definition_sha256": "\u2026",
-    "commands": {
+    "steps": {
       "train": {
         "config_digest": "sha256:\u2026",
         "git_commit": "\u2026",
@@ -145,9 +145,10 @@ extract_ACES_cohort_stats labels/ meds/ -o cohort_stats.json \
           "name": "NVIDIA A100-SXM4-80GB",
           "memory_total_bytes": 85899345920
         }
-      ]
+      ],
+      "source": "meds-algorithm"
     },
-    "commands": {
+    "steps": {
       "train": {
         "wall_seconds": 3600.0,
         "peak_memory_bytes": 42000000000,
@@ -155,7 +156,8 @@ extract_ACES_cohort_stats labels/ meds/ -o cohort_stats.json \
         "flops": {
           "total": 1.2e+18,
           "method": "profiler"
-        }
+        },
+        "source": "meds-algorithm"
       }
     }
   },
@@ -168,6 +170,12 @@ extract_ACES_cohort_stats labels/ meds/ -o cohort_stats.json \
   }
 }
 ```
+
+`compute`, `model_identity.steps` and `training` are keyed by MEDS-DEV step (the directories under
+`<model_output_dir>/<dataset>/_shared/` and `<model_output_dir>/<dataset>/<task>/`), so every model has the
+same keys whatever it is built on. Each `compute` record has exactly one `source`: `meds-algorithm` when the
+step wrote a manifest (timed from inside the process), else `meds-dev` (timed around the step's command,
+start-up included). FLOPs only come from the algorithm.
 
 A result without `schema_version` is a version 1 result and is read and validated as before. A version 2
 result may be up to 16 KB (version 1: 1.5 KB).

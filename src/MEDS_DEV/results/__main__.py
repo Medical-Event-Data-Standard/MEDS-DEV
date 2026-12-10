@@ -50,7 +50,8 @@ def build_result(
         cohort_stats_fp: A cohort statistics file from ``extract_ACES_cohort_stats`` for this dataset and
             task. When its evaluated split's outcome is suppressed, threshold metrics are withheld, since on a
             split of known size they give back the confusion matrix.
-        model_output_dir: The model run's output directory, searched for ``meds-algorithm`` manifests.
+        model_output_dir: The ``output_dir`` given to ``meds-dev-model``. Only the steps behind this result
+            are read: ``<dataset>/_shared/*`` and ``<dataset>/<task>/*`` (see `sections.step_dirs`).
         split: The split the predictions were made on.
         extras: Opt-in extras to publish (``top_features``). Empty by default.
     """
@@ -98,7 +99,7 @@ def build_result(
     validate_draws(evaluation)
 
     model_identity = compute = training = extras_out = None
-    manifests = read_manifests(model_output_dir) if model_output_dir is not None else {}
+    manifests = read_manifests(model_output_dir, dataset, task) if model_output_dir is not None else {}
     if model_output_dir is not None and not manifests:
         logger.warning(f"No meds-algorithm manifests found under {model_output_dir}.")
 

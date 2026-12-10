@@ -11,7 +11,7 @@ from .. import __version__
 from ..datasets import DATASETS
 from ..models import MODELS
 from ..tasks import TASKS
-from .sections import SCHEMA_VERSION, find_forbidden_keys, validate_draws
+from .sections import SCHEMA_VERSION, find_forbidden_keys, validate_compute, validate_draws
 
 logger = logging.getLogger(__name__)
 
@@ -116,8 +116,8 @@ class Result:
             may also carry the sections below. See ``MEDS_DEV.results.sections`` for how they are built.
         model_identity: Digests identifying the model definition and each command's configuration and code.
         cohort: The identity and size of the evaluated cohort, from ``aces_cohort_stats``.
-        compute: Time, memory, FLOPs and hardware per command, from the ``meds-algorithm`` manifests.
-        training: Training status each command reported (converged, early stopped, ...).
+        compute: Time, memory, FLOPs and hardware per MEDS-DEV step, each record with its ``source``.
+        training: Training status each step reported (converged, early stopped, ...).
         extras: Opt-in extras, such as top features. Absent unless asked for when packaging.
 
     Examples:
@@ -312,7 +312,7 @@ class Result:
         >>> v2 = Result(
         ...     dataset="d", task="t", model="m", timestamp=now, result={"auc": 0.8}, version="v",
         ...     schema_version="2", cohort={"split": {"name": "held_out", "n_subjects": 185}},
-        ...     compute={"commands": {"train": {"wall_seconds": 10.0}}},
+        ...     compute={"steps": {"train": {"wall_seconds": 10.0, "source": "meds-dev"}}},
         ... )
         >>> with tempfile.TemporaryDirectory() as d:
         ...     v2.to_json(Path(d) / "r.json")
@@ -433,6 +433,7 @@ class Result:
         if forbidden := find_forbidden_keys(self.as_dict()):
             raise ValueError(f"A version 2 result must not contain these keys: {forbidden}")
         validate_draws(self.result)
+        validate_compute(self.compute)
 
     def as_dict(self) -> dict[str, Any]:
         """The result as written to JSON: the timestamp as ISO text, unset sections left out."""

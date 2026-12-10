@@ -336,28 +336,66 @@ def coverage_matches(evaluation: Any, cohort: Mapping[str, Any] | None) -> bool 
 # --------------------------------------------------------------------------------------------------------
 
 
-def read_manifests(model_output_dir: Path | str) -> dict[str, dict[str, Any]]:
-    """The ``meds-algorithm`` manifests under a model run's output directory, by command name.
+SHARED_DIR_NAME = (
+    "_shared"  # Mirrors MEDS_DEV.models.steps.SHARED_DIR_NAME (not imported: no model deps here).
+)
 
-    Manifests are read as YAML and only used through the section builders below. When a command ran more than
-    once (one manifest per task, say), the most recently modified manifest wins.
+
+def step_dirs(model_output_dir: Path | str, dataset: str, task: str) -> dict[str, Path]:
+    """The directories of the MEDS-DEV steps behind a result, by step name.
+
+    ``meds-dev-model`` runs dataset-scoped steps under ``<output_dir>/<dataset>/_shared/<step>/`` and the
+    task's steps under ``<output_dir>/<dataset>/<task>/<step>/`` (the predict step in ``predict/``). Only
+    those are returned, so steps run for other tasks in the same output directory are never mixed in. If
+    ``model_output_dir`` does not have that layout, it is taken to be one task's directory, whose
+    subdirectories are the steps.
+
+    A step name used both by a shared step and a task step keeps the task's name; the shared one is prefixed
+    with ``_shared/``.
+
+    Examples:
+        >>> import tempfile
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     for sub in ["D/_shared/pretrain", "D/t/a/finetune", "D/t/a/predict", "D/other/finetune"]:
+        ...         (Path(d) / sub).mkdir(parents=True)
+        ...     print(sorted(step_dirs(d, "D", "t/a")))
+        ...     print(sorted(step_dirs(Path(d) / "D" / "t" / "a", "X", "y")))
+        ['finetune', 'predict', 'pretrain']
+        ['finetune', 'predict']
     """
-    found: dict[str, tuple[float, dict[str, Any]]] = {}
-    for fp in sorted(Path(model_output_dir).rglob("manifest.yaml")):
-        try:
-            manifest = yaml.safe_load(fp.read_text())
-        except Exception as e:  # pragma: no cover - malformed files are skipped, not fatal
-            logger.warning(f"Skipping unreadable manifest {fp}: {e}")
-            continue
-        if not isinstance(manifest, dict):
-            continue
-        name = (manifest.get("command") or {}).get("name")
-        if not isinstance(name, str):
-            continue
-        mtime = fp.stat().st_mtime
-        if name not in found or mtime > found[name][0]:
-            found[name] = (mtime, manifest)
-    return {name: m for name, (_, m) in sorted(found.items())}
+    root = Path(model_output_dir)
+    shared_root, task_root = root / dataset / SHARED_DIR_NAME, root / dataset / task
+    if not task_root.is_dir():
+        return {d.name: d for d in sorted(root.iterdir()) if d.is_dir()} if root.is_dir() else {}
+    out = {d.name: d for d in sorted(task_root.iterdir()) if d.is_dir()}
+    if shared_root.is_dir():
+        for d in sorted(shared_root.iterdir()):
+            if d.is_dir():
+                out[d.name if d.name not in out else f"{SHARED_DIR_NAME}/{d.name}"] = d
+    return dict(sorted(out.items()))
+
+
+def read_manifests(model_output_dir: Path | str, dataset: str, task: str) -> dict[str, dict[str, Any]]:
+    """The ``meds-algorithm`` manifest of each MEDS-DEV step behind a result, by step name.
+
+    A step's manifest is the ``manifest.yaml`` inside its directory (see `step_dirs`); if there are several,
+    the most recently modified wins. Steps without a manifest (models not built on ``meds-algorithm``) are
+    left out. Manifests are only used through the section builders below.
+    """
+    found = {}
+    for step, directory in step_dirs(model_output_dir, dataset, task).items():
+        best: tuple[float, dict[str, Any]] | None = None
+        for fp in directory.rglob("manifest.yaml"):
+            try:
+                manifest = yaml.safe_load(fp.read_text())
+            except Exception as e:  # pragma: no cover - malformed files are skipped, not fatal
+                logger.warning(f"Skipping unreadable manifest {fp}: {e}")
+                continue
+            if isinstance(manifest, dict) and (best is None or fp.stat().st_mtime > best[0]):
+                best = (fp.stat().st_mtime, manifest)
+        if best is not None:
+            found[step] = best[1]
+    return found
 
 
 def model_definition_sha256(model_dir: Path | str, requirements: Path | str | None = None) -> str:
@@ -383,7 +421,7 @@ def model_definition_sha256(model_dir: Path | str, requirements: Path | str | No
 def model_identity_section(
     manifests: Mapping[str, Mapping[str, Any]], *, definition_sha256: str | None = None
 ) -> dict[str, Any]:
-    """The ``model_identity`` section: the model definition digest and each command's config digest.
+    """The ``model_identity`` section: the model definition digest and each step's config digest and code.
 
     Examples:
         >>> manifests = {"train": {
@@ -391,24 +429,24 @@ def model_identity_section(
         ...     "code": {"repository": "/home/me/algo", "git_commit": "c" * 40, "dirty": False},
         ... }}
         >>> section = model_identity_section(manifests, definition_sha256="d" * 64)
-        >>> sorted(section), section["commands"]["train"]["dirty"]
-        (['commands', 'definition_sha256'], False)
-        >>> section["commands"]["train"]["git_commit"] == "c" * 40
+        >>> sorted(section), section["steps"]["train"]["dirty"]
+        (['definition_sha256', 'steps'], False)
+        >>> section["steps"]["train"]["git_commit"] == "c" * 40
         True
-        >>> "repository" in section["commands"]["train"]
+        >>> "repository" in section["steps"]["train"]
         False
     """
-    commands = {}
+    steps = {}
     for name, m in manifests.items():
         code = m.get("code") or {}
-        commands[name] = _drop_none(
+        steps[name] = _drop_none(
             {
                 "config_digest": _string((m.get("command") or {}).get("config_digest"), 80),
                 "git_commit": _string(code.get("git_commit"), 64),
                 "dirty": code.get("dirty") if isinstance(code.get("dirty"), bool) else None,
             }
         )
-    return _drop_none({"definition_sha256": definition_sha256, "commands": _drop_none(commands)})
+    return _drop_none({"definition_sha256": definition_sha256, "steps": _drop_none(steps)})
 
 
 def _hardware(resources: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -442,10 +480,39 @@ def _flops(reported: Mapping[str, Any]) -> dict[str, Any] | None:
     return {**out, "method": flops["method"]} if out else None
 
 
-def compute_section(manifests: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """The ``compute`` section: per-command time, memory and FLOPs, plus the hardware they ran on.
+COMPUTE_SOURCES = ("meds-algorithm", "meds-dev")
 
-    Hardware is reported once when every command ran on the same hardware, else per command.
+
+def _step_measurement(m: Mapping[str, Any]) -> dict[str, Any]:
+    """Time, memory and FLOPs from a ``meds-algorithm`` manifest or a MEDS-DEV step record (same shape)."""
+    resources = m.get("resources") or {}
+    memory = resources.get("memory") or {}
+    gpu = resources.get("gpu") or {}
+    peak = _number(memory.get("peak_process_tree_pss_bytes"))
+    if peak is None:
+        peak = _number(memory.get("peak_process_tree_rss_bytes"))
+    return _drop_none(
+        {
+            "wall_seconds": _number(resources.get("wall_seconds")),
+            "peak_memory_bytes": peak,
+            "peak_gpu_memory_bytes": _number(gpu.get("peak_allocated_bytes")),
+            "flops": _flops(m.get("reported") or {}),
+        }
+    )
+
+
+def compute_section(
+    manifests: Mapping[str, Mapping[str, Any]],
+    measured: Mapping[str, Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """The ``compute`` section: per-step time, memory and FLOPs, plus the hardware, each with its source.
+
+    Each step has one record, never two. A step's measurements come from its ``meds-algorithm`` manifest when
+    it has one (``source: "meds-algorithm"``), which times the model's own work from inside the process; else
+    from what MEDS-DEV measured around the step's command (``measured``, ``source: "meds-dev"``), which also
+    counts start-up. FLOPs only come from the algorithm. Hardware comes from MEDS-DEV's measurements when
+    there are any, so it is recorded the same way for every model, else from the manifests; it is reported
+    once when every step ran on the same hardware, else per step.
 
     Examples:
         >>> hw = {"cpu_model": "AMD EPYC", "logical_cpus": 32, "hostname": "node7",
@@ -458,40 +525,89 @@ def compute_section(manifests: Mapping[str, Mapping[str, Any]]) -> dict[str, Any
         ...   }, "reported": {"compute": {"flops": {"total": 1.5e12, "method": "analytic"}}}}}
         >>> section = compute_section(manifests)
         >>> section["hardware"]
-        {'cpu_model': 'AMD EPYC', 'logical_cpus': 32, 'gpus': [{'name': 'A100', 'memory_total_bytes': 80}]}
-        >>> section["commands"]["train"]
+        {'cpu_model': 'AMD EPYC', 'logical_cpus': 32, 'gpus': [{'name': 'A100', 'memory_total_bytes': 80}],
+         'source': 'meds-algorithm'}
+        >>> section["steps"]["train"]
         {'wall_seconds': 12.5, 'peak_memory_bytes': 100, 'peak_gpu_memory_bytes': 50,
-         'flops': {'total': 1500000000000.0, 'method': 'analytic'}}
+         'flops': {'total': 1500000000000.0, 'method': 'analytic'}, 'source': 'meds-algorithm'}
+
+        MEDS-DEV's measurement fills the steps without a manifest, and never overrides a manifest:
+
+        >>> measured = {
+        ...     "train": {"resources": {"wall_seconds": 14.0}},
+        ...     "predict": {"resources": {"wall_seconds": 3.0, "hardware": {"cpu_model": "AMD EPYC"}}},
+        ... }
+        >>> section = compute_section(manifests, measured)
+        >>> section["steps"]["train"]["wall_seconds"], section["steps"]["train"]["source"]
+        (12.5, 'meds-algorithm')
+        >>> section["steps"]["predict"]
+        {'wall_seconds': 3.0, 'source': 'meds-dev'}
+        >>> section["hardware"]
+        {'cpu_model': 'AMD EPYC', 'source': 'meds-dev'}
     """
-    commands, hardware = {}, {}
-    for name, m in manifests.items():
-        resources = m.get("resources") or {}
-        memory = resources.get("memory") or {}
-        gpu = resources.get("gpu") or {}
-        peak = _number(memory.get("peak_process_tree_pss_bytes"))
-        if peak is None:
-            peak = _number(memory.get("peak_process_tree_rss_bytes"))
-        commands[name] = _drop_none(
-            {
-                "wall_seconds": _number(resources.get("wall_seconds")),
-                "peak_memory_bytes": peak,
-                "peak_gpu_memory_bytes": _number(gpu.get("peak_allocated_bytes")),
-                "flops": _flops(m.get("reported") or {}),
-            }
-        )
-        if hw := _hardware(resources):
+    measured = measured or {}
+    steps: dict[str, dict[str, Any]] = {}
+    for name in sorted(set(manifests) | set(measured)):
+        if name in manifests:
+            record, source = _step_measurement(manifests[name]), "meds-algorithm"
+        else:
+            record = _step_measurement({"resources": (measured[name] or {}).get("resources")})
+            source = "meds-dev"
+        if record:
+            steps[name] = {**record, "source": source}
+
+    hardware, hw_source = {}, "meds-dev"
+    for name, m in measured.items():
+        if hw := _hardware((m or {}).get("resources") or {}):
             hardware[name] = hw
+    if not hardware:
+        hw_source = "meds-algorithm"
+        for name, m in manifests.items():
+            if hw := _hardware(m.get("resources") or {}):
+                hardware[name] = hw
 
     distinct = {repr(sorted(hw.items())) for hw in hardware.values()}
     if len(distinct) == 1:
-        return _drop_none({"hardware": next(iter(hardware.values())), "commands": _drop_none(commands)})
+        return _drop_none(
+            {"hardware": {**next(iter(hardware.values())), "source": hw_source}, "steps": steps}
+        )
     for name, hw in hardware.items():
-        commands[name]["hardware"] = hw
-    return _drop_none({"commands": _drop_none(commands)})
+        if name in steps:
+            steps[name]["hardware"] = {**hw, "source": hw_source}
+    return _drop_none({"steps": steps})
+
+
+def validate_compute(compute: Any) -> None:
+    """Checks the ``compute`` section: one record per step, each with a known source.
+
+    Examples:
+        >>> validate_compute({"steps": {"train": {"wall_seconds": 1.0, "source": "meds-dev"}}})
+        >>> validate_compute({"steps": {"train": {"wall_seconds": 1.0}}})
+        Traceback (most recent call last):
+            ...
+        ValueError: compute.steps.train.source must be one of ('meds-algorithm', 'meds-dev'), got None.
+        >>> validate_compute({"steps": {"train": {"flops": {"total": 1.0}, "source": "meds-dev"}}})
+        Traceback (most recent call last):
+            ...
+        ValueError: compute.steps.train.flops can only be reported by the algorithm (source 'meds-algorithm').
+    """
+    if compute is None:
+        return
+    if not isinstance(compute, Mapping) or not isinstance(compute.get("steps", {}), Mapping):
+        raise ValueError("compute.steps must be a mapping of step name to record.")
+    records = {f"compute.steps.{n}": r for n, r in compute.get("steps", {}).items()}
+    if "hardware" in compute:
+        records["compute.hardware"] = compute["hardware"]
+    for path, record in records.items():
+        if not isinstance(record, Mapping) or record.get("source") not in COMPUTE_SOURCES:
+            got = record.get("source") if isinstance(record, Mapping) else record
+            raise ValueError(f"{path}.source must be one of {COMPUTE_SOURCES}, got {got!r}.")
+        if "flops" in record and record["source"] != "meds-algorithm":
+            raise ValueError(f"{path}.flops can only be reported by the algorithm (source 'meds-algorithm').")
 
 
 def training_section(manifests: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """The ``training`` section: what each command reported about its own training.
+    """The ``training`` section: what each step reported about its own training, by MEDS-DEV step name.
 
     Examples:
         >>> training_section({"train": {"reported": {"training": {
