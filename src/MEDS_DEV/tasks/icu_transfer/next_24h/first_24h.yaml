@@ -8,16 +8,17 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): CDSL
+  # Audit 2026-12 (#449): PICdb, SICdb and eICU removed: they are ICU databases, so there is no transfer to the ICU to
+  # predict (as for icu_transfer/in_hospital/first_24h, where 99.4% of PICdb and 99.8% of eICU hospital stays have an
+  # ICU admission).
   supported_datasets:
     - ALOTT
-    - CDSL
     - INSPECT-OMOP
     - INSPIRE
+    - MIMIC-III-CareVue
     - MIMIC-IV
     - NWICU
-    - PICdb
-    - SICdb
-    - eICU
 predicates:
   hospital_admission: ???
   hospital_discharge: ???

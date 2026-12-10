@@ -70,6 +70,18 @@ def test_all_models_have_metadata():
         assert model["metadata"].description, f"Model {name} missing description"
 
 
+def test_model_display_names_unique():
+    """Display names (optional) tell models apart where they are shown instead of the keys, e.g. the
+    website."""
+    keys_by_name = {}
+    for name, model in MODELS.items():
+        display_name = model["metadata"].display_name
+        if display_name is not None:
+            keys_by_name.setdefault(display_name.strip(), []).append(name)
+    shared = {k: v for k, v in keys_by_name.items() if len(v) > 1}
+    assert not shared, f"Models share a display_name: {shared}"
+
+
 def test_all_models_have_step_graphs():
     """Every registered model lists explicit steps, one of which is the predict step."""
     for name, model in MODELS.items():

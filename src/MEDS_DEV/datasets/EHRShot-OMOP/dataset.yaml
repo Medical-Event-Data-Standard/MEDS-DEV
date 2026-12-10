@@ -1,8 +1,12 @@
 metadata:
   description: >-
-    EHRSHOT from Stanford Medicine, converted to MEDS with OMOP_MEDS 0.7.0 from its OMOP CDM 5.3 release
-    (v3.2). Unlike the `EHRShot` MEDS release, it has visit-end events, ICU stays from
-    `visit_detail`, and standard OMOP codes.
+    EHRShot-OMOP is built from the OMOP release of EHRSHOT, a Stanford Medicine benchmark of de-identified EHR
+    data of 6,739 patients. The EHRSHOT authors distribute these full OMOP table dumps on Redivis next to the
+    original and MEDS versions; they cover the same patients as the original release but hold different data,
+    the full OMOP tables. MEDS-DEV builds it with OMOP_MEDS 0.7.0, which converts the OMOP CDM 5.3 tables of
+    EHRSHOT v3.2 from Redivis to MEDS with MEDS-Extract (`meds-extract-run spec=OMOP`). It maps the clinical
+    OMOP tables with standard concepts, including the visit ends and `visit_detail` ICU stays that the
+    `EHRShot` MEDS release lacks, and there is no demo build.
   links:
     - https://som-shahlab.github.io/ehrshot-website/docs/
     - https://redivis.com/datasets/53gc-8rhx41kgt

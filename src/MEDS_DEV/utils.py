@@ -122,22 +122,32 @@ class Metadata:
         description: Description of the task, dataset, or model.
         contacts: List of contact persons for the task, dataset, or model. Must have at least one contact.
         links: Optional list of links to additional resources.
+        display_name: Optional human-readable name, e.g. ``"MEDS-Tab (large)"`` for the model
+            ``meds_tab/large``, for places such as the MEDS-DEV website to show instead of the entity's key.
+            Commands, results and URLs keep using the key.
 
     Examples:
         >>> Metadata(description="foo", contacts=[Contact(name="bar")]) # doctest: +NORMALIZE_WHITESPACE
         Metadata(description='foo',
                  contacts=[Contact(name='bar', email=None, github_username=None)],
-                 links=None)
+                 links=None,
+                 display_name=None)
         >>> Metadata(description="foo", contacts=[{"name": "bar"}]) # doctest: +NORMALIZE_WHITESPACE
         Metadata(description='foo',
                  contacts=[Contact(name='bar', email=None, github_username=None)],
-                 links=None)
+                 links=None,
+                 display_name=None)
         >>> Metadata(
         ...     description="foo", contacts=[{"name": "bar"}], links=["www.example.com"]
         ... ) # doctest: +NORMALIZE_WHITESPACE
         Metadata(description='foo',
                  contacts=[Contact(name='bar', email=None, github_username=None)],
-                 links=['www.example.com'])
+                 links=['www.example.com'],
+                 display_name=None)
+        >>> Metadata(description="foo", contacts=[{"name": "bar"}], display_name="Foo (tiny)").display_name
+        'Foo (tiny)'
+        >>> Metadata(description="foo", contacts=[{"name": "bar"}]).display_name is None
+        True
         >>> Metadata(description=None, contacts=[Contact(name="bar")])
         Traceback (most recent call last):
             ...
@@ -166,11 +176,20 @@ class Metadata:
         Traceback (most recent call last):
             ...
         ValueError: Link at index 0 must be a valid URL. Got 3
+        >>> Metadata(description="foo", contacts=[{"name": "bar"}], display_name=3)
+        Traceback (most recent call last):
+            ...
+        ValueError: If specified, 'display_name' must be a string. Got 3
+        >>> Metadata(description="foo", contacts=[{"name": "bar"}], display_name="  ")
+        Traceback (most recent call last):
+            ...
+        ValueError: If specified, 'display_name' must not be empty.
     """
 
     description: str
     contacts: list[Contact]
     links: list[str] | None = None
+    display_name: str | None = None
 
     def __post_init__(self):
         if type(self.description) is not str:
@@ -196,6 +215,11 @@ class Metadata:
                     raise ValueError(f"Link at index {i} must be a string. Got {type(link)}")
                 if not is_valid_url(link):
                     raise ValueError(f"Link at index {i} must be a valid URL. Got {link}")
+        if self.display_name is not None:
+            if type(self.display_name) is not str:
+                raise ValueError(f"If specified, 'display_name' must be a string. Got {self.display_name}")
+            if not self.display_name.strip():
+                raise ValueError("If specified, 'display_name' must not be empty.")
 
 
 def get_venv_bin_path(venv_dir: str | Path) -> Path:
@@ -354,8 +378,18 @@ def temp_env(
 ) -> tuple[Path, dict]:
     """Yields a temporary build directory and an environment with `requirements` installed.
 
-    `python` is the Python version (or interpreter path) of the virtual environment; by default it is
-    the current interpreter. See `install_venv`.
+    Args:
+        cfg: Configuration that may set `temp_dir` (the build directory; see `tempdir_ctx`) and `venv_dir`
+            (where the virtual environment lives; by default `.venv` inside the build directory). An
+            existing environment is reused if it was built from the same requirements.
+        requirements: The requirements file to install into a virtual environment, or `None` to use the
+            current environment unchanged.
+        python: The Python version (or interpreter path) of the virtual environment; by default it is the
+            current interpreter. See `install_venv`.
+
+    Yields:
+        The build directory and a copy of `os.environ` whose `PATH` and `VIRTUAL_ENV` point at the virtual
+        environment.
     """
     with tempdir_ctx(cfg) as build_temp_dir:
         env = os.environ.copy()

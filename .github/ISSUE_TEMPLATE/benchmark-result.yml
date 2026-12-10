@@ -8,7 +8,9 @@ body:
     attributes:
       value: >-
         Please fill out the following information to submit a benchmark result. You can attach a result file
-        (produced via the `meds-dev-pack-result` command) or paste the JSON directly into the issue body. The
+        (produced via the `meds-dev-pack-result` command) or paste the JSON directly into the issue body. To submit
+        several results at once (e.g., a grid of tasks), paste a JSON list of result objects instead, at most 100 per
+        issue; each entry is validated and recorded separately, and an invalid entry rejects the whole issue. The
         dataset, task, and model names should match, but this is neither validated nor are those entered into
         the issue used for anything other than display purposes; only results in the attached file or JSON
         blob are used.
@@ -30,7 +32,7 @@ body:
     id: model
     attributes:
       label: "Model Name"
-      description: "Enter the model name (e.g., 'meds_tab/tiny')"
+      description: "Enter the model name (e.g., 'meds_tab/large')"
     validations:
       required: true
   - type: textarea

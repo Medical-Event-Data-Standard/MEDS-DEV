@@ -29,8 +29,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install MEDS-DEV from PyPI
-        run: pip install meds-dev
+      # The package at the commit this workflow runs from (the caller's, for workflow_call), not the latest
+      # PyPI release, which can lag behind main and key batch entries wrongly.
+      - name: Install MEDS-DEV at this workflow's commit
+        run: pip install "git+https://github.com/${GITHUB_REPOSITORY}@${GITHUB_SHA}"
 
       - name: Aggregate results
         run: |
