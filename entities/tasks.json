@@ -3673,8 +3673,7 @@
             "INSPECT",
             "INSPECT-OMOP",
             "INSPIRE",
-            "MIMIC-IV",
-            "MOVER"
+            "MIMIC-IV"
           ]
         },
         "predicates": {
@@ -4860,8 +4859,7 @@
           "supported_datasets": [
             "EHRShot",
             "EHRShot-OMOP",
-            "MIMIC-IV",
-            "MOVER"
+            "MIMIC-IV"
           ]
         },
         "predicates": {
@@ -7244,9 +7242,7 @@
             "INSPIRE",
             "MIMIC-III-CareVue",
             "MIMIC-IV",
-            "NWICU",
-            "PICdb",
-            "eICU"
+            "NWICU"
           ]
         },
         "predicates": {
@@ -7326,10 +7322,7 @@
             "INSPIRE",
             "MIMIC-III-CareVue",
             "MIMIC-IV",
-            "NWICU",
-            "PICdb",
-            "SICdb",
-            "eICU"
+            "NWICU"
           ]
         },
         "predicates": {
@@ -9608,7 +9601,6 @@
             "HIRID",
             "MIMIC-III-CareVue",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "PICdb",
             "SICdb",
@@ -9922,7 +9914,6 @@
           "supported_datasets": [
             "MC-MED",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "MIMIC-III-CareVue"
@@ -10748,8 +10739,7 @@
             "https://github.com/reAIM-Lab/ehr_foundation_model_benchmark/tree/5fa217c4e3b74183d140e53fe3ed2dd7828009b1/src/ehr_foundation_model_benchmark/phenotypes"
           ],
           "supported_datasets": [
-            "MIMIC-IV",
-            "MOVER"
+            "MIMIC-IV"
           ]
         },
         "predicates": {
@@ -11154,7 +11144,6 @@
       "new_diagnosis/after_discharge_30d_blackout/all_cause_mortality_365d",
       "new_diagnosis/after_discharge_30d_blackout/all_leukemia_1825d",
       "new_diagnosis/after_discharge_30d_blackout/alzheimer_disease_1825d",
-      "new_diagnosis/after_discharge_30d_blackout/amyotrophic_lateral_sclerosis_1825d",
       "new_diagnosis/after_discharge_30d_blackout/ankylosing_spondylitis_1825d",
       "new_diagnosis/after_discharge_30d_blackout/aortic_aneurysm_1825d",
       "new_diagnosis/after_discharge_30d_blackout/aortic_stenosis_1825d",
@@ -11394,7 +11383,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "MIMIC-III-CareVue"
@@ -11719,72 +11707,6 @@
     },
     "name": "new_diagnosis/after_discharge_30d_blackout/alzheimer_disease_1825d"
   },
-  "new_diagnosis/after_discharge_30d_blackout/amyotrophic_lateral_sclerosis_1825d": {
-    "children": [],
-    "data": {
-      "entity": {
-        "metadata": {
-          "contacts": [
-            {
-              "github_username": "rvandewater",
-              "name": "Robin van de Water"
-            }
-          ],
-          "description": "First diagnosis of amyotrophic lateral sclerosis (ICD-10 G12.21) within 1825 days of a hospital discharge, predicted at discharge. Patients with the outcome before the discharge or in the 30 days after it are excluded. The source draws one discharge per patient at random after the first five visits; here every discharge is a row. A record that ends before the target window is over is labelled negative. Source literature: Zhang et al. (2026). A multimodal and temporal foundation model for virtual patient representations at healthcare system scale.",
-          "links": [
-            "https://arxiv.org/pdf/2604.18570v2#page=56"
-          ],
-          "supported_datasets": [
-            "MOVER"
-          ]
-        },
-        "predicates": {
-          "amyotrophic_lateral_sclerosis": "???",
-          "amyotrophic_lateral_sclerosis_history": {
-            "expr": "or(amyotrophic_lateral_sclerosis, amyotrophic_lateral_sclerosis)"
-          },
-          "death": {
-            "code": {
-              "regex": "MEDS_DEATH.*"
-            }
-          },
-          "hospital_discharge": "???"
-        },
-        "trigger": "hospital_discharge",
-        "windows": {
-          "gap": {
-            "end": "start + 30d",
-            "end_inclusive": true,
-            "has": {
-              "amyotrophic_lateral_sclerosis": "(None, 0)"
-            },
-            "start": "trigger",
-            "start_inclusive": false
-          },
-          "input": {
-            "end": "trigger",
-            "end_inclusive": true,
-            "has": {
-              "amyotrophic_lateral_sclerosis_history": "(None, 0)",
-              "death": "(None, 0)"
-            },
-            "index_timestamp": "end",
-            "start": null,
-            "start_inclusive": true
-          },
-          "target": {
-            "end": "start + 1795d",
-            "end_inclusive": true,
-            "label": "amyotrophic_lateral_sclerosis",
-            "start": "gap.end",
-            "start_inclusive": false
-          }
-        }
-      },
-      "type": "task"
-    },
-    "name": "new_diagnosis/after_discharge_30d_blackout/amyotrophic_lateral_sclerosis_1825d"
-  },
   "new_diagnosis/after_discharge_30d_blackout/ankylosing_spondylitis_1825d": {
     "children": [],
     "data": {
@@ -11866,7 +11788,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "INSPECT-OMOP"
           ]
         },
@@ -12069,7 +11990,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -12212,7 +12132,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -12424,7 +12343,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
           ]
@@ -12779,7 +12697,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH",
@@ -12916,7 +12833,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "SICdb",
             "INSPECT-OMOP",
@@ -12988,7 +12904,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -13058,7 +12973,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "INSPECT-OMOP"
           ]
         },
@@ -13189,7 +13103,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -13258,7 +13171,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH",
@@ -13476,7 +13388,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -13613,7 +13524,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
           ]
@@ -14022,7 +13932,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -14232,7 +14141,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH",
@@ -14369,7 +14277,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -14506,7 +14413,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -14576,7 +14482,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -14714,7 +14619,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
           ]
@@ -14785,7 +14689,6 @@
             "ALOTT",
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "Synthetic-SNUH"
@@ -16139,7 +16042,6 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "MIMIC-III-CareVue"
@@ -16751,7 +16653,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "SICdb",
             "INSPECT-OMOP"
@@ -16823,7 +16724,6 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -17022,7 +16922,6 @@
           "supported_datasets": [
             "INSPIRE",
             "MIMIC-IV",
-            "MOVER",
             "SICdb"
           ]
         },
@@ -17162,7 +17061,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "INSPECT-OMOP"
           ]
         },
@@ -17233,7 +17131,6 @@
             "INSPIRE",
             "MC-MED",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP"
           ]
@@ -17991,7 +17888,6 @@
           ],
           "supported_datasets": [
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "MIMIC-III-CareVue"
@@ -18062,7 +17958,6 @@
             "ALOTT",
             "MC-MED",
             "MIMIC-IV",
-            "MOVER",
             "NWICU",
             "INSPECT-OMOP",
             "MIMIC-III-CareVue"

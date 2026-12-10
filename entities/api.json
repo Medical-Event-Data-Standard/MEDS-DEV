@@ -1344,6 +1344,21 @@
                     "annotation": "str",
                     "description": "The version of the MEDS-DEV package used to generate the result. If this is set to the\ncurrent package version, the dataset, task, and model names will be validated to ensure they are\nsupported by the current version of the package.",
                     "name": "version"
+                  },
+                  {
+                    "annotation": "dict[str, Any] | None",
+                    "description": "Optional rounded, privacy-protected aggregates of the cohort the result was computed\non (see :mod:`MEDS_DEV.results.cohort_stats`). Left out of the JSON file when it is not set.",
+                    "name": "cohort_stats"
+                  },
+                  {
+                    "annotation": "dict[str, Any] | None",
+                    "description": "Optional time and peak memory of the jobs that ran the model, as the job scheduler accounted\nthem (see :mod:`MEDS_DEV.results.compute`). Left out of the JSON file when it is not set.",
+                    "name": "compute"
+                  },
+                  {
+                    "annotation": "dict[str, Any] | None",
+                    "description": "Optional booleans ``unsupported``, ``failed`` and ``converged``, for a run that did not simply\nsucceed (see :mod:`MEDS_DEV.results.status`). Left out of the JSON file when it is not set.",
+                    "name": "status"
                   }
                 ],
                 "kind": "parameters"
@@ -1425,21 +1440,53 @@
                   {
                     "kind": "code",
                     "text": ">>> legacy = (\n...     '{\"dataset\": \"d\", \"task\": \"t\", \"model\": \"m\", '\n...     '\"timestamp\": \"2021-09-01T12:00:00\", '\n...     '\"result\": {\"auc\": NaN}, \"version\": \"v\"}'\n... )\n>>> with tempfile.NamedTemporaryFile(suffix=\".json\", mode=\"w\", delete=False) as fp:\n...     _ = fp.write(legacy)\n...     legacy_fp = Path(fp.name)\n>>> Result.from_json(legacy_fp).result\n{'auc': None}\n>>> legacy_fp.unlink()"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "A result may carry a cohort block. It round-trips through JSON, and it may hold only the expected\naggregates:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> block = {\"dataset\": {\"dataset_version\": \"3.1\"}, \"task\": {\"config_sha256\": \"ab\" * 32},\n...          \"counts\": {\"n_samples\": 1280, \"n_subjects\": 600, \"n_positive\": 130}}\n>>> with_cohort = Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result={}, version=\"v\",\n...                      cohort_stats=block)\n>>> with tempfile.TemporaryDirectory() as d:\n...     with_cohort.to_json(Path(d) / \"result.json\")\n...     Result.from_json(Path(d) / \"result.json\") == with_cohort\nTrue\n>>> Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result={}, version=\"v\",\n...        cohort_stats={**block, \"subject_ids\": [1, 2]})\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats has unexpected keys ['subject_ids']; allowed: counts, dataset, splits, task."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "A result may also carry the time and peak memory of the jobs that ran the model:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> jobs = {\"jobs\": {\"run\": {\"wall_seconds\": 5400, \"peak_memory_bytes\": 31744000000,\n...                          \"source\": \"scheduler\"}}}\n>>> with_compute = Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result={}, version=\"v\",\n...                       compute=jobs)\n>>> with tempfile.TemporaryDirectory() as d:\n...     with_compute.to_json(Path(d) / \"result.json\")\n...     Result.from_json(Path(d) / \"result.json\") == with_compute\nTrue\n>>> Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result={}, version=\"v\",\n...        compute={\"jobs\": {\"run\": {\"wall_seconds\": 1, \"hostname\": \"node7\", \"source\": \"scheduler\"}}})\nTraceback (most recent call last):\n    ...\nValueError: compute.jobs.run has unexpected keys ['hostname']; allowed: ..."
+                  },
+                  {
+                    "kind": "text",
+                    "text": "A run that did not simply succeed says so; a failed one has no metrics:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> failed = Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result={}, version=\"v\",\n...                 status={\"failed\": True}, compute=jobs)\n>>> with tempfile.TemporaryDirectory() as d:\n...     failed.to_json(Path(d) / \"result.json\")\n...     Result.from_json(Path(d) / \"result.json\").status\n{'failed': True}"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "Without one, the JSON file has no ``cohort_stats`` key, as before:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempfile.TemporaryDirectory() as d:\n...     nan_result.to_json(Path(d) / \"result.json\")\n...     \"cohort_stats\" in (Path(d) / \"result.json\").read_text()\nFalse"
                   }
                 ],
                 "kind": "examples"
               }
             ]
           },
-          "endlineno": 408,
+          "endlineno": 484,
           "kind": "class",
           "lineno": 86,
           "members": [
             {
               "docstring": null,
-              "endlineno": 287,
+              "endlineno": 342,
               "kind": "attribute",
-              "lineno": 287,
+              "lineno": 342,
               "members": [],
               "name": "dataset",
               "path": "MEDS_DEV.results.Result.dataset",
@@ -1447,9 +1494,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 288,
+              "endlineno": 343,
               "kind": "attribute",
-              "lineno": 288,
+              "lineno": 343,
               "members": [],
               "name": "task",
               "path": "MEDS_DEV.results.Result.task",
@@ -1457,9 +1504,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 289,
+              "endlineno": 344,
               "kind": "attribute",
-              "lineno": 289,
+              "lineno": 344,
               "members": [],
               "name": "model",
               "path": "MEDS_DEV.results.Result.model",
@@ -1467,9 +1514,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 290,
+              "endlineno": 345,
               "kind": "attribute",
-              "lineno": 290,
+              "lineno": 345,
               "members": [],
               "name": "timestamp",
               "path": "MEDS_DEV.results.Result.timestamp",
@@ -1477,9 +1524,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 291,
+              "endlineno": 346,
               "kind": "attribute",
-              "lineno": 291,
+              "lineno": 346,
               "members": [],
               "name": "result",
               "path": "MEDS_DEV.results.Result.result",
@@ -1487,13 +1534,43 @@
             },
             {
               "docstring": null,
-              "endlineno": 293,
+              "endlineno": 348,
               "kind": "attribute",
-              "lineno": 293,
+              "lineno": 348,
               "members": [],
               "name": "version",
               "path": "MEDS_DEV.results.Result.version",
               "signature": "version: str = __version__"
+            },
+            {
+              "docstring": null,
+              "endlineno": 349,
+              "kind": "attribute",
+              "lineno": 349,
+              "members": [],
+              "name": "cohort_stats",
+              "path": "MEDS_DEV.results.Result.cohort_stats",
+              "signature": "cohort_stats: dict[str, Any] | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 350,
+              "kind": "attribute",
+              "lineno": 350,
+              "members": [],
+              "name": "compute",
+              "path": "MEDS_DEV.results.Result.compute",
+              "signature": "compute: dict[str, Any] | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 351,
+              "kind": "attribute",
+              "lineno": 351,
+              "members": [],
+              "name": "status",
+              "path": "MEDS_DEV.results.Result.status",
+              "signature": "status: dict[str, Any] | None = None"
             },
             {
               "docstring": {
@@ -1504,9 +1581,9 @@
                   }
                 ]
               },
-              "endlineno": 356,
+              "endlineno": 432,
               "kind": "function",
-              "lineno": 335,
+              "lineno": 408,
               "members": [],
               "name": "to_json",
               "path": "MEDS_DEV.results.Result.to_json",
@@ -1542,9 +1619,9 @@
                   }
                 ]
               },
-              "endlineno": 389,
+              "endlineno": 465,
               "kind": "function",
-              "lineno": 358,
+              "lineno": 434,
               "members": [],
               "name": "from_dict",
               "path": "MEDS_DEV.results.Result.from_dict",
@@ -1559,9 +1636,9 @@
                   }
                 ]
               },
-              "endlineno": 408,
+              "endlineno": 484,
               "kind": "function",
-              "lineno": 391,
+              "lineno": 467,
               "members": [],
               "name": "from_json",
               "path": "MEDS_DEV.results.Result.from_json",
@@ -1570,13 +1647,13 @@
           ],
           "name": "Result",
           "path": "MEDS_DEV.results.Result",
-          "signature": "Result(dataset: str, task: str, model: str, timestamp: datetime.datetime, result: dict[str, Any], version: str = __version__)"
+          "signature": "Result(dataset: str, task: str, model: str, timestamp: datetime.datetime, result: dict[str, Any], version: str = __version__, cohort_stats: dict[str, Any] | None = None, compute: dict[str, Any] | None = None, status: dict[str, Any] | None = None)"
         },
         {
           "docstring": null,
-          "endlineno": 411,
+          "endlineno": 487,
           "kind": "attribute",
-          "lineno": 411,
+          "lineno": 487,
           "members": [],
           "name": "PACK_YAML",
           "path": "MEDS_DEV.results.PACK_YAML",
@@ -1584,9 +1661,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 412,
+          "endlineno": 488,
           "kind": "attribute",
-          "lineno": 412,
+          "lineno": 488,
           "members": [],
           "name": "VALIDATE_YAML",
           "path": "MEDS_DEV.results.VALIDATE_YAML",
@@ -1612,9 +1689,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 14,
+          "endlineno": 16,
           "kind": "attribute",
-          "lineno": 14,
+          "lineno": 16,
           "members": [],
           "name": "MAX_SIZE_KB",
           "path": "MEDS_DEV.results.__main__.MAX_SIZE_KB",
@@ -1629,9 +1706,9 @@
               }
             ]
           },
-          "endlineno": 35,
+          "endlineno": 55,
           "kind": "function",
-          "lineno": 17,
+          "lineno": 19,
           "members": [],
           "name": "pack_result",
           "path": "MEDS_DEV.results.__main__.pack_result",
@@ -1646,9 +1723,9 @@
               }
             ]
           },
-          "endlineno": 59,
+          "endlineno": 79,
           "kind": "function",
-          "lineno": 38,
+          "lineno": 58,
           "members": [],
           "name": "validate_result",
           "path": "MEDS_DEV.results.__main__.validate_result",
@@ -1656,9 +1733,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 65,
+          "endlineno": 85,
           "kind": "attribute",
-          "lineno": 65,
+          "lineno": 85,
           "members": [],
           "name": "commands",
           "path": "MEDS_DEV.results.__main__.commands",
@@ -1666,6 +1743,403 @@
         }
       ],
       "path": "MEDS_DEV.results.__main__"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Cohort checks for results: was a result evaluated on the cohort MEDS-DEV expects?\n\nMEDS-DEV hosts one privacy-protected stats file per dataset, dataset version and task under ``cohort_stats/``\nat the root of the repository (see ``cohort_stats/README.md``), produced by\n``meds_summary_stats.cohort`` (https://github.com/Medical-Event-Data-Standard/meds_summary_stats). This module\n\n- places those files (:func:`hosted_stats_fp`),\n- reduces a stats document to the compact block a result carries (:func:`compact_block`,\n    :func:`validate_block`),\n- extracts the stats of a submitter's cohort and compares them with the hosted file when a result is packaged\n    (:func:`cohort_block_for_result`), and\n- repeats the comparison from the block alone when a submission is processed (:func:`check_block`).\n\nThe checks catch honest mistakes: a stale task definition, another dataset version, a filtered or truncated\ncohort. They do not prove that a result is genuine, because every number in the hosted file is public. For\nthe same reason no digest of a cohort or of its labels is stored anywhere: it could be copied into a\nsubmission just as easily.\n\n``meds_summary_stats.cohort`` is an optional dependency (the ``cohort_stats`` extra; Python 3.12+), imported\nonly by the functions that extract or compare."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/results/cohort_stats.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 33,
+          "kind": "attribute",
+          "lineno": 33,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.results.cohort_stats.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 35,
+          "kind": "attribute",
+          "lineno": 35,
+          "members": [],
+          "name": "COHORT_STATS_DIR_NAME",
+          "path": "MEDS_DEV.results.cohort_stats.COHORT_STATS_DIR_NAME",
+          "signature": "COHORT_STATS_DIR_NAME = 'cohort_stats'"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The repository's ``cohort_stats`` directory, when MEDS-DEV runs from a checkout (an editable install).\n\nThe stats files are not shipped in the package, so an installed MEDS-DEV has none and must be pointed at\na checkout (``cohort_stats_dir=...``)."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> default_cohort_stats_dir().name\n'cohort_stats'"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 56,
+          "kind": "function",
+          "lineno": 45,
+          "members": [],
+          "name": "default_cohort_stats_dir",
+          "path": "MEDS_DEV.results.cohort_stats.default_cohort_stats_dir",
+          "signature": "default_cohort_stats_dir() -> Path | None"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Where the stats file of a dataset, dataset version and task belongs under ``root``.\n\nThe layout is ``<root>/<dataset>/<dataset_version>/<task>.json``. ``dataset`` and ``task`` are MEDS-DEV\nnames; ``dataset_version`` is the ``dataset_version`` of the dataset's ``metadata/dataset.json``, with\nevery character other than letters, digits, ``.``, ``_`` and ``-`` replaced by ``_`` (MEDS ETLs write\nversions such as ``2.2:0.4.0``, and a colon cannot be checked out on Windows)."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"2.2:0.4.0\", \"mortality/in_icu/first_24h\").as_posix()\n'cohort_stats/MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"..\", \"mortality/in_icu/first_24h\")\nTraceback (most recent call last):\n    ...\nValueError: Unsafe path component '..' in '..'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"3.1\", \"../../secrets\")\nTraceback (most recent call last):\n    ...\nValueError: Unsafe path component '..' in '../../secrets'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"\", \"t\")\nTraceback (most recent call last):\n    ...\nValueError: A stats file needs a dataset, a dataset version and a task to be placed."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 91,
+          "kind": "function",
+          "lineno": 59,
+          "members": [],
+          "name": "hosted_stats_fp",
+          "path": "MEDS_DEV.results.cohort_stats.hosted_stats_fp",
+          "signature": "hosted_stats_fp(root: Path | str, dataset: str, dataset_version: str, task: str) -> Path"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Reduces a stats document to the block a result carries.\n\nThe block keeps the headline counts, the ``held_out`` cell, the dataset version and the sha256 of the task\ndefinition, at the paths they have in the stats document. The counts are already rounded and suppressed\nby ``meds_summary_stats.cohort``; nothing is computed here."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> stats = {\n...     \"stats_schema_version\": 1,\n...     \"dataset\": {\"dataset_name\": \"MIMIC-IV\", \"dataset_version\": \"3.1:0.4.0\"},\n...     \"task\": {\"name\": \"mortality/in_icu/first_24h\", \"config_sha256\": \"ab\" * 32},\n...     \"counts\": {\"n_samples\": 1280, \"n_subjects\": 600, \"n_positive\": 130, \"prevalence\": 0.1016},\n...     \"splits\": {\"present\": True, \"by_split\": {\n...         \"held_out\": {\"n_samples\": 130, \"n_subjects\": 60, \"n_positive\": 15, \"prevalence\": 0.1154},\n...         \"train\": {\"n_samples\": 1020, \"n_subjects\": 480, \"n_positive\": 100, \"prevalence\": 0.098},\n...     }},\n...     \"time\": {\"by_year\": {\"2015\": {\"n_samples\": 1280}}},\n... }\n>>> block = compact_block(stats)\n>>> block[\"dataset\"], block[\"task\"] == {\"config_sha256\": \"ab\" * 32}\n({'dataset_version': '3.1:0.4.0'}, True)\n>>> block[\"counts\"]\n{'n_samples': 1280, 'n_subjects': 600, 'n_positive': 130, 'prevalence': 0.1016}\n>>> block[\"splits\"][\"by_split\"]\n{'held_out': {'n_samples': 130, 'n_subjects': 60, 'n_positive': 15, 'prevalence': 0.1154}}"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "A held-out split too small to report (it is pooled under ``<suppressed>``) is left out:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> stats[\"splits\"][\"by_split\"] = {\"<suppressed>\": {\"n_keys\": 3}}\n>>> \"splits\" in compact_block(stats)\nFalse"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 137,
+          "kind": "function",
+          "lineno": 94,
+          "members": [],
+          "name": "compact_block",
+          "path": "MEDS_DEV.results.cohort_stats.compact_block",
+          "signature": "compact_block(stats: dict[str, Any]) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Checks that a result's cohort block holds the expected aggregates and nothing else."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> block = {\"dataset\": {\"dataset_version\": \"3.1\"}, \"task\": {\"config_sha256\": \"ab\" * 32},\n...          \"counts\": {\"n_samples\": 1280, \"n_subjects\": 600, \"outcome_suppressed\": True}}\n>>> validate_block(block) is block\nTrue\n>>> validate_block({**block, \"splits\": {\"by_split\": {\"held_out\": {\"n_subjects\": 60}}}})[\"splits\"]\n{'by_split': {'held_out': {'n_subjects': 60}}}\n>>> validate_block({**block, \"subject_ids\": [1, 2]})\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats has unexpected keys ['subject_ids']; allowed: counts, dataset, splits, task.\n>>> validate_block({**block, \"counts\": {\"n_samples\": 1280, \"label_digest\": \"ab\" * 32}})\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats.counts has unexpected keys ['label_digest']; allowed: ...\n>>> validate_block({**block, \"counts\": {\"n_samples\": \"many\"}})\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats.counts.n_samples must be a number, not 'many'.\n>>> validate_block({**block, \"task\": {\"config_sha256\": \"not a digest\"}})\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats.task.config_sha256 must be a sha256 hex digest.\n>>> validate_block({**block, \"dataset\": {\"dataset_version\": 3.1}})\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats.dataset.dataset_version must be a non-empty string.\n>>> validate_block({**block, \"splits\": {\"by_split\": {\"train\": {\"n_subjects\": 480}}}})\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats.splits.by_split has unexpected keys ['train']; allowed: held_out.\n>>> validate_block({\"counts\": {}})\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats lacks ['dataset', 'task'].\n>>> validate_block([1])\nTraceback (most recent call last):\n    ...\nValueError: cohort_stats must be a JSON object."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 218,
+          "kind": "function",
+          "lineno": 140,
+          "members": [],
+          "name": "validate_block",
+          "path": "MEDS_DEV.results.cohort_stats.validate_block",
+          "signature": "validate_block(block: Any) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Extracts the stats of a submitter's cohort, compares them with the hosted file, and returns the block."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str",
+                    "description": "The MEDS-DEV dataset name.",
+                    "name": "dataset"
+                  },
+                  {
+                    "annotation": "str",
+                    "description": "The MEDS-DEV task name; its registered criteria file gives ``task.config_sha256``.",
+                    "name": "task"
+                  },
+                  {
+                    "annotation": "Path | str",
+                    "description": "The task's label directory as ``meds-dev-task`` wrote it (all splits). The split of each\nsample is read from the dataset, so the ``held_out`` cell is the cohort a result is evaluated on.",
+                    "name": "labels_dir"
+                  },
+                  {
+                    "annotation": "Path | str",
+                    "description": "The MEDS dataset the labels were extracted from.",
+                    "name": "dataset_dir"
+                  },
+                  {
+                    "annotation": "Path | str | None",
+                    "description": "The directory of hosted stats files; the checkout's ``cohort_stats`` by default.",
+                    "name": "cohort_stats_dir"
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "Overrides the ``dataset_version`` of the dataset's ``metadata/dataset.json``.",
+                    "name": "dataset_version"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "dict[str, Any]",
+                    "description": "The compact block (see :func:`compact_block`). If no stats file is hosted for this dataset version and",
+                    "name": null
+                  },
+                  {
+                    "annotation": "dict[str, Any]",
+                    "description": "task, the block is returned unchecked and a warning is logged.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "ValueError",
+                    "description": "The cohort does not match the hosted stats file.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              }
+            ]
+          },
+          "endlineno": 307,
+          "kind": "function",
+          "lineno": 255,
+          "members": [],
+          "name": "cohort_block_for_result",
+          "path": "MEDS_DEV.results.cohort_stats.cohort_block_for_result",
+          "signature": "cohort_block_for_result(dataset: str, task: str, labels_dir: Path | str, dataset_dir: Path | str, cohort_stats_dir: Path | str | None = None, dataset_version: str | None = None) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Compares a result's cohort block with the hosted stats file of its dataset version."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "str | None",
+                    "description": "``None`` if the block matches the hosted file, else a flag for a maintainer: there is no hosted file",
+                    "name": null
+                  },
+                  {
+                    "annotation": "str | None",
+                    "description": "to compare with, or the comparison could not run. A flag does not reject the submission.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "ValueError",
+                    "description": "The block does not match the hosted stats file.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> block = {\"dataset\": {\"dataset_version\": \"3.1\"}, \"task\": {\"config_sha256\": \"ab\" * 32},\n...          \"counts\": {\"n_samples\": 1280, \"n_subjects\": 600}}\n>>> check_block(block, \"MIMIC-IV\", \"mortality/in_icu/first_24h\", None)\n'no cohort_stats directory was given; the cohort block was not checked.'\n>>> import tempfile\n>>> with tempfile.TemporaryDirectory() as d:\n...     check_block(block, \"MIMIC-IV\", \"mortality/in_icu/first_24h\", d)\n'no cohort stats are hosted for MIMIC-IV 3.1 mortality/in_icu/first_24h; the cohort block was not\n checked.'"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 351,
+          "kind": "function",
+          "lineno": 310,
+          "members": [],
+          "name": "check_block",
+          "path": "MEDS_DEV.results.cohort_stats.check_block",
+          "signature": "check_block(block: dict[str, Any], dataset: str, task: str, cohort_stats_dir: Path | str | None) -> str | None"
+        }
+      ],
+      "path": "MEDS_DEV.results.cohort_stats"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Compute a result's model used: time and peak memory, as the job scheduler accounted them.\n\nA result may carry an optional ``compute`` block, for the website to show what each model costs. It holds\nwhat the job scheduler (e.g. SLURM's ``sacct``) recorded for whole jobs, so it needs nothing from the model:\n\n- ``jobs.run``: the job that ran the model for this task (its labels and every model step);\n- ``jobs.shared``: when dataset-scoped steps such as pretraining ran once, in a job of their own, that job.\n\nEach job has ``source: \"scheduler\"`` and, when known: ``wall_seconds`` (elapsed time), ``peak_memory_bytes``\n(SLURM's MaxRSS), ``cpu_seconds`` (CPU time, SLURM's TotalCPU), and what the job was allocated: ``cpus``,\n``gpus`` and ``gpu_type`` (e.g. ``a100``, when the cluster names its GPU types). No node or host names.\nRunners that do not track jobs leave the block out."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/results/compute.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 19,
+          "kind": "attribute",
+          "lineno": 19,
+          "members": [],
+          "name": "COMPUTE_JOBS",
+          "path": "MEDS_DEV.results.compute.COMPUTE_JOBS",
+          "signature": "COMPUTE_JOBS = ('run', 'shared')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 22,
+          "kind": "attribute",
+          "lineno": 20,
+          "members": [],
+          "name": "JOB_FIELDS",
+          "path": "MEDS_DEV.results.compute.JOB_FIELDS",
+          "signature": "JOB_FIELDS = frozenset({'wall_seconds', 'peak_memory_bytes', 'cpu_seconds', 'cpus', 'gpus', 'gpu_type', 'source'})"
+        },
+        {
+          "docstring": null,
+          "endlineno": 24,
+          "kind": "attribute",
+          "lineno": 24,
+          "members": [],
+          "name": "SOURCES",
+          "path": "MEDS_DEV.results.compute.SOURCES",
+          "signature": "SOURCES = ('scheduler',)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Checks a result's ``compute`` block. Returns nothing; raises ``ValueError`` if it is malformed."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> validate_compute({\"jobs\": {\"run\": {\"wall_seconds\": 5400, \"peak_memory_bytes\": 31744000000,\n...                                    \"cpu_seconds\": 30000, \"cpus\": 8, \"gpus\": 1, \"gpu_type\": \"a100\",\n...                                    \"source\": \"scheduler\"},\n...                            \"shared\": {\"wall_seconds\": 86000, \"source\": \"scheduler\"}}})\n>>> validate_compute({\"jobs\": {\"pretrain\": {\"wall_seconds\": 1, \"source\": \"scheduler\"}}})\nTraceback (most recent call last):\n    ...\nValueError: compute.jobs: unknown job 'pretrain'; known: run, shared.\n>>> validate_compute({\"jobs\": {\"run\": {\"wall_seconds\": 1, \"gpu\": \"A100\", \"source\": \"scheduler\"}}})\nTraceback (most recent call last):\n    ...\nValueError: compute.jobs.run has unexpected keys ['gpu']; allowed: ...\n>>> validate_compute({\"jobs\": {\"run\": {\"wall_seconds\": 1}}})\nTraceback (most recent call last):\n    ...\nValueError: compute.jobs.run.source must be one of ('scheduler',), got None.\n>>> validate_compute({\"jobs\": {\"run\": {\"gpu_type\": \"node7 (A100)\", \"source\": \"scheduler\"}}})\nTraceback (most recent call last):\n    ...\nValueError: compute.jobs.run.gpu_type must be a short name such as 'a100'.\n>>> validate_compute({\"jobs\": {\"run\": {\"wall_seconds\": -1, \"source\": \"scheduler\"}}})\nTraceback (most recent call last):\n    ...\nValueError: compute.jobs.run.wall_seconds must be a non-negative number.\n>>> validate_compute({\"jobs\": {}, \"cost_usd\": 3})\nTraceback (most recent call last):\n    ...\nValueError: compute has unexpected keys ['cost_usd']; allowed: jobs."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 84,
+          "kind": "function",
+          "lineno": 27,
+          "members": [],
+          "name": "validate_compute",
+          "path": "MEDS_DEV.results.compute.validate_compute",
+          "signature": "validate_compute(compute: Any) -> None"
+        }
+      ],
+      "path": "MEDS_DEV.results.compute"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "How a model's run on a task ended, when it did not simply succeed.\n\nA result may carry an optional ``status`` block of booleans, so the website can tell apart a model that was\nnot run, one that broke, and one whose training did not converge:\n\n- ``unsupported``: the model does not support this task (or dataset); it was not run, so the result has no\n  metrics. Not a bug.\n- ``failed``: the run broke (a bug, a crash, or running out of time or memory); the result has no metrics.\n- ``converged``: whether training converged. ``false`` with metrics is a result to read with care (e.g. an\n  optimizer stopped at its iteration limit); left out when unknown or when the model was not trained.\n\nA result without the block is an ordinary, successful one."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/results/status.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 18,
+          "kind": "attribute",
+          "lineno": 18,
+          "members": [],
+          "name": "STATUS_KEYS",
+          "path": "MEDS_DEV.results.status.STATUS_KEYS",
+          "signature": "STATUS_KEYS = ('unsupported', 'failed', 'converged')"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Checks a result's ``status`` block against its metrics. Raises ``ValueError`` if it is malformed."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> validate_status({\"converged\": False}, {\"samples_equally_weighted\": {\"roc_auc_score\": 0.7}})\n>>> validate_status({\"failed\": True}, {})\n>>> validate_status({\"unsupported\": True, \"failed\": False}, {})\n>>> validate_status({\"failed\": True}, {\"samples_equally_weighted\": {\"roc_auc_score\": 0.7}})\nTraceback (most recent call last):\n    ...\nValueError: A failed result cannot have metrics.\n>>> validate_status({\"unsupported\": True, \"failed\": True}, {})\nTraceback (most recent call last):\n    ...\nValueError: A result cannot be both unsupported and failed.\n>>> validate_status({\"unsupported\": True, \"converged\": False}, {})\nTraceback (most recent call last):\n    ...\nValueError: converged only applies to a model that ran to the end (not unsupported or failed).\n>>> validate_status({\"failed\": \"yes\"}, {})\nTraceback (most recent call last):\n    ...\nValueError: status.failed must be true or false.\n>>> validate_status({\"error\": \"Traceback ...\"}, {})\nTraceback (most recent call last):\n    ...\nValueError: status has unexpected keys ['error']; allowed: unsupported, failed, converged."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 62,
+          "kind": "function",
+          "lineno": 21,
+          "members": [],
+          "name": "validate_status",
+          "path": "MEDS_DEV.results.status.validate_status",
+          "signature": "validate_status(status: Any, result: Mapping[str, Any]) -> None"
+        }
+      ],
+      "path": "MEDS_DEV.results.status"
     },
     {
       "docstring": null,
@@ -3249,9 +3723,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 32,
+          "endlineno": 33,
           "kind": "attribute",
-          "lineno": 32,
+          "lineno": 33,
           "members": [],
           "name": "JSON_BLOCK_RE",
           "path": "MEDS_DEV.web.process_submission.JSON_BLOCK_RE",
@@ -3259,13 +3733,23 @@
         },
         {
           "docstring": null,
-          "endlineno": 36,
+          "endlineno": 37,
           "kind": "attribute",
-          "lineno": 36,
+          "lineno": 37,
           "members": [],
           "name": "MAX_BATCH_SIZE",
           "path": "MEDS_DEV.web.process_submission.MAX_BATCH_SIZE",
           "signature": "MAX_BATCH_SIZE = 100"
+        },
+        {
+          "docstring": null,
+          "endlineno": 41,
+          "kind": "attribute",
+          "lineno": 41,
+          "members": [],
+          "name": "COHORT_FLAG_PREFIX",
+          "path": "MEDS_DEV.web.process_submission.COHORT_FLAG_PREFIX",
+          "signature": "COHORT_FLAG_PREFIX = 'Cohort check flag:'"
         },
         {
           "docstring": {
@@ -3323,9 +3807,9 @@
               }
             ]
           },
-          "endlineno": 102,
+          "endlineno": 107,
           "kind": "function",
-          "lineno": 39,
+          "lineno": 44,
           "members": [],
           "name": "extract_result_dict_from_issue_body",
           "path": "MEDS_DEV.web.process_submission.extract_result_dict_from_issue_body",
@@ -3349,9 +3833,9 @@
               }
             ]
           },
-          "endlineno": 164,
+          "endlineno": 169,
           "kind": "function",
-          "lineno": 105,
+          "lineno": 110,
           "members": [],
           "name": "validate_submission",
           "path": "MEDS_DEV.web.process_submission.validate_submission",
@@ -3362,23 +3846,49 @@
             "sections": [
               {
                 "kind": "text",
-                "text": "Extract one result or a batch from an issue body, validate it, and write the canonical JSON to disk.\n\nWith ``output_dir``, one result goes to ``output_dir/result.json`` and a batch to\n``output_dir/<k>/result.json``; ``do_overwrite`` first clears ``output_dir`` (a re-labelled issue whose\nbody changed between one result and a batch leaves nothing stale; see :func:`_clear_output_dir`).\n``result_fp`` (one result only) is\nkept for single-result callers. Returns the number of results written."
+                "text": "Compare each result's cohort block, if it has one, with the hosted stats file of its dataset version.\n\nA result without a block is not checked. A block that does not match rejects the submission (a\n``ValueError``); a block with no hosted file to compare with is flagged, not rejected. Returns the flags."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> one = {\"dataset\": \"MIMIC-IV\", \"task\": \"t\", \"model\": \"m\", \"result\": {\"acc\": 0.5},\n...        \"timestamp\": \"2026-01-01T00:00:00+00:00\", \"version\": \"foo\"}\n>>> block = {\"dataset\": {\"dataset_version\": \"3.1\"}, \"task\": {\"config_sha256\": \"ab\" * 32},\n...          \"counts\": {\"n_samples\": 1280, \"n_subjects\": 600}}\n>>> results = validate_submission([one, dict(one, model=\"m2\", cohort_stats=block)])\n>>> import tempfile\n>>> with tempfile.TemporaryDirectory() as d:\n...     check_cohort_blocks(results, Path(d))\n['(MIMIC-IV, t, m2): no cohort stats are hosted for MIMIC-IV 3.1 t; the cohort block was not\n  checked.']\n>>> check_cohort_blocks(results[:1], None)\n[]"
+                  }
+                ],
+                "kind": "examples"
               }
             ]
           },
-          "endlineno": 256,
+          "endlineno": 258,
           "kind": "function",
-          "lineno": 226,
+          "lineno": 231,
+          "members": [],
+          "name": "check_cohort_blocks",
+          "path": "MEDS_DEV.web.process_submission.check_cohort_blocks",
+          "signature": "check_cohort_blocks(results: list[Result], cohort_stats_dir: Path | None) -> list[str]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Extract one result or a batch from an issue body, validate it, and write the canonical JSON to disk.\n\nWith ``output_dir``, one result goes to ``output_dir/result.json`` and a batch to\n``output_dir/<k>/result.json``; ``do_overwrite`` first clears ``output_dir`` (a re-labelled issue whose\nbody changed between one result and a batch leaves nothing stale; see :func:`_clear_output_dir`).\n``result_fp`` (one result only) is\nkept for single-result callers. Returns the number of results written.\n\nA result that carries a cohort block is compared with the stats file hosted under ``cohort_stats_dir``\n(see :func:`check_cohort_blocks`): a mismatch rejects the whole submission before anything is written, and\nthe flags (e.g. no hosted file) are appended to ``flags``."
+              }
+            ]
+          },
+          "endlineno": 300,
+          "kind": "function",
+          "lineno": 261,
           "members": [],
           "name": "process_submission",
           "path": "MEDS_DEV.web.process_submission.process_submission",
-          "signature": "process_submission(body: str, result_fp: Path | None = None, do_overwrite: bool = False, output_dir: Path | None = None) -> int"
+          "signature": "process_submission(body: str, result_fp: Path | None = None, do_overwrite: bool = False, output_dir: Path | None = None, cohort_stats_dir: Path | None = None, flags: list[str] | None = None) -> int"
         },
         {
           "docstring": null,
-          "endlineno": 306,
+          "endlineno": 369,
           "kind": "function",
-          "lineno": 259,
+          "lineno": 303,
           "members": [],
           "name": "main",
           "path": "MEDS_DEV.web.process_submission.main",
