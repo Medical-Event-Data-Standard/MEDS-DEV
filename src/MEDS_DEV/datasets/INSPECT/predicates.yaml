@@ -19,6 +19,32 @@ predicates:
     code:
       regex: "^STANFORD_VISIT/(Inpatient|Private [(]Gen/Acute[)] [(]I[)]|Ward [(]Gen/Acute[)] [(]I[)]|Intensive Care [(]IC[)]|Surgery Admit)[|][^|]*[|]Hospital Encounter$"
 
+  # Hospital encounters of `hospital_admission` whose standard visit concept is Inpatient Visit (`Visit/IP`, the parent
+  # code in `codes.parquet`), for the INSPECT readmission tasks. INSPECT's labeler counts only `Visit/IP` visits, which
+  # leaves out emergency-room-and-inpatient admissions (`Visit/ERIP`, e.g. `Inpatient|Emergency|Hospital Encounter`)
+  # and the encounters mapped to `Visit/ER` and other concepts that `hospital_admission` includes. It also counts inpatient-class
+  # appointments, anesthesia records and historical encounters mapped to `Visit/IP`; those are contacts during a stay
+  # or of unknown time resolution, not admissions, so they are left out here as in `hospital_admission`. Listed
+  # exactly, from the release's vocabulary; `hospital_admission` is unchanged. The release's own `Visit/IP` events
+  # come from `visit_detail` unit segments, like `Visit/ERIP` (see above), so they can't be used.
+  visit_ip_admission:
+    code:
+      any:
+        - "STANFORD_VISIT/Inpatient|Elective|Hospital Encounter"
+        - "STANFORD_VISIT/Inpatient|Emergent|Hospital Encounter"
+        - "STANFORD_VISIT/Inpatient|Newborn|Hospital Encounter"
+        - "STANFORD_VISIT/Inpatient|Outpatient|Hospital Encounter"
+        - "STANFORD_VISIT/Inpatient|Urgent|Hospital Encounter"
+        - "STANFORD_VISIT/Inpatient||Hospital Encounter"
+        - "STANFORD_VISIT/Intensive Care (IC)|Elective|Hospital Encounter"
+        - "STANFORD_VISIT/Intensive Care (IC)|Urgent|Hospital Encounter"
+        - "STANFORD_VISIT/Private (Gen/Acute) (I)|Elective|Hospital Encounter"
+        - "STANFORD_VISIT/Private (Gen/Acute) (I)|Urgent|Hospital Encounter"
+        - "STANFORD_VISIT/Surgery Admit|Elective|Hospital Encounter"
+        - "STANFORD_VISIT/Surgery Admit|Urgent|Hospital Encounter"
+        - "STANFORD_VISIT/Ward (Gen/Acute) (I)|Elective|Hospital Encounter"
+        - "STANFORD_VISIT/Ward (Gen/Acute) (I)|Urgent|Hospital Encounter"
+
   # --- ICU admissions ---
   # `visit_detail` (ADT unit segments) uses standard concepts. `Visit/OMOP4822460` is OMOP concept 32037
   # "Intensive Care". `CMS Place of Service/OMOP4822038` ("Inpatient Cardiac Care Facility") is not included: it
@@ -30,6 +56,29 @@ predicates:
   # only in the `end` column of its start event, which ACES cannot use, and writes a separate end-of-visit event
   # only from `discharged_to_concept_id`, for which this conversion has no events. Tasks that exclude early
   # discharges therefore can't be extracted faithfully (see README.md).
+
+  # --- CT pulmonary angiography (CTPA) ---
+  # The INSPECT benchmark predicts at its CTPA studies. Its cohort file, which holds the study times, is distributed with
+  # the images rather than with the EHR tables. INSPECT selected its studies from timed CTPA order rows of the
+  # `procedure_occurrence` table; in this release such rows have no concept (procedure concept 0), so `meds_etl` drops
+  # them. The CTPA is in the EHR as the billing code CPT 71275
+  # ("Computed tomographic angiography, chest (noncoronary)"), recorded by date only (at midnight), usually twice per
+  # study. It is found for about 80% of the subjects, with about as many subject-days as INSPECT has studies; a CTPA
+  # billed under another code, or not billed at Stanford, is missed. CPT 71260 (CT chest with contrast) is not included:
+  # it is not specific to CTPA, and it is billed on about as many subject-days as 71275 but almost never on the same day.
+  ct_pulmonary_angiography:
+    code: CPT4/71275
+
+  # Pulmonary hypertension as defined by INSPECT (Table 12 of the paper, and `PH_codes` in its label code): ICD-10-CM
+  # I27.0, I27.1, I27.2, I27.20-I27.24, I27.29, I27.81-I27.83, I27.89, I27.9 and ICD-9-CM 416, 416.0-416.2, 416.8,
+  # 416.9. The paper's WHO ICD-10 codes are the same codes, which this release records as ICD-10-CM, and its
+  # STANFORD_CONDITION codes (Epic diagnosis IDs) are not in this release. Broader than `pulmonary_hypertension` (I27.2
+  # and its children): it adds primary pulmonary hypertension (I27.0), kyphoscoliotic heart disease (I27.1), chronic
+  # pulmonary embolism (I27.82), Eisenmenger's syndrome (I27.83), cor pulmonale (I27.81) and the ICD-9-CM codes.
+  # I27.82 is kept because INSPECT lists it; in this PE cohort it is a large part of the label (see README.md).
+  pulmonary_hypertension_i27_416:
+    code:
+      regex: "^(ICD10CM/I27[.](0|1|2|2[0-4]|29|8[1239]|9)|ICD9CM/416([.][01289])?)$"
 
   # --- Labs and vitals ---
   # Codes are LOINC concepts. Only codes measuring the analyte directly in blood, serum or plasma on the task's

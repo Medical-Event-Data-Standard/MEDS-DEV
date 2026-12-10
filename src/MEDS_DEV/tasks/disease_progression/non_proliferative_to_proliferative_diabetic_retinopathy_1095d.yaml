@@ -13,9 +13,13 @@ metadata:
       github_username: rvandewater
   supported_datasets:
     - INSPECT
+    - INSPECT-OMOP
 predicates:
   non_proliferative_diabetic_retinopathy: ???
   proliferative_diabetic_retinopathy: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
 trigger: non_proliferative_diabetic_retinopathy
 windows:
   first:
@@ -33,6 +37,9 @@ windows:
     index_timestamp: end
     has:
       proliferative_diabetic_retinopathy: (None, 0)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
   blackout:
     start: trigger
     end: start + 30d

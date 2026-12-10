@@ -10,14 +10,17 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MC-MED, NWICU
   supported_datasets:
     - INSPECT
-    - MC-MED
+    - INSPECT-OMOP
     - MIMIC-IV
-    - NWICU
 predicates:
   chronic_hepatitis_or_fatty_liver: ???
   cirrhosis: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
 trigger: chronic_hepatitis_or_fatty_liver
 windows:
   first:
@@ -35,6 +38,9 @@ windows:
     index_timestamp: end
     has:
       cirrhosis: (None, 0)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
   blackout:
     start: trigger
     end: start + 30d

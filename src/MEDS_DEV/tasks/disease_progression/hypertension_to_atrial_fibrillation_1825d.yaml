@@ -9,16 +9,20 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPIRE, MC-MED
   supported_datasets:
     - EHRShot
+    - EHRShot-OMOP
     - INSPECT
-    - INSPIRE
-    - MC-MED
+    - INSPECT-OMOP
     - MIMIC-IV
     - NWICU
 predicates:
   essential_hypertension: ???
   atrial_fibrillation: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
 trigger: essential_hypertension
 windows:
   first:
@@ -36,6 +40,9 @@ windows:
     index_timestamp: end
     has:
       atrial_fibrillation: (None, 0)
+      # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
+      # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
+      death: (None, 0)
   blackout:
     start: trigger
     end: start + 30d

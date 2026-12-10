@@ -44,6 +44,7 @@ class DatasetMetadata(Metadata):
         DatasetMetadata(description='foo',
                         contacts=[Contact(name='bar', email=None, github_username=None)],
                         links=None,
+                        display_name=None,
                         access_policy=<AccessPolicy.PRIVATE_SINGLE_USE: 'private_single_use'>,
                         access_details=None)
         >>> DatasetMetadata(
@@ -53,6 +54,7 @@ class DatasetMetadata(Metadata):
         DatasetMetadata(description='foo',
                         contacts=[Contact(name='bar', email=None, github_username=None)],
                         links=None,
+                        display_name=None,
                         access_policy=<AccessPolicy.PUBLIC_UNRESTRICTED: 'public_unrestricted'>,
                         access_details='baz')
         >>> DatasetMetadata(

@@ -15,13 +15,20 @@ metadata:
     - INSPIRE
     - MC-MED
     - MIMIC-IV
+    - MOVER
     - NWICU
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
 predicates:
   hospital_discharge: ???
   heart_failure: ???
   death:
     code:
       regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  heart_failure_history:
+    expr: or(heart_failure, heart_failure)
 trigger: hospital_discharge
 windows:
   input:
@@ -31,7 +38,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      heart_failure: (None, 0)
+      heart_failure_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

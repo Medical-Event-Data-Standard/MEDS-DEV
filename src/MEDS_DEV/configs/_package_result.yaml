@@ -10,6 +10,16 @@ evaluation_fp: ???
 result_fp: ???
 do_overwrite: False
 
+# Optional cohort check (needs the `cohort_stats` extra). Give both `labels_dir` (the task's label directory, as
+# written by `meds-dev-task`) and `dataset_dir` (the MEDS dataset) to compare the cohort with the stats file
+# hosted in MEDS-DEV for this dataset version and to record a compact block of rounded counts in the result.
+labels_dir: null
+dataset_dir: null
+# Where the hosted stats files are; defaults to `cohort_stats/` of the MEDS-DEV checkout, if there is one.
+cohort_stats_dir: null
+# Overrides the `dataset_version` in the dataset's `metadata/dataset.json`.
+dataset_version: null
+
 hydra:
   output_subdir: null
   job:
@@ -17,7 +27,7 @@ hydra:
   run:
     dir: "."
   help:
-    app_name: "MEDS-DEV Task Extractor Helper"
+    app_name: "MEDS-DEV Result Packager"
 
     template: |-
       == ${hydra.help.app_name} ==

@@ -17,6 +17,8 @@ The core abstractions are:
 - **Models** (`src/MEDS_DEV/models/`): Each has a `model.yaml` (train/predict shell commands
     with template variables), `requirements.txt`, and optional Python scripts.
 - **Results** (`src/MEDS_DEV/results/`): JSON result packaging and validation.
+- **Cohort stats** (`cohort_stats/<dataset>/<dataset_version>/<task>.json`): privacy-protected aggregates of
+    task cohorts, used to track task changes and to check result submissions (`cohort_stats/README.md`).
 
 ## Build & Install
 
@@ -93,14 +95,28 @@ cleaned up between models.
 CI uses a tiered, change-aware strategy (see `.github/workflows/tests.yaml`):
 
 1. **Fast checks** — always run (lint + doctests + unit/registry tests)
-2. **Affected integration lanes** — run only for changed datasets, tasks, or models
-3. **Full integration** — runs on push to `main`, weekly schedule, `full-ci` PR label, or
-    when shared/core files change. It runs as one parallel job per model × dataset × task that pytest
-    collects (so new components are picked up automatically). A `full-integration-setup` job lists them
-    and caches the raw demo downloads, and a `demo-datasets` job builds each demo dataset once per run
-    and hands it to the combination jobs as an artifact
+2. **Affected integration lanes** — run only for changed datasets, tasks, or models. **On PRs they are
+    opt-in (#396):** they run only with the `integration` label; without it, `determine-scope` reports what
+    the label would run but schedules no lanes. After a merge, the push to `dev` runs the lanes that merge
+    affects, so nobody waits on them but regressions still show up on `dev` before a release
+3. **Full integration** — runs on the weekly schedule, manual dispatch, the `full-ci` PR label, or
+    when shared/core files change (on PRs, only with the `integration` label; always on pushes to `dev`). It runs as one parallel job
+    per model × dataset × task that pytest collects (so new components are picked up automatically). A
+    `full-integration-setup` job lists them and caches the raw demo downloads, and a `demo-datasets` job
+    builds each demo dataset once per run and hands it to the combination jobs as an artifact
 
-To force a full CI run on a PR, add the `full-ci` label.
+Pushes to `main` run only the fast checks: what they bring was tested on `dev`, and the full regression (which
+also publishes `_web/ci/latest.json`) runs weekly; dispatch *Tests* with scope `full` to run it sooner. The
+integration matrices run at most 6 jobs at once (`max-parallel`), because the organization has 20 runners in
+total and the `_web` regeneration and other short jobs must not wait hours behind them.
+
+To run a PR's affected integration lanes, add the `integration` label; to force a full CI run, add the
+`full-ci` label. A new push or label on a PR, or a new push to `main`, cancels the earlier test run. Before asking for the label,
+reproduce a lane locally with `scripts/smoke_test.py` (end-to-end, on a demo or local dataset).
+
+The summary job `run_tests_ubuntu` and the `code-quality` job are required status checks on `main` and `dev`
+(the "Require PRs for Main/Dev" ruleset), so `tests.yaml` must keep running on every PR: turning it off
+blocks all merges.
 
 ## Code Quality
 
@@ -141,7 +157,7 @@ On import, `MEDS_DEV.__init__` populates three module-level dicts by scanning pa
 
 - `DATASETS` — keyed by slash-separated path from `datasets/` dir (e.g., `"MIMIC-IV"`)
 - `TASKS` — keyed by slash-separated path from `tasks/` dir (e.g., `"mortality/in_icu/first_24h"`)
-- `MODELS` — keyed by slash-separated path from `models/` dir (e.g., `"meds_tab/tiny"`)
+- `MODELS` — keyed by slash-separated path from `models/` dir (e.g., `"meds_tab/large"`)
 
 These are populated at import time via `importlib.resources.files()` + `rglob()`.
 
@@ -200,7 +216,9 @@ models is filtered by compatibility.
     `src/MEDS_DEV/models/steps.py`), e.g. `finetune`: `preprocess_data`, `pretrain`,
     `train_finetune`, `predict_finetune`. Every step of the profile is required except
     `preprocess_data`. `preprocess_data` and `pretrain` are task-independent (run once per dataset and
-    shared by every task); the other steps run per task, and the last one is the predict step
+    shared by every task); the other steps run per task, and the last one is the predict step.
+    `metadata.display_name` (optional; validated by the shared `Metadata` in `utils.py`) is the name
+    shown instead of the key, e.g. on the website: `MEDS-Tab (large)` for `meds_tab/large`
 3. Commands use template variables: `{dataset_dir}`, `{model_dir}`, `{demo}`, `{step_dir}` (the
     step's output directory), `{<step>_dir}` (the output of an earlier step; using it makes the step
     need that step), and (optionally) `{predicates_path}` for models that need a predicates file
@@ -208,7 +226,7 @@ models is filtered by compatibility.
     use `{labels_dir}` and `{task_criteria_path}` (the task's ACES criteria file: the
     `task_criteria_path` argument, else the registered file of the task); the predict step can use
     `{split}`
-4. The predict step must write parquet files compatible with `meds-evaluation` to its `{step_dir}`
+4. The predict step must write parquet files compatible with `meds-eval` to its `{step_dir}`
     (or a subdirectory of it). An optional `python` key (e.g., `python: "3.12"`) sets the Python
     version of the model's environment, when its requirements do not support MEDS-DEV's interpreter
 5. The recommended way to create a new model is the
@@ -229,15 +247,15 @@ models is filtered by compatibility.
 
 ## Key Dependencies
 
-| Package                  | Purpose                                |
-| ------------------------ | -------------------------------------- |
-| `meds==0.4.1`            | MEDS data schema and split constants   |
-| `es-aces==0.8.2`         | ACES task extraction engine            |
-| `hydra-core`             | CLI configuration management           |
-| `meds-evaluation==0.0.3` | Prediction evaluation (AUROC, etc.)    |
-| `validators`             | Email/URL validation for metadata      |
-| `polars`                 | DataFrame operations in tests          |
-| `omegaconf`              | YAML config loading (comes with hydra) |
+| Package            | Purpose                                |
+| ------------------ | -------------------------------------- |
+| `meds==0.4.1`      | MEDS data schema and split constants   |
+| `es-aces==0.8.2`   | ACES task extraction engine            |
+| `hydra-core`       | CLI configuration management           |
+| `meds-eval==0.1.1` | Prediction evaluation (AUROC, etc.)    |
+| `validators`       | Email/URL validation for metadata      |
+| `polars`           | DataFrame operations in tests          |
+| `omegaconf`        | YAML config loading (comes with hydra) |
 
 ## Common Pitfalls
 

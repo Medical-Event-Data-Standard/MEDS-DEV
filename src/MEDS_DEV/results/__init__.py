@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def _sanitize_nan_inf(obj: Any) -> Any:
     """Recursively replace ``NaN``, ``+inf``, and ``-inf`` floats with ``None``.
 
-    ``NaN`` is not valid JSON (RFC 8259). ``meds-evaluation`` and other upstream tools sometimes
+    ``NaN`` is not valid JSON (RFC 8259). ``meds-eval`` and other upstream tools sometimes
     emit metrics with ``NaN`` for degenerate edge cases (e.g., AUROC when all labels share a class).
     Replacing with ``None`` keeps the JSON valid while preserving the "metric is undefined" signal.
     String values containing the literal word "NaN" are left alone — only float values are touched.
@@ -96,6 +96,12 @@ class Result:
         version: The version of the MEDS-DEV package used to generate the result. If this is set to the
             current package version, the dataset, task, and model names will be validated to ensure they are
             supported by the current version of the package.
+        cohort_stats: Optional rounded, privacy-protected aggregates of the cohort the result was computed
+            on (see :mod:`MEDS_DEV.results.cohort_stats`). Left out of the JSON file when it is not set.
+        compute: Optional time and peak memory of the jobs that ran the model, as the job scheduler accounted
+            them (see :mod:`MEDS_DEV.results.compute`). Left out of the JSON file when it is not set.
+        status: Optional booleans ``unsupported``, ``failed`` and ``converged``, for a run that did not simply
+            succeed (see :mod:`MEDS_DEV.results.status`). Left out of the JSON file when it is not set.
 
     Examples:
         >>> result = Result(
@@ -282,6 +288,55 @@ class Result:
         >>> Result.from_json(legacy_fp).result
         {'auc': None}
         >>> legacy_fp.unlink()
+
+        A result may carry a cohort block. It round-trips through JSON, and it may hold only the expected
+        aggregates:
+
+        >>> block = {"dataset": {"dataset_version": "3.1"}, "task": {"config_sha256": "ab" * 32},
+        ...          "counts": {"n_samples": 1280, "n_subjects": 600, "n_positive": 130}}
+        >>> with_cohort = Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...                      cohort_stats=block)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     with_cohort.to_json(Path(d) / "result.json")
+        ...     Result.from_json(Path(d) / "result.json") == with_cohort
+        True
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        cohort_stats={**block, "subject_ids": [1, 2]})
+        Traceback (most recent call last):
+            ...
+        ValueError: cohort_stats has unexpected keys ['subject_ids']; allowed: counts, dataset, splits, task.
+
+        A result may also carry the time and peak memory of the jobs that ran the model:
+
+        >>> jobs = {"jobs": {"run": {"wall_seconds": 5400, "peak_memory_bytes": 31744000000,
+        ...                          "source": "scheduler"}}}
+        >>> with_compute = Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...                       compute=jobs)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     with_compute.to_json(Path(d) / "result.json")
+        ...     Result.from_json(Path(d) / "result.json") == with_compute
+        True
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        compute={"jobs": {"run": {"wall_seconds": 1, "hostname": "node7", "source": "scheduler"}}})
+        Traceback (most recent call last):
+            ...
+        ValueError: compute.jobs.run has unexpected keys ['hostname']; allowed: ...
+
+        A run that did not simply succeed says so; a failed one has no metrics:
+
+        >>> failed = Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...                 status={"failed": True}, compute=jobs)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     failed.to_json(Path(d) / "result.json")
+        ...     Result.from_json(Path(d) / "result.json").status
+        {'failed': True}
+
+        Without one, the JSON file has no ``cohort_stats`` key, as before:
+
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     nan_result.to_json(Path(d) / "result.json")
+        ...     "cohort_stats" in (Path(d) / "result.json").read_text()
+        False
     """
 
     dataset: str
@@ -291,6 +346,9 @@ class Result:
     result: dict[str, Any]
 
     version: str = __version__
+    cohort_stats: dict[str, Any] | None = None
+    compute: dict[str, Any] | None = None
+    status: dict[str, Any] | None = None
 
     def __post_init__(self):
         if not isinstance(self.timestamp, datetime.datetime):
@@ -312,6 +370,21 @@ class Result:
             json.dumps(self.result, allow_nan=False)
         except Exception as e:
             raise ValueError(f"Result must be JSON serializable! Got {self.result}") from e
+
+        if self.cohort_stats is not None:
+            from .cohort_stats import validate_block
+
+            validate_block(self.cohort_stats)
+
+        if self.compute is not None:
+            from .compute import validate_compute
+
+            validate_compute(self.compute)
+
+        if self.status is not None:
+            from .status import validate_status
+
+            validate_status(self.status, self.result)
 
         if self.version == __version__:
             if self.dataset not in DATASETS:
@@ -349,6 +422,9 @@ class Result:
 
         as_dict = dataclasses.asdict(self)
         as_dict["timestamp"] = self.timestamp.isoformat()
+        for optional in ("cohort_stats", "compute", "status"):
+            if as_dict[optional] is None:
+                del as_dict[optional]
 
         try:
             fp.write_text(json.dumps(as_dict, allow_nan=False))

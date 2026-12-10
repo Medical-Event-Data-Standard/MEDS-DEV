@@ -14,7 +14,7 @@ reporter = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(reporter)
 
 
-def combo(model="meds_tab/tiny", dataset="MIMIC-IV", task="mortality/in_icu/first_24h"):
+def combo(model="meds_tab/large", dataset="MIMIC-IV", task="mortality/in_icu/first_24h"):
     return {"model": model, "dataset": dataset, "task": task}
 
 
@@ -43,7 +43,7 @@ def test_pass_fail_skip_and_missing_jobs():
     assert report["summary"]["failed"] == 1
     assert report["summary"]["skipped"] == 1
     assert report["summary"]["not_run"] == 1
-    assert report["results"][0]["model"] == "meds_tab/tiny"
+    assert report["results"][0]["model"] == "meds_tab/large"
     assert report["results"][-1]["job_url"] is None
     assert "Full-integration compatibility matrix" in reporter.markdown(report)
 

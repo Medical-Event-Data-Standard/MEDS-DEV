@@ -15,7 +15,7 @@ uses the shields.io [endpoint schema](https://shields.io/badges/endpoint-badge):
 
 The counts use the same globs as the ``DATASETS``, ``TASKS`` and ``MODELS`` registries: a dataset is a
 directory holding a ``dataset.yaml``, a model is a directory holding a ``model.yaml`` (so each size of a
-model, such as ``meds_tab/tiny``, counts once), and a task is a ``.yaml`` file under ``tasks/``. Category
+model, such as ``meds_tab/large``, counts once), and a task is a ``.yaml`` file under ``tasks/``. Category
 directories that only hold a ``README.md`` are not counted.
 """
 
@@ -192,3 +192,7 @@ def main() -> None:
     args = parser.parse_args()
     counts = write_count_badges(args.repo_dir, args.output_dir, args.do_overwrite)
     print(json.dumps(counts))
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()

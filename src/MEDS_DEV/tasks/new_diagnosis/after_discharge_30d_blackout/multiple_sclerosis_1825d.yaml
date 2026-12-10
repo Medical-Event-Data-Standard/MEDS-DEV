@@ -10,16 +10,19 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MC-MED, NWICU
   supported_datasets:
-    - MC-MED
     - MIMIC-IV
-    - NWICU
 predicates:
   hospital_discharge: ???
   multiple_sclerosis: ???
   death:
     code:
       regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  multiple_sclerosis_history:
+    expr: or(multiple_sclerosis, multiple_sclerosis)
 trigger: hospital_discharge
 windows:
   input:
@@ -29,7 +32,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      multiple_sclerosis: (None, 0)
+      multiple_sclerosis_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

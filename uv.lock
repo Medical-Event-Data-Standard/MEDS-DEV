@@ -1,6 +1,10 @@
 version = 1
 revision = 3
 requires-python = ">=3.11"
+resolution-markers = [
+    "python_full_version >= '3.12'",
+    "python_full_version < '3.12'",
+]
 
 [[package]]
 name = "annotated-types"
@@ -198,6 +202,41 @@ wheels = [
 ]
 
 [[package]]
+name = "griffe"
+version = "2.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "griffecli" },
+    { name = "griffelib" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/33/a4/be055b9ced02e39ac0ab85960e0ed3d8c6017c03e90965e77ff276684418/griffe-2.4.1.tar.gz", hash = "sha256:766123e26ec35b2ead63202e9e43ec309d876085d571b7df288256cd6fe4a3ef", size = 450805, upload-time = "2026-10-22T11:20:02.532Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/29/93/67a1814b4b13e9a5cc02510dbfa1d3937603140192a701c96d861b272611/griffe-2.4.1-py3-none-any.whl", hash = "sha256:ca58ccdb1d8590ad062fad837a875dd704f94acf7a0104795a098a991ceaf728", size = 5100, upload-time = "2026-10-22T11:19:58.365Z" },
+]
+
+[[package]]
+name = "griffecli"
+version = "2.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama" },
+    { name = "griffelib" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c9/8e/d3130e17ae27c900f8f76c96ceb2f02edfe0c7db0366b49e033f81ff81d7/griffecli-2.4.1.tar.gz", hash = "sha256:6db9acad984990b08c833ab5ec73d5a604e317b2290074d04c91ca9e52d35a7b", size = 61762, upload-time = "2026-10-22T11:20:01.054Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3f/dc/5cdbbbfd1a9e8c0e9b6b8b6e6d839e67f82cb138b77cf74856e5b80527de/griffecli-2.4.1-py3-none-any.whl", hash = "sha256:1678938e7b75a0aa34d3e408d550707a192f5297c3005aa0f92660648c30bc0a", size = 11774, upload-time = "2026-10-22T11:19:57.134Z" },
+]
+
+[[package]]
+name = "griffelib"
+version = "2.4.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/e2/0f5d8ed08766bc6dcd3eebf5a6623d83cbca33a6e4c90aef57156ce745ad/griffelib-2.4.1.tar.gz", hash = "sha256:40c028dd2e623f464423f0e11e3c553158f1cf4f1368239a370534d73e1407ff", size = 245153, upload-time = "2026-10-22T11:20:03.705Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/de/02/1156d5f5307f573b901b14373848b84e69ca6cab09169b8cc97d16a181f9/griffelib-2.4.1-py3-none-any.whl", hash = "sha256:76bc562f936ad1ce198d2cf6d0731bd5c92a7d934b69ef828ef22ee0ffdb62ce", size = 172983, upload-time = "2026-10-22T11:19:59.843Z" },
+]
+
+[[package]]
 name = "hydra-core"
 version = "1.3.2"
 source = { registry = "https://pypi.org/simple" }
@@ -266,19 +305,6 @@ wheels = [
 ]
 
 [[package]]
-name = "loguru"
-version = "0.7.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "colorama", marker = "sys_platform == 'win32'" },
-    { name = "win32-setctime", marker = "sys_platform == 'win32'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/3a/05/a1dae3dffd1116099471c643b8924f5aa6524411dc6c63fdae648c4f1aca/loguru-0.7.3.tar.gz", hash = "sha256:19480589e77d47b8d85b2c827ad95d49bf31b0dcde16593892eb51dd18706eb6", size = 63559, upload-time = "2024-12-06T11:20:56.608Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl", hash = "sha256:31a33c10c8e1e10422bfd431aeb5d351c7cf7fa671e3c4df004162264b28220c", size = 61595, upload-time = "2024-12-06T11:20:54.538Z" },
-]
-
-[[package]]
 name = "meds"
 version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
@@ -301,58 +327,94 @@ dependencies = [
     { name = "es-aces" },
     { name = "hydra-core" },
     { name = "meds" },
-    { name = "meds-evaluation" },
+    { name = "meds-eval" },
     { name = "uv" },
     { name = "validators" },
 ]
 
+[package.optional-dependencies]
+cohort-stats = [
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'" },
+]
+web = [
+    { name = "griffe" },
+]
+
 [package.dev-dependencies]
 dev = [
+    { name = "griffe" },
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'" },
     { name = "meds-testing-helpers" },
     { name = "pre-commit" },
     { name = "pretty-print-directory" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "taskviz" },
     { name = "yaml-to-disk" },
+]
+web = [
+    { name = "taskviz" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "es-aces", specifier = "==0.8.2" },
+    { name = "griffe", marker = "extra == 'web'", specifier = ">=1" },
     { name = "hydra-core" },
     { name = "meds", specifier = "==0.4.1" },
-    { name = "meds-evaluation", specifier = "==0.0.3" },
+    { name = "meds-eval", specifier = "==0.1.1" },
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12' and extra == 'cohort-stats'", specifier = "==0.1.1" },
     { name = "uv" },
     { name = "validators" },
 ]
+provides-extras = ["web", "cohort-stats"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "griffe", specifier = ">=1" },
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'", specifier = "==0.1.1" },
     { name = "meds-testing-helpers" },
     { name = "pre-commit", specifier = "<4" },
     { name = "pretty-print-directory" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
+    { name = "taskviz", git = "https://github.com/rvandewater/Taskviz?rev=ce99074a7814c30f15d84e9cb6097951b60b7ce2" },
     { name = "yaml-to-disk" },
 ]
+web = [{ name = "taskviz", git = "https://github.com/rvandewater/Taskviz?rev=ce99074a7814c30f15d84e9cb6097951b60b7ce2" }]
 
 [[package]]
-name = "meds-evaluation"
-version = "0.0.3"
+name = "meds-eval"
+version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "flexible-schema" },
     { name = "hydra-core" },
-    { name = "loguru" },
+    { name = "meds" },
     { name = "numpy" },
     { name = "polars" },
     { name = "pyarrow" },
     { name = "scikit-learn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/de/fc/44a77a8cfee1e88f039eb5cd460fec917f4a338e9106dda791605931e556/meds_evaluation-0.0.3.tar.gz", hash = "sha256:586d5f0b27823fef91e59e1f94744ee52fe64932ca73be2ff4c321aff2ab5bfb", size = 17257, upload-time = "2025-03-03T21:35:06.025Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6a/c0/624e94ab893ece51ccb1f63de3a0e3a84c62f75b9850c4927ecab1241dde/meds_eval-0.1.1.tar.gz", hash = "sha256:4b205e5e0f7e056b8c4a883751c0357b286b9ee89c19eb1e3d33e9b8461038d5", size = 98012, upload-time = "2026-12-04T01:23:27.014Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/fc/d3ca372b9d0724eb334dc7f50676ba8f12c30bc3c35be17178f28313f2c2/meds_evaluation-0.0.3-py3-none-any.whl", hash = "sha256:fb63459b293634bb6e26c0c1ae097e7c22865eb0ba251e7b137a3cb2b9a63035", size = 9420, upload-time = "2025-03-03T21:35:04.449Z" },
+    { url = "https://files.pythonhosted.org/packages/71/9b/36560a16eeb11150b9aa4e43e9140adaf9db7231ec28fd7bca51dc8150e7/meds_eval-0.1.1-py3-none-any.whl", hash = "sha256:873b422eef99ba6f9ae05e6c29f6c9e230176a4285441e9f95da2e5a96ee0662", size = 10173, upload-time = "2026-12-04T01:23:25.844Z" },
+]
+
+[[package]]
+name = "meds-summary-stats"
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "meds", marker = "python_full_version >= '3.12'" },
+    { name = "polars", marker = "python_full_version >= '3.12'" },
+    { name = "pyyaml", marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/53/2f/b3740c05575cf06369786c0e17ef948c9ca41acdbb88e270e98056905e91/meds_summary_stats-0.1.1.tar.gz", hash = "sha256:56e21c70e32fd1399bc8f01a37ef9a5167c001bfcba5dae7c2dcc11a39632d57", size = 354187, upload-time = "2026-12-10T11:31:06.09Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/a4/f529b58f5fdbe8290a23a760114306cc3dca3ff2cb90045cafe20bc50fa8/meds_summary_stats-0.1.1-py3-none-any.whl", hash = "sha256:d48121b7d7f13713ab491a0d2ac212e86bc9058e902cd764f6ae66e90d2741cc", size = 135904, upload-time = "2026-12-10T11:31:04.757Z" },
 ]
 
 [[package]]
@@ -1044,6 +1106,15 @@ wheels = [
 ]
 
 [[package]]
+name = "taskviz"
+version = "0.1.0"
+source = { git = "https://github.com/rvandewater/Taskviz?rev=ce99074a7814c30f15d84e9cb6097951b60b7ce2#ce99074a7814c30f15d84e9cb6097951b60b7ce2" }
+dependencies = [
+    { name = "pytimeparse" },
+    { name = "pyyaml" },
+]
+
+[[package]]
 name = "threadpoolctl"
 version = "3.6.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1157,15 +1228,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/20/28/e6f1a6f655d620846bd9df527390ecc26b3805a0c5989048c210e22c5ca9/virtualenv-20.35.4.tar.gz", hash = "sha256:643d3914d73d3eeb0c552cbb12d7e82adf0e504dbf86a3182f8771a153a1971c", size = 6028799, upload-time = "2025-10-29T06:57:40.511Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/79/0c/c05523fa3181fdf0c9c52a6ba91a23fbf3246cc095f26f6516f9c60e6771/virtualenv-20.35.4-py3-none-any.whl", hash = "sha256:c21c9cede36c9753eeade68ba7d523529f228a403463376cf821eaae2b650f1b", size = 6005095, upload-time = "2025-10-29T06:57:37.598Z" },
-]
-
-[[package]]
-name = "win32-setctime"
-version = "1.2.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b3/8f/705086c9d734d3b663af0e9bb3d4de6578d08f46b1b101c2442fd9aecaa2/win32_setctime-1.2.0.tar.gz", hash = "sha256:ae1fdf948f5640aae05c511ade119313fb6a30d7eabe25fef9764dca5873c4c0", size = 4867, upload-time = "2024-12-07T15:28:28.314Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/07/c6fe3ad3e685340704d314d765b7912993bcb8dc198f0e7a89382d37974b/win32_setctime-1.2.0-py3-none-any.whl", hash = "sha256:95d644c4e708aba81dc3704a116d8cbc974d70b3bdb8be1d150e36be6e9d1390", size = 4083, upload-time = "2024-12-07T15:28:26.465Z" },
 ]
 
 [[package]]

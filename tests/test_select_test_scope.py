@@ -48,6 +48,11 @@ CASES = [
         expected_scope(docs_only=True),
     ),
     (
+        "cohort_stats_files_run_no_lane",
+        ["cohort_stats/README.md", "cohort_stats/MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json"],
+        expected_scope(docs_only=True),
+    ),
+    (
         "single_dataset",
         ["src/MEDS_DEV/datasets/MIMIC-IV/dataset.yaml"],
         expected_scope(datasets=("MIMIC-IV",)),

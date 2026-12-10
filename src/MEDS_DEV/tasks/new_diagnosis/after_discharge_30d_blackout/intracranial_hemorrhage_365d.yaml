@@ -10,18 +10,21 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, INSPIRE, MC-MED, MOVER
   supported_datasets:
-    - ALOTT
-    - INSPIRE
-    - MC-MED
     - MIMIC-IV
     - NWICU
+    - INSPECT-OMOP
 predicates:
   hospital_discharge: ???
   intracranial_hemorrhage: ???
   death:
     code:
       regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  intracranial_hemorrhage_history:
+    expr: or(intracranial_hemorrhage, intracranial_hemorrhage)
 trigger: hospital_discharge
 windows:
   input:
@@ -31,7 +34,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      intracranial_hemorrhage: (None, 0)
+      intracranial_hemorrhage_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

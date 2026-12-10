@@ -2,7 +2,9 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    # Pushes to dev run the lanes their changes affect, after the merge, so PRs into dev (whose lanes are
+    # opt-in) still get integration coverage without anyone waiting on it.
+    branches: [main, dev]
   pull_request:
     branches: [main, "release/*", "dev"]
     types: [opened, synchronize, reopened, labeled]
@@ -19,6 +21,18 @@ on:
         options:
           - fast
           - full
+
+# A new push or label on a PR supersedes that PR's earlier run, and a new push to main supersedes main's earlier
+# run (main pushes run only the fast checks, so nothing is lost). Pushes to dev, the schedule and manual runs each
+# get their own group, so they are never cancelled (each dev push tests only its own changes).
+#
+# The organization runs at most 20 jobs at once across all its repositories and workflows, and the integration
+# lanes below take about an hour each. Their matrices are capped with `max-parallel` so that one large change
+# (e.g. a batch of new tasks) cannot hold every runner for hours and block short jobs such as the _web
+# regeneration.
+concurrency:
+  group: tests-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || (github.event_name == 'push' && github.ref == 'refs/heads/main') && 'push-main' || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -40,6 +54,8 @@ jobs:
 
       - name: Determine test scope
         id: scope
+        env:
+          HAS_INTEGRATION_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'integration') }}
         run: |
           # Manual dispatch overrides (only fast or full — no affected, since there's no PR diff context).
           # Lanes skip naturally when the changed_* outputs are all empty, so we don't conflate
@@ -65,14 +81,16 @@ jobs:
             fi
           fi
 
-          # Push to main or schedule → always full
+          # Push to main → fast checks only. What reaches main was already tested by the integration lanes of
+          # the dev pushes (or the `integration`/`full-ci` label on a PR into main); the full regression runs
+          # weekly (schedule) and on manual dispatch, which also publish the CI matrix to _web.
           if [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == "refs/heads/main" ]]; then
-            echo "run_full=true" >> "$GITHUB_OUTPUT"
+            echo "run_full=false" >> "$GITHUB_OUTPUT"
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
             echo "changed_datasets=[]" >> "$GITHUB_OUTPUT"
             echo "changed_tasks=[]" >> "$GITHUB_OUTPUT"
             echo "changed_models=[]" >> "$GITHUB_OUTPUT"
-            echo "reason=push to main" >> "$GITHUB_OUTPUT"
+            echo "reason=push to main: fast checks only (full regression runs weekly and on manual dispatch)" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -99,26 +117,59 @@ jobs:
             fi
           fi
 
-          # PR: detect affected components
+          # PR, or push to dev: detect affected components
           BASE_REF="${{ github.event.pull_request.base.sha }}"
           HEAD_REF="${{ github.event.pull_request.head.sha }}"
 
           if [[ -z "$BASE_REF" ]]; then
             BASE_REF="${{ github.event.before }}"
             HEAD_REF="${{ github.sha }}"
+            # A new branch (all-zero `before`) or a force push (unreachable `before`): diff the last commit.
+            if [[ "$BASE_REF" =~ ^0+$ ]] || ! git cat-file -e "${BASE_REF}^{commit}" 2>/dev/null; then
+              BASE_REF="${HEAD_REF}~1"
+            fi
           fi
 
-          python .github/scripts/select_test_scope.py "$BASE_REF" "$HEAD_REF"
+          SCOPE_FILE="$(mktemp)"
+          GITHUB_OUTPUT="$SCOPE_FILE" python .github/scripts/select_test_scope.py "$BASE_REF" "$HEAD_REF"
+
+          # On PRs the integration lanes are opt-in (#396): without the `integration` label only the fast checks
+          # run. The label runs the lanes this change needs (`full-ci`, handled above, always runs everything).
+          if [[ "${{ github.event_name }}" == "pull_request" && "$HAS_INTEGRATION_LABEL" != "true" ]]; then
+            WOULD_RUN="$(grep -E '^(run_full|changed_datasets|changed_tasks|changed_models)=' "$SCOPE_FILE" \
+              | tr -d '"' | tr '\n' ' ')"
+            grep '^docs_only=' "$SCOPE_FILE" >> "$GITHUB_OUTPUT"
+            {
+              echo "run_full=false"
+              echo "changed_datasets=[]"
+              echo "changed_tasks=[]"
+              echo "changed_models=[]"
+              echo "reason=integration lanes are opt-in; add the integration label to run them (would run: ${WOULD_RUN% })"
+            } >> "$GITHUB_OUTPUT"
+          else
+            cat "$SCOPE_FILE" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Print scope summary
+        # The outputs come from changed file paths, so they reach the shell as data (env), never as script text:
+        # a quote, backtick or `$` in a file name would otherwise break this step and fail the required check.
+        env:
+          RUN_FULL: ${{ steps.scope.outputs.run_full }}
+          DOCS_ONLY: ${{ steps.scope.outputs.docs_only }}
+          CHANGED_DATASETS: ${{ steps.scope.outputs.changed_datasets }}
+          CHANGED_TASKS: ${{ steps.scope.outputs.changed_tasks }}
+          CHANGED_MODELS: ${{ steps.scope.outputs.changed_models }}
+          REASON: ${{ steps.scope.outputs.reason }}
         run: |
-          echo "### Test Scope" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **run_full**: ${{ steps.scope.outputs.run_full }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **docs_only**: ${{ steps.scope.outputs.docs_only }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **datasets**: ${{ steps.scope.outputs.changed_datasets }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **tasks**: ${{ steps.scope.outputs.changed_tasks }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **models**: ${{ steps.scope.outputs.changed_models }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **reason**: ${{ steps.scope.outputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "### Test Scope"
+            printf -- '- **run_full**: %s\n' "$RUN_FULL"
+            printf -- '- **docs_only**: %s\n' "$DOCS_ONLY"
+            printf -- '- **datasets**: %s\n' "$CHANGED_DATASETS"
+            printf -- '- **tasks**: %s\n' "$CHANGED_TASKS"
+            printf -- '- **models**: %s\n' "$CHANGED_MODELS"
+            printf -- '- **reason**: %s\n' "$REASON"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # Job 2: Fast checks — always run, on every supported Python version. Integration lanes run on 3.11 only:
@@ -146,6 +197,42 @@ jobs:
         run: uv run pytest --doctest-modules -m "not integration" -x
 
   # ---------------------------------------------------------------------------
+  # Cohort stats freshness: which files under cohort_stats/ were extracted with a task definition that has since
+  # changed? It reads no data. It only warns: a stale file can be regenerated only by someone with access to
+  # that dataset, so it must not block the pull request that edits a task. The digest covers the whole task file,
+  # and most task edits (717 of 877 file changes in the year before this job was added) only touch `metadata`,
+  # e.g. the list of supported datasets, which leaves the cohort as it was.
+  # ---------------------------------------------------------------------------
+  cohort-stats-freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup package
+        uses: ./.github/actions/setup
+        with:
+          python-version: "3.12" # meds_summary_stats needs 3.12+
+
+      - name: Cohort stats are up to date with the task definitions
+        run: |
+          set -o pipefail
+          if uv run check_MEDS_cohort_stats cohort_stats --tasks-dir src/MEDS_DEV/tasks | tee freshness.txt; then
+            echo "All cohort stats files match their task definitions." >> "$GITHUB_STEP_SUMMARY"
+          else
+            grep -vE '^fresh ' freshness.txt | sed '$d' | while read -r status file; do
+              echo "::warning title=Cohort stats ${status}::cohort_stats/${file}.json was extracted with another version of its task definition (${status}); it needs to be regenerated by someone with access to the dataset."
+            done
+            {
+              echo "### Cohort stats to regenerate"
+              echo '```'
+              grep -vE '^fresh ' freshness.txt
+              echo '```'
+              echo "This does not fail the build. See cohort_stats/README.md."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # ---------------------------------------------------------------------------
   # Job 3: Dataset lane — run for changed datasets (when not doing full)
   # ---------------------------------------------------------------------------
   dataset-lane:
@@ -162,6 +249,8 @@ jobs:
       MEDS_DEV_DOWNLOAD_DIR: /tmp/meds_dev_downloads
     strategy:
       fail-fast: false
+      # See the note above `concurrency`: leave runners free for other jobs.
+      max-parallel: 6
       matrix:
         dataset: ${{ fromJson(needs.determine-scope.outputs.changed_datasets) }}
     steps:
@@ -205,6 +294,8 @@ jobs:
       MEDS_DEV_DOWNLOAD_DIR: /tmp/meds_dev_downloads
     strategy:
       fail-fast: false
+      # See the note above `concurrency`: leave runners free for other jobs.
+      max-parallel: 6
       matrix:
         task: ${{ fromJson(needs.determine-scope.outputs.changed_tasks) }}
     steps:
@@ -290,9 +381,22 @@ jobs:
           ]
           # GitHub allows 256 jobs per matrix. Beyond that, one job runs several tasks of a model and dataset.
           combos = batch_combos(combos)
+          json.dump(combos, open("ci-combos.json", "w"))
           print(f"combos={json.dumps(combos)}")
           print(f"datasets={json.dumps(sorted({c['dataset'] for c in combos}))}")
           EOF
+
+      # The matrix report (run_tests_ubuntu) reads the expected combinations from this file: passed as an
+      # environment variable, the list outgrows what Linux allows for one variable ("Argument list too long").
+      - name: Save the expected combinations
+        uses: actions/upload-artifact@v4
+        with:
+          # One name for every attempt: re-running only the failed jobs does not rerun this job.
+          name: ci-combos
+          path: ci-combos.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
 
       # Only the raw demo downloads (open-access MIMIC-IV / eICU-CRD demo files) are cached across runs; the
       # ETL always runs on them, so every run still tests the transformation. The ETLs skip files that are
@@ -364,6 +468,8 @@ jobs:
       MEDS_DEV_DOWNLOAD_DIR: /tmp/meds_dev_downloads
     strategy:
       fail-fast: false
+      # See the note above `concurrency`: leave runners free for other jobs.
+      max-parallel: 6
       matrix:
         dataset: ${{ fromJson(needs.full-integration-setup.outputs.datasets) }}
     steps:
@@ -435,6 +541,8 @@ jobs:
       MEDS_DEV_CACHE_DIR: /tmp/meds_dev_cache
     strategy:
       fail-fast: false
+      # See the note above `concurrency`: leave runners free for other jobs.
+      max-parallel: 6
       matrix:
         include: ${{ fromJson(needs.full-integration-setup.outputs.combos) }}
     steps:
@@ -521,6 +629,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Write summary
+        env:
+          SCOPE_REASON: ${{ needs.determine-scope.outputs.reason }}
         run: |
           echo "### CI Results" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
@@ -533,13 +643,20 @@ jobs:
           echo "| demo-datasets | ${{ needs.demo-datasets.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| full-integration | ${{ needs.full-integration.result }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "**Scope reason**: ${{ needs.determine-scope.outputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+          printf -- '**Scope reason**: %s\n' "$SCOPE_REASON" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download the expected combinations
+        if: ${{ always() && needs.full-integration-setup.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ci-combos
+          path: ci-combos
 
       - name: Generate full-integration matrix report
         if: ${{ always() && needs.full-integration-setup.result == 'success' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED_COMBOS_JSON: ${{ needs.full-integration-setup.outputs.combos }}
+          EXPECTED_COMBOS_FILE: ci-combos/ci-combos.json
         run: python .github/scripts/ci_matrix_report.py
 
       - name: Save CI matrix JSON

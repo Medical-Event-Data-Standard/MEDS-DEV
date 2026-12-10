@@ -1,14 +1,18 @@
-"""Collate dataset, task, and model entries into JSON manifests for the MEDS-DEV website.
+"""Collate dataset, task, and model entries and documentation pages into JSON manifests for the website.
 
-The website (https://medical-event-data-standard.github.io) fetches three JSON files at runtime from the
+The website (https://medical-event-data-standard.github.io) fetches these JSON files at runtime from the
 ``_web`` orphan branch of this repo:
 
 - ``entities/datasets.json``
 - ``entities/tasks.json``
 - ``entities/models.json``
+- ``entities/docs.json``
 
-Each is a flat record keyed by entity name (relative path from ``src/MEDS_DEV/<datasets|tasks|models>/``),
-with values shaped like::
+(``entities/api.json``, the API reference parsed from docstrings, comes from the sibling ``collate_api``
+module, which needs the optional griffe dependency.)
+
+The first three are each a flat record keyed by entity name (relative path from
+``src/MEDS_DEV/<datasets|tasks|models>/``), with values shaped like::
 
     {
         "name": "<relative path>",
@@ -22,6 +26,15 @@ with values shaped like::
         },
         "children": [<names of nested entities, for category nodes>],
     }
+
+``docs.json`` holds the repo's markdown pages that are not entity READMEs (those are already in the entity
+manifests as ``data.readme``): the root ``README.md`` and ``CONTRIBUTORS.md``, the non-empty
+``templates/*.md``, and every ``README.md`` under ``src/MEDS_DEV/`` outside ``datasets/``, ``tasks/`` and
+``models/``. It is keyed by repo-relative path, sorted, with values shaped like::
+
+    {"path": "<repo-relative path>", "title": "<first '# ' heading, else file stem>", "markdown": "<text>"}
+
+The markdown is verbatim; the website rewrites its links.
 
 This module produces those manifests deterministically from the source tree. See ``parse_tree.ts`` and
 ``types.ts`` in the website repo for the consumer-side schema.
@@ -41,6 +54,11 @@ EntityType = Literal["dataset", "task", "model"]
 DATASETS_REL_PATH = Path("src/MEDS_DEV/datasets")
 TASKS_REL_PATH = Path("src/MEDS_DEV/tasks")
 MODELS_REL_PATH = Path("src/MEDS_DEV/models")
+PACKAGE_REL_PATH = Path("src/MEDS_DEV")
+TEMPLATES_REL_PATH = Path("templates")
+
+# Top-level markdown pages published in ``docs.json``.
+ROOT_DOCS = ("README.md", "CONTRIBUTORS.md")
 
 # Files whose presence in a leaf directory contributes to the ``data`` block.
 # Keyed by file name; value is the JSON key used in the output.
@@ -300,8 +318,102 @@ def collate_models(repo_dir: Path) -> dict[str, dict[str, Any]]:
     return {k: asdict(v) for k, v in nodes.items()}
 
 
+def _markdown_title(text: str, fallback: str) -> str:
+    """The text of the first ``# `` heading outside fenced code blocks, else ``fallback``.
+
+    Examples:
+        >>> _markdown_title("Intro\\n\\n# Title here\\n## Sub", "README")
+        'Title here'
+        >>> _markdown_title("```bash\\n# a shell comment\\n```\\n# Real", "README")
+        'Real'
+        >>> _markdown_title("## Only a subheading", "dataset")
+        'dataset'
+    """
+    in_fence = False
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(("```", "~~~")):
+            in_fence = not in_fence
+        elif not in_fence and line.startswith("# "):
+            return line[2:].strip()
+    return fallback
+
+
+def _doc_paths(repo_dir: Path) -> list[Path]:
+    """The markdown pages ``docs.json`` publishes, as sorted repo-relative paths.
+
+    These are the root ``README.md`` and ``CONTRIBUTORS.md``, the non-empty ``templates/*.md``, and every
+    ``README.md`` under ``src/MEDS_DEV/`` except those in the entity trees (``datasets/``, ``tasks/``,
+    ``models/``), whose READMEs the entity manifests already carry.
+
+    Examples:
+        >>> tree = {
+        ...     "README.md": "# Root",
+        ...     "templates/dataset.md": "# Template",
+        ...     "templates/task.md": "",
+        ...     "src/MEDS_DEV/evaluation/README.md": "# Eval",
+        ...     "src/MEDS_DEV/datasets/MIMIC-IV/README.md": "# MIMIC",
+        ...     "src/MEDS_DEV/tasks/README.md": "# Tasks",
+        ...     "src/MEDS_DEV/models/README.md": "# Models",
+        ... }
+        >>> with yaml_disk(tree) as repo:
+        ...     [p.as_posix() for p in _doc_paths(repo)]
+        ['README.md', 'src/MEDS_DEV/evaluation/README.md', 'templates/dataset.md']
+    """
+    paths = [Path(name) for name in ROOT_DOCS if (repo_dir / name).is_file()]
+
+    templates_dir = repo_dir / TEMPLATES_REL_PATH
+    if templates_dir.is_dir():
+        paths.extend(
+            fp.relative_to(repo_dir)
+            for fp in templates_dir.glob("*.md")
+            if fp.is_file() and fp.stat().st_size
+        )
+
+    package_dir = repo_dir / PACKAGE_REL_PATH
+    if package_dir.is_dir():
+        entity_dirs = (DATASETS_REL_PATH, TASKS_REL_PATH, MODELS_REL_PATH)
+        for fp in package_dir.rglob("README.md"):
+            rel = fp.relative_to(repo_dir)
+            if not any(rel.is_relative_to(d) for d in entity_dirs):
+                paths.append(rel)
+
+    return sorted(paths, key=lambda p: p.as_posix())
+
+
+def collate_docs(repo_dir: Path) -> dict[str, dict[str, str]]:
+    """Collate the repo's non-entity markdown pages, keyed by repo-relative path.
+
+    Examples:
+        >>> tree = {
+        ...     "CONTRIBUTORS.md": "# Contributors Guide\\n\\nWelcome.\\n",
+        ...     "src/MEDS_DEV/results/README.md": "No heading here.\\n",
+        ... }
+        >>> with yaml_disk(tree) as repo:
+        ...     print(json.dumps(collate_docs(repo), indent=2))
+        {
+          "CONTRIBUTORS.md": {
+            "path": "CONTRIBUTORS.md",
+            "title": "Contributors Guide",
+            "markdown": "# Contributors Guide\\n\\nWelcome.\\n"
+          },
+          "src/MEDS_DEV/results/README.md": {
+            "path": "src/MEDS_DEV/results/README.md",
+            "title": "README",
+            "markdown": "No heading here.\\n"
+          }
+        }
+    """
+    docs: dict[str, dict[str, str]] = {}
+    for rel in _doc_paths(repo_dir):
+        text = (repo_dir / rel).read_text()
+        key = rel.as_posix()
+        docs[key] = {"path": key, "title": _markdown_title(text, rel.stem), "markdown": text}
+    return docs
+
+
 def collate_entities(repo_dir: Path, output_dir: Path, do_overwrite: bool = False) -> None:
-    """Write ``datasets.json``, ``tasks.json``, ``models.json`` to ``output_dir``.
+    """Write ``datasets.json``, ``tasks.json``, ``models.json`` and ``docs.json`` to ``output_dir``.
 
     Args:
         repo_dir: Path to the MEDS-DEV repository (the directory containing ``src/MEDS_DEV/``).
@@ -339,6 +451,7 @@ def collate_entities(repo_dir: Path, output_dir: Path, do_overwrite: bool = Fals
         ...     print(json.dumps(json.loads((d / "out" / "datasets.json").read_text()), indent=2))
         Directory:
         ├── datasets.json
+        ├── docs.json
         ├── models.json
         └── tasks.json
         datasets.json:
@@ -393,7 +506,7 @@ def collate_entities(repo_dir: Path, output_dir: Path, do_overwrite: bool = Fals
         raise NotADirectoryError(f"Repository path {repo_dir!s} is not a directory.")
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_names = ("datasets.json", "tasks.json", "models.json")
+    output_names = ("datasets.json", "tasks.json", "models.json", "docs.json")
 
     # Validate output paths before doing the actual collation work so we fail fast on a stale
     # output dir without walking the source tree first.
@@ -410,6 +523,7 @@ def collate_entities(repo_dir: Path, output_dir: Path, do_overwrite: bool = Fals
         "datasets.json": collate_datasets(repo_dir),
         "tasks.json": collate_tasks(repo_dir),
         "models.json": collate_models(repo_dir),
+        "docs.json": collate_docs(repo_dir),
     }
     for name, payload in payloads.items():
         (output_dir / name).write_text(json.dumps(payload, indent=2, sort_keys=True))
@@ -427,7 +541,7 @@ def main() -> None:
         "--output_dir",
         type=Path,
         required=True,
-        help="Directory to write datasets.json, tasks.json, models.json into.",
+        help="Directory to write datasets.json, tasks.json, models.json, docs.json into.",
     )
     parser.add_argument(
         "--do_overwrite",
@@ -436,3 +550,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     collate_entities(args.repo_dir, args.output_dir, args.do_overwrite)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()

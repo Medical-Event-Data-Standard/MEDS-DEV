@@ -10,10 +10,8 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, MC-MED, NWICU
   supported_datasets:
-    - ALOTT
-    - MC-MED
-    - NWICU
     - SICdb
 predicates:
   hospital_discharge: ???
@@ -21,6 +19,10 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  immune_thrombocytopenia_history:
+    expr: or(immune_thrombocytopenia, immune_thrombocytopenia)
 trigger: hospital_discharge
 windows:
   input:
@@ -30,7 +32,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      immune_thrombocytopenia: (None, 0)
+      immune_thrombocytopenia_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

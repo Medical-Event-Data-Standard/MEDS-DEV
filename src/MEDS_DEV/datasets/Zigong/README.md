@@ -21,16 +21,14 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 
 ## Supported Tasks
 
-Seven of the eight current tasks, each extracted on the full 1.1 release:
+Three of the current tasks, each extracted on the full 1.1 release:
 
 - `tasks/mortality/in_icu/first_24h.yaml`, for subjects admitted straight into an ICU department only
     (see below).
-- `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/first_24h.yaml`
-- `tasks/abnormal_lab/blood_chemistry/hyponatremia/first_24h.yaml`
 - `tasks/abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h.yaml`
-- `tasks/abnormal_lab/cbc/anemia/first_24h.yaml`
-- `tasks/abnormal_lab/cbc/leukocytosis/first_24h.yaml`
 - `tasks/abnormal_lab/cbc/thrombocytopenia/first_24h.yaml`
+
+The other current tasks are not listed: each has fewer than 10 positives or 10 negatives in at least one split.
 
 `tasks/abnormal_lab/vital/hypotension/first_24h.yaml` is not supported: the raw MAP column holds only
 unit strings, and ACES cannot derive MAP from systolic and diastolic pressure.

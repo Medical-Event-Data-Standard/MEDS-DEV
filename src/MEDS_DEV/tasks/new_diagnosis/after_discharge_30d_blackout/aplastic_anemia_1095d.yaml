@@ -10,17 +10,19 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, MC-MED, NWICU, PICdb
   supported_datasets:
-    - ALOTT
-    - MC-MED
-    - NWICU
-    - PICdb
+    - INSPECT-OMOP
 predicates:
   hospital_discharge: ???
   aplastic_anemia: ???
   death:
     code:
       regex: MEDS_DEATH.*
+  # Audit 2026-11: 'new' means no earlier record of the disease. Defaults to the disease's own codes (or() needs two
+  # members); a dataset that records history elsewhere maps it there (MC-MED: past-medical-history codes).
+  aplastic_anemia_history:
+    expr: or(aplastic_anemia, aplastic_anemia)
 trigger: hospital_discharge
 windows:
   input:
@@ -30,7 +32,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      aplastic_anemia: (None, 0)
+      aplastic_anemia_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger
