@@ -27,9 +27,8 @@ steps:
   # Tabularizes the features at the task's prediction times, then fits the model on them. This is the
   # train_supervised step of meds_tab/large with `model_launcher=logistic_regression`, and:
   # - one fit, not a sweep: without --multirun, C and the solver keep the launcher's own values (1, lbfgs);
-  # - the model is `meds_tab_lr_pipeline.scaled_logistic_regression` (this folder, hence PYTHONPATH): a
-  #   `MaxAbsScaler` fitted on the training split, then the `LogisticRegression`, pickled together;
-  # - `max_iter=5000` (the launcher's is 100); `predict.py` records whether the solver converged;
+  # - MEDS-Tab's max-abs scaler (a config group override), fitted on the training split and applied to every split;
+  # - `max_iter=5000` (the launcher's is 100); meds-tab records whether the solver converged (training_info.json);
   # - one BLAS thread: the solver gains little from more, and would otherwise use every core.
   train_supervised: |-
     meds-tab-tabularize \
@@ -38,9 +37,9 @@ steps:
         "input_code_metadata_fp={preprocess_data_dir}/metadata/codes.parquet"
 
     export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
-    PYTHONPATH={model_dir} meds-tab-model \
+    meds-tab-model \
         model_launcher=logistic_regression \
-        model_launcher.model._target_=meds_tab_lr_pipeline.scaled_logistic_regression \
+        "model_launcher/data_processing_params/normalization@data_processing_params.normalization=max_abs_scaler" \
         model_launcher.model.max_iter=5000 \
         "input_dir={dataset_dir}/data" "output_dir={step_dir}" \
         "output_model_dir={step_dir}/results" "task_name=null" do_overwrite=False \
@@ -48,8 +47,10 @@ steps:
         "input_tabularized_dir={step_dir}/tabularize" \
         "tabularization.filtered_code_metadata_fp={step_dir}/metadata/codes.parquet"
 
-  # meds-tab does not store the predictions of scikit-learn models, so predict.py scores the split with the
-  # pickled model. A single run has no best_trial directory: its model is in sweep_results/<trial>/.
+  # meds-tab writes each split's predictions next to the model. A single run has no best_trial directory: they
+  # are in sweep_results/<trial>/. training_manifest.py turns the solver status into a manifest.yaml (#485).
   predict_supervised: |-
     LATEST_TRAIN_DIR=$(ls -td {train_supervised_dir}/results/*/ | head -n 1)
-    python {model_dir}/predict.py $LATEST_TRAIN_DIR/sweep_results/*/ {split} {step_dir}/predictions.parquet
+    cp $LATEST_TRAIN_DIR/sweep_results/*/{split}_predictions.parquet {step_dir}/predictions.parquet
+    python {model_dir}/training_manifest.py $LATEST_TRAIN_DIR/sweep_results/*/training_info.json \
+        {step_dir}/manifest.yaml

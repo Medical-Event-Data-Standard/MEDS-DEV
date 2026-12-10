@@ -28,7 +28,7 @@ MEDS-Tab generates features by computing the cross product of three elements:
 
 ## Models
 
-All models pin `meds-tab==0.7.4`. `meds_tab/large` trains `medsboost`, MEDS-Tab's
+`meds_tab/large` and `meds_tab/ensemble` pin `meds-tab==0.7.4`, `meds_tab/lr` `meds-tab==0.7.5`. `meds_tab/large` trains `medsboost`, MEDS-Tab's
 gradient-boosted trees for wide, sparse tabularized data; `meds_tab/ensemble` averages 6 `medsboost` models
 (`model_launcher=medsboost_mix6`) and `meds_tab/lr` fits a logistic regression, both on the features of
 `meds_tab/large`.
@@ -37,7 +37,7 @@ gradient-boosted trees for wide, sparse tabularized data; `meds_tab/ensemble` av
 | -------------------------------- | --------------------------------- | -------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | [`meds_tab/large`](large/)       | every code seen at least 10 times | 2h, 12h, 1d, 7d, 30d, full | `static/present`, `code/count`, `code/recency`, `value/sum`, `value/min`, `value/max` | one `medsboost` model, default hyperparameters                  |
 | [`meds_tab/ensemble`](ensemble/) | as `meds_tab/large`               | as `meds_tab/large`        | as `meds_tab/large`                                                                   | 6 bagged `medsboost` models, averaged (`medsboost_mix6`)        |
-| [`meds_tab/lr`](lr/)             | as `meds_tab/large`               | as `meds_tab/large`        | as `meds_tab/large`                                                                   | one logistic regression (`C=1`, `lbfgs`, up to 1000 iterations) |
+| [`meds_tab/lr`](lr/)             | as `meds_tab/large`               | as `meds_tab/large`        | as `meds_tab/large`                                                                   | one logistic regression on max-abs-scaled features (`C=1`, `lbfgs`, up to 5000 iterations) |
 
 Since `meds-tab` 0.6.0, the `medsboost` defaults depend on the training prevalence: tasks with at most 3%
 positive training labels use MEDS-Tab's low-prevalence profile, so `meds_tab/large` may
