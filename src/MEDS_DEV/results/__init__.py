@@ -11,7 +11,7 @@ from .. import __version__
 from ..datasets import DATASETS
 from ..models import MODELS
 from ..tasks import TASKS
-from .sections import SCHEMA_VERSION, find_forbidden_keys
+from .sections import SCHEMA_VERSION, find_forbidden_keys, validate_draws
 
 logger = logging.getLogger(__name__)
 
@@ -417,6 +417,7 @@ class Result:
                 raise ValueError(f"{k} must be JSON serializable! Got {getattr(self, k)}") from e
         if forbidden := find_forbidden_keys(self.as_dict()):
             raise ValueError(f"A version 2 result must not contain these keys: {forbidden}")
+        validate_draws(self.result)
 
     def as_dict(self) -> dict[str, Any]:
         """The result as written to JSON: the timestamp as ISO text, unset sections left out."""

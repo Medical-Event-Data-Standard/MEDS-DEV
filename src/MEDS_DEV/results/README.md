@@ -29,6 +29,9 @@ supports it):
 meds-dev-evaluation predictions_dir=... output_dir=eval bootstrap_n_resamples=1000
 ```
 
+This also publishes 200 per-draw AUROC and AUPRC values (`bootstrap_n_draws`) for paired comparisons; see
+[Paired comparisons](#paired-comparisons).
+
 The cohort statistics come from [`aces_cohort_stats`](https://github.com/rvandewater/meds_cohort_stats), run
 where the data is:
 
@@ -53,9 +56,15 @@ extract_ACES_cohort_stats labels/ meds/ -o cohort_stats.json \
     "subjects_equally_weighted": {
       "roc_auc_score": 0.8
     },
+    "coverage": {
+      "n_subjects": 185,
+      "n_samples": 215,
+      "round_counts": 5
+    },
     "bootstrap": {
+      "scheme": "poisson-hash-v1",
+      "key_id": "1f7a0165fc9baf8a",
       "n_resamples": 1000,
-      "seed": 0,
       "level": 0.95,
       "method": "percentile",
       "ci": {
@@ -75,6 +84,21 @@ extract_ACES_cohort_stats labels/ meds/ -o cohort_stats.json \
       "n_failed": {
         "subject": 0,
         "row": 0
+      },
+      "draws": {
+        "n": 200,
+        "subject": {
+          "roc_auc_score": [
+            0.8123,
+            0.8051,
+            "\u2026"
+          ],
+          "average_precision_score": [
+            0.4412,
+            0.4307,
+            "\u2026"
+          ]
+        }
       }
     }
   },
@@ -148,7 +172,34 @@ extract_ACES_cohort_stats labels/ meds/ -o cohort_stats.json \
 ```
 
 A result without `schema_version` is a version 1 result and is read and validated as before. A version 2
-result may be up to 8 KB (version 1: 1.5 KB).
+result may be up to 16 KB (version 1: 1.5 KB).
+
+## Paired comparisons
+
+meds-eval resamples with shared, hash-based Poisson draws (`scheme: poisson-hash-v1`): a subject's weight in
+draw `b` depends only on the key, the subject and `b`. Two models evaluated separately on the same subjects
+therefore see the same reweighted subjects in each draw, and their per-draw values can be paired: the
+difference `A_b - B_b` keeps the correlation between models scored on the same patients, which independent
+resampling would lose (giving differences with too wide a spread). Per-draw ranks give rank distributions.
+
+Two results' draws can be paired only if all of these match:
+
+| Field                            | Why                                                   |
+| -------------------------------- | ----------------------------------------------------- |
+| `task`, `dataset`                | Same prediction problem.                              |
+| `cohort.task_config_sha256`      | Same task definition.                                 |
+| `cohort.dataset.dataset_version` | Same data.                                            |
+| `cohort.split.name`              | Same split.                                           |
+| `result.bootstrap.scheme`        | Same resampling algorithm.                            |
+| `result.bootstrap.key_id`        | Same key, hence the same draws.                       |
+| `cohort.coverage_matches_split`  | Each model was evaluated on the whole split (`true`). |
+
+`cohort.coverage_matches_split` compares meds-eval's rounded count of evaluated subjects with the cohort
+statistics' rounded split size. A model that skipped subjects still shares the other subjects' draws, but its
+values are on a different population, so it is flagged rather than silently paired.
+
+The subject is not tied to the task in the hash, so within a dataset a subject has the same weight in every
+task's draw `b`: averaging draw `b` over tasks keeps the correlation between tasks that share patients.
 
 ## Privacy
 
@@ -170,6 +221,11 @@ whole input blocks:
     made, and the packager warns.
 - **Hardware is coarse.** CPU model, core count, total memory, GPU model and memory; nothing that names the
     machine or the site.
+- **Draws are for rank metrics only.** With shared draws, each published draw is a known reweighting of known
+    subjects. For an averaged metric (accuracy, F1, Brier score, calibration error), enough draws give back
+    per-subject terms, so `Result` rejects draws of anything but AUROC and AUPRC. meds-eval publishes draws only
+    with at least 10 subjects per draw and enough positive and negative subjects, and the packager withholds
+    them when the cohort statistics suppress the split's outcome.
 - **Top features are opt-in.** Feature codes are dataset vocabulary and can be rare or site-specific. They are
     published only with `extras=[top_features]`, and only if `meds-algorithm` filtered them to codes seen in at
     least 20 subjects (`min_subjects`); the packager refuses lower floors and caps the list at 50.

@@ -29,6 +29,10 @@ logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION = "2"
 
+# Metrics whose bootstrap draws may be published (rank statistics; see `validate_draws`).
+DRAWABLE_METRICS = frozenset({"roc_auc_score", "average_precision_score"})
+MAX_DRAWS = 1000
+
 # Metrics computed from thresholded predictions. On a split of known size they give back the confusion
 # matrix, so they are withheld when the cohort statistics withhold that split's outcome.
 THRESHOLD_METRICS = frozenset({"binary_accuracy", "f1_score", "precision", "recall", "specificity"})
@@ -244,6 +248,87 @@ def withhold_threshold_metrics(evaluation: Any) -> tuple[Any, list[str]]:
         return obj
 
     return prune(evaluation), sorted(removed)
+
+
+def withhold_draws(evaluation: Any, reason: str) -> tuple[Any, bool]:
+    """Replaces published bootstrap draws by a withheld marker. Returns the result and whether any were
+    removed.
+
+    Examples:
+        >>> ev = {"bootstrap": {"ci": {}, "draws": {"n": 2, "subject": {"roc_auc_score": [0.8, 0.7]}}}}
+        >>> withhold_draws(ev, "outcome_floor")
+        ({'bootstrap': {'ci': {}, 'draws': {'n': 0, 'withheld': 'outcome_floor'}}}, True)
+        >>> withhold_draws({"bootstrap": {"ci": {}}}, "outcome_floor")
+        ({'bootstrap': {'ci': {}}}, False)
+    """
+    draws = ((evaluation or {}).get("bootstrap") or {}).get("draws")
+    if not isinstance(draws, Mapping) or not draws.get("n"):
+        return evaluation, False
+    bootstrap = {**evaluation["bootstrap"], "draws": {"n": 0, "withheld": reason}}
+    return {**evaluation, "bootstrap": bootstrap}, True
+
+
+def validate_draws(evaluation: Any) -> None:
+    """Checks published bootstrap draws: rank metrics only, at most `MAX_DRAWS`, numbers or null, aligned.
+
+    Draws of averaged metrics (accuracy, Brier score, ...) are refused: with shared resampling, each draw is a
+    known reweighting of known subjects, and enough draws of an average give back per-subject terms.
+
+    Examples:
+        >>> validate_draws({"bootstrap": {"draws": {"n": 2, "subject": {"roc_auc_score": [0.8, None]}}}})
+        >>> validate_draws({"bootstrap": {"draws": {"n": 0, "withheld": "outcome_floor"}}})
+        >>> validate_draws({"bootstrap": {"draws": {"n": 2, "subject": {"brier_score": [0.1, 0.2]}}}})
+        Traceback (most recent call last):
+            ...
+        ValueError: Bootstrap draws may only be published for [...], not ['brier_score'].
+        >>> validate_draws({"bootstrap": {"draws": {"n": 2, "subject": {"roc_auc_score": [0.8]}}}})
+        Traceback (most recent call last):
+            ...
+        ValueError: Bootstrap draws subject.roc_auc_score must be a list of 2 numbers or nulls.
+    """
+    draws = ((evaluation or {}).get("bootstrap") or {}).get("draws")
+    if draws is None:
+        return
+    if not isinstance(draws, Mapping):
+        raise ValueError("bootstrap.draws must be a mapping.")
+    n = draws.get("n")
+    if isinstance(n, bool) or not isinstance(n, int) or not 0 <= n <= MAX_DRAWS:
+        raise ValueError(f"bootstrap.draws.n must be an integer in [0, {MAX_DRAWS}], got {n!r}.")
+    for level, by_metric in draws.items():
+        if level in ("n", "withheld"):
+            continue
+        if level not in ("subject", "row") or not isinstance(by_metric, Mapping):
+            raise ValueError(f"Unknown bootstrap draws level {level!r}.")
+        if extra := set(by_metric) - DRAWABLE_METRICS:
+            raise ValueError(
+                f"Bootstrap draws may only be published for {sorted(DRAWABLE_METRICS)}, not {sorted(extra)}."
+            )
+        for metric, values in by_metric.items():
+            ok = isinstance(values, list) and len(values) == n
+            ok = ok and all(v is None or _number(v) is not None for v in values)
+            if not ok:
+                raise ValueError(f"Bootstrap draws {level}.{metric} must be a list of {n} numbers or nulls.")
+
+
+def coverage_matches(evaluation: Any, cohort: Mapping[str, Any] | None) -> bool | None:
+    """Whether the model was evaluated on as many subjects as the cohort split has (both rounded).
+
+    None when either count is missing.
+
+    Examples:
+        >>> cohort = {"split": {"name": "held_out", "n_subjects": 185}}
+        >>> coverage_matches({"coverage": {"n_subjects": 185}}, cohort)
+        True
+        >>> coverage_matches({"coverage": {"n_subjects": 150}}, cohort)
+        False
+        >>> coverage_matches({}, cohort) is None
+        True
+    """
+    evaluated = _number(((evaluation or {}).get("coverage") or {}).get("n_subjects"))
+    expected = _number(((cohort or {}).get("split") or {}).get("n_subjects"))
+    if evaluated is None or expected is None:
+        return None
+    return evaluated == expected
 
 
 # --------------------------------------------------------------------------------------------------------

@@ -116,7 +116,15 @@ V2_EVALUATION = {
             "row": {"roc_auc_score": [0.78, 0.82]},
         },
         "n_failed": {"subject": 0, "row": 0},
+        "draws": {
+            "n": 200,
+            "subject": {
+                "roc_auc_score": [round(0.8 + 0.0001 * i, 4) for i in range(200)],
+                "average_precision_score": [round(0.4 + 0.0001 * i, 4) for i in range(200)],
+            },
+        },
     },
+    "coverage": {"n_subjects": 1850, "n_samples": 2150, "round_counts": 5},
 }
 
 
@@ -318,5 +326,56 @@ def test_pack_and_validate_v2_cli(tmp_path: Path):
     on_disk = json.loads(result_fp.read_text())
     assert on_disk["schema_version"] == "2"
     assert {"cohort", "compute", "training", "model_identity"} <= set(on_disk)
-    assert result_fp.stat().st_size / 1024 < 8.0
+    assert result_fp.stat().st_size / 1024 < 16.0
     subprocess.run(["meds-dev-validate-result", f"result_fp={result_fp}"], check=True)
+
+
+def test_build_result_withholds_draws_and_checks_coverage(tmp_path: Path):
+    from MEDS_DEV.results.__main__ import build_result
+
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    stats_fp = tmp_path / "stats.json"
+
+    def build():
+        return build_result(
+            dataset="MIMIC-IV",
+            task=V2_TASK,
+            model="random_predictor",
+            evaluation_fp=eval_fp,
+            cohort_stats_fp=stats_fp,
+        )
+
+    disclosed = {"n_samples": 2150, "n_subjects": 1850, "n_positive": 160, "prevalence": 0.0744}
+    stats_fp.write_text(json.dumps(_cohort_stats(disclosed)))
+    result = build()
+    assert result.result["bootstrap"]["draws"]["n"] == 200
+    assert result.cohort["coverage_matches_split"] is True
+
+    stats_fp.write_text(json.dumps(_cohort_stats({**disclosed, "n_subjects": 2000})))
+    assert build().cohort["coverage_matches_split"] is False
+
+    suppressed = {"n_samples": 2150, "n_subjects": 1850, "outcome_suppressed": True}
+    stats_fp.write_text(json.dumps(_cohort_stats(suppressed)))
+    assert build().result["bootstrap"]["draws"] == {"n": 0, "withheld": "outcome_floor"}
+
+
+def test_draws_of_averaged_metrics_are_rejected(tmp_path: Path):
+    from MEDS_DEV.results.__main__ import build_result
+
+    evaluation = json.loads(json.dumps(V2_EVALUATION))
+    evaluation["bootstrap"]["draws"]["subject"]["brier_score"] = [0.1] * 200
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(evaluation))
+    with pytest.raises(ValueError, match="may only be published"):
+        build_result(dataset="MIMIC-IV", task=V2_TASK, model="random_predictor", evaluation_fp=eval_fp)
+    with pytest.raises(ValueError, match="may only be published"):
+        Result(
+            dataset="d",
+            task="t",
+            model="m",
+            timestamp=datetime.now(tz=UTC),
+            result=evaluation,
+            version="v",
+            schema_version="2",
+        )

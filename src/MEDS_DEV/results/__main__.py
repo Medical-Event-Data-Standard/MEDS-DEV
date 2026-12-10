@@ -14,19 +14,22 @@ from .sections import (
     SCHEMA_VERSION,
     cohort_section,
     compute_section,
+    coverage_matches,
     extras_section,
     model_definition_sha256,
     model_identity_section,
     outcome_disclosed,
     read_manifests,
     training_section,
+    validate_draws,
+    withhold_draws,
     withhold_threshold_metrics,
 )
 
 logger = logging.getLogger(__name__)
 
 MAX_SIZE_KB = 1.5
-MAX_SIZE_KB_V2 = 8.0
+MAX_SIZE_KB_V2 = 16.0
 
 
 def build_result(
@@ -74,11 +77,28 @@ def build_result(
                     f"The cohort statistics suppress the {split!r} outcome, so these threshold metrics are "
                     f"withheld from the result: {withheld}."
                 )
+            evaluation, removed = withhold_draws(evaluation, "outcome_floor")
+            if removed:
+                logger.warning(
+                    f"The cohort statistics suppress the {split!r} outcome, so draws are withheld."
+                )
+        matches = coverage_matches(evaluation, cohort)
+        if matches is not None:
+            cohort["coverage_matches_split"] = matches
+            if not matches:
+                evaluated, expected = evaluation["coverage"]["n_subjects"], cohort["split"]["n_subjects"]
+                logger.warning(
+                    f"The model was evaluated on about {evaluated} subjects, but the {split!r} split has "
+                    f"about {expected}: its draws cannot be paired with those of models evaluated on the "
+                    "whole split."
+                )
     else:
         logger.warning(
             "No cohort_stats_fp given: the result has no cohort section, and its threshold metrics are not "
             "checked against the cohort's outcome floor. Run extract_ACES_cohort_stats on the task labels."
         )
+
+    validate_draws(evaluation)
 
     model_identity = compute = training = extras_out = None
     manifests = read_manifests(model_output_dir) if model_output_dir is not None else {}
