@@ -127,7 +127,9 @@ are placed at 23:59:59, and so come after an ICU discharge on the same day.
 
 The conversion has visit-end events, so the tasks that use `hospital_admission` or `hospital_discharge` (length of
 stay, hospital readmission, in-hospital and post-discharge mortality, new diagnosis after discharge, in-stay lab
-tasks, ICU transfer, in-hospital mortality after an ICU admission) are definable on it. None lists this dataset,
+tasks, ICU transfer, in-hospital mortality after an ICU admission) are definable on it. This includes
+`mortality/in_hospital_or_24h_after_discharge/*`, which would fix the order of a date-only death and a discharge on
+the same day. None lists this dataset,
 because the standard visit concept can't separate hospital stays from same-day inpatient appointments:
 
 - About 80% of the `Visit//IP` visits (inpatient visit, OMOP concept 9201) start and end on the same day. They are

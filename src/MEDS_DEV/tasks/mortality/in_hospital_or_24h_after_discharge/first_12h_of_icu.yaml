@@ -1,0 +1,55 @@
+metadata:
+  description:
+    "In-hospital mortality, counting deaths up to 24 hours after discharge, predicted 12 hours after ICU admission
+    from all data up to then. The label is death before the next hospital discharge or in the 24 hours after it.
+    Patients who die or leave hospital within the first 12 hours of the ICU stay are excluded. One of four data
+    windows (12, 24, 48, 72 hours) of the same task. This variant of `mortality/in_hospital/first_12h_of_icu` is for
+    datasets whose deaths have a date but no time and are placed at 23:59:59, where a death on the discharge day
+    comes after the discharge: the 24 hours count such a death, and a death on the next day is always 24 hours or
+    more after the discharge. On a dataset with death times it would also count deaths in the 24 hours after a live
+    discharge, so only datasets with date-only deaths list it. Source literature: Harutyunyan et al. (2019).
+    Multitask learning and benchmarking with clinical time series data. Johnson et al. (2017). Reproducibility in
+    critical care: a mortality prediction case study."
+  links:
+    - https://github.com/YerevaNN/mimic3-benchmarks/blob/master/README.md#L119
+    - https://github.com/alistairewj/reproducibility-mimic/blob/1f233f1b0f3d876cf4c5cc322efcd8587bd26002/queries/dm_cohort.sql#L137-L139
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  icu_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 12h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 12h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  stay:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+  target:
+    start: stay.end
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: false
+    label: death
