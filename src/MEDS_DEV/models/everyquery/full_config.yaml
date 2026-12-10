@@ -1,0 +1,6 @@
+# Settings of a full run (`demo=False`): EveryQuery's own defaults, except that pretraining logs to no external
+# service. EveryQuery's production training configuration logs to Weights & Biases and refuses to start without
+# a W&B entity; MEDS-DEV runs need no account and may be offline, so the logger is turned off. Every step reads
+# this file, so the pretrained model and its predictions share one configuration.
+train_overrides:
+  - trainer.logger=false

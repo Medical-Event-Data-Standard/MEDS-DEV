@@ -17,13 +17,14 @@ python: "3.12"
 profile: zero_shot_direct
 steps:
   # Each step publishes its artifact as a new subdirectory of its {step_dir}.
-  # A demo run uses demo_config.yaml (a small model, trained briefly); otherwise EveryQuery's own defaults.
+  # A demo run uses demo_config.yaml (a small model, trained briefly); a full run uses full_config.yaml
+  # (EveryQuery's own defaults, with no external training logger).
 
   # Tensorizes the dataset and builds the code ontology. The vocabulary is fitted on the train split.
   # A demo run uses one polars thread: with more, EveryQuery's preprocessing needs about 15 GB of memory on
   # the eICU demo (5 GB with one), which is more than a standard CI machine has.
   preprocess_data: |-
-    CONFIG=$([ "{demo}" = "True" ] && echo "config_file={model_dir}/demo_config.yaml" || true)
+    CONFIG="config_file={model_dir}/$([ "{demo}" = "True" ] && echo demo || echo full)_config.yaml"
     if [ "{demo}" = "True" ]; then export POLARS_MAX_THREADS=1; fi
     everyquery preprocess_data --profile zero_shot_direct \
         "external_meds_dir={dataset_dir}" "external_predicates_file={predicates_path}" \
@@ -31,7 +32,7 @@ steps:
 
   # Self-supervised: samples query sequences on the train and tuning splits, then trains the model.
   pretrain: |-
-    CONFIG=$([ "{demo}" = "True" ] && echo "config_file={model_dir}/demo_config.yaml" || true)
+    CONFIG="config_file={model_dir}/$([ "{demo}" = "True" ] && echo demo || echo full)_config.yaml"
     everyquery pretrain --profile zero_shot_direct \
         "input_data_dir={preprocess_data_dir}/data" \
         "output_pretrained_algorithm_dir={step_dir}/pretrained" $CONFIG
@@ -39,7 +40,7 @@ steps:
   # Translates the task into queries, scores them and decodes them. The labels are only attached to the
   # predictions, for evaluation, after the probabilities are final.
   predict_zero_shot_direct: |-
-    CONFIG=$([ "{demo}" = "True" ] && echo "config_file={model_dir}/demo_config.yaml" || true)
+    CONFIG="config_file={model_dir}/$([ "{demo}" = "True" ] && echo demo || echo full)_config.yaml"
     everyquery predict_zero_shot_direct --profile zero_shot_direct \
         "input_data_dir={preprocess_data_dir}/data" \
         "input_pretrained_algorithm_dir={pretrain_dir}/pretrained" \

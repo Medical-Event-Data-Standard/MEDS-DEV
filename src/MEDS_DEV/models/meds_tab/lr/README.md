@@ -1,7 +1,7 @@
 # MEDS-Tab Logistic Regression Model
 
 This model fits a logistic regression on the features of [`meds_tab/large`](../large/), using the MEDS-Tab
-library (`meds-tab==0.7.1`):
+library (`meds-tab==0.7.4`):
 
 - `meds-tab-tabularize` with MEDS-Tab's defaults: every code seen at least 10 times in the training split, the
     default time windows (2 hours, 12 hours, 1 day, 7 days, 30 days, and the full history) and aggregations

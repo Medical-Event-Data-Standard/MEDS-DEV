@@ -17,6 +17,8 @@ The core abstractions are:
 - **Models** (`src/MEDS_DEV/models/`): Each has a `model.yaml` (train/predict shell commands
     with template variables), `requirements.txt`, and optional Python scripts.
 - **Results** (`src/MEDS_DEV/results/`): JSON result packaging and validation.
+- **Cohort stats** (`cohort_stats/<dataset>/<dataset_version>/<task>.json`): privacy-protected aggregates of
+    task cohorts, used to track task changes and to check result submissions (`cohort_stats/README.md`).
 
 ## Build & Install
 
