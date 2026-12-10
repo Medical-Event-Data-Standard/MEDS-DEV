@@ -236,11 +236,8 @@ def _cohort_stats() -> Any:
         from meds_summary_stats import cohort
     except ImportError as e:
         raise ImportError(
-            "Cohort checks need meds_summary_stats with its cohort module (Python 3.12+), which no release "
-            "includes yet: pip install 'meds_summary_stats @ "
-            "git+https://github.com/Medical-Event-Data-Standard/meds_summary_stats"
-            "@3f04a8a406a89a9404e210a3de823f591aff9186' "
-            "(in a MEDS-DEV checkout: uv sync --extra cohort_stats)."
+            "Cohort checks need meds_summary_stats with its cohort module (Python 3.12+): "
+            "pip install 'MEDS-DEV[cohort_stats]' (in a MEDS-DEV checkout: uv sync --extra cohort_stats)."
         ) from e
     return cohort
 

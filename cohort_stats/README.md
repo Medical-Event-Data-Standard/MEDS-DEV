@@ -34,8 +34,28 @@ cohort_stats/<dataset>/<dataset_version>/<task>.json
 - Only files written by `extract_MEDS_cohort_stats` with its default thresholds. Never edit one by hand.
 - For a dataset with access restrictions, check that its data use agreement allows publishing aggregate
     statistics before opening a pull request, and say so in the pull request.
+- For a dataset with access restrictions, only files from a release batch that passed
+    `check_MEDS_cohort_release` (see below). Never the labels, and never a file extracted with lower
+    thresholds or outside the batch, such as a one-off shared in an issue.
 - No hash or digest of a cohort, of its labels or of its subjects, here or in a result. A public digest proves
     nothing, because it can be copied into a submission.
+
+The rules `meds_summary_stats` applies to one file do not stop two files over almost the same subjects from
+being subtracted to describe the few that differ: two tasks whose cohorts differ by a handful of subjects, two
+versions of a task, or a cohort that leaves out only a few of its dataset's subjects. The files do not record
+their subjects, so this is checked where the data is, before the files come here. Whoever extracts the files
+for a dataset version extracts every task at once and runs:
+
+```bash
+check_MEDS_cohort_release mortality/in_icu/first_24h=$LABELS/mortality/in_icu/first_24h ... \
+	--meds-dir $DATASET_DIR --ledger $SECURE/release-ledger --record
+```
+
+It fails when two of the cohorts, a cohort and its dataset, or a cohort and one released before differ by 1
+to 19 subjects. Hold back one cohort of each flagged pair. The ledger holds subject IDs: it stays with the
+data and is never committed here. The rules are in
+["Publishing" in `docs/cohort-stats.md`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats/blob/main/docs/cohort-stats.md#publishing-what-may-leave-the-secure-side)
+of `meds_summary_stats`.
 
 The files so far come from open-access demo datasets and are examples of the format:
 
@@ -105,9 +125,10 @@ a full dataset the held-out cell is reported in full.
 
 ## Adding or regenerating a file
 
-The extractor is the cohort module of `meds_summary_stats`, which needs Python 3.12 or later. No release
-includes it yet; in a MEDS-DEV checkout, `uv sync --extra cohort_stats` installs it from the commit pinned in
-`pyproject.toml`. Its documentation is
+The extractor is the cohort module of `meds_summary_stats` 0.1.1, which needs Python 3.12 or later:
+`pip install 'MEDS-DEV[cohort_stats]'`, or `uv sync --extra cohort_stats` in a checkout. The version is pinned
+exactly, because the hosted files were written by it: when the pin moves, regenerate the files in the same
+pull request. Its documentation is
 [`docs/cohort-stats.md`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats/blob/main/docs/cohort-stats.md).
 
 ```bash

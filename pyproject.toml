@@ -38,9 +38,9 @@ dependencies = ["meds==0.4.1", "es-aces==0.8.2", "hydra-core", "meds-eval==0.1.1
 # Tooling for the website's JSON manifests (``meds-dev-collate-api``); not needed to run benchmarks.
 web = ["griffe>=1"]
 # Cohort checks for result packaging and submission processing (see cohort_stats/README.md), from
-# meds_summary_stats.cohort (Python 3.12+). No release has it yet: uv installs it from the commit pinned under
-# [tool.uv.sources]; with pip, install meds_summary_stats from https://github.com/Medical-Event-Data-Standard/meds_summary_stats first.
-cohort_stats = ["meds_summary_stats; python_version >= '3.12'"]
+# meds_summary_stats.cohort (Python 3.12+). Pinned exactly: the hosted files in cohort_stats/ were written by
+# this version, and the extractor and the hosted files move together, like an ETL and its baselines.
+cohort_stats = ["meds_summary_stats==0.1.1; python_version >= '3.12'"]
 
 [dependency-groups]
 dev = [
@@ -52,16 +52,13 @@ dev = [
   "yaml-to-disk",
   "pretty-print-directory",
   "griffe>=1",
-  "meds_summary_stats; python_version >= '3.12'",
+  "meds_summary_stats==0.1.1; python_version >= '3.12'",
   {include-group = "web"},
 ]
 # Renders task figures for the website (MEDS_DEV.web.task_figures, regenerate_entities.yaml).
 web = ["taskviz"]
 
 [tool.uv.sources]
-# meds_summary_stats.cohort is not in a release yet (Medical-Event-Data-Standard/meds_summary_stats#35);
-# pinned to a commit. Replace with a version pin once a release includes it.
-meds_summary_stats = { git = "https://github.com/Medical-Event-Data-Standard/meds_summary_stats", rev = "3f04a8a406a89a9404e210a3de823f591aff9186" }
 # Not on PyPI; pinned to a commit. Used only to render task figures for the website (MEDS_DEV.web.task_figures).
 taskviz = { git = "https://github.com/rvandewater/Taskviz", rev = "ce99074a7814c30f15d84e9cb6097951b60b7ce2" }
 

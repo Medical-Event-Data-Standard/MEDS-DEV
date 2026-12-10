@@ -364,7 +364,7 @@ requires-dist = [
     { name = "hydra-core" },
     { name = "meds", specifier = "==0.4.1" },
     { name = "meds-eval", specifier = "==0.1.1" },
-    { name = "meds-summary-stats", marker = "python_full_version >= '3.12' and extra == 'cohort-stats'", git = "https://github.com/Medical-Event-Data-Standard/meds_summary_stats?rev=3f04a8a406a89a9404e210a3de823f591aff9186" },
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12' and extra == 'cohort-stats'", specifier = "==0.1.1" },
     { name = "uv" },
     { name = "validators" },
 ]
@@ -373,7 +373,7 @@ provides-extras = ["web", "cohort-stats"]
 [package.metadata.requires-dev]
 dev = [
     { name = "griffe", specifier = ">=1" },
-    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'", git = "https://github.com/Medical-Event-Data-Standard/meds_summary_stats?rev=3f04a8a406a89a9404e210a3de823f591aff9186" },
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'", specifier = "==0.1.1" },
     { name = "meds-testing-helpers" },
     { name = "pre-commit", specifier = "<4" },
     { name = "pretty-print-directory" },
@@ -405,12 +405,16 @@ wheels = [
 
 [[package]]
 name = "meds-summary-stats"
-version = "0.1.1.dev5+g3f04a8a40"
-source = { git = "https://github.com/Medical-Event-Data-Standard/meds_summary_stats?rev=3f04a8a406a89a9404e210a3de823f591aff9186#3f04a8a406a89a9404e210a3de823f591aff9186" }
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "meds", marker = "python_full_version >= '3.12'" },
     { name = "polars", marker = "python_full_version >= '3.12'" },
     { name = "pyyaml", marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/53/2f/b3740c05575cf06369786c0e17ef948c9ca41acdbb88e270e98056905e91/meds_summary_stats-0.1.1.tar.gz", hash = "sha256:56e21c70e32fd1399bc8f01a37ef9a5167c001bfcba5dae7c2dcc11a39632d57", size = 354187, upload-time = "2026-12-10T11:31:06.09Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/a4/f529b58f5fdbe8290a23a760114306cc3dca3ff2cb90045cafe20bc50fa8/meds_summary_stats-0.1.1-py3-none-any.whl", hash = "sha256:d48121b7d7f13713ab491a0d2ac212e86bc9058e902cd764f6ae66e90d2741cc", size = 135904, upload-time = "2026-12-10T11:31:04.757Z" },
 ]
 
 [[package]]
