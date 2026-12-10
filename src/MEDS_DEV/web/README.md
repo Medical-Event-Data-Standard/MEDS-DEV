@@ -201,7 +201,7 @@ the rebase cannot conflict.
 {
   "dataset": "MIMIC-IV",
   "task": "mortality/in_icu/first_24h",
-  "model": "meds_tab/tiny",
+  "model": "meds_tab/large",
   "timestamp": "2025-10-17T17:49:30+00:00",
   "result": {
     "samples_equally_weighted": {

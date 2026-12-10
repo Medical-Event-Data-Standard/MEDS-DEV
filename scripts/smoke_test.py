@@ -14,7 +14,7 @@ Examples:
     python scripts/smoke_test.py
 
     # A model on a task (the demo dataset is chosen from the datasets the task supports)
-    python scripts/smoke_test.py --model meds_tab/tiny --task readmission/icu/30d
+    python scripts/smoke_test.py --model meds_tab/large --task readmission/icu/30d
 
     # A task on the eICU demo (builds the dataset and extracts the labels; no model)
     python scripts/smoke_test.py --dataset eICU --task readmission/icu/30d

@@ -19,6 +19,7 @@ class TaskMetadata(Metadata):
         TaskMetadata(description='foo',
                      contacts=[Contact(name='bar', email=None, github_username=None)],
                     links=None,
+                    display_name=None,
                     supported_datasets=None)
         >>> TaskMetadata(
         ...     description="foo", contacts=[{"name": "bar"}], supported_datasets=[]
@@ -26,6 +27,7 @@ class TaskMetadata(Metadata):
         TaskMetadata(description='foo',
                      contacts=[Contact(name='bar', email=None, github_username=None)],
                      links=None,
+                     display_name=None,
                      supported_datasets=[])
         >>> TaskMetadata(
         ...     description="foo", contacts=[{"name": "bar"}], supported_datasets=["MIMIC-IV"]
@@ -33,6 +35,7 @@ class TaskMetadata(Metadata):
         TaskMetadata(description='foo',
                      contacts=[Contact(name='bar', email=None, github_username=None)],
                      links=None,
+                     display_name=None,
                      supported_datasets=['MIMIC-IV'])
         >>> TaskMetadata(description="foo", contacts=[{"name": "bar"}], supported_datasets=3)
         Traceback (most recent call last):

@@ -157,7 +157,7 @@ On import, `MEDS_DEV.__init__` populates three module-level dicts by scanning pa
 
 - `DATASETS` — keyed by slash-separated path from `datasets/` dir (e.g., `"MIMIC-IV"`)
 - `TASKS` — keyed by slash-separated path from `tasks/` dir (e.g., `"mortality/in_icu/first_24h"`)
-- `MODELS` — keyed by slash-separated path from `models/` dir (e.g., `"meds_tab/tiny"`)
+- `MODELS` — keyed by slash-separated path from `models/` dir (e.g., `"meds_tab/large"`)
 
 These are populated at import time via `importlib.resources.files()` + `rglob()`.
 
@@ -216,7 +216,9 @@ models is filtered by compatibility.
     `src/MEDS_DEV/models/steps.py`), e.g. `finetune`: `preprocess_data`, `pretrain`,
     `train_finetune`, `predict_finetune`. Every step of the profile is required except
     `preprocess_data`. `preprocess_data` and `pretrain` are task-independent (run once per dataset and
-    shared by every task); the other steps run per task, and the last one is the predict step
+    shared by every task); the other steps run per task, and the last one is the predict step.
+    `metadata.display_name` (optional; validated by the shared `Metadata` in `utils.py`) is the name
+    shown instead of the key, e.g. on the website: `MEDS-Tab (large)` for `meds_tab/large`
 3. Commands use template variables: `{dataset_dir}`, `{model_dir}`, `{demo}`, `{step_dir}` (the
     step's output directory), `{<step>_dir}` (the output of an earlier step; using it makes the step
     need that step), and (optionally) `{predicates_path}` for models that need a predicates file
