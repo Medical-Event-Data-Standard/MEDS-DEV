@@ -96,7 +96,9 @@ CI uses a tiered, change-aware strategy (see `.github/workflows/tests.yaml`):
 2. **Affected integration lanes** — run only for changed datasets, tasks, or models. **On PRs they are
     opt-in (#396):** they run only with the `integration` label; without it, `determine-scope` reports what
     the label would run but schedules no lanes. After a merge, the push to `dev` runs the lanes that merge
-    affects, so nobody waits on them but regressions still show up on `dev` before a release
+    affects, so nobody waits on them but regressions still show up on `dev` before a release. A task YAML
+    whose only change is to `metadata.supported_datasets` runs the dataset lane of each added dataset, not
+    the task lane, since its other task/dataset pairs are unchanged
 3. **Full integration** — runs on the weekly schedule, manual dispatch, the `full-ci` PR label, or
     when shared/core files change (on PRs, only with the `integration` label; always on pushes to `dev`). It runs as one parallel job
     per model × dataset × task that pytest collects (so new components are picked up automatically). A
