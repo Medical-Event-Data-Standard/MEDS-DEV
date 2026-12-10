@@ -6,8 +6,9 @@ features the model was trained on (the trial's own configuration is read back fr
 pickled model is the training split's scaler and the logistic regression together
 (`meds_tab_lr_pipeline.py`), so the split is scaled exactly as the training data was.
 
-It also writes `convergence.json` next to the predictions: the solver's iterations against `max_iter`, with
-a warning on stderr when the solver stopped at the limit.
+It also writes a `manifest.yaml` next to the predictions: whether the solver converged and after how many
+iterations, in the form MEDS-DEV's result packager copies into the result's `training` section (#485). A
+warning goes to stderr when the solver stopped at `max_iter`.
 
 Usage: `python predict.py <trial_dir> <split> <predictions_fp>`
 """
@@ -53,11 +54,15 @@ def main(trial_dir: Path, split: str, predictions_fp: Path) -> None:
     )
     predictions_fp.parent.mkdir(parents=True, exist_ok=True)
     predictions.write_parquet(predictions_fp)
-    write_convergence(model, predictions_fp.parent / "convergence.json")
+    write_training_manifest(model, predictions_fp.parent / "manifest.yaml")
 
 
-def write_convergence(model, fp: Path) -> dict:
-    """Record whether the solver converged: `n_iter` below `max_iter` (lbfgs stops at the limit otherwise).
+def write_training_manifest(model, fp: Path) -> dict:
+    """Record whether the solver converged, as a `manifest.yaml` the result packager reads (MEDS-DEV #485).
+
+    The packager collects `manifest.yaml` files under the model's output directory and copies each command's
+    `reported.training` (`status`, `n_iterations`) into the result's `training` section. lbfgs converged if it
+    stopped before `max_iter`. The file is JSON, which is also valid YAML.
 
     Examples:
         >>> import tempfile
@@ -66,21 +71,33 @@ def write_convergence(model, fp: Path) -> dict:
         >>> X, y = np.array([[0.0], [1.0], [2.0], [3.0]]), np.array([0, 0, 1, 1])
         >>> model = scaled_logistic_regression(max_iter=5000).fit(X, y)
         >>> with tempfile.TemporaryDirectory() as d:
-        ...     record = write_convergence(model, Path(d) / "convergence.json")
-        ...     on_disk = json.loads((Path(d) / "convergence.json").read_text())
-        >>> record == on_disk, record["converged"], record["max_iter"]
-        (True, True, 5000)
+        ...     manifest = write_training_manifest(model, Path(d) / "manifest.yaml")
+        ...     on_disk = json.loads((Path(d) / "manifest.yaml").read_text())
+        >>> manifest == on_disk, manifest["command"]["name"], manifest["reported"]["training"]["status"]
+        (True, 'train_supervised', 'converged')
+        >>> manifest["reported"]["training"]["n_iterations"] < 5000
+        True
+        >>> import warnings
+        >>> with warnings.catch_warnings(), tempfile.TemporaryDirectory() as d:
+        ...     warnings.simplefilter("ignore")
+        ...     stopped = scaled_logistic_regression(max_iter=1).fit(X, y)
+        ...     write_training_manifest(stopped, Path(d) / "manifest.yaml")["reported"]["training"]
+        {'status': 'max_iter', 'n_iterations': 1}
     """
     estimator = model[-1] if hasattr(model, "steps") else model
     n_iter = int(max(estimator.n_iter_))
-    record = {"n_iter": n_iter, "max_iter": int(estimator.max_iter), "converged": n_iter < estimator.max_iter}
-    fp.write_text(json.dumps(record))
-    if not record["converged"]:
+    status = "converged" if n_iter < estimator.max_iter else "max_iter"
+    manifest = {
+        "command": {"name": "train_supervised"},
+        "reported": {"training": {"status": status, "n_iterations": n_iter}},
+    }
+    fp.write_text(json.dumps(manifest))
+    if status == "max_iter":
         print(
             f"WARNING: the logistic regression stopped at max_iter={estimator.max_iter} without converging",
             file=sys.stderr,
         )
-    return record
+    return manifest
 
 
 if __name__ == "__main__":

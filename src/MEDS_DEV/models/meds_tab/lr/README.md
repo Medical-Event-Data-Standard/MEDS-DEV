@@ -16,8 +16,9 @@ Compared with MEDS-Tab's `logistic_regression` launcher:
     split, so presence flags, counts, recency and value sums share one scale, the l2 penalty weighs them alike, and
     the matrix stays sparse. The scaler is pickled with the model and applied unchanged to the scored split.
     MEDS-Tab's own `normalization` option is not used: in meds-tab 0.7.1 each split fits its own scaler.
-- `max_iter` is 5000 instead of 100. `predict.py` writes `convergence.json` (iterations against the limit) next to
-    the predictions.
+- `max_iter` is 5000 instead of 100. `predict.py` writes a `manifest.yaml` next to the predictions with the
+    solver's status (`converged` or `max_iter`) and iteration count, which the version 2 result format (#485)
+    reports in its `training` section.
 - scikit-learn is pinned below 1.10 (`requirements.txt`): meds-tab does not pin it, and 1.10 removed the
     `penalty` argument that MEDS-Tab's launcher passes.
 - The fit is held to one BLAS thread.
