@@ -28,7 +28,7 @@ MEDS-Tab generates features by computing the cross product of three elements:
 
 ## Models
 
-All models pin `meds-tab==0.7.2`. `meds_tab/large` trains `medsboost`, MEDS-Tab's
+All models pin `meds-tab==0.7.4`. `meds_tab/large` trains `medsboost`, MEDS-Tab's
 gradient-boosted trees for wide, sparse tabularized data; `meds_tab/ensemble` averages 6 `medsboost` models
 (`model_launcher=medsboost_mix6`) and `meds_tab/lr` fits a logistic regression, both on the features of
 `meds_tab/large`.
