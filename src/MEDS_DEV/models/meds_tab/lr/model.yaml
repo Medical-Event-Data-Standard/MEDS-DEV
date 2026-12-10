@@ -3,8 +3,9 @@ metadata:
   description: >-
     A logistic regression on the features of `meds_tab/large`: every code seen at least 10 times in the
     training split is tabularized over MEDS-Tab's default windows (2h, 12h, 1d, 7d, 30d, and the full history)
-    and aggregations (static presence, code counts and recency, and value sums, minimums and maximums), and a
-    single l2-regularized scikit-learn `LogisticRegression` (C=1, `lbfgs`, up to 1000 iterations) is fitted.
+    and aggregations (static presence, code counts and recency, and value sums, minimums and maximums), each
+    feature is scaled by its largest absolute value in the training split (`MaxAbsScaler`), and a single
+    l2-regularized scikit-learn `LogisticRegression` (C=1, `lbfgs`, up to 5000 iterations) is fitted.
   links:
     - https://arxiv.org/abs/2411.00200
     - https://github.com/mmcdermott/MEDS_Tabular_AutoML
@@ -26,8 +27,9 @@ steps:
   # Tabularizes the features at the task's prediction times, then fits the model on them. This is the
   # train_supervised step of meds_tab/large with `model_launcher=logistic_regression`, and:
   # - one fit, not a sweep: without --multirun, C and the solver keep the launcher's own values (1, lbfgs);
-  # - `max_iter=1000`: the features are not scaled, and with the launcher's 100 iterations the solver
-  #   usually stops before it has converged;
+  # - the model is `meds_tab_lr_pipeline.scaled_logistic_regression` (this folder, hence PYTHONPATH): a
+  #   `MaxAbsScaler` fitted on the training split, then the `LogisticRegression`, pickled together;
+  # - `max_iter=5000` (the launcher's is 100); `predict.py` records whether the solver converged;
   # - one BLAS thread: the solver gains little from more, and would otherwise use every core.
   train_supervised: |-
     meds-tab-tabularize \
@@ -36,8 +38,10 @@ steps:
         "input_code_metadata_fp={preprocess_data_dir}/metadata/codes.parquet"
 
     export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
-    meds-tab-model \
-        model_launcher=logistic_regression model_launcher.model.max_iter=1000 \
+    PYTHONPATH={model_dir} meds-tab-model \
+        model_launcher=logistic_regression \
+        model_launcher.model._target_=meds_tab_lr_pipeline.scaled_logistic_regression \
+        model_launcher.model.max_iter=5000 \
         "input_dir={dataset_dir}/data" "output_dir={step_dir}" \
         "output_model_dir={step_dir}/results" "task_name=null" do_overwrite=False \
         "input_label_dir={labels_dir}" \

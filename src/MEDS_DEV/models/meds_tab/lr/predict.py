@@ -2,11 +2,17 @@
 
 `meds-tab-model` writes `<split>_predictions.parquet` for its tree models only: a scikit-learn model is
 pickled, but its predictions are not stored. This script scores a split with the pickled model, on the
-features the model was trained on (the trial's own configuration is read back from its `config.log`).
+features the model was trained on (the trial's own configuration is read back from its `config.log`). The
+pickled model is the training split's scaler and the logistic regression together
+(`meds_tab_lr_pipeline.py`), so the split is scaled exactly as the training data was.
+
+It also writes `convergence.json` next to the predictions: the solver's iterations against `max_iter`, with
+a warning on stderr when the solver stopped at the limit.
 
 Usage: `python predict.py <trial_dir> <split> <predictions_fp>`
 """
 
+import json
 import pickle
 import sys
 from pathlib import Path
@@ -47,6 +53,34 @@ def main(trial_dir: Path, split: str, predictions_fp: Path) -> None:
     )
     predictions_fp.parent.mkdir(parents=True, exist_ok=True)
     predictions.write_parquet(predictions_fp)
+    write_convergence(model, predictions_fp.parent / "convergence.json")
+
+
+def write_convergence(model, fp: Path) -> dict:
+    """Record whether the solver converged: `n_iter` below `max_iter` (lbfgs stops at the limit otherwise).
+
+    Examples:
+        >>> import tempfile
+        >>> import numpy as np
+        >>> from MEDS_DEV.models.meds_tab.lr.meds_tab_lr_pipeline import scaled_logistic_regression
+        >>> X, y = np.array([[0.0], [1.0], [2.0], [3.0]]), np.array([0, 0, 1, 1])
+        >>> model = scaled_logistic_regression(max_iter=5000).fit(X, y)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     record = write_convergence(model, Path(d) / "convergence.json")
+        ...     on_disk = json.loads((Path(d) / "convergence.json").read_text())
+        >>> record == on_disk, record["converged"], record["max_iter"]
+        (True, True, 5000)
+    """
+    estimator = model[-1] if hasattr(model, "steps") else model
+    n_iter = int(max(estimator.n_iter_))
+    record = {"n_iter": n_iter, "max_iter": int(estimator.max_iter), "converged": n_iter < estimator.max_iter}
+    fp.write_text(json.dumps(record))
+    if not record["converged"]:
+        print(
+            f"WARNING: the logistic regression stopped at max_iter={estimator.max_iter} without converging",
+            file=sys.stderr,
+        )
+    return record
 
 
 if __name__ == "__main__":
