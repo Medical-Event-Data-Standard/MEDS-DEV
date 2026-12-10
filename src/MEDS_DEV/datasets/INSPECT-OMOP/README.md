@@ -52,9 +52,16 @@ The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9
 
     ```bash
     pip install 'OMOP_MEDS[redivis]==0.7.0'
-    export REDIVIS_API_TOKEN=...
-    meds-extract-download spec=inspect_download.yaml output_dir=$OMOP_DIR
+    read -rs REDIVIS_API_TOKEN && export REDIVIS_API_TOKEN # paste the token; kept out of the shell history
+    meds-extract-download spec=./inspect_download.yaml output_dir=$OMOP_DIR
     ```
+
+    `spec=` takes a registered pipeline name, so a spec file needs an explicit path (`./inspect_download.yaml` or an absolute
+    one).
+
+    Or let step 2 download them: when `raw_input_dir` holds no `person` table and `REDIVIS_API_TOKEN` is set,
+    `meds-dev-dataset` writes this spec to its build directory and runs `meds-extract-download` into
+    `raw_input_dir` before converting. The token is read from the environment only.
 
 2. Convert the tables. `meds-dev-dataset` installs the pinned OMOP_MEDS (`requirements.txt`) and runs the
     conversion:
@@ -62,6 +69,9 @@ The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9
     ```bash
     meds-dev-dataset dataset=INSPECT-OMOP output_dir=$MEDS_DIR raw_input_dir=$OMOP_DIR
     ```
+
+    With `REDIVIS_API_TOKEN` exported and an empty (or new) `$OMOP_DIR`, the same command downloads the tables
+    first.
 
     This is the same as running, with OMOP_MEDS 0.7.0 installed:
 
