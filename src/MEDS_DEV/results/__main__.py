@@ -39,6 +39,9 @@ def build_result(
     model_output_dir: Path | str | None = None,
     split: str = "held_out",
     extras: list[str] | tuple[str, ...] = (),
+    task_config_fp: Path | str | None = None,
+    model_definition_dir: Path | str | None = None,
+    version: str | None = None,
 ) -> Result:
     """Builds a version 2 result from an evaluation file and, optionally, cohort statistics and a model run.
 
@@ -54,6 +57,12 @@ def build_result(
             are read: ``<dataset>/_shared/*`` and ``<dataset>/<task>/*`` (see `sections.step_dirs`).
         split: The split the predictions were made on.
         extras: Opt-in extras to publish (``top_features``). Empty by default.
+        task_config_fp: The task's ACES YAML, checked against the cohort statistics. Defaults to the task
+            registered in this MEDS-DEV install; give it when the model ran with another MEDS-DEV commit (a
+            pinned packager scoring runs of other commits, as smstl does).
+        model_definition_dir: The directory holding the model's ``model.yaml`` (and ``requirements.txt``) that
+            the run used, hashed into ``model_identity.definition_sha256``. Defaults to the registered model.
+        version: The result's ``version``. Defaults to this MEDS-DEV install's version.
     """
     eval_fp = Path(evaluation_fp)
     if not eval_fp.is_file():
@@ -65,7 +74,10 @@ def build_result(
     cohort = None
     if cohort_stats_fp is not None:
         stats = json.loads(Path(cohort_stats_fp).read_text())
-        task_yaml = task_criteria_path(task) if task in TASKS else None
+        if task_config_fp is not None:
+            task_yaml = Path(task_config_fp)
+        else:
+            task_yaml = task_criteria_path(task) if task in TASKS else None
         cohort = cohort_section(stats, task=task, split=split, task_yaml_fp=task_yaml)
         if outcome_disclosed(cohort) is False:
             evaluation, withheld = withhold_threshold_metrics(evaluation)
@@ -104,7 +116,10 @@ def build_result(
         logger.warning(f"No meds-algorithm manifests found under {model_output_dir}.")
 
     definition = None
-    if model in MODELS:
+    if model_definition_dir is not None:
+        req = Path(model_definition_dir) / "requirements.txt"
+        definition = model_definition_sha256(model_definition_dir, req if req.is_file() else None)
+    elif model in MODELS:
         definition = model_definition_sha256(MODELS[model]["model_dir"], MODELS[model].get("requirements"))
     model_identity = model_identity_section(manifests, definition_sha256=definition) or None
     if manifests:
@@ -114,7 +129,9 @@ def build_result(
     elif extras:
         raise ValueError("extras need model_output_dir, where the meds-algorithm manifests are.")
 
+    version_kwargs = {"version": version} if version is not None else {}
     return Result(
+        **version_kwargs,
         dataset=dataset,
         task=task,
         model=model,
@@ -150,6 +167,9 @@ def pack_result(cfg: DictConfig):
         model_output_dir=cfg.get("model_output_dir", None),
         split=cfg.get("split", "held_out"),
         extras=list(extras),
+        task_config_fp=cfg.get("task_config_fp", None),
+        model_definition_dir=cfg.get("model_definition_dir", None),
+        version=cfg.get("version", None),
     )
     result.check_size()
     result.to_json(cfg.result_fp, do_overwrite=cfg.get("do_overwrite", False))

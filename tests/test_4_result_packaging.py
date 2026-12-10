@@ -450,3 +450,57 @@ def test_manifests_are_matched_to_the_result_steps(tmp_path: Path):
     )
     assert set(result.compute["steps"]) == {"pretrain", "finetune", "predict"}
     assert {r["source"] for r in result.compute["steps"].values()} == {"meds-algorithm"}
+
+
+def test_build_result_for_a_run_of_another_commit(tmp_path: Path):
+    """A pinned packager scoring a run made with another MEDS-DEV commit uses that run's task and model
+    files."""
+    from MEDS_DEV.results.__main__ import build_result
+    from MEDS_DEV.results.sections import model_definition_sha256, sha256_file
+
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    other_task = tmp_path / "task.yaml"
+    other_task.write_text("predicates: {}\n# edited in the run's commit\n")
+    stats_fp = tmp_path / "stats.json"
+    held_out = {"n_samples": 2150, "n_subjects": 1850, "n_positive": 160, "prevalence": 0.0744}
+    stats_fp.write_text(json.dumps(_cohort_stats(held_out, task_digest=sha256_file(other_task))))
+    model_dir = tmp_path / "model"
+    model_dir.mkdir()
+    (model_dir / "model.yaml").write_text("steps: {}\n")
+    (model_dir / "requirements.txt").write_text("foo==1.0\n")
+
+    kwargs = dict(dataset="MIMIC-IV", task=V2_TASK, model="random_predictor", evaluation_fp=eval_fp)
+    with pytest.raises(ValueError):  # the registered task YAML is not the one the statistics were made from
+        build_result(**kwargs, cohort_stats_fp=stats_fp)
+
+    result = build_result(
+        **kwargs,
+        cohort_stats_fp=stats_fp,
+        task_config_fp=other_task,
+        model_definition_dir=model_dir,
+        version="meds-dev@" + "a" * 40,
+    )
+    assert result.cohort["task_config_sha256"] == sha256_file(other_task)
+    assert result.model_identity["definition_sha256"] == model_definition_sha256(
+        model_dir, model_dir / "requirements.txt"
+    )
+    assert result.version == "meds-dev@" + "a" * 40
+
+
+def test_training_section_is_validated():
+    from MEDS_DEV.results import Result
+
+    entry = {
+        "dataset": "MIMIC-IV",
+        "task": V2_TASK,
+        "model": "random_predictor",
+        "timestamp": "2026-12-09T00:00:00+00:00",
+        "version": "historical",
+        "result": {"samples_equally_weighted": {"roc_auc_score": 0.8}},
+        "schema_version": "2",
+        "training": {"train": {"status": "converged", "n_iterations": 40}},
+    }
+    assert Result.from_dict(entry).training["train"]["status"] == "converged"
+    with pytest.raises(ValueError, match="status must be one of"):
+        Result.from_dict(dict(entry, training={"train": {"status": "max_iterations"}}))

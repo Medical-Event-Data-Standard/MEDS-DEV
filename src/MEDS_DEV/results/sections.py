@@ -632,6 +632,49 @@ def training_section(manifests: Mapping[str, Mapping[str, Any]]) -> dict[str, An
     return out
 
 
+def validate_training(training: Any) -> None:
+    """Checks the ``training`` section: per step, a known status and integer iteration counts only.
+
+    The packager only writes such records; this also checks results built elsewhere.
+
+    Examples:
+        >>> validate_training({"train": {"status": "converged", "n_iterations": 40}})
+        >>> validate_training({"train": {"status": "max_iterations"}})
+        Traceback (most recent call last):
+            ...
+        ValueError: training.train.status must be one of ['converged', 'diverged', 'early_stopped', 'max_iter',
+        'nan_loss', 'not_applicable'], got 'max_iterations'.
+        >>> validate_training({"train": {"status": "converged", "log": "..."}})
+        Traceback (most recent call last):
+            ...
+        ValueError: training.train has unknown fields: ['log'].
+        >>> validate_training({"train": {"status": "converged", "n_iterations": 1.5}})
+        Traceback (most recent call last):
+            ...
+        ValueError: training.train.n_iterations must be a non-negative integer.
+    """
+    if training is None:
+        return
+    if not isinstance(training, Mapping):
+        raise ValueError("training must be a mapping of step name to record.")
+    for name, record in training.items():
+        path = f"training.{name}"
+        if not isinstance(record, Mapping):
+            raise ValueError(f"{path} must be a mapping.")
+        if unknown := sorted(set(record) - {"status", "n_iterations", "best_iteration"}):
+            raise ValueError(f"{path} has unknown fields: {unknown}.")
+        if record.get("status") not in TRAINING_STATUSES:
+            raise ValueError(
+                f"{path}.status must be one of {sorted(TRAINING_STATUSES)}, got {record.get('status')!r}."
+            )
+        for key in ("n_iterations", "best_iteration"):
+            v = record.get(key)
+            if v is not None and (
+                isinstance(v, bool) or not isinstance(v, int | float) or v < 0 or v != int(v)
+            ):
+                raise ValueError(f"{path}.{key} must be a non-negative integer.")
+
+
 def _top_features(name: str, block: Any) -> dict[str, Any] | None:
     if not isinstance(block, Mapping):
         return None

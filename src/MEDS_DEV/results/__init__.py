@@ -11,7 +11,13 @@ from .. import __version__
 from ..datasets import DATASETS
 from ..models import MODELS
 from ..tasks import TASKS
-from .sections import SCHEMA_VERSION, find_forbidden_keys, validate_compute, validate_draws
+from .sections import (
+    SCHEMA_VERSION,
+    find_forbidden_keys,
+    validate_compute,
+    validate_draws,
+    validate_training,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -434,6 +440,7 @@ class Result:
             raise ValueError(f"A version 2 result must not contain these keys: {forbidden}")
         validate_draws(self.result)
         validate_compute(self.compute)
+        validate_training(self.training)
 
     def as_dict(self) -> dict[str, Any]:
         """The result as written to JSON: the timestamp as ISO text, unset sections left out."""
