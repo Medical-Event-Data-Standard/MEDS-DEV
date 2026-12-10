@@ -98,6 +98,10 @@ class Result:
             supported by the current version of the package.
         cohort_stats: Optional rounded, privacy-protected aggregates of the cohort the result was computed
             on (see :mod:`MEDS_DEV.results.cohort_stats`). Left out of the JSON file when it is not set.
+        compute: Optional time and peak memory of the jobs that ran the model, as the job scheduler accounted
+            them (see :mod:`MEDS_DEV.results.compute`). Left out of the JSON file when it is not set.
+        status: Optional booleans ``unsupported``, ``failed`` and ``converged``, for a run that did not simply
+            succeed (see :mod:`MEDS_DEV.results.status`). Left out of the JSON file when it is not set.
 
     Examples:
         >>> result = Result(
@@ -302,6 +306,31 @@ class Result:
             ...
         ValueError: cohort_stats has unexpected keys ['subject_ids']; allowed: counts, dataset, splits, task.
 
+        A result may also carry the time and peak memory of the jobs that ran the model:
+
+        >>> jobs = {"jobs": {"run": {"wall_seconds": 5400, "peak_memory_bytes": 31744000000,
+        ...                          "source": "scheduler"}}}
+        >>> with_compute = Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...                       compute=jobs)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     with_compute.to_json(Path(d) / "result.json")
+        ...     Result.from_json(Path(d) / "result.json") == with_compute
+        True
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        compute={"jobs": {"run": {"wall_seconds": 1, "hostname": "node7", "source": "scheduler"}}})
+        Traceback (most recent call last):
+            ...
+        ValueError: compute.jobs.run has unexpected keys ['hostname']; allowed: ...
+
+        A run that did not simply succeed says so; a failed one has no metrics:
+
+        >>> failed = Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...                 status={"failed": True}, compute=jobs)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     failed.to_json(Path(d) / "result.json")
+        ...     Result.from_json(Path(d) / "result.json").status
+        {'failed': True}
+
         Without one, the JSON file has no ``cohort_stats`` key, as before:
 
         >>> with tempfile.TemporaryDirectory() as d:
@@ -318,6 +347,8 @@ class Result:
 
     version: str = __version__
     cohort_stats: dict[str, Any] | None = None
+    compute: dict[str, Any] | None = None
+    status: dict[str, Any] | None = None
 
     def __post_init__(self):
         if not isinstance(self.timestamp, datetime.datetime):
@@ -344,6 +375,16 @@ class Result:
             from .cohort_stats import validate_block
 
             validate_block(self.cohort_stats)
+
+        if self.compute is not None:
+            from .compute import validate_compute
+
+            validate_compute(self.compute)
+
+        if self.status is not None:
+            from .status import validate_status
+
+            validate_status(self.status, self.result)
 
         if self.version == __version__:
             if self.dataset not in DATASETS:
@@ -381,8 +422,9 @@ class Result:
 
         as_dict = dataclasses.asdict(self)
         as_dict["timestamp"] = self.timestamp.isoformat()
-        if as_dict["cohort_stats"] is None:
-            del as_dict["cohort_stats"]
+        for optional in ("cohort_stats", "compute", "status"):
+            if as_dict[optional] is None:
+                del as_dict[optional]
 
         try:
             fp.write_text(json.dumps(as_dict, allow_nan=False))
