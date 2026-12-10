@@ -30,11 +30,11 @@ The UCI Machine Learning Repository lists MOVER under [10.24432/C5VS5G](https://
 ## Supported Tasks
 
 Every task was extracted with ACES 0.8.2 on a full build of the EPIC release with MOVER-MEDS 0.1.0 (`spec=MOVER`: the
-EMR tables and the flowsheet measurements, 39,683 subjects). MOVER is listed on a task when the task yields at least 10
-positive and 10 negative labels (the provisional cut-off used for the datasets being added), and its label means what
-the task says on this data (see below). It is listed on these 84 tasks, six of them new perioperative tasks (see
-[Perioperative tasks](#perioperative-tasks)). Sample counts are rounded to the nearest 100; positive shares resting on
-fewer than 20 positives are not shown.
+EMR tables and the flowsheet measurements, 39,683 subjects). MOVER is listed on a task when every split (`train`,
+`tuning`, `held_out`) of its cohort has at least 10 positive and 10 negative labels, the rule the other datasets
+follow (#419), and its label means what the task says on this data (see below). It is listed on these 50 tasks, six
+of them new perioperative tasks (see [Perioperative tasks](#perioperative-tasks)). Sample counts are rounded to the
+nearest 100; positive shares resting on fewer than 20 positives are not shown.
 
 | Task                                                                                     | Samples |       Positive |
 | ---------------------------------------------------------------------------------------- | ------: | -------------: |
@@ -67,8 +67,6 @@ fewer than 20 positives are not shown.
 | `abnormal_lab/vital/hypotension/first_24h`                                               |   8,200 |          25.5% |
 | `abnormal_lab/vital/hypotension/within_24h_after_first_surgery`                          |  24,500 |          31.2% |
 | `abnormal_lab/vital/hypoxemia/within_24h_after_first_surgery`                            |  24,500 |           9.8% |
-| `disease_progression/colorectal_cancer_metastasis_1095d`                                 |    ~600 | \<20 positives |
-| `disease_progression/hypertension_to_chronic_kidney_disease_stage_3_1825d`               |  ~1,000 | \<20 positives |
 | `length_of_stay/hospital/discharge_within_7d_after_48h`                                  |  24,100 |          74.2% |
 | `length_of_stay/hospital/discharge_within_7d_after_first_surgery`                        |  47,600 |          88.0% |
 | `length_of_stay/hospital/shorter_than_48h_after_24h`                                     |  33,800 |          28.7% |
@@ -76,52 +74,20 @@ fewer than 20 positives are not shown.
 | `mortality/in_hospital/after_first_surgery`                                              |  47,600 |          0.70% |
 | `mortality/in_hospital/first_24h`                                                        |  33,800 |           1.1% |
 | `mortality/in_hospital/first_48h`                                                        |  24,100 |           1.4% |
-| `mortality/next_24h/first_24h`                                                           |  33,800 | \<20 positives |
 | `new_diagnosis/after_admission/pulmonary_embolism_90d`                                   |  52,400 |          0.21% |
-| `new_diagnosis/after_discharge/acute_myocardial_infarction_1y`                           |  51,700 |          0.04% |
 | `new_diagnosis/after_discharge/essential_hypertension_1y`                                |  50,100 |          0.49% |
-| `new_diagnosis/after_discharge/fomoh/type_2_diabetes_1y`                                 |   2,000 | \<20 positives |
-| `new_diagnosis/after_discharge_30d_blackout/acute_myocardial_infarction_365d`            |  51,700 |          0.04% |
-| `new_diagnosis/after_discharge_30d_blackout/amyotrophic_lateral_sclerosis_1825d`         |  51,900 | \<20 positives |
-| `new_diagnosis/after_discharge_30d_blackout/aortic_aneurysm_1825d`                       |  51,700 |          0.05% |
-| `new_diagnosis/after_discharge_30d_blackout/asthma_1095d`                                |  51,900 | \<20 positives |
 | `new_diagnosis/after_discharge_30d_blackout/atrial_fibrillation_1825d`                   |  50,800 |          0.48% |
-| `new_diagnosis/after_discharge_30d_blackout/benign_prostatic_hyperplasia_1095d`          |  25,900 |          0.18% |
-| `new_diagnosis/after_discharge_30d_blackout/breast_cancer_1825d`                         |  25,400 |          0.08% |
 | `new_diagnosis/after_discharge_30d_blackout/chronic_ischemic_heart_disease_1825d`        |  51,100 |          0.24% |
 | `new_diagnosis/after_discharge_30d_blackout/chronic_kidney_disease_1095d`                |  49,400 |          0.66% |
-| `new_diagnosis/after_discharge_30d_blackout/chronic_obstructive_pulmonary_disease_1825d` |  51,800 |          0.04% |
-| `new_diagnosis/after_discharge_30d_blackout/cirrhosis_1825d`                             |  51,800 |          0.04% |
-| `new_diagnosis/after_discharge_30d_blackout/colorectal_cancer_1825d`                     |  50,900 |          0.18% |
-| `new_diagnosis/after_discharge_30d_blackout/crohn_disease_1095d`                         |  51,800 |          0.04% |
-| `new_diagnosis/after_discharge_30d_blackout/depression_365d`                             |  51,800 |          0.05% |
-| `new_diagnosis/after_discharge_30d_blackout/dyslipidemia_1095d`                          |  51,300 |          0.17% |
-| `new_diagnosis/after_discharge_30d_blackout/epilepsy_365d`                               |  51,700 |          0.04% |
-| `new_diagnosis/after_discharge_30d_blackout/glaucoma_1825d`                              |  51,900 | \<20 positives |
 | `new_diagnosis/after_discharge_30d_blackout/heart_failure_1095d`                         |  51,300 |          0.30% |
-| `new_diagnosis/after_discharge_30d_blackout/hip_fracture_365d`                           |  51,400 |          0.06% |
 | `new_diagnosis/after_discharge_30d_blackout/hypertension_1095d`                          |  50,100 |          0.65% |
-| `new_diagnosis/after_discharge_30d_blackout/hypothyroidism_1095d`                        |  51,800 |          0.07% |
-| `new_diagnosis/after_discharge_30d_blackout/inflammatory_bowel_disease_1095d`            |  51,700 |          0.07% |
-| `new_diagnosis/after_discharge_30d_blackout/intracranial_hemorrhage_365d`                |  51,200 |          0.08% |
-| `new_diagnosis/after_discharge_30d_blackout/iron_deficiency_anemia_365d`                 |  51,700 |          0.05% |
-| `new_diagnosis/after_discharge_30d_blackout/liver_cancer_1825d`                          |  51,700 |          0.05% |
-| `new_diagnosis/after_discharge_30d_blackout/lung_cancer_2190d`                           |  51,900 |          0.06% |
 | `new_diagnosis/after_discharge_30d_blackout/osteoarthritis_1825d`                        |  51,200 |          0.24% |
 | `new_diagnosis/after_discharge_30d_blackout/peripheral_artery_disease_1825d`             |  51,400 |          0.33% |
-| `new_diagnosis/after_discharge_30d_blackout/pneumonia_365d`                              |  51,800 |          0.05% |
-| `new_diagnosis/after_discharge_30d_blackout/sleep_apnea_1095d`                           |  51,800 |          0.06% |
-| `new_diagnosis/after_discharge_30d_blackout/stroke_365d`                                 |  51,000 |          0.13% |
-| `new_diagnosis/after_discharge_30d_blackout/thyroid_cancer_1825d`                        |  51,600 |          0.07% |
 | `new_diagnosis/after_discharge_30d_blackout/type_2_diabetes_1095d`                       |  51,100 |          0.33% |
-| `new_diagnosis/after_discharge_30d_blackout/ulcerative_colitis_1095d`                    |  51,800 | \<20 positives |
-| `new_diagnosis/after_discharge_30d_blackout/venous_thromboembolism_365d`                 |  51,600 |          0.11% |
 | `new_diagnosis/sliding_monthly/end_stage_renal_disease`                                  |  32,500 |           2.3% |
 | `postoperative_complication/in_hospital/after_first_surgery`                             |  47,600 |           2.6% |
 | `readmission/hospital/30d`                                                               |  52,000 |           4.9% |
 | `readmission/hospital/30d_after_chronic_kidney_disease_stay`                             |   2,000 |           9.2% |
-| `readmission/hospital/30d_after_coronary_artery_disease_stay`                            |    ~600 |           5.1% |
-| `readmission/hospital/30d_after_heart_failure_stay`                                      |    ~500 |           6.9% |
 
 What the labels mean on MOVER:
 
@@ -150,9 +116,44 @@ What the labels mean on MOVER:
     with a MAP below 65 mmHg in the first 24 hours of the stay, intraoperative readings included, so on MOVER its
     cohort is mostly of patients without intraoperative hypotension or whose surgery came later.
 
-The predicates define everything 86 other tasks need, and they extract, but MOVER is not listed on them:
+The predicates define everything 119 other tasks need, and they extract, but MOVER is not listed on them:
 
-- **Fewer than 10 positives** (or negatives): 47 `disease_progression/*` tasks, 35 `new_diagnosis/*` tasks among
+- **Fewer than 10 positives or negatives in a split** (33 tasks, listed until the per-split rule was applied):
+    28 `new_diagnosis/*`, 2 `disease_progression/*`, 2 `readmission/*`, 1 `mortality/*`:
+    `disease_progression/colorectal_cancer_metastasis_1095d`,
+    `disease_progression/hypertension_to_chronic_kidney_disease_stage_3_1825d`,
+    `mortality/next_24h/first_24h`,
+    `new_diagnosis/after_discharge/acute_myocardial_infarction_1y`,
+    `new_diagnosis/after_discharge/fomoh/type_2_diabetes_1y`,
+    `new_diagnosis/after_discharge_30d_blackout/acute_myocardial_infarction_365d`,
+    `new_diagnosis/after_discharge_30d_blackout/aortic_aneurysm_1825d`,
+    `new_diagnosis/after_discharge_30d_blackout/asthma_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/benign_prostatic_hyperplasia_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/breast_cancer_1825d`,
+    `new_diagnosis/after_discharge_30d_blackout/chronic_obstructive_pulmonary_disease_1825d`,
+    `new_diagnosis/after_discharge_30d_blackout/cirrhosis_1825d`,
+    `new_diagnosis/after_discharge_30d_blackout/colorectal_cancer_1825d`,
+    `new_diagnosis/after_discharge_30d_blackout/crohn_disease_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/depression_365d`,
+    `new_diagnosis/after_discharge_30d_blackout/dyslipidemia_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/epilepsy_365d`,
+    `new_diagnosis/after_discharge_30d_blackout/glaucoma_1825d`,
+    `new_diagnosis/after_discharge_30d_blackout/hip_fracture_365d`,
+    `new_diagnosis/after_discharge_30d_blackout/hypothyroidism_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/inflammatory_bowel_disease_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/intracranial_hemorrhage_365d`,
+    `new_diagnosis/after_discharge_30d_blackout/iron_deficiency_anemia_365d`,
+    `new_diagnosis/after_discharge_30d_blackout/liver_cancer_1825d`,
+    `new_diagnosis/after_discharge_30d_blackout/lung_cancer_2190d`,
+    `new_diagnosis/after_discharge_30d_blackout/pneumonia_365d`,
+    `new_diagnosis/after_discharge_30d_blackout/sleep_apnea_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/stroke_365d`,
+    `new_diagnosis/after_discharge_30d_blackout/thyroid_cancer_1825d`,
+    `new_diagnosis/after_discharge_30d_blackout/ulcerative_colitis_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/venous_thromboembolism_365d`,
+    `readmission/hospital/30d_after_coronary_artery_disease_stay`,
+    `readmission/hospital/30d_after_heart_failure_stay`.
+- **Fewer than 10 positives** (or negatives) overall: 47 `disease_progression/*` tasks, 35 `new_diagnosis/*` tasks among
     them six of the seven FoMoH tasks, and `readmission/hospital/30d_after_chronic_obstructive_pulmonary_disease_stay`.
     `mortality/post_discharge/32d` has fewer than 10 positives too: MOVER records no deaths after discharge.
 - **No follow-up after discharge:** `readmission/hospital_or_death/30d` has the same labels as
