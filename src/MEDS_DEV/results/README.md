@@ -1,7 +1,10 @@
 # Result Packaging
 
 This directory contains code to help package and load MEDS-DEV results. Results can then be submitted to
-MEDS-DEV and stored in the results database by submitting GitHub issues and attaching these packaged files.
+MEDS-DEV and stored in the results database by opening a "Benchmark Result Submission" GitHub issue and pasting
+the packaged JSON into it (attached files are not read). GitHub limits an issue to 65,536 characters: about 100
+results without bootstrap draws, but only 10 to 20 with them, so split larger batches over several issues.
+Submissions are validated like `meds-dev-validate-result`, size cap included.
 
 ## Packaging a result
 

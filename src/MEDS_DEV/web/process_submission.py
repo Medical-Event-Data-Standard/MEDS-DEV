@@ -31,9 +31,18 @@ from ..results import Result
 
 JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 
-# A GitHub issue body holds at most 65,536 characters: about 100 results of ~650 characters each (as indented
-# JSON). The cap keeps a batch reviewable.
+# A GitHub issue body holds at most 65,536 characters. That fits about 100 version 1 results, but only 10 to
+# 20 version 2 results with bootstrap draws (3 to 6 KB each as compact JSON). The count cap keeps a batch
+# reviewable; the body limit is checked separately so a cut-off batch gets a clear error.
 MAX_BATCH_SIZE = 100
+MAX_ISSUE_BODY_CHARS = 65_536
+TRUNCATION_MARGIN_CHARS = 1_000
+
+TRUNCATED_BODY_MESSAGE = (
+    "The issue body is at GitHub's {limit:,}-character limit, so the JSON was probably cut off. Paste "
+    "compact JSON (as written by meds-dev-pack-result, not re-indented) and split the batch over several "
+    "issues."
+)
 
 
 def extract_result_dict_from_issue_body(body: str) -> dict[str, Any] | list[Any]:
@@ -47,7 +56,8 @@ def extract_result_dict_from_issue_body(body: str) -> dict[str, Any] | list[Any]
     it; :func:`validate_submission` checks it entry by entry with :meth:`MEDS_DEV.results.Result.from_dict`.
 
     Raises:
-        ValueError: If no fenced ```json``` block is found, or if the block isn't valid JSON.
+        ValueError: If no fenced ```json``` block is found, or if the block isn't valid JSON. When the body is
+            at GitHub's size limit, the error says the JSON was probably cut off.
 
     Examples:
         Happy path — the helper plucks out the dict regardless of surrounding prose:
@@ -92,13 +102,26 @@ def extract_result_dict_from_issue_body(body: str) -> dict[str, Any] | list[Any]
         Traceback (most recent call last):
             ...
         ValueError: Issue body's ```json``` block is not valid JSON: ...
+
+        A body at GitHub's size limit whose block does not parse was most likely cut off:
+
+        >>> cut = "```json" + chr(10) + "[" + '{"a": 1}, ' * 7000
+        >>> extract_result_dict_from_issue_body(cut)
+        Traceback (most recent call last):
+            ...
+        ValueError: The issue body is at GitHub's 65,536-character limit, so the JSON was probably ...
     '''
+    near_limit = len(body) >= MAX_ISSUE_BODY_CHARS - TRUNCATION_MARGIN_CHARS
     match = JSON_BLOCK_RE.search(body)
     if match is None:
+        if near_limit and "```json" in body:
+            raise ValueError(TRUNCATED_BODY_MESSAGE.format(limit=MAX_ISSUE_BODY_CHARS))
         raise ValueError("No ```json``` fenced block found in issue body.")
     try:
         return json.loads(match.group(1))
     except json.JSONDecodeError as e:
+        if near_limit:
+            raise ValueError(TRUNCATED_BODY_MESSAGE.format(limit=MAX_ISSUE_BODY_CHARS)) from e
         raise ValueError(f"Issue body's ```json``` block is not valid JSON: {e}") from e
 
 
@@ -136,9 +159,23 @@ def validate_submission(submission: Any) -> list[Result]:
         Traceback (most recent call last):
             ...
         ValueError: The ```json``` block must hold a result object or a list of result objects.
+
+        Each result must be under its size cap (1.5 KB for version 1, 16 KB for version 2), as checked by
+        ``meds-dev-validate-result``:
+
+        >>> validate_submission(dict(one, result={"acc": list(range(1000))}))
+        Traceback (most recent call last):
+            ...
+        ValueError: Result is too large (... KB > 1.5 KB)
+        >>> validate_submission([one, dict(one, model="m2", result={"acc": list(range(1000))})])
+        Traceback (most recent call last):
+            ...
+        ValueError: Batch entry 1 is not a valid result: Result is too large (... KB > 1.5 KB)
     """
     if isinstance(submission, dict):
-        return [Result.from_dict(submission)]  # validates via __post_init__
+        result = Result.from_dict(submission)  # validates via __post_init__
+        result.check_size()
+        return [result]
     if not isinstance(submission, list):
         raise ValueError("The ```json``` block must hold a result object or a list of result objects.")
     if not submission:
@@ -154,6 +191,7 @@ def validate_submission(submission: Any) -> list[Result]:
             raise ValueError(f"Batch entry {i} is not a JSON object.")
         try:
             result = Result.from_dict(entry)
+            result.check_size()
         except Exception as e:
             raise ValueError(f"Batch entry {i} is not a valid result: {e}") from e
         key = (result.dataset, result.task, result.model)

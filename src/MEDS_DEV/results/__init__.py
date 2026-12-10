@@ -15,6 +15,21 @@ from .sections import SCHEMA_VERSION, find_forbidden_keys, validate_draws
 
 logger = logging.getLogger(__name__)
 
+# Size caps for a serialized result. A large result may mean row-level data slipped in. A version 2 result
+# carries more sections (and up to 1000 bootstrap draws per metric), so it gets a larger, still small, cap.
+MAX_SIZE_KB = 1.5
+MAX_SIZE_KB_V2 = 16.0
+
+
+def max_size_kb(schema_version: str | None) -> float:
+    """The size cap, in KB, of a result with this schema version.
+
+    Examples:
+        >>> max_size_kb(None), max_size_kb("2")
+        (1.5, 16.0)
+    """
+    return MAX_SIZE_KB_V2 if schema_version == SCHEMA_VERSION else MAX_SIZE_KB
+
 
 def _sanitize_nan_inf(obj: Any) -> Any:
     """Recursively replace ``NaN``, ``+inf``, and ``-inf`` floats with ``None``.
@@ -428,6 +443,16 @@ class Result:
                 del as_dict[k]
         return as_dict
 
+    def size_kb(self) -> float:
+        """The size of the result as `to_json` writes it, in KB."""
+        return len(json.dumps(self.as_dict(), allow_nan=False).encode()) / 1024
+
+    def check_size(self) -> None:
+        """Raises ``ValueError`` if the result is over its schema version's size cap."""
+        size, cap = self.size_kb(), max_size_kb(self.schema_version)
+        if size > cap:
+            raise ValueError(f"Result is too large ({size:.2f} KB > {cap} KB)")
+
     def to_json(self, fp: Path | str, do_overwrite: bool = False):
         """Write the result to a JSON file."""
 
@@ -507,4 +532,4 @@ PACK_YAML = files("MEDS_DEV.configs") / "_package_result.yaml"
 VALIDATE_YAML = files("MEDS_DEV.configs") / "_validate_result.yaml"
 
 
-__all__ = ["PACK_YAML", "VALIDATE_YAML", "Result"]
+__all__ = ["MAX_SIZE_KB", "MAX_SIZE_KB_V2", "PACK_YAML", "VALIDATE_YAML", "Result", "max_size_kb"]

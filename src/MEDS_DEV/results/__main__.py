@@ -9,7 +9,7 @@ from omegaconf import DictConfig, OmegaConf
 
 from ..models import MODELS, task_criteria_path
 from ..tasks import TASKS
-from . import PACK_YAML, VALIDATE_YAML, Result
+from . import PACK_YAML, VALIDATE_YAML, Result, max_size_kb
 from .sections import (
     SCHEMA_VERSION,
     cohort_section,
@@ -27,9 +27,6 @@ from .sections import (
 )
 
 logger = logging.getLogger(__name__)
-
-MAX_SIZE_KB = 1.5
-MAX_SIZE_KB_V2 = 16.0
 
 
 def build_result(
@@ -153,6 +150,7 @@ def pack_result(cfg: DictConfig):
         split=cfg.get("split", "held_out"),
         extras=list(extras),
     )
+    result.check_size()
     result.to_json(cfg.result_fp, do_overwrite=cfg.get("do_overwrite", False))
 
 
@@ -175,7 +173,7 @@ def validate_result(cfg: DictConfig):
         schema_version = json.loads(result_fp.read_text()).get("schema_version")
     except AttributeError:
         schema_version = None
-    max_kb = MAX_SIZE_KB_V2 if schema_version == SCHEMA_VERSION else MAX_SIZE_KB
+    max_kb = max_size_kb(schema_version)
     size_kb = result_fp.stat().st_size / 1024
     if size_kb > max_kb:
         raise ValueError(f"Result file is too large ({size_kb:.2f} KB > {max_kb} KB)")

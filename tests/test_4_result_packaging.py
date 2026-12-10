@@ -379,3 +379,48 @@ def test_draws_of_averaged_metrics_are_rejected(tmp_path: Path):
             version="v",
             schema_version="2",
         )
+
+
+def test_v2_submissions_are_size_checked_and_fit_an_issue(tmp_path: Path):
+    from MEDS_DEV.web.process_submission import MAX_ISSUE_BODY_CHARS, validate_submission
+
+    eval_fp = tmp_path / "results.json"
+    eval_fp.write_text(json.dumps(V2_EVALUATION))
+    stats_fp = tmp_path / "stats.json"
+    stats_fp.write_text(
+        json.dumps(
+            _cohort_stats({"n_samples": 2150, "n_subjects": 1850, "n_positive": 160, "prevalence": 0.0744})
+        )
+    )
+    run = _write_run(
+        tmp_path / "run", [_manifest("train", training={"status": "converged"}), _manifest("predict")]
+    )
+    result_fp = tmp_path / "result.json"
+    subprocess.run(
+        [
+            "meds-dev-pack-result",
+            "dataset=MIMIC-IV",
+            f"task={V2_TASK}",
+            "model=random_predictor",
+            f"evaluation_fp={eval_fp}",
+            f"result_fp={result_fp}",
+            f"cohort_stats_fp={stats_fp}",
+            f"model_output_dir={run}",
+        ],
+        check=True,
+    )
+    entry = json.loads(result_fp.read_text())
+    assert entry["result"]["bootstrap"]["draws"]["n"] == 200
+
+    # A batch of 10 compact v2 results with draws fits in one issue body. (Distinct model names need a
+    # historical version, which skips the registry check.)
+    batch = [dict(entry, model=f"m{i}", version="historical") for i in range(10)]
+    body = "```json\n" + json.dumps(batch) + "\n```"
+    assert len(body) < MAX_ISSUE_BODY_CHARS
+    assert len(validate_submission(batch)) == 10
+
+    # The size cap applies to submissions, not only to meds-dev-validate-result.
+    too_large = dict(entry)
+    too_large["result"] = dict(entry["result"], padding=list(range(5000)))
+    with pytest.raises(ValueError, match="too large"):
+        validate_submission(too_large)
