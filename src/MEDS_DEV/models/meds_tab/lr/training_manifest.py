@@ -1,10 +1,10 @@
 """Writes the solver status of a `meds_tab/lr` fit as a `manifest.yaml` (MEDS-DEV #485).
 
 `meds-tab-model` (meds-tab >= 0.7.5) writes `training_info.json` next to a scikit-learn model: `n_iter`,
-`max_iter` and `converged`. This script turns it into the `manifest.yaml` that the result packager reads, whose
-`reported.training` (`status`, `n_iterations`) it copies into the result's `training` section. lbfgs converged if
-it stopped before `max_iter`. The file is JSON, which is also valid YAML. A warning goes to stderr when the solver
-stopped at `max_iter`.
+`max_iter` and `converged`. This script turns it into the `manifest.yaml` that the result packager reads; the
+packager copies its `reported.training` (`status`, `n_iterations`) into the result's `training` section. lbfgs
+converged if it stopped before `max_iter`. The file is JSON, which is also valid YAML. A warning goes to
+stderr when the solver stopped at `max_iter`.
 
 Usage: `python training_manifest.py <training_info.json> <manifest.yaml>`
 """
