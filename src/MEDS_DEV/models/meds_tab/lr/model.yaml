@@ -3,8 +3,9 @@ metadata:
   description: >-
     A logistic regression on the features of `meds_tab/large`: every code seen at least 10 times in the
     training split is tabularized over MEDS-Tab's default windows (2h, 12h, 1d, 7d, 30d, and the full history)
-    and aggregations (static presence, code counts and recency, and value sums, minimums and maximums), and a
-    single l2-regularized scikit-learn `LogisticRegression` (C=1, `lbfgs`, up to 1000 iterations) is fitted.
+    and aggregations (static presence, code counts and recency, and value sums, minimums and maximums), each
+    feature is scaled by its largest absolute value in the training split (`MaxAbsScaler`), and a single
+    l2-regularized scikit-learn `LogisticRegression` (C=1, `lbfgs`, up to 5000 iterations) is fitted.
   links:
     - https://arxiv.org/abs/2411.00200
     - https://github.com/mmcdermott/MEDS_Tabular_AutoML
@@ -26,8 +27,8 @@ steps:
   # Tabularizes the features at the task's prediction times, then fits the model on them. This is the
   # train_supervised step of meds_tab/large with `model_launcher=logistic_regression`, and:
   # - one fit, not a sweep: without --multirun, C and the solver keep the launcher's own values (1, lbfgs);
-  # - `max_iter=1000`: the features are not scaled, and with the launcher's 100 iterations the solver
-  #   usually stops before it has converged;
+  # - MEDS-Tab's max-abs scaler (a config group override), fitted on the training split and applied to every split;
+  # - `max_iter=5000` (the launcher's is 100); meds-tab records whether the solver converged (training_info.json);
   # - one BLAS thread: the solver gains little from more, and would otherwise use every core.
   train_supervised: |-
     meds-tab-tabularize \
@@ -37,15 +38,19 @@ steps:
 
     export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
     meds-tab-model \
-        model_launcher=logistic_regression model_launcher.model.max_iter=1000 \
+        model_launcher=logistic_regression \
+        "model_launcher/data_processing_params/normalization@data_processing_params.normalization=max_abs_scaler" \
+        model_launcher.model.max_iter=5000 \
         "input_dir={dataset_dir}/data" "output_dir={step_dir}" \
         "output_model_dir={step_dir}/results" "task_name=null" do_overwrite=False \
         "input_label_dir={labels_dir}" \
         "input_tabularized_dir={step_dir}/tabularize" \
         "tabularization.filtered_code_metadata_fp={step_dir}/metadata/codes.parquet"
 
-  # meds-tab does not store the predictions of scikit-learn models, so predict.py scores the split with the
-  # pickled model. A single run has no best_trial directory: its model is in sweep_results/<trial>/.
+  # meds-tab writes each split's predictions next to the model. A single run has no best_trial directory: they
+  # are in sweep_results/<trial>/. training_manifest.py turns the solver status into a manifest.yaml (#485).
   predict_supervised: |-
     LATEST_TRAIN_DIR=$(ls -td {train_supervised_dir}/results/*/ | head -n 1)
-    python {model_dir}/predict.py $LATEST_TRAIN_DIR/sweep_results/*/ {split} {step_dir}/predictions.parquet
+    cp $LATEST_TRAIN_DIR/sweep_results/*/{split}_predictions.parquet {step_dir}/predictions.parquet
+    python {model_dir}/training_manifest.py $LATEST_TRAIN_DIR/sweep_results/*/training_info.json \
+        {step_dir}/manifest.yaml
