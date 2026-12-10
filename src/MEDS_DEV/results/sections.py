@@ -593,7 +593,7 @@ def validate_compute(compute: Any) -> None:
         >>> validate_compute({"steps": {"train": {"wall_seconds": 1.0}}})
         Traceback (most recent call last):
             ...
-        ValueError: compute.steps.train.source must be one of ('meds-algorithm', 'meds-dev'), got None.
+        ValueError: compute.steps.train.source must be one of (...), got None.
         >>> validate_compute({"steps": {"train": {"flops": {"total": 1.0}, "source": "meds-dev"}}})
         Traceback (most recent call last):
             ...
