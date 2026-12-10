@@ -1,6 +1,6 @@
 # MEDS-Tab Large Model
 
-This model runs the MEDS-Tab library (`meds-tab==0.7.1`) with its defaults:
+This model runs the MEDS-Tab library (`meds-tab==0.7.4`) with its defaults:
 
 - `meds-tab-tabularize` over every code seen at least 10 times in the training split, with the default time
     windows (2 hours, 12 hours, 1 day, 7 days, 30 days, and the full history) and aggregations

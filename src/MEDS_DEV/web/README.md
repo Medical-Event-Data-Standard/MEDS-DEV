@@ -326,6 +326,11 @@ If the change doesn't appear within a few minutes:
 3. The workflow validates, commits to `_results`, aggregates into `_web/results/all_results.json`,
     and closes the issue with a confirmation comment.
 
+A result that carries a `cohort_stats` block (see [`cohort_stats/`](../../../cohort_stats/README.md)) is
+compared with the stats file hosted for its dataset version. A mismatch rejects the submission like any other
+validation error; if no file is hosted for that version, the result is recorded and the workflow notes it on
+the issue.
+
 If the workflow fails (validation rejects the JSON, etc.), it leaves the issue open with the
 failure as a checks status. Re-edit the issue body with the corrected JSON and re-trigger by
 removing and re-applying the `result-submission` label.

@@ -37,6 +37,10 @@ dependencies = ["meds==0.4.1", "es-aces==0.8.2", "hydra-core", "meds-eval==0.1.1
 [project.optional-dependencies]
 # Tooling for the website's JSON manifests (``meds-dev-collate-api``); not needed to run benchmarks.
 web = ["griffe>=1"]
+# Cohort checks for result packaging and submission processing (see cohort_stats/README.md), from
+# meds_summary_stats.cohort (Python 3.12+). Pinned exactly: the hosted files in cohort_stats/ were written by
+# this version, and the extractor and the hosted files move together, like an ETL and its baselines.
+cohort_stats = ["meds_summary_stats==0.1.1; python_version >= '3.12'"]
 
 [dependency-groups]
 dev = [
@@ -48,6 +52,7 @@ dev = [
   "yaml-to-disk",
   "pretty-print-directory",
   "griffe>=1",
+  "meds_summary_stats==0.1.1; python_version >= '3.12'",
   {include-group = "web"},
 ]
 # Renders task figures for the website (MEDS_DEV.web.task_figures, regenerate_entities.yaml).

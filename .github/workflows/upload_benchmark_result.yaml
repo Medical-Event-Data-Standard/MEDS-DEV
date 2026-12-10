@@ -25,10 +25,27 @@ jobs:
           ref: _results
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      # The hosted cohort stats files, from the commit this workflow file comes from. Only that folder is
+      # checked out, next to the results tree.
+      - name: Checkout the hosted cohort stats
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: _meds_dev
+          sparse-checkout: cohort_stats
+          persist-credentials: false
+
       # The package at the commit this workflow file comes from, not the latest PyPI release: the command
       # line below must match the package, and a release can lag behind main.
       - name: Install MEDS-DEV at this workflow's commit
         run: pip install "git+https://github.com/${GITHUB_REPOSITORY}@${GITHUB_SHA}"
+
+      # Compares the cohort block of a result with the hosted stats (meds_summary_stats.cohort). The version is
+      # the one pinned by the cohort_stats extra in pyproject.toml, which wrote the hosted files; keep the two in
+      # sync. If this fails, results are still recorded and their cohort blocks are flagged as not checked.
+      - name: Install meds_summary_stats
+        continue-on-error: true
+        run: pip install "meds_summary_stats==0.1.1"
 
       - name: Extract result and write to _results tree
         id: process
@@ -40,7 +57,28 @@ jobs:
           meds-dev-process-submission \
             --issue_body "$ISSUE_BODY" \
             --output_dir "_results/${ISSUE_NUMBER}" \
+            --cohort_stats_dir _meds_dev/cohort_stats \
             --do_overwrite 2>&1 | tee "${RUNNER_TEMP}/process_submission.log"
+
+      # A cohort block that could not be compared (e.g. no stats file is hosted for that dataset version) does
+      # not reject the submission; it is noted on the issue for the maintainers.
+      - name: Note cohort blocks that were not checked
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if grep -q '^Cohort check flag:' "${RUNNER_TEMP}/process_submission.log"; then
+            {
+              echo "The results were recorded. For the maintainers: these cohort blocks were not compared with hosted cohort stats."
+              echo
+              echo '~~~~~~'
+              grep '^Cohort check flag:' "${RUNNER_TEMP}/process_submission.log"
+              echo '~~~~~~'
+            } > "${RUNNER_TEMP}/cohort_flags.md"
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file "${RUNNER_TEMP}/cohort_flags.md"
+          fi
 
       - name: Tell the submitter why the submission was rejected
         if: failure() && steps.process.outcome == 'failure'

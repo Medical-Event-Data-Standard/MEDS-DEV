@@ -333,6 +333,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+cohort-stats = [
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'" },
+]
 web = [
     { name = "griffe" },
 ]
@@ -340,6 +343,7 @@ web = [
 [package.dev-dependencies]
 dev = [
     { name = "griffe" },
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'" },
     { name = "meds-testing-helpers" },
     { name = "pre-commit" },
     { name = "pretty-print-directory" },
@@ -360,14 +364,16 @@ requires-dist = [
     { name = "hydra-core" },
     { name = "meds", specifier = "==0.4.1" },
     { name = "meds-eval", specifier = "==0.1.1" },
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12' and extra == 'cohort-stats'", specifier = "==0.1.1" },
     { name = "uv" },
     { name = "validators" },
 ]
-provides-extras = ["web"]
+provides-extras = ["web", "cohort-stats"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "griffe", specifier = ">=1" },
+    { name = "meds-summary-stats", marker = "python_full_version >= '3.12'", specifier = "==0.1.1" },
     { name = "meds-testing-helpers" },
     { name = "pre-commit", specifier = "<4" },
     { name = "pretty-print-directory" },
@@ -395,6 +401,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/6a/c0/624e94ab893ece51ccb1f63de3a0e3a84c62f75b9850c4927ecab1241dde/meds_eval-0.1.1.tar.gz", hash = "sha256:4b205e5e0f7e056b8c4a883751c0357b286b9ee89c19eb1e3d33e9b8461038d5", size = 98012, upload-time = "2026-12-04T01:23:27.014Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/71/9b/36560a16eeb11150b9aa4e43e9140adaf9db7231ec28fd7bca51dc8150e7/meds_eval-0.1.1-py3-none-any.whl", hash = "sha256:873b422eef99ba6f9ae05e6c29f6c9e230176a4285441e9f95da2e5a96ee0662", size = 10173, upload-time = "2026-12-04T01:23:25.844Z" },
+]
+
+[[package]]
+name = "meds-summary-stats"
+version = "0.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "meds", marker = "python_full_version >= '3.12'" },
+    { name = "polars", marker = "python_full_version >= '3.12'" },
+    { name = "pyyaml", marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/53/2f/b3740c05575cf06369786c0e17ef948c9ca41acdbb88e270e98056905e91/meds_summary_stats-0.1.1.tar.gz", hash = "sha256:56e21c70e32fd1399bc8f01a37ef9a5167c001bfcba5dae7c2dcc11a39632d57", size = 354187, upload-time = "2026-12-10T11:31:06.09Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/a4/f529b58f5fdbe8290a23a760114306cc3dca3ff2cb90045cafe20bc50fa8/meds_summary_stats-0.1.1-py3-none-any.whl", hash = "sha256:d48121b7d7f13713ab491a0d2ac212e86bc9058e902cd764f6ae66e90d2741cc", size = 135904, upload-time = "2026-12-10T11:31:04.757Z" },
 ]
 
 [[package]]
