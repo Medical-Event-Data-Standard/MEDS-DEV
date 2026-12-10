@@ -642,8 +642,7 @@ def validate_training(training: Any) -> None:
         >>> validate_training({"train": {"status": "max_iterations"}})
         Traceback (most recent call last):
             ...
-        ValueError: training.train.status must be one of ['converged', 'diverged', 'early_stopped', 'max_iter',
-        'nan_loss', 'not_applicable'], got 'max_iterations'.
+        ValueError: training.train.status must be one of [...], got 'max_iterations'.
         >>> validate_training({"train": {"status": "converged", "log": "..."}})
         Traceback (most recent call last):
             ...

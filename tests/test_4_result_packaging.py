@@ -470,7 +470,7 @@ def test_build_result_for_a_run_of_another_commit(tmp_path: Path):
     (model_dir / "model.yaml").write_text("steps: {}\n")
     (model_dir / "requirements.txt").write_text("foo==1.0\n")
 
-    kwargs = dict(dataset="MIMIC-IV", task=V2_TASK, model="random_predictor", evaluation_fp=eval_fp)
+    kwargs = {"dataset": "MIMIC-IV", "task": V2_TASK, "model": "random_predictor", "evaluation_fp": eval_fp}
     with pytest.raises(ValueError):  # the registered task YAML is not the one the statistics were made from
         build_result(**kwargs, cohort_stats_fp=stats_fp)
 
