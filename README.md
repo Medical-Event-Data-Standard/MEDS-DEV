@@ -158,6 +158,15 @@ are extracting from (this name is used to locate the right `predicates.yaml` fil
 you want to store the extracted task labels. The output will be a set of parquet files in the
 [meds](https://github.com/Medical-Event-Data-Standard/meds) label format.
 
+`meds-dev-task` checks that `$DATASET_DIR` was built by the ETL version pinned in the dataset's
+`requirements.txt` (e.g. `CDSL-MEDS==0.2.0`), because the dataset's `predicates.yaml` is written for that
+version: ETL releases rename codes and move events, which can change a task's cohort and labels. It reads the
+version from `$DATASET_DIR/metadata/dataset.json`, whose `dataset_version` every MEDS ETL writes as
+`<source release>:<ETL version>`, and fails if it differs or cannot be read. `meds-dev-model` makes the same
+check when `dataset_name` is a MEDS-DEV dataset. Rebuild the dataset with `meds-dev-dataset`, or pass
+`allow_dataset_version_mismatch=true` to run on another build anyway (a result from such a run is not
+comparable with the others).
+
 > [!WARNING]
 > Right now, we don't have a good way to point to predicates files on disk that are used for datasets not yet
 > configured for MEDS-DEV. File a new or up-vote any existing relevant GitHub issues for this functionality if

@@ -260,6 +260,8 @@ def make_plan(args: argparse.Namespace) -> Plan:
                         dataset_predicates_path=args.predicates_path and predicates,
                         output_dir=labels_dir,
                         do_overwrite=overwrite,
+                        allow_dataset_version_mismatch=getattr(args, "allow_dataset_version_mismatch", False)
+                        or None,
                     ),
                 ],
                 labels_dir,
@@ -284,6 +286,8 @@ def make_plan(args: argparse.Namespace) -> Plan:
                         output_dir=run_dir,
                         demo=demo_model,
                         do_overwrite=overwrite,
+                        allow_dataset_version_mismatch=getattr(args, "allow_dataset_version_mismatch", False)
+                        or None,
                     ),
                 ],
                 run_dir,
@@ -380,6 +384,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dataset_dir", type=Path, help="use this local MEDS dataset instead of building a demo")
     p.add_argument(
         "--predicates_path", type=Path, help="ACES predicates for a dataset that is not registered"
+    )
+    p.add_argument(
+        "--allow_dataset_version_mismatch",
+        action="store_true",
+        help="run on a --dataset_dir built by another ETL version than the one MEDS-DEV pins for --dataset",
     )
     p.add_argument("--raw_input_dir", type=Path, help="keep or reuse the demo's raw download in this folder")
     p.add_argument("--work_dir", type=Path, default=Path("smoke_test"), help="where outputs go")

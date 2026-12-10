@@ -5,6 +5,7 @@ import hydra
 from omegaconf import DictConfig
 
 from .. import DATASETS
+from ..datasets.version import check_dataset_version
 from ..utils import run_in_env
 from . import CFG_YAML, TASKS
 
@@ -26,6 +27,13 @@ def main(cfg: DictConfig):
                 f"Dataset {cfg.dataset} not currently configured! Available datasets: {DATASETS.keys()}"
             )
         dataset_predicates_path = DATASETS[cfg.dataset]["predicates"]
+        # The registered predicates are written for the pinned ETL version: fail on a build by another one.
+        check_dataset_version(
+            cfg.dataset,
+            cfg.dataset_dir,
+            DATASETS[cfg.dataset]["requirements"],
+            allow_mismatch=cfg.get("allow_dataset_version_mismatch", False),
+        )
 
     logger.info(f"Running task {cfg.task} on dataset {cfg.dataset}")
 
