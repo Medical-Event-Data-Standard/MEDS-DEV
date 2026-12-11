@@ -158688,5 +158688,77 @@
     "task": "icu_transfer/in_hospital/first_24h",
     "timestamp": "2026-12-08T21:52:35+00:00",
     "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
+  },
+  "610/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 1208,
+          "cpus": 8,
+          "peak_memory_bytes": 3352010752,
+          "source": "scheduler",
+          "wall_seconds": 193
+        }
+      }
+    },
+    "dataset": "NWICU",
+    "model": "retain",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.2306,
+        "binary_accuracy": 0.889,
+        "brier_score": 0.0965,
+        "calibration_error": 0.1617,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7124
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.1522,
+        "binary_accuracy": 0.934,
+        "brier_score": 0.0695,
+        "calibration_error": 0.2051,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7272
+      }
+    },
+    "task": "readmission/icu/30d",
+    "timestamp": "2026-12-08T22:54:39+00:00",
+    "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
+  },
+  "610/1": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 1086,
+          "cpus": 8,
+          "peak_memory_bytes": 3326554112,
+          "source": "scheduler",
+          "wall_seconds": 176
+        }
+      }
+    },
+    "dataset": "NWICU",
+    "model": "retain",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.2405,
+        "binary_accuracy": 0.927,
+        "brier_score": 0.0623,
+        "calibration_error": 0.0613,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7805
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.1114,
+        "binary_accuracy": 0.9648,
+        "brier_score": 0.0334,
+        "calibration_error": 0.0393,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7621
+      }
+    },
+    "task": "readmission/icu/same_hospital_stay",
+    "timestamp": "2026-12-08T22:54:28+00:00",
+    "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
   }
 }
