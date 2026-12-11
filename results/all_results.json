@@ -106360,5 +106360,113 @@
     "task": "icu_transfer/in_hospital/first_24h",
     "timestamp": "2026-12-06T02:04:33+00:00",
     "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
+  },
+  "576/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 309,
+          "cpus": 8,
+          "peak_memory_bytes": 4268560384,
+          "source": "scheduler",
+          "wall_seconds": 74
+        }
+      }
+    },
+    "dataset": "NWICU",
+    "model": "meds_tab/ensemble",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.6377,
+        "binary_accuracy": 0.7559,
+        "brier_score": 0.168,
+        "calibration_error": 0.045,
+        "f1_score": 0.4471,
+        "roc_auc_score": 0.7685
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.5873,
+        "binary_accuracy": 0.8423,
+        "brier_score": 0.1202,
+        "calibration_error": 0.0706,
+        "f1_score": 0.4426,
+        "roc_auc_score": 0.8149
+      }
+    },
+    "task": "readmission/hospital_or_death/30d",
+    "timestamp": "2026-12-06T02:32:59+00:00",
+    "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
+  },
+  "576/1": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 191,
+          "cpus": 8,
+          "peak_memory_bytes": 3007143936,
+          "source": "scheduler",
+          "wall_seconds": 59
+        }
+      }
+    },
+    "dataset": "NWICU",
+    "model": "meds_tab/ensemble",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.3452,
+        "binary_accuracy": 0.8913,
+        "brier_score": 0.0859,
+        "calibration_error": 0.094,
+        "f1_score": 0.066,
+        "roc_auc_score": 0.7717
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.265,
+        "binary_accuracy": 0.935,
+        "brier_score": 0.0555,
+        "calibration_error": 0.099,
+        "f1_score": 0.0814,
+        "roc_auc_score": 0.7936
+      }
+    },
+    "task": "readmission/icu/30d",
+    "timestamp": "2026-12-06T02:33:02+00:00",
+    "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
+  },
+  "576/2": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 153,
+          "cpus": 8,
+          "peak_memory_bytes": 2954625024,
+          "source": "scheduler",
+          "wall_seconds": 53
+        }
+      }
+    },
+    "dataset": "NWICU",
+    "model": "meds_tab/ensemble",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.2365,
+        "binary_accuracy": 0.927,
+        "brier_score": 0.0619,
+        "calibration_error": 0.0607,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7915
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.1215,
+        "binary_accuracy": 0.9648,
+        "brier_score": 0.0328,
+        "calibration_error": 0.1092,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.787
+      }
+    },
+    "task": "readmission/icu/same_hospital_stay",
+    "timestamp": "2026-12-06T02:33:14+00:00",
+    "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
   }
 }
