@@ -162185,5 +162185,48 @@
     "task": "mortality/decompensation/icu_hourly_24h",
     "timestamp": "2026-12-05T17:46:10+00:00",
     "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
+  },
+  "615/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 36289,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 35909038080,
+          "source": "scheduler",
+          "wall_seconds": 33875
+        },
+        "shared": {
+          "cpu_seconds": 1092,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 6871924736,
+          "source": "scheduler",
+          "wall_seconds": 1011
+        }
+      }
+    },
+    "dataset": "CDSL",
+    "model": "curiosity/small",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0591,
+        "binary_accuracy": 0.9504,
+        "calibration_error": 0.0273,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.4568
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0591,
+        "binary_accuracy": 0.9504,
+        "calibration_error": 0.0273,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.4568
+      }
+    },
+    "task": "icu_transfer/in_hospital/first_24h",
+    "timestamp": "2026-12-11T02:50:15+00:00",
+    "version": "meds-dev@c94bcd68eba816a60227fc30071d9f6e83eed534"
   }
 }
