@@ -44,6 +44,9 @@ Running several tasks with the same `output_dir` therefore pretrains the model o
     except that pretraining logs to no external service. EveryQuery's production configuration logs to
     Weights & Biases and refuses to start without a W&B entity, so the logger is turned off
     (`trainer.logger=false`). Pretraining needs a GPU at that scale.
+- A full run also re-shards the dataset before tensorizing it (`do_reshard: true`, 10,000 subjects per shard).
+    Pretraining labels one whole shard per worker process (one per CPU), so its memory grows with shard size;
+    on a dataset kept in a few large shards (HIRID) labeling needed more than 256 GB.
 - A demo run (`demo=True`) uses [`demo_config.yaml`](demo_config.yaml): a small model trained for 5 epochs
     on CPU, with the code and subject filters lowered for demo-sized datasets. Its predictions only show
     that the pipeline runs.
