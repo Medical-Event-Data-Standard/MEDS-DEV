@@ -4,3 +4,7 @@
 # this file, so the pretrained model and its predictions share one configuration.
 train_overrides:
   - trainer.logger=false
+# Re-shard the dataset (10,000 subjects per shard, fixed by EveryQuery) before tensorizing it. Pretraining labels
+# one whole shard per worker process, so its memory grows with shard size: on HIRID (775M events, kept in its
+# original shards) labeling ran out of 256 GB, with 8 workers and again with 3.
+do_reshard: true
