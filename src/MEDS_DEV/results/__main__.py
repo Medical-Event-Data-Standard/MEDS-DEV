@@ -7,12 +7,14 @@ from pathlib import Path
 import hydra
 from omegaconf import DictConfig
 
+from ..evaluation.subset import EVALUATION_SUBSET_FILENAME
 from . import PACK_YAML, VALIDATE_YAML, Result
 
 logger = logging.getLogger(__name__)
 
 # A packaged result is about 0.6 KB of names and metrics. A full cohort block (see `cohort_stats.py`) adds
-# at most about 0.5 KB, so a result that carries one stays under the limit (about 1.1 KB).
+# at most about 0.5 KB, and an evaluation_subset block about 0.15 KB, so a result that carries both stays
+# under the limit (about 1.25 KB).
 MAX_SIZE_KB = 1.5
 
 
@@ -44,6 +46,15 @@ def pack_result(cfg: DictConfig):
             dataset_version=cfg.get("dataset_version"),
         )
 
+    # Written by meds-dev-evaluation next to its results.json when the predictions were for a test subset.
+    subset_fp = eval_fp.parent / EVALUATION_SUBSET_FILENAME
+    evaluation_subset = json.loads(subset_fp.read_text()) if subset_fp.is_file() else None
+    if evaluation_subset is not None:
+        logger.info(
+            f"The result is on a test subset: {evaluation_subset['n_samples']} of "
+            f"{evaluation_subset['of_n_samples']} held-out prediction times."
+        )
+
     result = Result(
         dataset=cfg.dataset,
         task=cfg.task,
@@ -51,6 +62,7 @@ def pack_result(cfg: DictConfig):
         result=eval_result,
         timestamp=timestamp,
         cohort_stats=cohort_block,
+        evaluation_subset=evaluation_subset,
     )
     result.to_json(cfg.result_fp, do_overwrite=cfg.get("do_overwrite", False))
 
