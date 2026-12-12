@@ -103349,5 +103349,41 @@
     "task": "abnormal_lab/blood_chemistry/hyponatremia/next_result_mild_or_worse",
     "timestamp": "2026-12-11T23:01:43+00:00",
     "version": "meds-dev@b3652ab2e56f67d29a193f9c38dd985420d0f951"
+  },
+  "623/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 36726,
+          "cpus": 8,
+          "peak_memory_bytes": 269383782400,
+          "source": "scheduler",
+          "wall_seconds": 8074
+        }
+      }
+    },
+    "dataset": "eICU",
+    "model": "meds_tab/large",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4057,
+        "binary_accuracy": 0.9844,
+        "brier_score": 0.0128,
+        "calibration_error": 0.0306,
+        "f1_score": 0.3219,
+        "roc_auc_score": 0.9409
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.6245,
+        "binary_accuracy": 0.9713,
+        "brier_score": 0.0226,
+        "calibration_error": 0.1417,
+        "f1_score": 0.3994,
+        "roc_auc_score": 0.958
+      }
+    },
+    "task": "mortality/decompensation/icu_hourly_24h",
+    "timestamp": "2026-12-12T06:55:32+00:00",
+    "version": "meds-dev@b25499c1fa6c43fd263c43d2fc4200f2a3aefa88"
   }
 }
