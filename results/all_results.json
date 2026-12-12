@@ -101477,5 +101477,77 @@
     "task": "abnormal_lab/cbc/anemia/next_result_mild_or_worse",
     "timestamp": "2026-12-11T22:23:46+00:00",
     "version": "meds-dev@4bc4e2f89bb5707528ea18e8edda397ece21546e"
+  },
+  "621/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 119,
+          "cpus": 4,
+          "peak_memory_bytes": 14754861056,
+          "source": "scheduler",
+          "wall_seconds": 106
+        }
+      }
+    },
+    "dataset": "EHRShot-OMOP",
+    "model": "meds_tab/lr",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4854,
+        "binary_accuracy": 0.575,
+        "brier_score": 0.3981,
+        "calibration_error": 0.2933,
+        "f1_score": 0.5278,
+        "roc_auc_score": 0.6353
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.7283,
+        "binary_accuracy": 0.6272,
+        "brier_score": 0.352,
+        "calibration_error": 0.3433,
+        "f1_score": 0.6975,
+        "roc_auc_score": 0.6092
+      }
+    },
+    "task": "length_of_stay/icu/discharge_in_2h_to_24h_hourly",
+    "timestamp": "2026-12-11T21:44:42+00:00",
+    "version": "meds-dev@b3652ab2e56f67d29a193f9c38dd985420d0f951"
+  },
+  "621/1": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 106,
+          "cpus": 4,
+          "peak_memory_bytes": 24175071232,
+          "source": "scheduler",
+          "wall_seconds": 87
+        }
+      }
+    },
+    "dataset": "EHRShot-OMOP",
+    "model": "meds_tab/lr",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.1147,
+        "binary_accuracy": 0.9694,
+        "brier_score": 0.0289,
+        "calibration_error": 0.2864,
+        "f1_score": 0.1724,
+        "roc_auc_score": 0.8466
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.025,
+        "binary_accuracy": 0.9693,
+        "brier_score": 0.0304,
+        "calibration_error": 0.3954,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.6991
+      }
+    },
+    "task": "mortality/decompensation/icu_hourly_24h",
+    "timestamp": "2026-12-11T21:46:11+00:00",
+    "version": "meds-dev@b3652ab2e56f67d29a193f9c38dd985420d0f951"
   }
 }
