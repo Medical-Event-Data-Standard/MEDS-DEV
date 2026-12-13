@@ -186,6 +186,39 @@ def test_subset_run_evaluation_and_result(tmp_path: Path, monkeypatch):
     assert log_fp.read_text().split() == ["predict"]
 
 
+def test_held_out_split_too_small_runs_on_the_whole_split(tmp_path: Path, monkeypatch, caplog):
+    # 30 held-out prediction times, 6 positive: too few for 20 + 20, so the run is on the whole split.
+    dataset_dir, labels_dir = make_data(tmp_path, n_held_out=30)
+    log_fp = tmp_path / "log.txt"
+    toy = {"step_graph": toy_model(log_fp), "model_dir": tmp_path / "model", "requirements": None}
+    monkeypatch.setitem(MODELS, "_test/toy", toy)
+    monkeypatch.setattr(evaluation_main, "run_in_env", lambda **kwargs: None)
+
+    with caplog.at_level("WARNING"):
+        meds_dev_model_main(
+            model_cfg(tmp_path, dataset_dir, labels_dir, selection="balanced", n_positive=20, n_negative=20)
+        )
+    assert "The run is on the whole held-out split (30 prediction times, 6 positive)" in caplog.text
+
+    subset_root = (
+        tmp_path / "runs" / "DS" / "mortality/in_icu/first_24h" / "subset.balanced-20pos-20neg-seed0"
+    )
+    subset_labels = subset_root / "labels"
+    assert pl.read_parquet(subset_labels / "held_out" / "0.parquet").height == 30
+    assert not (subset_labels / "test_subset.json").exists()
+    assert json.loads((subset_labels / "test_subset_whole_split.json").read_text()) == {
+        "of_n_samples": 30,
+        "of_n_positive": 6,
+    }
+
+    # The predictions cover the whole held-out split, and the result has no evaluation_subset block.
+    predictions_dir = subset_root / "predict" / "output"
+    eval_dir = tmp_path / "eval"
+    evaluation_main.main(eval_cfg(eval_dir, predictions_dir, subset_labels, dataset_dir))
+    evaluation_main.main(eval_cfg(tmp_path / "eval_full", predictions_dir, labels_dir, dataset_dir))
+    assert not (eval_dir / "evaluation_subset.json").exists()
+
+
 def test_subset_errors(tmp_path: Path, monkeypatch):
     dataset_dir, labels_dir = make_data(tmp_path)
     toy = {

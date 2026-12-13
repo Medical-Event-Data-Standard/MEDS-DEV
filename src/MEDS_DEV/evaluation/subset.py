@@ -8,6 +8,11 @@ times and give the model only those:
 - ``stratified``: ``n_samples`` prediction times at the held-out prevalence (the positives are
   ``round(n_samples * prevalence)``, drawn from the positives; the rest from the negatives).
 
+When the held-out split cannot supply the subset (fewer positive or negative prediction times than a
+``balanced`` subset asks for, or fewer prediction times than a ``stratified`` one), the subset would be
+the whole split or most of it, so the run is on the whole held-out split instead: the model receives the
+task's labels unchanged, and the result is an ordinary whole-split result (no ``evaluation_subset``).
+
 The subset is drawn by MEDS-DEV from the labels, with a fixed seed, never by the model. The model receives a
 copy of the task's labels in which the held-out split keeps only the chosen prediction times; the train and
 tuning splits are unchanged. That copy also holds ``test_subset.json``, the aggregate counts recorded in the
@@ -24,6 +29,7 @@ from __future__ import annotations
 import json
 import logging
 import random
+import shutil
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,6 +50,9 @@ SELECTIONS = ("balanced", "stratified")
 SUBSET_BLOCK_KEYS = ("selection", "seed", "n_samples", "n_positive", "of_n_samples", "of_n_positive")
 #: The file, in the subset's label directory and next to the evaluation output, that holds the block.
 SUBSET_BLOCK_FILENAME = "test_subset.json"
+#: Written instead of SUBSET_BLOCK_FILENAME when the held-out split is too small for the subset, so that the
+#: run is on the whole held-out split: its held-out totals (aggregate counts only).
+WHOLE_SPLIT_FILENAME = "test_subset_whole_split.json"
 EVALUATION_SUBSET_FILENAME = "evaluation_subset.json"
 
 
@@ -136,6 +145,34 @@ def _sample(n_rows: int, k: int, rng: random.Random) -> list[int]:
     return sorted(rng.sample(range(n_rows), k))
 
 
+def shortfall(n_pos: int, n_neg: int, spec: TestSubset) -> str | None:
+    """Why a held-out split of ``n_pos`` positive and ``n_neg`` negative prediction times is too small for
+    the subset, or None if it is large enough.
+
+    Examples:
+        >>> print(shortfall(13, 25, TestSubset("balanced", n_positive=20, n_negative=20)))
+        The balanced test subset asks for 20 positive and 20 negative prediction times, but the held-out
+        split has 13 positive and 25 negative.
+        >>> shortfall(20, 20, TestSubset("balanced", n_positive=20, n_negative=20)) is None
+        True
+        >>> print(shortfall(10, 20, TestSubset("stratified", n_samples=40)))
+        The stratified test subset asks for 40 prediction times, but the held-out split has 30.
+    """
+    if spec.selection == "balanced":
+        if spec.n_positive > n_pos or spec.n_negative > n_neg:
+            return (
+                f"The balanced test subset asks for {spec.n_positive} positive and {spec.n_negative} "
+                f"negative prediction times, but the held-out split has {n_pos} positive and {n_neg} "
+                "negative."
+            )
+    elif spec.n_samples > n_pos + n_neg:
+        return (
+            f"The stratified test subset asks for {spec.n_samples} prediction times, but the held-out split "
+            f"has {n_pos + n_neg}."
+        )
+    return None
+
+
 def select_subset(held_out: pl.DataFrame, spec: TestSubset) -> pl.DataFrame:
     """Chooses the held-out prediction times of a subset.
 
@@ -187,19 +224,11 @@ def select_subset(held_out: pl.DataFrame, spec: TestSubset) -> pl.DataFrame:
     negatives = rows.filter(~pl.col(LABEL))
     n_pos, n_neg = positives.height, negatives.height
 
+    if why := shortfall(n_pos, n_neg, spec):
+        raise ValueError(why)
     if spec.selection == "balanced":
         want_pos, want_neg = spec.n_positive, spec.n_negative
-        if want_pos > n_pos or want_neg > n_neg:
-            raise ValueError(
-                f"The balanced test subset asks for {want_pos} positive and {want_neg} negative prediction "
-                f"times, but the held-out split has {n_pos} positive and {n_neg} negative."
-            )
     else:
-        if spec.n_samples > rows.height:
-            raise ValueError(
-                f"The stratified test subset asks for {spec.n_samples} prediction times, but the held-out "
-                f"split has {rows.height}."
-            )
         prevalence = n_pos / rows.height if rows.height else 0.0
         want_pos = round(spec.n_samples * prevalence)
         want_neg = spec.n_samples - want_pos
@@ -326,10 +355,29 @@ def held_out_labels(labels_dir: Path | str, dataset_dir: Path | str) -> pl.DataF
     return pl.concat(frames).join(held_out.with_columns(pl.col(SUBJECT_ID).cast(pl.Int64)), on=SUBJECT_ID)
 
 
+def _write_whole_split(labels_dir: Path | str, out_dir: Path, of_n: int, of_pos: int, why: str) -> None:
+    for fp in _label_shards(labels_dir):
+        target = out_dir / fp.relative_to(labels_dir)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(fp, target)
+    (out_dir / SUBSET_BLOCK_FILENAME).unlink(missing_ok=True)
+    (out_dir / WHOLE_SPLIT_FILENAME).write_text(
+        json.dumps({"of_n_samples": of_n, "of_n_positive": of_pos}, indent=2)
+    )
+    logger.warning(
+        f"{why} The run is on the whole held-out split ({of_n} prediction times, {of_pos} positive)."
+    )
+    return None
+
+
 def write_subset_labels(
     labels_dir: Path | str, dataset_dir: Path | str, out_dir: Path | str, spec: TestSubset
-) -> dict[str, Any]:
+) -> dict[str, Any] | None:
     """Writes the labels a model sees on a subset run, and returns the result block.
+
+    When the held-out split is too small for the subset (see :func:`shortfall`), the labels are copied
+    unchanged, so the run is on the whole held-out split: no block is written (the result is a whole-split
+    result) and None is returned. ``out_dir/test_subset_whole_split.json`` then records the held-out totals.
 
     Every shard of ``labels_dir`` is copied to the same relative path under ``out_dir``, with the held-out
     prediction times outside the subset removed; the other splits are unchanged. The block is written to
@@ -358,14 +406,39 @@ def write_subset_labels(
         {'selection': 'balanced', 'seed': 0, 'n_samples': 7, 'n_positive': 3, 'of_n_samples': 40,
          'of_n_positive': 10}
         20 7 True
+
+        A held-out split too small for the subset is kept whole, and the run is on the whole split:
+
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     d = Path(d)
+        ...     (d / "data/metadata").mkdir(parents=True)
+        ...     pl.DataFrame({"subject_id": list(range(60)), "split": ["train"] * 20 + ["held_out"] * 40}
+        ...                  ).write_parquet(d / "data/metadata/subject_splits.parquet")
+        ...     for split, ids in (("train", range(20)), ("held_out", range(20, 60))):
+        ...         (d / "labels" / split).mkdir(parents=True)
+        ...         pl.DataFrame({"subject_id": list(ids),
+        ...                       "prediction_time": [datetime(2020, 1, 1)] * len(ids),
+        ...                       "boolean_value": [i % 4 == 0 for i in ids]}
+        ...                      ).write_parquet(d / "labels" / split / "0.parquet")
+        ...     print(write_subset_labels(d / "labels", d / "data", d / "subset",
+        ...                               TestSubset("balanced", n_positive=20, n_negative=20)))
+        ...     print(pl.read_parquet(d / "subset/held_out/0.parquet").height,
+        ...           read_subset_block(d / "subset"),
+        ...           json.loads((d / "subset/test_subset_whole_split.json").read_text()))
+        None
+        40 None {'of_n_samples': 40, 'of_n_positive': 10}
     """
     held_out_all = held_out_labels(labels_dir, dataset_dir)
+    out_dir = Path(out_dir)
+    totals = held_out_all.select(*KEYS, LABEL).unique()
+    n_pos = int(totals[LABEL].sum())
+    if why := shortfall(n_pos, totals.height - n_pos, spec):
+        return _write_whole_split(labels_dir, out_dir, totals.height, n_pos, why)
     chosen = select_subset(held_out_all, spec)
     block = validate_subset_block(subset_block(spec, held_out_all, chosen))
     held_out_ids = held_out_all.select(SUBJECT_ID).unique()
     keep_keys = _keys(chosen).with_columns(pl.lit(True).alias("_keep"))
 
-    out_dir = Path(out_dir)
     for fp in _label_shards(labels_dir):
         shard = pl.read_parquet(fp)
         typed = shard.with_columns(
@@ -383,6 +456,7 @@ def write_subset_labels(
         target = out_dir / fp.relative_to(labels_dir)
         target.parent.mkdir(parents=True, exist_ok=True)
         kept.write_parquet(target)
+    (out_dir / WHOLE_SPLIT_FILENAME).unlink(missing_ok=True)
     (out_dir / SUBSET_BLOCK_FILENAME).write_text(json.dumps(block, indent=2))
     logger.info(
         f"Test subset {spec.name}: {block['n_samples']} of {block['of_n_samples']} held-out prediction times "

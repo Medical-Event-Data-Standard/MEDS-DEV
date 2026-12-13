@@ -104,7 +104,10 @@ hydra:
       "test_subset.selection=stratified" with "n_samples". The steps receive a copy of the labels whose
       held-out split holds only the subset (the train and tuning splits are unchanged), and run under
       "<output_dir>/<dataset_name>/<task_name>/subset.<name>/", so they never mix with a whole-split run.
-      Evaluate with "labels_dir" set to that directory's "labels/", so the result records the subset.
+      Evaluate with "labels_dir" set to that directory's "labels/", so the result records the subset. When
+      the held-out split is too small for the subset (fewer positives or negatives than asked for, or fewer
+      prediction times), the run is on the whole held-out split instead: "labels/" is then a copy of the
+      task's labels, and the result is a whole-split result.
 
       "overwrite" chooses which step directories are cleared before the steps run: "none" (the default),
       "task" (this run's task-scoped steps; shared dataset-scoped steps are kept) or "all" (every step this
