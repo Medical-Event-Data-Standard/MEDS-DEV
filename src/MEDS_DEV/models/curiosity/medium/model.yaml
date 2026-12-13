@@ -35,6 +35,8 @@ steps:
   # Samples futures from each held-out prediction time's history (the task's keys only; no label is read). This step
   # cannot see {split}: futures are generated for held_out, the split MEDS-DEV predicts by default.
   infer_trajectories: |-
+    # SGLang, FlashInfer and Triton write kernel caches under $HOME at import; on clusters HOME may be read-only.
+    export HOME=$(mktemp -d)
     CONFIG=$([ "{demo}" = "True" ] && echo "{model_dir}/demo_config.yaml" || echo "{model_dir}/config.yaml")
     curiosity-meds infer_trajectories --profile zero_shot_materialized         "input_data_dir={preprocess_data_dir}/data" "input_pretrained_algorithm_dir={pretrain_dir}/pretrained"         "external_index_dir={labels_dir}" "splits=[held_out]" "output_trajectories_dir={step_dir}/trajectories"         "config_file=$CONFIG"
 
