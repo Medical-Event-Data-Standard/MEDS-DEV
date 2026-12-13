@@ -5,6 +5,7 @@ import hydra
 import meds
 from omegaconf import DictConfig, OmegaConf
 
+from ..evaluation.subset import TestSubset, write_subset_labels
 from ..utils import run_in_env, temp_env
 from . import CFG_YAML, MODELS, task_criteria_path
 from .steps import (
@@ -56,8 +57,50 @@ def task_inputs(cfg: DictConfig) -> list[TaskInputs]:
     ]
 
 
-def plan_from_cfg(cfg: DictConfig, graph: StepGraph, model_dir: Path) -> list[PlannedStep]:
-    """Plans a model run from the `meds-dev-model` configuration."""
+def subset_tasks(
+    tasks: list[TaskInputs], subset: TestSubset | None, output_dir: Path | str, dataset_name: str | None
+) -> tuple[list[TaskInputs], list[tuple[TaskInputs, Path]]]:
+    """Points each task at its subset labels, when the run is on a subset of the held-out split.
+
+    Returns the tasks to plan, and for each one the (whole-task inputs, subset label directory) pair whose
+    labels must be written before the steps run.
+
+    Examples:
+        >>> tasks = [TaskInputs("t1", "/labels/t1", "/c/t1.yaml")]
+        >>> subset_tasks(tasks, None, "/runs", "D") == (tasks, [])
+        True
+        >>> planned, to_write = subset_tasks(tasks, TestSubset("balanced", n_positive=20, n_negative=20),
+        ...                                  "/runs", "D")
+        >>> planned
+        [TaskInputs(name='t1/subset.balanced-20pos-20neg-seed0',
+                    labels_dir='/runs/D/t1/subset.balanced-20pos-20neg-seed0/labels',
+                    task_criteria_path='/c/t1.yaml')]
+        >>> [(t.labels_dir, d.as_posix()) for t, d in to_write]
+        [('/labels/t1', '/runs/D/t1/subset.balanced-20pos-20neg-seed0/labels')]
+        >>> subset_tasks([TaskInputs("t1")], TestSubset("stratified", n_samples=100), "/runs", "D")
+        Traceback (most recent call last):
+            ...
+        ValueError: test_subset needs the task's labels (labels_dir or labels_root) to choose the subset.
+    """
+    if subset is None:
+        return tasks, []
+    planned, to_write = [], []
+    for task in tasks:
+        if not task.labels_dir:
+            raise ValueError(
+                "test_subset needs the task's labels (labels_dir or labels_root) to choose the subset."
+            )
+        run_name = f"{task.name}/subset.{subset.name}"
+        labels_dir = Path(output_dir) / str(dataset_name) / run_name / "labels"
+        planned.append(TaskInputs(run_name, str(labels_dir), task.task_criteria_path))
+        to_write.append((task, labels_dir))
+    return planned, to_write
+
+
+def plan_from_cfg(
+    cfg: DictConfig, graph: StepGraph, model_dir: Path, tasks: list[TaskInputs] | None = None
+) -> list[PlannedStep]:
+    """Plans a model run from the `meds-dev-model` configuration (for `tasks`, by default its tasks)."""
     step_dirs = cfg.get("step_dirs", None) or {}
     if isinstance(step_dirs, DictConfig):
         step_dirs = OmegaConf.to_container(step_dirs, resolve=True)
@@ -78,7 +121,7 @@ def plan_from_cfg(cfg: DictConfig, graph: StepGraph, model_dir: Path) -> list[Pl
         dataset_name=dataset_name,
         dataset_dir=cfg.dataset_dir,
         model_dir=model_dir,
-        tasks=task_inputs(cfg),
+        tasks=task_inputs(cfg) if tasks is None else tasks,
         split=cfg.get("split", None) or meds.held_out_split,
         demo=cfg.get("demo", False),
         predicates_path=cfg.get("predicates_path", None),
@@ -94,11 +137,22 @@ def main(cfg: DictConfig):
 
     model = MODELS[cfg.model]
 
+    subset_cfg = cfg.get("test_subset", None)
+    subset = TestSubset.from_cfg(OmegaConf.to_container(subset_cfg) if subset_cfg is not None else None)
+    split = cfg.get("split", None) or meds.held_out_split
+    if subset is not None and split != meds.held_out_split:
+        raise ValueError(f"test_subset applies to the {meds.held_out_split} split; split is {split}.")
+    tasks, to_write = subset_tasks(task_inputs(cfg), subset, cfg.output_dir, cfg.get("dataset_name", None))
+
     # Plan (and validate) every step before creating environments or running anything.
-    planned = plan_from_cfg(cfg, model["step_graph"], model["model_dir"])
+    planned = plan_from_cfg(cfg, model["step_graph"], model["model_dir"], tasks)
     overwrite = resolve_overwrite(cfg.get("overwrite", None), cfg.get("do_overwrite", False))
 
     Path(cfg.output_dir).mkdir(parents=True, exist_ok=True)
+    # Only task-scoped steps read labels, so the subset labels are written only if some of them run.
+    if any(p.task_name is not None and not p.external for p in planned):
+        for task, labels_dir in to_write:
+            write_subset_labels(task.labels_dir, cfg.dataset_dir, labels_dir, subset)
     with temp_env(cfg, model["requirements"], python=model.get("python")) as (_temp_dir, env):
         run_planned_steps(
             planned,
