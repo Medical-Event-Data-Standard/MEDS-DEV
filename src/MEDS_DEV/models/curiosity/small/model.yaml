@@ -37,6 +37,18 @@ steps:
   infer_trajectories: |-
     # SGLang, FlashInfer and Triton write kernel caches under $HOME at import; on clusters HOME may be read-only.
     export HOME=$(mktemp -d)
+    # SGLang compiles some kernels (rotary embedding) at first use with nvcc. NVIDIA's CUDA 12 wheels ship no nvcc, so
+    # requirements.txt installs the CUDA 13.0 toolkit wheels (nvidia/cu13), assembled here as a CUDA_HOME: bin/ is
+    # copied so that nvcc finds its install root here, headers and libraries are linked.
+    CU13=$(python -c "import nvidia.cu13 as m; print(list(m.__path__)[0])")
+    export CUDA_HOME=$HOME/cuda
+    mkdir -p $CUDA_HOME/lib64 $CUDA_HOME/targets/x86_64-linux
+    cp -r $CU13/bin $CUDA_HOME/
+    ln -s $CU13/include $CU13/nvvm $CU13/lib $CUDA_HOME/
+    ln -s $CU13/include $CU13/lib $CUDA_HOME/targets/x86_64-linux/
+    ln -s $CU13/lib/libcudart.so.13 $CUDA_HOME/lib64/libcudart.so
+    export PATH=$CUDA_HOME/bin:$PATH
+    export LD_LIBRARY_PATH=$CU13/lib:$LD_LIBRARY_PATH
     CONFIG=$([ "{demo}" = "True" ] && echo "{model_dir}/demo_config.yaml" || echo "{model_dir}/config.yaml")
     curiosity-meds infer_trajectories --profile zero_shot_materialized         "input_data_dir={preprocess_data_dir}/data" "input_pretrained_algorithm_dir={pretrain_dir}/pretrained"         "external_index_dir={labels_dir}" "splits=[held_out]" "output_trajectories_dir={step_dir}/trajectories"         "config_file=$CONFIG"
 
