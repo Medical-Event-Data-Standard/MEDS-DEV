@@ -326,9 +326,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 10,
+          "endlineno": 12,
           "kind": "attribute",
-          "lineno": 10,
+          "lineno": 12,
           "members": [],
           "name": "logger",
           "path": "MEDS_DEV.evaluation.__main__.logger",
@@ -336,9 +336,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 31,
+          "endlineno": 55,
           "kind": "function",
-          "lineno": 13,
+          "lineno": 15,
           "members": [],
           "name": "main",
           "path": "MEDS_DEV.evaluation.__main__.main",
@@ -346,6 +346,434 @@
         }
       ],
       "path": "MEDS_DEV.evaluation.__main__"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Evaluation on a subset of the held-out split, and the check that predictions cover what they should.\n\nSome models are too costly to run on every held-out prediction time (a generative model that samples many\nfutures per prediction time, for example). For those, MEDS-DEV can choose a subset of the held-out prediction\ntimes and give the model only those:\n\n- ``balanced``: ``n_positive`` positive and ``n_negative`` negative prediction times (e.g. 20 and 20).\n- ``stratified``: ``n_samples`` prediction times at the held-out prevalence (the positives are\n  ``round(n_samples * prevalence)``, drawn from the positives; the rest from the negatives).\n\nThe subset is drawn by MEDS-DEV from the labels, with a fixed seed, never by the model. The model receives a\ncopy of the task's labels in which the held-out split keeps only the chosen prediction times; the train and\ntuning splits are unchanged. That copy also holds ``test_subset.json``, the aggregate counts recorded in the\npackaged result (``evaluation_subset``): no subject IDs or times leave this directory.\n\nThe metrics of a subset are not those of the whole held-out split. Under ``balanced`` selection the\nprevalence is 50%, so the average precision, calibration, accuracy and F1 change with it; the AUROC does not\ndepend on the prevalence, but with a few dozen prediction times its standard error is large (about 0.07 for\n20 + 20). The result says so, so that subset results are shown apart from whole-split results."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/evaluation/subset.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 35,
+          "kind": "attribute",
+          "lineno": 35,
+          "members": [],
+          "name": "logger",
+          "path": "MEDS_DEV.evaluation.subset.logger",
+          "signature": "logger = logging.getLogger(__name__)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 37,
+          "kind": "attribute",
+          "lineno": 37,
+          "members": [],
+          "name": "SUBJECT_ID",
+          "path": "MEDS_DEV.evaluation.subset.SUBJECT_ID",
+          "signature": "SUBJECT_ID = 'subject_id'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 38,
+          "kind": "attribute",
+          "lineno": 38,
+          "members": [],
+          "name": "PREDICTION_TIME",
+          "path": "MEDS_DEV.evaluation.subset.PREDICTION_TIME",
+          "signature": "PREDICTION_TIME = 'prediction_time'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 39,
+          "kind": "attribute",
+          "lineno": 39,
+          "members": [],
+          "name": "LABEL",
+          "path": "MEDS_DEV.evaluation.subset.LABEL",
+          "signature": "LABEL = 'boolean_value'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 40,
+          "kind": "attribute",
+          "lineno": 40,
+          "members": [],
+          "name": "KEYS",
+          "path": "MEDS_DEV.evaluation.subset.KEYS",
+          "signature": "KEYS = (SUBJECT_ID, PREDICTION_TIME)"
+        },
+        {
+          "docstring": null,
+          "endlineno": 42,
+          "kind": "attribute",
+          "lineno": 42,
+          "members": [],
+          "name": "SELECTIONS",
+          "path": "MEDS_DEV.evaluation.subset.SELECTIONS",
+          "signature": "SELECTIONS = ('balanced', 'stratified')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 44,
+          "kind": "attribute",
+          "lineno": 44,
+          "members": [],
+          "name": "SUBSET_BLOCK_KEYS",
+          "path": "MEDS_DEV.evaluation.subset.SUBSET_BLOCK_KEYS",
+          "signature": "SUBSET_BLOCK_KEYS = ('selection', 'seed', 'n_samples', 'n_positive', 'of_n_samples', 'of_n_positive')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 46,
+          "kind": "attribute",
+          "lineno": 46,
+          "members": [],
+          "name": "SUBSET_BLOCK_FILENAME",
+          "path": "MEDS_DEV.evaluation.subset.SUBSET_BLOCK_FILENAME",
+          "signature": "SUBSET_BLOCK_FILENAME = 'test_subset.json'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 47,
+          "kind": "attribute",
+          "lineno": 47,
+          "members": [],
+          "name": "EVALUATION_SUBSET_FILENAME",
+          "path": "MEDS_DEV.evaluation.subset.EVALUATION_SUBSET_FILENAME",
+          "signature": "EVALUATION_SUBSET_FILENAME = 'evaluation_subset.json'"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "How to choose the held-out subset."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> TestSubset(\"balanced\", n_positive=20, n_negative=20).name\n'balanced-20pos-20neg-seed0'\n>>> TestSubset(\"stratified\", n_samples=1000, seed=3).name\n'stratified-1000-seed3'\n>>> TestSubset(\"balanced\", n_positive=20)\nTraceback (most recent call last):\n    ...\nValueError: A balanced test subset needs n_positive and n_negative (positive integers), and no\nn_samples.\n>>> TestSubset(\"stratified\", n_samples=100, n_positive=5)\nTraceback (most recent call last):\n    ...\nValueError: A stratified test subset needs n_samples (a positive integer), and no n_positive or\nn_negative.\n>>> TestSubset(\"random\", n_samples=10)\nTraceback (most recent call last):\n    ...\nValueError: test_subset.selection must be one of ('balanced', 'stratified'), not 'random'."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 132,
+          "kind": "class",
+          "lineno": 50,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 77,
+              "kind": "attribute",
+              "lineno": 77,
+              "members": [],
+              "name": "selection",
+              "path": "MEDS_DEV.evaluation.subset.TestSubset.selection",
+              "signature": "selection: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 78,
+              "kind": "attribute",
+              "lineno": 78,
+              "members": [],
+              "name": "n_positive",
+              "path": "MEDS_DEV.evaluation.subset.TestSubset.n_positive",
+              "signature": "n_positive: int | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 79,
+              "kind": "attribute",
+              "lineno": 79,
+              "members": [],
+              "name": "n_negative",
+              "path": "MEDS_DEV.evaluation.subset.TestSubset.n_negative",
+              "signature": "n_negative: int | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 80,
+              "kind": "attribute",
+              "lineno": 80,
+              "members": [],
+              "name": "n_samples",
+              "path": "MEDS_DEV.evaluation.subset.TestSubset.n_samples",
+              "signature": "n_samples: int | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 81,
+              "kind": "attribute",
+              "lineno": 81,
+              "members": [],
+              "name": "seed",
+              "path": "MEDS_DEV.evaluation.subset.TestSubset.seed",
+              "signature": "seed: int = 0"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "The subset of a ``test_subset`` configuration, or None when ``selection`` is not set."
+                  },
+                  {
+                    "items": [
+                      {
+                        "kind": "code",
+                        "text": ">>> TestSubset.from_cfg(None)\n>>> TestSubset.from_cfg({\"selection\": None, \"n_positive\": 20})\n>>> TestSubset.from_cfg({\"selection\": \"balanced\", \"n_positive\": 20, \"n_negative\": 20,\n...                      \"seed\": None})\nTestSubset(selection='balanced', n_positive=20, n_negative=20, n_samples=None, seed=0)\n>>> TestSubset.from_cfg({\"selection\": \"stratified\", \"n_sample\": 20})\nTraceback (most recent call last):\n    ...\nValueError: test_subset has unexpected keys ['n_sample']; allowed: selection, n_positive,\nn_negative, n_samples, seed."
+                      }
+                    ],
+                    "kind": "examples"
+                  }
+                ]
+              },
+              "endlineno": 125,
+              "kind": "function",
+              "lineno": 103,
+              "members": [],
+              "name": "from_cfg",
+              "path": "MEDS_DEV.evaluation.subset.TestSubset.from_cfg",
+              "signature": "from_cfg(cfg: Mapping[str, Any] | None) -> TestSubset | None"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "A directory-safe name; runs on a subset are stored under ``<task>/subset.<name>/``."
+                  }
+                ]
+              },
+              "endlineno": 132,
+              "kind": "attribute",
+              "lineno": 128,
+              "members": [],
+              "name": "name",
+              "path": "MEDS_DEV.evaluation.subset.TestSubset.name",
+              "signature": "name: str"
+            }
+          ],
+          "name": "TestSubset",
+          "path": "MEDS_DEV.evaluation.subset.TestSubset",
+          "signature": "TestSubset(selection: str, n_positive: int | None = None, n_negative: int | None = None, n_samples: int | None = None, seed: int = 0)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Chooses the held-out prediction times of a subset."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "pl.DataFrame",
+                    "description": "The held-out labels: ``subject_id``, ``prediction_time`` and ``boolean_value``, one row per\nprediction time.",
+                    "name": "held_out"
+                  },
+                  {
+                    "annotation": "TestSubset",
+                    "description": "How to choose them.",
+                    "name": "spec"
+                  }
+                ],
+                "kind": "parameters"
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "pl.DataFrame",
+                    "description": "The chosen rows, sorted by subject and time. The choice depends only on the rows (not on their order)",
+                    "name": null
+                  },
+                  {
+                    "annotation": "pl.DataFrame",
+                    "description": "and on the seed.",
+                    "name": null
+                  }
+                ],
+                "kind": "returns"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> from datetime import datetime\n>>> labels = pl.DataFrame({\n...     \"subject_id\": list(range(100)),\n...     \"prediction_time\": [datetime(2020, 1, 1)] * 100,\n...     \"boolean_value\": [i % 10 == 0 for i in range(100)],\n... })\n>>> balanced = select_subset(labels, TestSubset(\"balanced\", n_positive=5, n_negative=5))\n>>> balanced[\"boolean_value\"].sum(), balanced.height\n(5, 10)\n>>> spec = TestSubset(\"balanced\", n_positive=5, n_negative=5)\n>>> select_subset(labels.reverse(), spec).equals(balanced)\nTrue\n>>> select_subset(labels, TestSubset(\"balanced\", n_positive=5, n_negative=5, seed=1)).equals(balanced)\nFalse\n>>> stratified = select_subset(labels, TestSubset(\"stratified\", n_samples=40))\n>>> stratified[\"boolean_value\"].sum(), stratified.height\n(4, 40)"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "A subset larger than the labels allow fails:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> select_subset(labels, TestSubset(\"balanced\", n_positive=20, n_negative=20))\nTraceback (most recent call last):\n    ...\nValueError: The balanced test subset asks for 20 positive and 20 negative prediction times, but the\nheld-out split has 10 positive and 90 negative.\n>>> select_subset(labels, TestSubset(\"stratified\", n_samples=4))\nTraceback (most recent call last):\n    ...\nValueError: A stratified test subset of 4 prediction times at a prevalence of 0.1 would have 0\npositive and 4 negative ones (both must be at least 1 and available); change n_samples."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 216,
+          "kind": "function",
+          "lineno": 139,
+          "members": [],
+          "name": "select_subset",
+          "path": "MEDS_DEV.evaluation.subset.select_subset",
+          "signature": "select_subset(held_out: pl.DataFrame, spec: TestSubset) -> pl.DataFrame"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The aggregate ``evaluation_subset`` block of a result (no subject IDs or times)."
+              }
+            ]
+          },
+          "endlineno": 229,
+          "kind": "function",
+          "lineno": 219,
+          "members": [],
+          "name": "subset_block",
+          "path": "MEDS_DEV.evaluation.subset.subset_block",
+          "signature": "subset_block(spec: TestSubset, held_out: pl.DataFrame, chosen: pl.DataFrame) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Checks a result's ``evaluation_subset`` block. Raises ``ValueError`` if it is malformed."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> block = {\"selection\": \"balanced\", \"seed\": 0, \"n_samples\": 40, \"n_positive\": 20,\n...          \"of_n_samples\": 5123, \"of_n_positive\": 412}\n>>> validate_subset_block(block) == block\nTrue\n>>> validate_subset_block({**block, \"subject_ids\": [1, 2]})\nTraceback (most recent call last):\n    ...\nValueError: evaluation_subset has unexpected keys ['subject_ids']; allowed: selection, seed,\nn_samples, n_positive, of_n_samples, of_n_positive.\n>>> validate_subset_block({k: v for k, v in block.items() if k != \"seed\"})\nTraceback (most recent call last):\n    ...\nValueError: evaluation_subset is missing keys ['seed'].\n>>> validate_subset_block({**block, \"selection\": \"first_40\"})\nTraceback (most recent call last):\n    ...\nValueError: evaluation_subset.selection must be one of ('balanced', 'stratified').\n>>> validate_subset_block({**block, \"n_samples\": 6000})\nTraceback (most recent call last):\n    ...\nValueError: evaluation_subset counts are inconsistent: need n_positive <= n_samples,\nn_positive <= of_n_positive, n_samples - n_positive <= of_n_samples - of_n_positive and\nof_n_positive <= of_n_samples.\n>>> validate_subset_block({**block, \"n_samples\": 40.0})\nTraceback (most recent call last):\n    ...\nValueError: evaluation_subset.n_samples must be a non-negative integer."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 285,
+          "kind": "function",
+          "lineno": 232,
+          "members": [],
+          "name": "validate_subset_block",
+          "path": "MEDS_DEV.evaluation.subset.validate_subset_block",
+          "signature": "validate_subset_block(block: Any) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The labels of the held-out split (``subject_id``, ``prediction_time``, ``boolean_value``).\n\nThe split of each subject is read from the dataset's ``metadata/subject_splits.parquet``, not from the\nshard names, so it does not depend on how the labels are sharded."
+              }
+            ]
+          },
+          "endlineno": 326,
+          "kind": "function",
+          "lineno": 313,
+          "members": [],
+          "name": "held_out_labels",
+          "path": "MEDS_DEV.evaluation.subset.held_out_labels",
+          "signature": "held_out_labels(labels_dir: Path | str, dataset_dir: Path | str) -> pl.DataFrame"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Writes the labels a model sees on a subset run, and returns the result block.\n\nEvery shard of ``labels_dir`` is copied to the same relative path under ``out_dir``, with the held-out\nprediction times outside the subset removed; the other splits are unchanged. The block is written to\n``out_dir/test_subset.json``. A second call with the same inputs rewrites the same files."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import tempfile\n>>> from datetime import datetime\n>>> with tempfile.TemporaryDirectory() as d:\n...     d = Path(d)\n...     (d / \"data/metadata\").mkdir(parents=True)\n...     pl.DataFrame({\"subject_id\": list(range(60)), \"split\": [\"train\"] * 20 + [\"held_out\"] * 40}\n...                  ).write_parquet(d / \"data/metadata/subject_splits.parquet\")\n...     for split, ids in ((\"train\", range(20)), (\"held_out\", range(20, 60))):\n...         (d / \"labels\" / split).mkdir(parents=True)\n...         pl.DataFrame({\"subject_id\": list(ids),\n...                       \"prediction_time\": [datetime(2020, 1, 1)] * len(ids),\n...                       \"boolean_value\": [i % 4 == 0 for i in ids]}\n...                      ).write_parquet(d / \"labels\" / split / \"0.parquet\")\n...     block = write_subset_labels(d / \"labels\", d / \"data\", d / \"subset\",\n...                                 TestSubset(\"balanced\", n_positive=3, n_negative=4))\n...     print(block)\n...     print(pl.read_parquet(d / \"subset/train/0.parquet\").height,\n...           pl.read_parquet(d / \"subset/held_out/0.parquet\").height,\n...           json.loads((d / \"subset/test_subset.json\").read_text()) == block)\n{'selection': 'balanced', 'seed': 0, 'n_samples': 7, 'n_positive': 3, 'of_n_samples': 40,\n 'of_n_positive': 10}\n20 7 True"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 391,
+          "kind": "function",
+          "lineno": 329,
+          "members": [],
+          "name": "write_subset_labels",
+          "path": "MEDS_DEV.evaluation.subset.write_subset_labels",
+          "signature": "write_subset_labels(labels_dir: Path | str, dataset_dir: Path | str, out_dir: Path | str, spec: TestSubset) -> dict[str, Any]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The block of a subset label directory, or None for the labels of a whole task."
+              }
+            ]
+          },
+          "endlineno": 397,
+          "kind": "function",
+          "lineno": 394,
+          "members": [],
+          "name": "read_subset_block",
+          "path": "MEDS_DEV.evaluation.subset.read_subset_block",
+          "signature": "read_subset_block(labels_dir: Path | str) -> dict[str, Any] | None"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Checks that the predictions cover exactly the held-out prediction times of ``labels_dir``.\n\n``labels_dir`` is the task's label directory, or, for a subset run, the subset's label directory (whose\nheld-out split holds only the subset). Returns the number of prediction times covered."
+              },
+              {
+                "items": [
+                  {
+                    "annotation": "ValueError",
+                    "description": "Some held-out prediction times have no prediction, or some predictions are for other\nprediction times, or a prediction time is predicted more than once. Only counts are reported.",
+                    "name": null
+                  }
+                ],
+                "kind": "raises"
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import tempfile\n>>> from datetime import datetime\n>>> d = Path(tempfile.mkdtemp())\n>>> (d / \"data/metadata\").mkdir(parents=True)\n>>> pl.DataFrame({\"subject_id\": [1, 2, 3], \"split\": [\"train\", \"held_out\", \"held_out\"]}\n...              ).write_parquet(d / \"data/metadata/subject_splits.parquet\")\n>>> (d / \"labels\").mkdir()\n>>> t = datetime(2020, 1, 1)\n>>> pl.DataFrame({\"subject_id\": [1, 2, 3], \"prediction_time\": [t] * 3,\n...               \"boolean_value\": [True, False, True]}).write_parquet(d / \"labels/0.parquet\")\n>>> (d / \"pred\").mkdir()\n>>> def predict(ids):\n...     pl.DataFrame({\"subject_id\": ids, \"prediction_time\": [t] * len(ids)}\n...                  ).write_parquet(d / \"pred/0.parquet\")\n>>> predict([2, 3])\n>>> check_coverage(str(d / \"pred/**/*.parquet\"), d / \"labels\", d / \"data\")\n2\n>>> predict([2])\n>>> check_coverage(str(d / \"pred/**/*.parquet\"), d / \"labels\", d / \"data\")\nTraceback (most recent call last):\n    ...\nValueError: The predictions do not cover the held-out prediction times of .../labels: 1 of 2 have no\nprediction, 0 predictions are for other prediction times and 0 prediction times are predicted more\nthan once. Evaluate on a subset with test_subset (meds-dev-model) instead of predicting part of the\nheld-out split.\n>>> import shutil; shutil.rmtree(d)"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 456,
+          "kind": "function",
+          "lineno": 400,
+          "members": [],
+          "name": "check_coverage",
+          "path": "MEDS_DEV.evaluation.subset.check_coverage",
+          "signature": "check_coverage(predictions_path: str, labels_dir: Path | str, dataset_dir: Path | str) -> int"
+        }
+      ],
+      "path": "MEDS_DEV.evaluation.subset"
     },
     {
       "docstring": null,
@@ -435,9 +863,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 20,
+          "endlineno": 21,
           "kind": "attribute",
-          "lineno": 20,
+          "lineno": 21,
           "members": [],
           "name": "logger",
           "path": "MEDS_DEV.models.__main__.logger",
@@ -452,9 +880,9 @@
               }
             ]
           },
-          "endlineno": 56,
+          "endlineno": 57,
           "kind": "function",
-          "lineno": 23,
+          "lineno": 24,
           "members": [],
           "name": "task_inputs",
           "path": "MEDS_DEV.models.__main__.task_inputs",
@@ -465,23 +893,49 @@
             "sections": [
               {
                 "kind": "text",
-                "text": "Plans a model run from the `meds-dev-model` configuration."
+                "text": "Points each task at its subset labels, when the run is on a subset of the held-out split.\n\nReturns the tasks to plan, and for each one the (whole-task inputs, subset label directory) pair whose\nlabels must be written before the steps run."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tasks = [TaskInputs(\"t1\", \"/labels/t1\", \"/c/t1.yaml\")]\n>>> subset_tasks(tasks, None, \"/runs\", \"D\") == (tasks, [])\nTrue\n>>> planned, to_write = subset_tasks(tasks, TestSubset(\"balanced\", n_positive=20, n_negative=20),\n...                                  \"/runs\", \"D\")\n>>> planned\n[TaskInputs(name='t1/subset.balanced-20pos-20neg-seed0',\n            labels_dir='/runs/D/t1/subset.balanced-20pos-20neg-seed0/labels',\n            task_criteria_path='/c/t1.yaml')]\n>>> [(t.labels_dir, d.as_posix()) for t, d in to_write]\n[('/labels/t1', '/runs/D/t1/subset.balanced-20pos-20neg-seed0/labels')]\n>>> subset_tasks([TaskInputs(\"t1\")], TestSubset(\"stratified\", n_samples=100), \"/runs\", \"D\")\nTraceback (most recent call last):\n    ...\nValueError: test_subset needs the task's labels (labels_dir or labels_root) to choose the subset."
+                  }
+                ],
+                "kind": "examples"
               }
             ]
           },
-          "endlineno": 87,
+          "endlineno": 97,
           "kind": "function",
-          "lineno": 59,
+          "lineno": 60,
+          "members": [],
+          "name": "subset_tasks",
+          "path": "MEDS_DEV.models.__main__.subset_tasks",
+          "signature": "subset_tasks(tasks: list[TaskInputs], subset: TestSubset | None, output_dir: Path | str, dataset_name: str | None) -> tuple[list[TaskInputs], list[tuple[TaskInputs, Path]]]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Plans a model run from the `meds-dev-model` configuration (for `tasks`, by default its tasks)."
+              }
+            ]
+          },
+          "endlineno": 130,
+          "kind": "function",
+          "lineno": 100,
           "members": [],
           "name": "plan_from_cfg",
           "path": "MEDS_DEV.models.__main__.plan_from_cfg",
-          "signature": "plan_from_cfg(cfg: DictConfig, graph: StepGraph, model_dir: Path) -> list[PlannedStep]"
+          "signature": "plan_from_cfg(cfg: DictConfig, graph: StepGraph, model_dir: Path, tasks: list[TaskInputs] | None = None) -> list[PlannedStep]"
         },
         {
           "docstring": null,
-          "endlineno": 111,
+          "endlineno": 165,
           "kind": "function",
-          "lineno": 90,
+          "lineno": 133,
           "members": [],
           "name": "main",
           "path": "MEDS_DEV.models.__main__.main",
@@ -1359,6 +1813,11 @@
                     "annotation": "dict[str, Any] | None",
                     "description": "Optional booleans ``unsupported``, ``failed`` and ``converged``, for a run that did not simply\nsucceed (see :mod:`MEDS_DEV.results.status`). Left out of the JSON file when it is not set.",
                     "name": "status"
+                  },
+                  {
+                    "annotation": "dict[str, Any] | None",
+                    "description": "Optional counts of the subset of the held-out split the metrics were computed on,\nwhen the model was run on a test subset (see :mod:`MEDS_DEV.evaluation.subset`): ``selection``\n(``balanced`` or ``stratified``), ``seed``, ``n_samples``, ``n_positive``, ``of_n_samples`` and\n``of_n_positive``. Left out of the JSON file for a result on the whole held-out split.",
+                    "name": "evaluation_subset"
                   }
                 ],
                 "kind": "parameters"
@@ -1467,26 +1926,34 @@
                   },
                   {
                     "kind": "text",
+                    "text": "A result computed on a subset of the held-out split says so, with aggregate counts only:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> subset = {\"selection\": \"balanced\", \"seed\": 0, \"n_samples\": 40, \"n_positive\": 20,\n...           \"of_n_samples\": 5123, \"of_n_positive\": 412}\n>>> on_subset = Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result={}, version=\"v\",\n...                    evaluation_subset=subset)\n>>> with tempfile.TemporaryDirectory() as d:\n...     on_subset.to_json(Path(d) / \"result.json\")\n...     Result.from_json(Path(d) / \"result.json\") == on_subset\nTrue\n>>> Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=now, result={}, version=\"v\",\n...        evaluation_subset={**subset, \"subject_ids\": [1, 2]})\nTraceback (most recent call last):\n    ...\nValueError: evaluation_subset has unexpected keys ['subject_ids']; allowed: ..."
+                  },
+                  {
+                    "kind": "text",
                     "text": "Without one, the JSON file has no ``cohort_stats`` key, as before:"
                   },
                   {
                     "kind": "code",
-                    "text": ">>> with tempfile.TemporaryDirectory() as d:\n...     nan_result.to_json(Path(d) / \"result.json\")\n...     \"cohort_stats\" in (Path(d) / \"result.json\").read_text()\nFalse"
+                    "text": ">>> with tempfile.TemporaryDirectory() as d:\n...     nan_result.to_json(Path(d) / \"result.json\")\n...     text = (Path(d) / \"result.json\").read_text()\n...     \"cohort_stats\" in text, \"evaluation_subset\" in text\n(False, False)"
                   }
                 ],
                 "kind": "examples"
               }
             ]
           },
-          "endlineno": 484,
+          "endlineno": 511,
           "kind": "class",
           "lineno": 86,
           "members": [
             {
               "docstring": null,
-              "endlineno": 342,
+              "endlineno": 363,
               "kind": "attribute",
-              "lineno": 342,
+              "lineno": 363,
               "members": [],
               "name": "dataset",
               "path": "MEDS_DEV.results.Result.dataset",
@@ -1494,9 +1961,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 343,
+              "endlineno": 364,
               "kind": "attribute",
-              "lineno": 343,
+              "lineno": 364,
               "members": [],
               "name": "task",
               "path": "MEDS_DEV.results.Result.task",
@@ -1504,9 +1971,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 344,
+              "endlineno": 365,
               "kind": "attribute",
-              "lineno": 344,
+              "lineno": 365,
               "members": [],
               "name": "model",
               "path": "MEDS_DEV.results.Result.model",
@@ -1514,9 +1981,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 345,
+              "endlineno": 366,
               "kind": "attribute",
-              "lineno": 345,
+              "lineno": 366,
               "members": [],
               "name": "timestamp",
               "path": "MEDS_DEV.results.Result.timestamp",
@@ -1524,9 +1991,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 346,
+              "endlineno": 367,
               "kind": "attribute",
-              "lineno": 346,
+              "lineno": 367,
               "members": [],
               "name": "result",
               "path": "MEDS_DEV.results.Result.result",
@@ -1534,9 +2001,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 348,
+              "endlineno": 369,
               "kind": "attribute",
-              "lineno": 348,
+              "lineno": 369,
               "members": [],
               "name": "version",
               "path": "MEDS_DEV.results.Result.version",
@@ -1544,9 +2011,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 349,
+              "endlineno": 370,
               "kind": "attribute",
-              "lineno": 349,
+              "lineno": 370,
               "members": [],
               "name": "cohort_stats",
               "path": "MEDS_DEV.results.Result.cohort_stats",
@@ -1554,9 +2021,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 350,
+              "endlineno": 371,
               "kind": "attribute",
-              "lineno": 350,
+              "lineno": 371,
               "members": [],
               "name": "compute",
               "path": "MEDS_DEV.results.Result.compute",
@@ -1564,13 +2031,23 @@
             },
             {
               "docstring": null,
-              "endlineno": 351,
+              "endlineno": 372,
               "kind": "attribute",
-              "lineno": 351,
+              "lineno": 372,
               "members": [],
               "name": "status",
               "path": "MEDS_DEV.results.Result.status",
               "signature": "status: dict[str, Any] | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 373,
+              "kind": "attribute",
+              "lineno": 373,
+              "members": [],
+              "name": "evaluation_subset",
+              "path": "MEDS_DEV.results.Result.evaluation_subset",
+              "signature": "evaluation_subset: dict[str, Any] | None = None"
             },
             {
               "docstring": {
@@ -1581,9 +2058,9 @@
                   }
                 ]
               },
-              "endlineno": 432,
+              "endlineno": 459,
               "kind": "function",
-              "lineno": 408,
+              "lineno": 435,
               "members": [],
               "name": "to_json",
               "path": "MEDS_DEV.results.Result.to_json",
@@ -1619,9 +2096,9 @@
                   }
                 ]
               },
-              "endlineno": 465,
+              "endlineno": 492,
               "kind": "function",
-              "lineno": 434,
+              "lineno": 461,
               "members": [],
               "name": "from_dict",
               "path": "MEDS_DEV.results.Result.from_dict",
@@ -1636,9 +2113,9 @@
                   }
                 ]
               },
-              "endlineno": 484,
+              "endlineno": 511,
               "kind": "function",
-              "lineno": 467,
+              "lineno": 494,
               "members": [],
               "name": "from_json",
               "path": "MEDS_DEV.results.Result.from_json",
@@ -1647,13 +2124,13 @@
           ],
           "name": "Result",
           "path": "MEDS_DEV.results.Result",
-          "signature": "Result(dataset: str, task: str, model: str, timestamp: datetime.datetime, result: dict[str, Any], version: str = __version__, cohort_stats: dict[str, Any] | None = None, compute: dict[str, Any] | None = None, status: dict[str, Any] | None = None)"
+          "signature": "Result(dataset: str, task: str, model: str, timestamp: datetime.datetime, result: dict[str, Any], version: str = __version__, cohort_stats: dict[str, Any] | None = None, compute: dict[str, Any] | None = None, status: dict[str, Any] | None = None, evaluation_subset: dict[str, Any] | None = None)"
         },
         {
           "docstring": null,
-          "endlineno": 487,
+          "endlineno": 514,
           "kind": "attribute",
-          "lineno": 487,
+          "lineno": 514,
           "members": [],
           "name": "PACK_YAML",
           "path": "MEDS_DEV.results.PACK_YAML",
@@ -1661,9 +2138,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 488,
+          "endlineno": 515,
           "kind": "attribute",
-          "lineno": 488,
+          "lineno": 515,
           "members": [],
           "name": "VALIDATE_YAML",
           "path": "MEDS_DEV.results.VALIDATE_YAML",
@@ -1679,9 +2156,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 12,
+          "endlineno": 13,
           "kind": "attribute",
-          "lineno": 12,
+          "lineno": 13,
           "members": [],
           "name": "logger",
           "path": "MEDS_DEV.results.__main__.logger",
@@ -1689,9 +2166,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 16,
+          "endlineno": 18,
           "kind": "attribute",
-          "lineno": 16,
+          "lineno": 18,
           "members": [],
           "name": "MAX_SIZE_KB",
           "path": "MEDS_DEV.results.__main__.MAX_SIZE_KB",
@@ -1706,9 +2183,9 @@
               }
             ]
           },
-          "endlineno": 55,
+          "endlineno": 67,
           "kind": "function",
-          "lineno": 19,
+          "lineno": 21,
           "members": [],
           "name": "pack_result",
           "path": "MEDS_DEV.results.__main__.pack_result",
@@ -1723,9 +2200,9 @@
               }
             ]
           },
-          "endlineno": 79,
+          "endlineno": 91,
           "kind": "function",
-          "lineno": 58,
+          "lineno": 70,
           "members": [],
           "name": "validate_result",
           "path": "MEDS_DEV.results.__main__.validate_result",
@@ -1733,9 +2210,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 85,
+          "endlineno": 97,
           "kind": "attribute",
-          "lineno": 85,
+          "lineno": 97,
           "members": [],
           "name": "commands",
           "path": "MEDS_DEV.results.__main__.commands",
