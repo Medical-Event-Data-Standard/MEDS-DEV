@@ -655,8 +655,12 @@ def supervised_model(
 
 
 @pytest.fixture(scope="session")
-def evaluated_model(request, supervised_model: NAME_AND_DIR) -> Path:
+def evaluated_model(
+    request, supervised_model: NAME_AND_DIR, task_labels: NAME_AND_DIR, demo_dataset: NAME_AND_DIR
+) -> Path:
     model, final_out_dir = supervised_model
+    _, task_labels_dir = task_labels
+    _, dataset_dir = demo_dataset
 
     persistent_cache_dir, (_, _, cache_models) = get_and_validate_cache_settings(request)
 
@@ -671,6 +675,9 @@ def evaluated_model(request, supervised_model: NAME_AND_DIR) -> Path:
             hydra_kwargs={
                 "output_dir": str(root_dir),
                 "predictions_dir": str(predict_dir),
+                # Every model must predict every held-out prediction time.
+                "labels_dir": str(Path(task_labels_dir).resolve()),
+                "dataset_dir": str(Path(dataset_dir).resolve()),
             },
         )
 

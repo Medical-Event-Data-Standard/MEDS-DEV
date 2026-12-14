@@ -102,6 +102,10 @@ class Result:
             them (see :mod:`MEDS_DEV.results.compute`). Left out of the JSON file when it is not set.
         status: Optional booleans ``unsupported``, ``failed`` and ``converged``, for a run that did not simply
             succeed (see :mod:`MEDS_DEV.results.status`). Left out of the JSON file when it is not set.
+        evaluation_subset: Optional counts of the subset of the held-out split the metrics were computed on,
+            when the model was run on a test subset (see :mod:`MEDS_DEV.evaluation.subset`): ``selection``
+            (``balanced`` or ``stratified``), ``seed``, ``n_samples``, ``n_positive``, ``of_n_samples`` and
+            ``of_n_positive``. Left out of the JSON file for a result on the whole held-out split.
 
     Examples:
         >>> result = Result(
@@ -331,12 +335,29 @@ class Result:
         ...     Result.from_json(Path(d) / "result.json").status
         {'failed': True}
 
+        A result computed on a subset of the held-out split says so, with aggregate counts only:
+
+        >>> subset = {"selection": "balanced", "seed": 0, "n_samples": 40, "n_positive": 20,
+        ...           "of_n_samples": 5123, "of_n_positive": 412}
+        >>> on_subset = Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...                    evaluation_subset=subset)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     on_subset.to_json(Path(d) / "result.json")
+        ...     Result.from_json(Path(d) / "result.json") == on_subset
+        True
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        evaluation_subset={**subset, "subject_ids": [1, 2]})
+        Traceback (most recent call last):
+            ...
+        ValueError: evaluation_subset has unexpected keys ['subject_ids']; allowed: ...
+
         Without one, the JSON file has no ``cohort_stats`` key, as before:
 
         >>> with tempfile.TemporaryDirectory() as d:
         ...     nan_result.to_json(Path(d) / "result.json")
-        ...     "cohort_stats" in (Path(d) / "result.json").read_text()
-        False
+        ...     text = (Path(d) / "result.json").read_text()
+        ...     "cohort_stats" in text, "evaluation_subset" in text
+        (False, False)
     """
 
     dataset: str
@@ -349,6 +370,7 @@ class Result:
     cohort_stats: dict[str, Any] | None = None
     compute: dict[str, Any] | None = None
     status: dict[str, Any] | None = None
+    evaluation_subset: dict[str, Any] | None = None
 
     def __post_init__(self):
         if not isinstance(self.timestamp, datetime.datetime):
@@ -386,6 +408,11 @@ class Result:
 
             validate_status(self.status, self.result)
 
+        if self.evaluation_subset is not None:
+            from ..evaluation.subset import validate_subset_block
+
+            validate_subset_block(self.evaluation_subset)
+
         if self.version == __version__:
             if self.dataset not in DATASETS:
                 raise ValueError(
@@ -422,7 +449,7 @@ class Result:
 
         as_dict = dataclasses.asdict(self)
         as_dict["timestamp"] = self.timestamp.isoformat()
-        for optional in ("cohort_stats", "compute", "status"):
+        for optional in ("cohort_stats", "compute", "status", "evaluation_subset"):
             if as_dict[optional] is None:
                 del as_dict[optional]
 

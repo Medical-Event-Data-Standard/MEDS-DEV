@@ -6,6 +6,13 @@ predictions_path: ${predictions_dir}/**/*.parquet
 output_dir: ???
 do_overwrite: False
 
+# Coverage check (recommended): with both set, the predictions must cover exactly the held-out prediction
+# times of labels_dir, or the evaluation fails. For a run on a test subset, labels_dir is the subset's label
+# directory (<model output_dir>/<dataset>/<task>/subset.<name>/labels); its subset block is then written next
+# to results.json, as evaluation_subset.json, for meds-dev-pack-result.
+labels_dir: null
+dataset_dir: null
+
 hydra:
   job:
     name: "meds_dev_evaluation_${now:%Y-%m-%d_%H-%M-%S}"
@@ -21,3 +28,8 @@ hydra:
       Refer to the usage of MEDS-evaluation for more details. You can either specify the predictions path
       directly with `predictions_path` or use the `predictions_dir` to evaluate all predictions in a
       directory, where this can point to the output dir of a model predict step.
+
+      With `labels_dir` and `dataset_dir`, the predictions must cover exactly the held-out prediction times
+      of `labels_dir` (the task's labels, or a test subset's labels written by `meds-dev-model`), so that
+      partial predictions cannot silently give metrics. A test subset's counts are recorded next to
+      `results.json` (`evaluation_subset.json`) and packaged into the result by `meds-dev-pack-result`.
