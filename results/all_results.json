@@ -122152,5 +122152,42 @@
     "task": "new_diagnosis/after_discharge/fomoh/acute_myocardial_infarction_1y",
     "timestamp": "2026-12-14T19:58:04+00:00",
     "version": "meds-dev@9d18d2545f4d3423f59284b695ca2edada5852b7"
+  },
+  "654/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 85727,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 38988468224,
+          "source": "scheduler",
+          "wall_seconds": 62649
+        }
+      }
+    },
+    "dataset": "CDSL",
+    "model": "genhpf",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.2691,
+        "binary_accuracy": 0.9575,
+        "brier_score": 0.0383,
+        "calibration_error": 0.4473,
+        "f1_score": 0.2716,
+        "roc_auc_score": 0.9313
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.5476,
+        "binary_accuracy": 0.9615,
+        "brier_score": 0.0318,
+        "calibration_error": 0.4614,
+        "f1_score": 0.25,
+        "roc_auc_score": 0.9383
+      }
+    },
+    "task": "mortality/decompensation/icu_hourly_24h",
+    "timestamp": "2026-12-14T20:36:47+00:00",
+    "version": "meds-dev@e3e11f785b89a29aac53b77e5e34f262ff613600"
   }
 }
