@@ -122107,5 +122107,50 @@
     "task": "new_diagnosis/after_discharge_30d_blackout/breast_cancer_1825d",
     "timestamp": "2026-12-13T10:15:50-05:00",
     "version": "meds-dev@2133e46405ac1d2879d6e263f8078647f7faf0e9"
+  },
+  "653/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 617,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 38372720640,
+          "source": "scheduler",
+          "wall_seconds": 236
+        },
+        "shared": {
+          "cpu_seconds": 80635,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 124244463616,
+          "source": "scheduler",
+          "wall_seconds": 24773
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "everyquery",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.1819,
+        "binary_accuracy": 0.9287,
+        "brier_score": 0.0656,
+        "calibration_error": 0.1335,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7683
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0945,
+        "binary_accuracy": 0.9625,
+        "brier_score": 0.0355,
+        "calibration_error": 0.0365,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7416
+      }
+    },
+    "task": "new_diagnosis/after_discharge/fomoh/acute_myocardial_infarction_1y",
+    "timestamp": "2026-12-14T19:58:04+00:00",
+    "version": "meds-dev@9d18d2545f4d3423f59284b695ca2edada5852b7"
   }
 }
