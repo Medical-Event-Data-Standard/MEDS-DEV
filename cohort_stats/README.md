@@ -179,6 +179,13 @@ block with the hosted file of the same dataset version. A mismatch rejects the s
 hosted file to compare with is recorded and flagged for the maintainers. A result without a block is recorded
 as before.
 
+## On the website
+
+`meds-dev-collate-entities` lists the hosted files of each task in `_web/entities/tasks.json` (`data.cohort_stats`:
+dataset, dataset version, path, headline counts and freshness), regenerated whenever a file here changes. The
+[leaderboard website](https://github.com/McDermottHealthAI/MEDS-DEV) shows each task's cohorts on its task page,
+read from this folder, and compares the cohort block of each result with the file of its dataset version.
+
 ## What this does and does not show
 
 The checks catch honest mistakes: an outdated task definition, another dataset version, a cohort that was
