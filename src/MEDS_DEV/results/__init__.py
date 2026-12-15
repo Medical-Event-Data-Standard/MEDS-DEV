@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import __version__
-from ..datasets import DATASETS
+from ..datasets import DATASETS, DEMO_DATASETS
 from ..models import MODELS
 from ..tasks import TASKS
 
@@ -88,7 +88,8 @@ class Result:
     """The schema for a MEDS-DEV experimental result.
 
     Args:
-        dataset: The name of the dataset.
+        dataset: The name of the dataset; for a result of a dataset's demo build, its demo name
+            (``MIMIC-IV-demo``, see :func:`MEDS_DEV.datasets.demo_name`).
         task: The name of the task.
         model: The name of the model.
         timestamp: The time the experiment was run.
@@ -414,9 +415,10 @@ class Result:
             validate_subset_block(self.evaluation_subset)
 
         if self.version == __version__:
-            if self.dataset not in DATASETS:
+            if self.dataset not in DATASETS and self.dataset not in DEMO_DATASETS:
                 raise ValueError(
-                    f"Unknown dataset: {self.dataset}. For a current version, options are: {list(DATASETS)}"
+                    f"Unknown dataset: {self.dataset}. For a current version, options are: {list(DATASETS)}, "
+                    f"or for a demo build: {list(DEMO_DATASETS)}"
                 )
             if self.task not in TASKS:
                 raise ValueError(
