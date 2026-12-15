@@ -4,3 +4,8 @@
 # this file, so the pretrained model and its predictions share one configuration.
 train_overrides:
   - trainer.logger=false
+# Labeling workers for pretraining's sampling (Stage 4M). EveryQuery sizes its pool from $SLURM_CPUS_PER_TASK, then
+# from os.cpu_count(); a sandbox that clears the environment shows it the whole node (192 cores), and 192 workers
+# ran out of 256 GB on HIRID and MIMIC-IV whatever CPUs the job had. It is a ceiling: fewer cores, fewer workers.
+sampler:
+  max_workers: 8
