@@ -57,6 +57,10 @@ So any task whose codes occur in the training split can be answered.
 - The package requires **Python 3.12** (`python: "3.12"` in `model.yaml`).
 - A full run uses the size preset and the package defaults. Pretraining and sampling need a GPU at that scale; sampling
     costs up to 100 × 4,000 generated tokens per prediction time (the package default, `n_samples`).
+- A full run samples futures with [SGLang](https://github.com/sgl-project/sglang) (`generation_backend: sglang`,
+    installed from `requirements.txt`; CUDA only), with deterministic, per-future seeds and Triton attention. The
+    package's own PyTorch loop (`generation_backend: hf`) gives futures from the same distribution, ~10 h per task
+    on CDSL's held-out split with `curiosity/small` on an L40S.
 - A demo run (`demo=True`) uses `demo_config.yaml`: a two-layer model trained for 5 epochs on CPU, with 8 futures of
     up to 256 tokens. Its predictions only show that the pipeline runs.
 

@@ -1,3 +1,10 @@
-# Settings of a full run: the Curiosity size preset (see the family README); everything else is the package default
-# (paper settings: two-stage context 8,192 -> 16,384; 100 sampled futures of up to 4,000 tokens per prediction time).
+# Settings of a full run: the Curiosity size preset (see the family README) and SGLang generation; everything else
+# is the package default (paper settings: two-stage context 8,192 -> 16,384; 100 sampled futures of up to 4,000
+# tokens per prediction time).
 size: medium
+# Futures are sampled with SGLang's offline engine (package README "SGLang backend"): seeded per future, so they
+# do not depend on batching. Triton attention runs on any CUDA GPU (deterministic SGLang otherwise picks FA3,
+# Hopper only, or FlashInfer, which turns off the prefix cache that computes a prompt once for its 100 futures).
+# Set before pretraining: every step must use the configuration the model was fitted with.
+generation_backend: sglang
+sglang_attention_backend: triton
