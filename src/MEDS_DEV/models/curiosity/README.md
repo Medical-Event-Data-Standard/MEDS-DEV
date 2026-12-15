@@ -57,6 +57,10 @@ So any task whose codes occur in the training split can be answered.
 - The package requires **Python 3.12** (`python: "3.12"` in `model.yaml`).
 - A full run uses the size preset and the package defaults. Pretraining and sampling need a GPU at that scale; sampling
     costs up to 100 × 4,000 generated tokens per prediction time (the package default, `n_samples`).
+- A run given `model_config` uses that file instead, at every step. Scaling studies use it: a configuration with
+    `train_flops_budget` makes `pretrain` a budget run (stage 1 only, a cosine schedule over exactly the steps the
+    budget buys) that writes its tuning-loss curve to `pretrained/scaling/run.json`, as
+    [scale-ladder](https://github.com/mmcdermott/scale-ladder) reads it (`meds-algorithm-curiosity` 0.1.8 and later).
 - A demo run (`demo=True`) uses `demo_config.yaml`: a two-layer model trained for 5 epochs on CPU, with 8 futures of
     up to 256 tokens. Its predictions only show that the pipeline runs.
 
