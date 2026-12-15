@@ -146,8 +146,8 @@ def _sample(n_rows: int, k: int, rng: random.Random) -> list[int]:
 
 
 def shortfall(n_pos: int, n_neg: int, spec: TestSubset) -> str | None:
-    """Why a held-out split of ``n_pos`` positive and ``n_neg`` negative prediction times is too small for
-    the subset, or None if it is large enough.
+    """Why a held-out split of ``n_pos`` positive and ``n_neg`` negative prediction times is too small for the
+    subset, or None if it is large enough.
 
     Examples:
         >>> print(shortfall(13, 25, TestSubset("balanced", n_positive=20, n_negative=20)))
