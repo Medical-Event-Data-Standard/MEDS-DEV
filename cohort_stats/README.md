@@ -66,6 +66,12 @@ The files so far come from open-access demo datasets and are examples of the for
     [eICU-CRD demo](https://physionet.org/content/eicu-crd-demo/2.0.1/). With about 1,900 subjects, most of
     the file is reported; see the next section.
 
+Full datasets, every task each supports, extracted and checked as one release batch:
+
+- `NWICU/0.1.0_1.2.0/`: 84 tasks of the [Northwestern ICU database](https://physionet.org/content/nwicu-northwestern-icu/)
+    (MEDS ETL `0.1.0:1.2.0`), extracted at MEDS-DEV commit `a182f06`. Three cohorts were held back by the
+    release check.
+
 ## Example: a larger cohort, with and without the protections
 
 `mortality/in_hospital/first_24h_of_icu` on the eICU demo, extracted twice from the same labels: once with

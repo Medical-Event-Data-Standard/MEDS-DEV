@@ -1,0 +1,844 @@
+{
+  "age_at_prediction": {
+    "by_bin": {
+      "18-29": {
+        "n_samples": 2655,
+        "n_subjects": 1225,
+        "outcome_suppressed": true
+      },
+      "30-39": {
+        "n_samples": 3890,
+        "n_subjects": 1700,
+        "outcome_suppressed": true
+      },
+      "40-49": {
+        "n_positive": 65,
+        "n_samples": 4895,
+        "n_subjects": 2185,
+        "prevalence": 0.0133
+      },
+      "50-59": {
+        "n_positive": 120,
+        "n_samples": 8620,
+        "n_subjects": 3720,
+        "prevalence": 0.0139
+      },
+      "60-69": {
+        "n_positive": 235,
+        "n_samples": 13270,
+        "n_subjects": 5485,
+        "prevalence": 0.0177
+      },
+      "70-79": {
+        "n_positive": 260,
+        "n_samples": 12310,
+        "n_subjects": 5295,
+        "prevalence": 0.0211
+      },
+      "80-89": {
+        "n_positive": 170,
+        "n_samples": 6770,
+        "n_subjects": 2890,
+        "prevalence": 0.0251
+      },
+      "90+": {
+        "n_samples": 1600,
+        "n_subjects": 735,
+        "outcome_suppressed": true
+      }
+    },
+    "mean": 63.035,
+    "n": 54010,
+    "present": true,
+    "quantiles": {
+      "p1": 21.5495,
+      "p25": 52.9545,
+      "p5": 30.1443,
+      "p50": 65.5352,
+      "p75": 75.5709,
+      "p95": 87.6118,
+      "p99": 90.0
+    },
+    "std": 16.868,
+    "top_coded_at": 90
+  },
+  "config": {
+    "min_cell_size": 20,
+    "min_cohort_size": 20,
+    "min_numeric_cell_size": 20,
+    "min_outcome_cell_size": 20,
+    "quantiles": [
+      0.01,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      0.99
+    ],
+    "round_counts": 5
+  },
+  "counts": {
+    "n_null_labels": 0,
+    "n_positive": 920,
+    "n_samples": 54010,
+    "n_subjects": 22550,
+    "n_subjects_with_death": 3355,
+    "n_subjects_with_positive": 475,
+    "prevalence": 0.017,
+    "subject_prevalence": 0.0211
+  },
+  "dataset": {
+    "dataset_name": "NWICU",
+    "dataset_version": "0.1.0:1.2.0",
+    "etl_name": "MEDS_transforms",
+    "etl_version": "0.7.3",
+    "meds_version": "0.4.1"
+  },
+  "demographics": {
+    "sex": {
+      "by_category": {
+        "<suppressed>": {
+          "n_keys": 2
+        },
+        "male": {
+          "n_positive": 525,
+          "n_samples": 28850,
+          "n_subjects": 12460,
+          "prevalence": 0.0182
+        }
+      },
+      "present": true
+    }
+  },
+  "extracted_at": "2026-12-15T19:27:57+00:00",
+  "history": {
+    "days": {
+      "mean": 122.45,
+      "n": 54010,
+      "quantiles": {
+        "p1": 0.528472,
+        "p25": 5.9441,
+        "p5": 1.42045,
+        "p50": 33.9285,
+        "p75": 194.964,
+        "p95": 492.196,
+        "p99": 634.974
+      },
+      "std": 164.45
+    },
+    "n_measurements": 38767180,
+    "n_unique_codes": 26443,
+    "per_sample": {
+      "n_events": {
+        "mean": 599.9,
+        "n": 54010,
+        "quantiles": {
+          "p1": 14.0,
+          "p25": 133.0,
+          "p5": 36.0,
+          "p50": 322.0,
+          "p75": 726.0,
+          "p95": 2048.0,
+          "p99": 4049.73
+        },
+        "std": 848.4
+      },
+      "n_measurements": {
+        "mean": 1801.0,
+        "n": 54010,
+        "quantiles": {
+          "p1": 56.0,
+          "p25": 444.0,
+          "p5": 130.0,
+          "p50": 1001.0,
+          "p75": 2176.0,
+          "p95": 6070.55,
+          "p99": 11841.0
+        },
+        "std": 2438.0
+      },
+      "n_unique_codes": {
+        "mean": 228.45,
+        "n": 54010,
+        "quantiles": {
+          "p1": 44.0,
+          "p25": 124.0,
+          "p5": 68.0,
+          "p50": 195.0,
+          "p75": 297.0,
+          "p95": 503.55,
+          "p99": 688.0
+        },
+        "std": 141.2
+      }
+    },
+    "present": true
+  },
+  "kind": "cohort",
+  "layout": {
+    "label_columns": {
+      "boolean_value": "Boolean",
+      "prediction_time": "Datetime(time_unit='us', time_zone=None)",
+      "subject_id": "Int64"
+    },
+    "n_label_shards": 27
+  },
+  "meds_summary_stats_version": "0.1.1",
+  "per_subject": {
+    "age_years": {
+      "mean": 62.75,
+      "n": 22550,
+      "quantiles": {
+        "p1": 20.9544,
+        "p25": 52.1942,
+        "p5": 29.3862,
+        "p50": 65.3878,
+        "p75": 75.6446,
+        "p95": 87.8694,
+        "p99": 90.0
+      },
+      "std": 17.168
+    },
+    "follow_up_days": {
+      "mean": 137.77,
+      "n": 22550,
+      "quantiles": {
+        "p1": 1.40489,
+        "p25": 14.07,
+        "p5": 5.95983,
+        "p50": 39.1156,
+        "p75": 216.169,
+        "p95": 546.65,
+        "p99": 675.519
+      },
+      "std": 179.7
+    },
+    "measurements_per_day": {
+      "mean": 42.63,
+      "n": 22550,
+      "quantiles": {
+        "p1": 1.3649,
+        "p25": 10.4002,
+        "p5": 2.65887,
+        "p50": 34.5901,
+        "p75": 59.9065,
+        "p95": 117.303,
+        "p99": 189.346
+      },
+      "std": 45.99
+    },
+    "n_events": {
+      "mean": 665.1,
+      "n": 22550,
+      "quantiles": {
+        "p1": 33.0,
+        "p25": 200.0,
+        "p5": 72.0,
+        "p50": 397.0,
+        "p75": 793.0,
+        "p95": 2138.45,
+        "p99": 4085.0
+      },
+      "std": 848.5
+    },
+    "n_measurements": {
+      "mean": 1990.0,
+      "n": 22550,
+      "quantiles": {
+        "p1": 144.0,
+        "p25": 630.0,
+        "p5": 264.0,
+        "p50": 1202.0,
+        "p75": 2356.0,
+        "p95": 6336.35,
+        "p99": 12221.1
+      },
+      "std": 2476.0
+    },
+    "n_samples": {
+      "mean": 2.395,
+      "n": 22550,
+      "quantiles": {
+        "p1": 1.0,
+        "p25": 1.0,
+        "p5": 1.0,
+        "p50": 2.0,
+        "p75": 3.0,
+        "p95": 7.0,
+        "p99": 11.0
+      },
+      "std": 2.292
+    },
+    "n_unique_codes": {
+      "mean": 249.53,
+      "n": 22550,
+      "quantiles": {
+        "p1": 56.0,
+        "p25": 150.0,
+        "p5": 84.0,
+        "p50": 219.0,
+        "p75": 315.0,
+        "p95": 518.0,
+        "p99": 702.0
+      },
+      "std": 138.78
+    },
+    "span_days": {
+      "mean": 23015.0,
+      "n": 22550,
+      "quantiles": {
+        "p1": 7698.2,
+        "p25": 19144.0,
+        "p5": 10816.2,
+        "p50": 23952.1,
+        "p75": 27710.5,
+        "p95": 32176.8,
+        "p99": 33609.4
+      },
+      "std": 6311.0
+    }
+  },
+  "quality": {
+    "n_duplicate_samples": 0,
+    "n_null_prediction_time": 0,
+    "n_samples_before_birth": 0,
+    "n_samples_without_birth": 0,
+    "n_samples_without_history": 0
+  },
+  "splits": {
+    "by_split": {
+      "held_out": {
+        "n_positive": 70,
+        "n_samples": 5225,
+        "n_subjects": 2270,
+        "prevalence": 0.0134
+      },
+      "train": {
+        "n_positive": 765,
+        "n_samples": 43245,
+        "n_subjects": 18030,
+        "prevalence": 0.0177
+      },
+      "tuning": {
+        "n_positive": 85,
+        "n_samples": 5540,
+        "n_subjects": 2250,
+        "prevalence": 0.0153
+      }
+    },
+    "present": true
+  },
+  "stats_schema_version": 2,
+  "task": {
+    "config_sha256": "2cf9c3eb60c4c61adc3b3daae3678a0e9dfa4757e9e9b6816a0bc7bba81572f6",
+    "name": "new_diagnosis/after_discharge/acute_myocardial_infarction_1y"
+  },
+  "time": {
+    "by_year": {
+      "2100": {
+        "n_samples": 425,
+        "n_subjects": 240,
+        "outcome_suppressed": true
+      },
+      "2101": {
+        "n_samples": 510,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2102": {
+        "n_samples": 575,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2103": {
+        "n_samples": 490,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2104": {
+        "n_samples": 570,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2105": {
+        "n_samples": 530,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2106": {
+        "n_samples": 530,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2107": {
+        "n_samples": 605,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2108": {
+        "n_samples": 635,
+        "n_subjects": 335,
+        "outcome_suppressed": true
+      },
+      "2109": {
+        "n_samples": 510,
+        "n_subjects": 290,
+        "outcome_suppressed": true
+      },
+      "2110": {
+        "n_samples": 560,
+        "n_subjects": 275,
+        "outcome_suppressed": true
+      },
+      "2111": {
+        "n_samples": 535,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2112": {
+        "n_samples": 510,
+        "n_subjects": 275,
+        "outcome_suppressed": true
+      },
+      "2113": {
+        "n_samples": 535,
+        "n_subjects": 270,
+        "outcome_suppressed": true
+      },
+      "2114": {
+        "n_samples": 550,
+        "n_subjects": 300,
+        "outcome_suppressed": true
+      },
+      "2115": {
+        "n_samples": 600,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2116": {
+        "n_samples": 515,
+        "n_subjects": 280,
+        "outcome_suppressed": true
+      },
+      "2117": {
+        "n_samples": 455,
+        "n_subjects": 250,
+        "outcome_suppressed": true
+      },
+      "2118": {
+        "n_samples": 555,
+        "n_subjects": 290,
+        "outcome_suppressed": true
+      },
+      "2119": {
+        "n_samples": 560,
+        "n_subjects": 300,
+        "outcome_suppressed": true
+      },
+      "2120": {
+        "n_samples": 520,
+        "n_subjects": 290,
+        "outcome_suppressed": true
+      },
+      "2121": {
+        "n_samples": 525,
+        "n_subjects": 290,
+        "outcome_suppressed": true
+      },
+      "2122": {
+        "n_samples": 585,
+        "n_subjects": 305,
+        "outcome_suppressed": true
+      },
+      "2123": {
+        "n_samples": 590,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2124": {
+        "n_samples": 445,
+        "n_subjects": 270,
+        "outcome_suppressed": true
+      },
+      "2125": {
+        "n_samples": 530,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2126": {
+        "n_samples": 525,
+        "n_subjects": 290,
+        "outcome_suppressed": true
+      },
+      "2127": {
+        "n_samples": 545,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2128": {
+        "n_samples": 535,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2129": {
+        "n_samples": 585,
+        "n_subjects": 300,
+        "outcome_suppressed": true
+      },
+      "2130": {
+        "n_samples": 490,
+        "n_subjects": 270,
+        "outcome_suppressed": true
+      },
+      "2131": {
+        "n_samples": 510,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2132": {
+        "n_samples": 515,
+        "n_subjects": 280,
+        "outcome_suppressed": true
+      },
+      "2133": {
+        "n_samples": 470,
+        "n_subjects": 245,
+        "outcome_suppressed": true
+      },
+      "2134": {
+        "n_samples": 500,
+        "n_subjects": 270,
+        "outcome_suppressed": true
+      },
+      "2135": {
+        "n_samples": 470,
+        "n_subjects": 265,
+        "outcome_suppressed": true
+      },
+      "2136": {
+        "n_samples": 510,
+        "n_subjects": 275,
+        "outcome_suppressed": true
+      },
+      "2137": {
+        "n_samples": 485,
+        "n_subjects": 260,
+        "outcome_suppressed": true
+      },
+      "2138": {
+        "n_samples": 570,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2139": {
+        "n_samples": 570,
+        "n_subjects": 320,
+        "outcome_suppressed": true
+      },
+      "2140": {
+        "n_samples": 575,
+        "n_subjects": 305,
+        "outcome_suppressed": true
+      },
+      "2141": {
+        "n_samples": 605,
+        "n_subjects": 315,
+        "outcome_suppressed": true
+      },
+      "2142": {
+        "n_samples": 590,
+        "n_subjects": 305,
+        "outcome_suppressed": true
+      },
+      "2143": {
+        "n_samples": 560,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2144": {
+        "n_samples": 580,
+        "n_subjects": 315,
+        "outcome_suppressed": true
+      },
+      "2145": {
+        "n_samples": 565,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2146": {
+        "n_samples": 580,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2147": {
+        "n_samples": 585,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2148": {
+        "n_samples": 545,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2149": {
+        "n_samples": 495,
+        "n_subjects": 280,
+        "outcome_suppressed": true
+      },
+      "2150": {
+        "n_samples": 550,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2151": {
+        "n_samples": 550,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2152": {
+        "n_samples": 605,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2153": {
+        "n_samples": 585,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2154": {
+        "n_samples": 540,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2155": {
+        "n_samples": 630,
+        "n_subjects": 335,
+        "outcome_suppressed": true
+      },
+      "2156": {
+        "n_samples": 590,
+        "n_subjects": 330,
+        "outcome_suppressed": true
+      },
+      "2157": {
+        "n_samples": 555,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2158": {
+        "n_samples": 555,
+        "n_subjects": 315,
+        "outcome_suppressed": true
+      },
+      "2159": {
+        "n_samples": 505,
+        "n_subjects": 265,
+        "outcome_suppressed": true
+      },
+      "2160": {
+        "n_samples": 535,
+        "n_subjects": 300,
+        "outcome_suppressed": true
+      },
+      "2161": {
+        "n_samples": 505,
+        "n_subjects": 280,
+        "outcome_suppressed": true
+      },
+      "2162": {
+        "n_samples": 450,
+        "n_subjects": 265,
+        "outcome_suppressed": true
+      },
+      "2163": {
+        "n_samples": 460,
+        "n_subjects": 265,
+        "outcome_suppressed": true
+      },
+      "2164": {
+        "n_samples": 550,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2165": {
+        "n_samples": 545,
+        "n_subjects": 300,
+        "outcome_suppressed": true
+      },
+      "2166": {
+        "n_samples": 530,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2167": {
+        "n_samples": 525,
+        "n_subjects": 275,
+        "outcome_suppressed": true
+      },
+      "2168": {
+        "n_samples": 560,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2169": {
+        "n_samples": 475,
+        "n_subjects": 265,
+        "outcome_suppressed": true
+      },
+      "2170": {
+        "n_samples": 525,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2171": {
+        "n_samples": 510,
+        "n_subjects": 280,
+        "outcome_suppressed": true
+      },
+      "2172": {
+        "n_samples": 425,
+        "n_subjects": 245,
+        "outcome_suppressed": true
+      },
+      "2173": {
+        "n_samples": 500,
+        "n_subjects": 270,
+        "outcome_suppressed": true
+      },
+      "2174": {
+        "n_samples": 500,
+        "n_subjects": 265,
+        "outcome_suppressed": true
+      },
+      "2175": {
+        "n_samples": 490,
+        "n_subjects": 275,
+        "outcome_suppressed": true
+      },
+      "2176": {
+        "n_samples": 580,
+        "n_subjects": 325,
+        "outcome_suppressed": true
+      },
+      "2177": {
+        "n_samples": 520,
+        "n_subjects": 290,
+        "outcome_suppressed": true
+      },
+      "2178": {
+        "n_samples": 595,
+        "n_subjects": 325,
+        "outcome_suppressed": true
+      },
+      "2179": {
+        "n_samples": 555,
+        "n_subjects": 300,
+        "outcome_suppressed": true
+      },
+      "2180": {
+        "n_samples": 535,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2181": {
+        "n_samples": 575,
+        "n_subjects": 315,
+        "outcome_suppressed": true
+      },
+      "2182": {
+        "n_samples": 570,
+        "n_subjects": 300,
+        "outcome_suppressed": true
+      },
+      "2183": {
+        "n_samples": 530,
+        "n_subjects": 280,
+        "outcome_suppressed": true
+      },
+      "2184": {
+        "n_samples": 500,
+        "n_subjects": 290,
+        "outcome_suppressed": true
+      },
+      "2185": {
+        "n_samples": 525,
+        "n_subjects": 300,
+        "outcome_suppressed": true
+      },
+      "2186": {
+        "n_samples": 590,
+        "n_subjects": 315,
+        "outcome_suppressed": true
+      },
+      "2187": {
+        "n_samples": 505,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2188": {
+        "n_samples": 530,
+        "n_subjects": 290,
+        "outcome_suppressed": true
+      },
+      "2189": {
+        "n_samples": 565,
+        "n_subjects": 320,
+        "outcome_suppressed": true
+      },
+      "2190": {
+        "n_samples": 635,
+        "n_subjects": 315,
+        "outcome_suppressed": true
+      },
+      "2191": {
+        "n_samples": 565,
+        "n_subjects": 295,
+        "outcome_suppressed": true
+      },
+      "2192": {
+        "n_samples": 480,
+        "n_subjects": 275,
+        "outcome_suppressed": true
+      },
+      "2193": {
+        "n_samples": 490,
+        "n_subjects": 270,
+        "outcome_suppressed": true
+      },
+      "2194": {
+        "n_samples": 515,
+        "n_subjects": 260,
+        "outcome_suppressed": true
+      },
+      "2195": {
+        "n_samples": 515,
+        "n_subjects": 270,
+        "outcome_suppressed": true
+      },
+      "2196": {
+        "n_samples": 505,
+        "n_subjects": 285,
+        "outcome_suppressed": true
+      },
+      "2197": {
+        "n_samples": 570,
+        "n_subjects": 325,
+        "outcome_suppressed": true
+      },
+      "2198": {
+        "n_samples": 535,
+        "n_subjects": 310,
+        "outcome_suppressed": true
+      },
+      "2199": {
+        "n_samples": 650,
+        "n_subjects": 330,
+        "outcome_suppressed": true
+      },
+      "<suppressed>": {
+        "n_keys": 2
+      }
+    }
+  }
+}
