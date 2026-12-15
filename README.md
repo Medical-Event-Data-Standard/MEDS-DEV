@@ -273,6 +273,10 @@ meds-dev-model ... 'steps=[predict_finetune]' split=tuning
 
 # Use an existing output directory for a step instead of running it
 meds-dev-model ... 'steps=[predict_finetune]' +step_dirs.pretrain=/path/to/pretrain/output
+
+# Run with a configuration of the model's own settings, for models whose steps use {model_config}
+# (e.g., one run of a scaling study); use a separate output_dir per configuration
+meds-dev-model ... 'steps=[pretrain]' model_config=/path/to/run_config.yaml
 ```
 
 #### Overwriting
@@ -491,6 +495,7 @@ Commands run with the model's requirements installed, and can use these template
 | `{model_dir}`          | every step        | the model's directory in MEDS-DEV (for its scripts and configuration files)             |
 | `{demo}`               | every step        | whether this is a demo run (`True` or `False`)                                          |
 | `{predicates_path}`    | every step        | the dataset's predicates file, from the `predicates_path` argument (e.g., to featurize) |
+| `{model_config}`       | every step        | the `model_config` argument (a file of the model's own settings), or an empty string    |
 | `{step_dir}`           | every step        | this step's output directory                                                            |
 | `{<step>_dir}`         | every later step  | the output directory of an earlier step, e.g. `{pretrain_dir}`                          |
 | `{labels_dir}`         | task-scoped steps | the task's labels                                                                       |
