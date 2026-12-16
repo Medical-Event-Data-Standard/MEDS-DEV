@@ -44,19 +44,31 @@ cohort_stats/<dataset>/<dataset_version>/<task>.json
     nothing, because it can be copied into a submission.
 
 The rules `meds_summary_stats` applies to one file do not stop two files over almost the same subjects from
-being subtracted to describe the few that differ: two tasks whose cohorts differ by a handful of subjects, two
-versions of a task, or a cohort that leaves out only a few of its dataset's subjects. The files do not record
-their subjects, so this is checked where the data is, before the files come here. Whoever extracts the files
-for a dataset version extracts every task at once and runs:
+being subtracted to describe the few that differ: two versions of a task, or a cohort that leaves out only a
+few of its dataset's subjects. The files do not record their subjects, so this is checked where the data is,
+before the files come here. Whoever extracts the files for a dataset version extracts every task at once and
+runs:
 
 ```bash
 check_MEDS_cohort_release mortality/in_icu/first_24h=$LABELS/mortality/in_icu/first_24h ... \
 	--meds-dir $DATASET_DIR --ledger $SECURE/release-ledger --record
 ```
 
-It fails when two of the cohorts, a cohort and its dataset, or a cohort and one released before differ by 1
-to 19 subjects. Hold back one cohort of each flagged pair. The ledger holds subject IDs: it stays with the
-data and is never committed here. The rules are in
+It flags two of the cohorts, a cohort and its dataset, or a cohort and one released before, that differ by 1
+to 19 subjects. Two kinds of flag hold a cohort back:
+
+- **a cohort and its dataset**: the cohort leaves out only a few of the dataset's subjects;
+- **a cohort and an earlier release of the same task**: for example the cohort of a changed task definition,
+    or of a new dataset version.
+
+A flag between two **different tasks** does not hold either back: both files may be committed. Subtracting
+the files of such a pair can still describe the few subjects that differ, through the suppressed and rounded
+cells of both files; MEDS-DEV accepts that, so that every task of a dataset can have its file.
+
+`check_MEDS_cohort_release --record` does not record a batch that has any flag, so a batch whose only flags are
+between different tasks needs a tool that applies the rule above, such as smstl's
+`release_pairs = "same_task"`. The ledger holds subject IDs: it stays with the data and is never committed
+here. The protections of a single file are described in
 ["Publishing" in `docs/cohort-stats.md`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats/blob/main/docs/cohort-stats.md#publishing-what-may-leave-the-secure-side)
 of `meds_summary_stats`.
 
@@ -71,9 +83,8 @@ The files so far come from open-access demo datasets and are examples of the for
 
 Full datasets, every task each supports, extracted and checked as one release batch:
 
-- `EHRShot-OMOP/v3.2/`: 40 tasks of [EHRSHOT](https://som-shahlab.github.io/ehrshot-website/) (OMOP MEDS ETL
-    `0.7.0`, dataset version `v3.2`), extracted at MEDS-DEV commit `a182f06`. Twelve cohorts were held back by
-    the release check.
+- `EHRShot-OMOP/v3.2/`: all 52 tasks of [EHRSHOT](https://som-shahlab.github.io/ehrshot-website/) (OMOP MEDS
+    ETL `0.7.0`, dataset version `v3.2`), extracted at MEDS-DEV commit `a182f06`.
 
 ## Example: a larger cohort, with and without the protections
 
