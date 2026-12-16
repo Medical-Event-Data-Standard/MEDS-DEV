@@ -66,6 +66,12 @@ The files so far come from open-access demo datasets and are examples of the for
     [eICU-CRD demo](https://physionet.org/content/eicu-crd-demo/2.0.1/). With about 1,900 subjects, most of
     the file is reported; see the next section.
 
+Full datasets, every task each supports, extracted and checked as one release batch:
+
+- `EHRShot-OMOP/v3.2/`: 40 tasks of [EHRSHOT](https://som-shahlab.github.io/ehrshot-website/) (OMOP MEDS ETL
+    `0.7.0`, dataset version `v3.2`), extracted at MEDS-DEV commit `a182f06`. Twelve cohorts were held back by
+    the release check.
+
 ## Example: a larger cohort, with and without the protections
 
 `mortality/in_hospital/first_24h_of_icu` on the eICU demo, extracted twice from the same labels: once with
