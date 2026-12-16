@@ -28,6 +28,7 @@ from typing import Any
 
 import meds
 
+from ..datasets import DEMO_DATASETS, demo_name
 from ..tasks import TASKS
 
 logger = logging.getLogger(__name__)
@@ -60,13 +61,18 @@ def hosted_stats_fp(root: Path | str, dataset: str, dataset_version: str, task: 
     """Where the stats file of a dataset, dataset version and task belongs under ``root``.
 
     The layout is ``<root>/<dataset>/<dataset_version>/<task>.json``. ``dataset`` and ``task`` are MEDS-DEV
-    names; ``dataset_version`` is the ``dataset_version`` of the dataset's ``metadata/dataset.json``, with
-    every character other than letters, digits, ``.``, ``_`` and ``-`` replaced by ``_`` (MEDS ETLs write
-    versions such as ``2.2:0.4.0``, and a colon cannot be checked out on Windows).
+    names, and ``dataset`` is the name the result is recorded under: the demo name (``MIMIC-IV-demo``) for a
+    demo build, whose ``dataset.json`` carries the full dataset's name and release. ``dataset_version`` is the
+    ``dataset_version`` of the dataset's ``metadata/dataset.json``, with every character other than letters,
+    digits, ``.``, ``_`` and ``-`` replaced by ``_`` (MEDS ETLs write versions such as ``2.2:0.4.0``, and a
+    colon cannot be checked out on Windows).
 
     Examples:
-        >>> hosted_stats_fp("cohort_stats", "MIMIC-IV", "2.2:0.4.0", "mortality/in_icu/first_24h").as_posix()
-        'cohort_stats/MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json'
+        >>> hosted_stats_fp("cohort_stats", "MIMIC-IV", "3.1:0.4.0", "mortality/in_icu/first_24h").as_posix()
+        'cohort_stats/MIMIC-IV/3.1_0.4.0/mortality/in_icu/first_24h.json'
+        >>> fp = hosted_stats_fp("cohort_stats", "MIMIC-IV-demo", "2.2:0.4.0", "mortality/in_icu/first_24h")
+        >>> fp.as_posix()
+        'cohort_stats/MIMIC-IV-demo/2.2_0.4.0/mortality/in_icu/first_24h.json'
         >>> hosted_stats_fp("cohort_stats", "MIMIC-IV", "..", "mortality/in_icu/first_24h")
         Traceback (most recent call last):
             ...
@@ -230,6 +236,47 @@ def _project(doc: Any, like: Any) -> Any:
     return {k: _project(doc[k], v) for k, v in like.items() if k in doc}
 
 
+def _other_build_hint(root: Path | str, dataset: str, version: str, task: str) -> str:
+    """A hint when no file is hosted for ``dataset`` but one is for the same release of its other build.
+
+    A demo build records the full dataset's name and release, so a demo result recorded under the full
+    dataset's name (or the reverse) looks up the wrong file, or none.
+
+    Examples:
+        >>> import tempfile
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     fp = hosted_stats_fp(d, "MIMIC-IV-demo", "2.2:0.4.0", "t")
+        ...     fp.parent.mkdir(parents=True)
+        ...     _ = fp.write_text("{}")
+        ...     print(_other_build_hint(d, "MIMIC-IV", "2.2:0.4.0", "t"))
+        ...     print(repr(_other_build_hint(d, "MIMIC-IV", "3.1:0.4.0", "t")))
+        ...     print(repr(_other_build_hint(d, "INSPECT", "2.2:0.4.0", "t")))
+         Stats for this release are hosted for MIMIC-IV-demo: if the result is from the demo build, name its
+         dataset MIMIC-IV-demo.
+        ''
+        ''
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     fp = hosted_stats_fp(d, "MIMIC-IV", "2.2:0.4.0", "t")
+        ...     fp.parent.mkdir(parents=True)
+        ...     _ = fp.write_text("{}")
+        ...     print(_other_build_hint(d, "MIMIC-IV-demo", "2.2:0.4.0", "t"))
+         Stats for this release are hosted for MIMIC-IV: if the result is from the full dataset, name its
+         dataset MIMIC-IV.
+    """
+    if dataset in DEMO_DATASETS:
+        other, build = DEMO_DATASETS[dataset], "the full dataset"
+    elif demo_name(dataset) in DEMO_DATASETS:
+        other, build = demo_name(dataset), "the demo build"
+    else:
+        return ""
+    if not hosted_stats_fp(root, other, version, task).is_file():
+        return ""
+    return (
+        f" Stats for this release are hosted for {other}: if the result is from {build}, name its dataset "
+        f"{other}."
+    )
+
+
 def _cohort_stats() -> Any:
     """Imports ``meds_summary_stats.cohort``, with an install hint if it is missing."""
     try:
@@ -263,7 +310,7 @@ def cohort_block_for_result(
     """Extracts the stats of a submitter's cohort, compares them with the hosted file, and returns the block.
 
     Args:
-        dataset: The MEDS-DEV dataset name.
+        dataset: The MEDS-DEV dataset name, or its demo name (``MIMIC-IV-demo``) for a demo build.
         task: The MEDS-DEV task name; its registered criteria file gives ``task.config_sha256``.
         labels_dir: The task's label directory as ``meds-dev-task`` wrote it (all splits). The split of each
             sample is read from the dataset, so the ``held_out`` cell is the cohort a result is evaluated on.
@@ -291,8 +338,10 @@ def cohort_block_for_result(
     hosted_fp = hosted_stats_fp(root, dataset, version, task) if root else None
     if hosted_fp is None or not hosted_fp.is_file():
         where = f"at {hosted_fp}" if hosted_fp else "(no cohort_stats directory; pass cohort_stats_dir)"
+        hint = _other_build_hint(root, dataset, version, task) if root else ""
         logger.warning(
             f"No hosted cohort stats for {dataset} {version} {task} {where}: the cohort was not checked."
+            + hint
         )
         return compact_block(stats)
 
@@ -336,7 +385,10 @@ def check_block(
     version = block["dataset"]["dataset_version"]
     hosted_fp = hosted_stats_fp(cohort_stats_dir, dataset, version, task)
     if not hosted_fp.is_file():
-        return f"no cohort stats are hosted for {dataset} {version} {task}; the cohort block was not checked."
+        return (
+            f"no cohort stats are hosted for {dataset} {version} {task}; the cohort block was not checked."
+            + _other_build_hint(cohort_stats_dir, dataset, version, task)
+        )
     try:
         mcs = _cohort_stats()
     except ImportError:

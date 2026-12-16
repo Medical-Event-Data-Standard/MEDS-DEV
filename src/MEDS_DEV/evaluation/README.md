@@ -32,6 +32,13 @@ on the whole split. Evaluate with `labels_dir=<output_dir>/<dataset>/<task>/subs
 `meds-dev-pack-result` records them in the result's `evaluation_subset` block (`selection`, `seed`, `n_samples`,
 `n_positive`, `of_n_samples`, `of_n_positive`; no subject IDs).
 
+When the held-out split is too small for the subset (fewer positive or negative prediction times than a `balanced`
+subset asks for, or fewer prediction times than a `stratified` one), the run is on the whole held-out split
+instead, with a warning: the subset's `labels/` is a copy of the task's labels, no `evaluation_subset` block is
+written, and the result is an ordinary whole-split result. The held-out totals are written to
+`labels/test_subset_whole_split.json`. This lets one subset configuration run over many tasks, including tasks
+whose held-out split is smaller than the subset.
+
 Metrics on a subset are not comparable with metrics on the whole held-out split: under `balanced` selection the
 prevalence is 50%, which changes the average precision, calibration error, accuracy and F1. The AUROC does not
 depend on the prevalence, but with 20 + 20 prediction times its standard error is about 0.07.

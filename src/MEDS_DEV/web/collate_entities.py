@@ -23,6 +23,7 @@ The first three are each a flat record keyed by entity name (relative path from
             "refs": <refs.bib text, optional>,
             "requirements": [<requirements.txt entries>, optional],
             "predicates": <predicates.yaml dict, datasets only>,
+            "cohort_stats": [<hosted cohort stats files, tasks only; see _hosted_cohort_stats>, optional],
         },
         "children": [<names of nested entities, for category nodes>],
     }
@@ -41,6 +42,7 @@ This module produces those manifests deterministically from the source tree. See
 """
 
 import argparse
+import hashlib
 import json
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
@@ -56,6 +58,8 @@ TASKS_REL_PATH = Path("src/MEDS_DEV/tasks")
 MODELS_REL_PATH = Path("src/MEDS_DEV/models")
 PACKAGE_REL_PATH = Path("src/MEDS_DEV")
 TEMPLATES_REL_PATH = Path("templates")
+# Hosted cohort stats (``MEDS_DEV.results.cohort_stats.COHORT_STATS_DIR_NAME``), listed in ``tasks.json``.
+COHORT_STATS_REL_PATH = Path("cohort_stats")
 
 # Top-level markdown pages published in ``docs.json``.
 ROOT_DOCS = ("README.md", "CONTRIBUTORS.md")
@@ -306,9 +310,104 @@ def collate_datasets(repo_dir: Path) -> dict[str, dict[str, Any]]:
     return {k: asdict(v) for k, v in nodes.items()}
 
 
+def _hosted_cohort_stats(repo_dir: Path) -> dict[str, list[dict[str, Any]]]:
+    """The hosted cohort stats files of each task, with their headline counts and freshness.
+
+    Files live at ``cohort_stats/<dataset>/<dataset_version>/<task>.json`` (see ``cohort_stats/README.md``
+    and :func:`MEDS_DEV.results.cohort_stats.hosted_stats_fp`), so the task is the path below the version
+    folder, the name the submission check looks a file up by. Each entry names the dataset, the dataset
+    version as the file records it (the folder name has ``:`` replaced by ``_``), the file's repo-relative
+    path, its headline ``counts`` (already rounded and suppressed) and its freshness, as
+    ``check_MEDS_cohort_stats`` reports it: ``fresh`` if the file's ``task.config_sha256`` is the sha256 of
+    the task YAML now, ``stale`` if the task has changed since, ``no_digest`` if the file records none. Files
+    of tasks that no longer exist are left out (the freshness check in CI lists them). Nothing is extracted or
+    compared here, so this needs
+    neither data nor ``meds_summary_stats``.
+
+    Examples:
+        >>> def write_stats(repo, rel, version, sha):
+        ...     fp = repo / "cohort_stats" / rel
+        ...     fp.parent.mkdir(parents=True, exist_ok=True)
+        ...     _ = fp.write_text(json.dumps({
+        ...         "dataset": {"dataset_version": version}, "task": {"config_sha256": sha},
+        ...         "counts": {"n_samples": 2205, "n_subjects": 1920, "prevalence": 0.0724}}))
+        >>> task_rel = "src/MEDS_DEV/tasks/mortality/in_icu/first_24h.yaml"
+        >>> with yaml_disk({task_rel: {"predicates": {"x": "y"}}, "cohort_stats/README.md": "docs"}) as repo:
+        ...     digest = hashlib.sha256((repo / task_rel).read_bytes()).hexdigest()
+        ...     write_stats(repo, "eICU/2.0.1_0.4.0/mortality/in_icu/first_24h.json", "2.0.1:0.4.0", digest)
+        ...     write_stats(repo, "MIMIC-IV/3.1_0.4.0/mortality/in_icu/first_24h.json", "3.1:0.4.0", "0" * 64)
+        ...     write_stats(repo, "MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json", "2.2:0.4.0", None)
+        ...     write_stats(repo, "MIMIC-IV/3.1_0.4.0/removed/task.json", "3.1:0.4.0", digest)
+        ...     hosted = _hosted_cohort_stats(repo)
+        >>> list(hosted)
+        ['mortality/in_icu/first_24h']
+        >>> for entry in hosted["mortality/in_icu/first_24h"]:
+        ...     print(entry["dataset"], entry["dataset_version"], entry["status"], entry["path"])
+        MIMIC-IV 2.2:0.4.0 no_digest cohort_stats/MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json
+        MIMIC-IV 3.1:0.4.0 stale cohort_stats/MIMIC-IV/3.1_0.4.0/mortality/in_icu/first_24h.json
+        eICU 2.0.1:0.4.0 fresh cohort_stats/eICU/2.0.1_0.4.0/mortality/in_icu/first_24h.json
+        >>> hosted["mortality/in_icu/first_24h"][2]["counts"]
+        {'n_samples': 2205, 'n_subjects': 1920, 'prevalence': 0.0724}
+
+        A repository without a ``cohort_stats`` folder hosts none:
+
+        >>> with yaml_disk({"src/MEDS_DEV/tasks/t.yaml": {"predicates": {}}}) as repo:
+        ...     _hosted_cohort_stats(repo)
+        {}
+    """
+    root = repo_dir / COHORT_STATS_REL_PATH
+    tasks_dir = repo_dir / TASKS_REL_PATH
+    hosted: dict[str, list[dict[str, Any]]] = {}
+    if not root.is_dir():
+        return hosted
+    for fp in sorted(root.glob("*/*/**/*.json")):
+        dataset, version_dir, *task_parts = fp.relative_to(root).with_suffix("").parts
+        task = "/".join(task_parts)
+        task_fp = tasks_dir / f"{task}.yaml"
+        if not task_fp.is_file():
+            continue
+        doc = json.loads(fp.read_text())
+        recorded = (doc.get("task") or {}).get("config_sha256")
+        if not recorded:
+            status = "no_digest"
+        elif hashlib.sha256(task_fp.read_bytes()).hexdigest() == recorded:
+            status = "fresh"
+        else:
+            status = "stale"
+        hosted.setdefault(task, []).append(
+            {
+                "dataset": dataset,
+                "dataset_version": (doc.get("dataset") or {}).get("dataset_version") or version_dir,
+                "path": fp.relative_to(repo_dir).as_posix(),
+                "counts": doc.get("counts") or {},
+                "status": status,
+            }
+        )
+    return hosted
+
+
 def collate_tasks(repo_dir: Path) -> dict[str, dict[str, Any]]:
-    """Collate task entries rooted at ``repo_dir / src / MEDS_DEV / tasks``."""
+    """Collate task entries rooted at ``repo_dir / src / MEDS_DEV / tasks``.
+
+    A task with hosted cohort stats lists them under ``data.cohort_stats`` (see :func:`_hosted_cohort_stats`);
+    the website reads each file from the repository when it shows one.
+
+    Examples:
+        >>> tree = {
+        ...     "src/MEDS_DEV/tasks/mortality/in_icu/first_24h.yaml": {"predicates": {"x": "y"}},
+        ...     "src/MEDS_DEV/tasks/mortality/in_hospital/first_24h.yaml": {"predicates": {"x": "y"}},
+        ...     "cohort_stats/eICU/2.0.1_0.4.0/mortality/in_icu/first_24h.json": {"counts": {"n_samples": 5}},
+        ... }
+        >>> with yaml_disk(tree) as repo:
+        ...     tasks = collate_tasks(repo)
+        >>> [entry["path"] for entry in tasks["mortality/in_icu/first_24h"]["data"]["cohort_stats"]]
+        ['cohort_stats/eICU/2.0.1_0.4.0/mortality/in_icu/first_24h.json']
+        >>> "cohort_stats" in tasks["mortality/in_hospital/first_24h"]["data"]
+        False
+    """
     nodes = _collate_task_files(repo_dir / TASKS_REL_PATH)
+    for task, entries in _hosted_cohort_stats(repo_dir).items():
+        nodes[task].data["cohort_stats"] = entries
     return {k: asdict(v) for k, v in nodes.items()}
 
 

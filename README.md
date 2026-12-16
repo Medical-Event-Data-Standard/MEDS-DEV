@@ -128,7 +128,9 @@ that is removed after the build. `do_overwrite=True` never deletes `raw_input_di
 
 > [!NOTE]
 > Note that you can also specify `demo=True` to build a demo version of this dataset (if supported) for ease
-> of testing the pipeline and your downstream code.
+> of testing the pipeline and your downstream code. A result from a demo build is recorded under the dataset's
+> demo name (`MIMIC-IV-demo`), never the full dataset's, and so are the cohort stats hosted for it (see
+> [`cohort_stats/`](cohort_stats/README.md)).
 
 > [!NOTE]
 > Note that here, `$DATASET_NAME` is the entire, slash-separated path from `src/MEDS_DEV/datasets/` to the
@@ -273,6 +275,10 @@ meds-dev-model ... 'steps=[predict_finetune]' split=tuning
 
 # Use an existing output directory for a step instead of running it
 meds-dev-model ... 'steps=[predict_finetune]' +step_dirs.pretrain=/path/to/pretrain/output
+
+# Run with a configuration of the model's own settings, for models whose steps use {model_config}
+# (e.g., one run of a scaling study); use a separate output_dir per configuration
+meds-dev-model ... 'steps=[pretrain]' model_config=/path/to/run_config.yaml
 ```
 
 #### Overwriting
@@ -491,6 +497,7 @@ Commands run with the model's requirements installed, and can use these template
 | `{model_dir}`          | every step        | the model's directory in MEDS-DEV (for its scripts and configuration files)             |
 | `{demo}`               | every step        | whether this is a demo run (`True` or `False`)                                          |
 | `{predicates_path}`    | every step        | the dataset's predicates file, from the `predicates_path` argument (e.g., to featurize) |
+| `{model_config}`       | every step        | the `model_config` argument (a file of the model's own settings), or an empty string    |
 | `{step_dir}`           | every step        | this step's output directory                                                            |
 | `{<step>_dir}`         | every later step  | the output directory of an earlier step, e.g. `{pretrain_dir}`                          |
 | `{labels_dir}`         | task-scoped steps | the task's labels                                                                       |

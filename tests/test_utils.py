@@ -1,6 +1,9 @@
 """Fast tests for the command-running helpers in `MEDS_DEV.utils`."""
 
 import os
+import threading
+
+import pytest
 
 from MEDS_DEV.utils import run_in_env
 
@@ -56,3 +59,34 @@ def test_run_in_env_without_activation_script(tmp_path):
 
     assert (output_dir / "new.parquet").is_file()
     assert "source" not in (output_dir / "cmd.sh").read_text()
+
+
+def test_run_in_env_streams_the_command_output_while_it_runs(tmp_path, capfd):
+    """A step's output reaches this process's stdout/stderr (the SLURM log) before the step ends, not only on
+    failure: the second line is written only once the first one has been seen."""
+    seen = tmp_path / "seen"
+    cmd = (
+        f"echo 'epoch 1/2: train loss 0.5'; echo 'progress on stderr' >&2; "
+        f"for _ in $(seq 100); do [ -f {seen} ] && break; sleep 0.05; done; "
+        f"[ -f {seen} ] && echo 'epoch 2/2: train loss 0.4'"
+    )
+
+    def watch():
+        for _ in range(100):
+            if "epoch 1/2" in capfd.readouterr().out:
+                seen.touch()
+                return
+            threading.Event().wait(0.05)
+
+    watcher = threading.Thread(target=watch)
+    watcher.start()
+    out = run_in_env(cmd, tmp_path / "run")
+    watcher.join()
+    assert seen.exists(), "the first line was not passed on while the command was still running"
+    assert out.stdout.decode().splitlines() == ["epoch 1/2: train loss 0.5", "epoch 2/2: train loss 0.4"]
+    assert out.stderr.decode() == "progress on stderr\n"
+    assert (tmp_path / "run" / ".done").is_file()
+
+    with pytest.raises(RuntimeError, match=r"(?s)exit code 4.*STDERR:\nboom\n.*STDOUT:\nbefore\n"):
+        run_in_env("echo before; echo boom >&2; exit 4", tmp_path / "fail")
+    assert "before" in capfd.readouterr().out

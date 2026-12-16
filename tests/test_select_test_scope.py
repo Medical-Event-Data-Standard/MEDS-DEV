@@ -49,7 +49,7 @@ CASES = [
     ),
     (
         "cohort_stats_files_run_no_lane",
-        ["cohort_stats/README.md", "cohort_stats/MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json"],
+        ["cohort_stats/README.md", "cohort_stats/MIMIC-IV-demo/2.2_0.4.0/mortality/in_icu/first_24h.json"],
         expected_scope(docs_only=True),
     ),
     (

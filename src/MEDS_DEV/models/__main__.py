@@ -127,7 +127,27 @@ def plan_from_cfg(
         predicates_path=cfg.get("predicates_path", None),
         shared_root=shared_root,
         step_dirs=step_dirs,
+        model_config=model_config_path(cfg.get("model_config", None)),
     )
+
+
+def model_config_path(model_config: str | None) -> str | None:
+    """The run's `model_config` file as an absolute path, or None; it must exist.
+
+    Examples:
+        >>> model_config_path(None) is None
+        True
+        >>> model_config_path("/no/such/config.yaml")
+        Traceback (most recent call last):
+            ...
+        FileNotFoundError: model_config /no/such/config.yaml is not a file.
+    """
+    if not model_config:
+        return None
+    path = Path(model_config)
+    if not path.is_file():
+        raise FileNotFoundError(f"model_config {model_config} is not a file.")
+    return str(path.resolve())
 
 
 @hydra.main(version_base=None, config_path=str(CFG_YAML.parent), config_name=CFG_YAML.stem)
