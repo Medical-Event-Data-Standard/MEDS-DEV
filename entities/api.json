@@ -208,6 +208,52 @@
           "name": "DATASETS",
           "path": "MEDS_DEV.datasets.DATASETS",
           "signature": "DATASETS = {}"
+        },
+        {
+          "docstring": null,
+          "endlineno": 119,
+          "kind": "attribute",
+          "lineno": 119,
+          "members": [],
+          "name": "DEMO_SUFFIX",
+          "path": "MEDS_DEV.datasets.DEMO_SUFFIX",
+          "signature": "DEMO_SUFFIX = '-demo'"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The dataset name under which the results of a dataset's demo build are recorded.\n\nA demo build (``meds-dev-dataset ... demo=True``) writes the full dataset's name and release into its\n``metadata/dataset.json`` (the MIMIC-IV demo records ``MIMIC-IV`` and ``2.2``, a release that the full\ndataset also had), so only the name a result is recorded under tells a demo cohort from a full one.\nResults of a demo build, and the cohort stats hosted for one, use this name."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> demo_name(\"MIMIC-IV\")\n'MIMIC-IV-demo'"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 134,
+          "kind": "function",
+          "lineno": 122,
+          "members": [],
+          "name": "demo_name",
+          "path": "MEDS_DEV.datasets.demo_name",
+          "signature": "demo_name(dataset: str) -> str"
+        },
+        {
+          "docstring": null,
+          "endlineno": 140,
+          "kind": "attribute",
+          "lineno": 138,
+          "members": [],
+          "name": "DEMO_DATASETS",
+          "path": "MEDS_DEV.datasets.DEMO_DATASETS",
+          "signature": "DEMO_DATASETS = {demo_name(name): name for name, dataset in DATASETS.items() if 'build_demo' in (dataset['commands'] or {})}"
         }
       ],
       "path": "MEDS_DEV.datasets"
@@ -352,7 +398,7 @@
         "sections": [
           {
             "kind": "text",
-            "text": "Evaluation on a subset of the held-out split, and the check that predictions cover what they should.\n\nSome models are too costly to run on every held-out prediction time (a generative model that samples many\nfutures per prediction time, for example). For those, MEDS-DEV can choose a subset of the held-out prediction\ntimes and give the model only those:\n\n- ``balanced``: ``n_positive`` positive and ``n_negative`` negative prediction times (e.g. 20 and 20).\n- ``stratified``: ``n_samples`` prediction times at the held-out prevalence (the positives are\n  ``round(n_samples * prevalence)``, drawn from the positives; the rest from the negatives).\n\nThe subset is drawn by MEDS-DEV from the labels, with a fixed seed, never by the model. The model receives a\ncopy of the task's labels in which the held-out split keeps only the chosen prediction times; the train and\ntuning splits are unchanged. That copy also holds ``test_subset.json``, the aggregate counts recorded in the\npackaged result (``evaluation_subset``): no subject IDs or times leave this directory.\n\nThe metrics of a subset are not those of the whole held-out split. Under ``balanced`` selection the\nprevalence is 50%, so the average precision, calibration, accuracy and F1 change with it; the AUROC does not\ndepend on the prevalence, but with a few dozen prediction times its standard error is large (about 0.07 for\n20 + 20). The result says so, so that subset results are shown apart from whole-split results."
+            "text": "Evaluation on a subset of the held-out split, and the check that predictions cover what they should.\n\nSome models are too costly to run on every held-out prediction time (a generative model that samples many\nfutures per prediction time, for example). For those, MEDS-DEV can choose a subset of the held-out prediction\ntimes and give the model only those:\n\n- ``balanced``: ``n_positive`` positive and ``n_negative`` negative prediction times (e.g. 20 and 20).\n- ``stratified``: ``n_samples`` prediction times at the held-out prevalence (the positives are\n  ``round(n_samples * prevalence)``, drawn from the positives; the rest from the negatives).\n\nWhen the held-out split cannot supply the subset (fewer positive or negative prediction times than a\n``balanced`` subset asks for, or fewer prediction times than a ``stratified`` one), the subset would be\nthe whole split or most of it, so the run is on the whole held-out split instead: the model receives the\ntask's labels unchanged, and the result is an ordinary whole-split result (no ``evaluation_subset``).\n\nThe subset is drawn by MEDS-DEV from the labels, with a fixed seed, never by the model. The model receives a\ncopy of the task's labels in which the held-out split keeps only the chosen prediction times; the train and\ntuning splits are unchanged. That copy also holds ``test_subset.json``, the aggregate counts recorded in the\npackaged result (``evaluation_subset``): no subject IDs or times leave this directory.\n\nThe metrics of a subset are not those of the whole held-out split. Under ``balanced`` selection the\nprevalence is 50%, so the average precision, calibration, accuracy and F1 change with it; the AUROC does not\ndepend on the prevalence, but with a few dozen prediction times its standard error is large (about 0.07 for\n20 + 20). The result says so, so that subset results are shown apart from whole-split results."
           }
         ]
       },
@@ -361,9 +407,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 35,
+          "endlineno": 41,
           "kind": "attribute",
-          "lineno": 35,
+          "lineno": 41,
           "members": [],
           "name": "logger",
           "path": "MEDS_DEV.evaluation.subset.logger",
@@ -371,9 +417,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 37,
+          "endlineno": 43,
           "kind": "attribute",
-          "lineno": 37,
+          "lineno": 43,
           "members": [],
           "name": "SUBJECT_ID",
           "path": "MEDS_DEV.evaluation.subset.SUBJECT_ID",
@@ -381,9 +427,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 38,
+          "endlineno": 44,
           "kind": "attribute",
-          "lineno": 38,
+          "lineno": 44,
           "members": [],
           "name": "PREDICTION_TIME",
           "path": "MEDS_DEV.evaluation.subset.PREDICTION_TIME",
@@ -391,9 +437,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 39,
+          "endlineno": 45,
           "kind": "attribute",
-          "lineno": 39,
+          "lineno": 45,
           "members": [],
           "name": "LABEL",
           "path": "MEDS_DEV.evaluation.subset.LABEL",
@@ -401,9 +447,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 40,
+          "endlineno": 46,
           "kind": "attribute",
-          "lineno": 40,
+          "lineno": 46,
           "members": [],
           "name": "KEYS",
           "path": "MEDS_DEV.evaluation.subset.KEYS",
@@ -411,9 +457,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 42,
+          "endlineno": 48,
           "kind": "attribute",
-          "lineno": 42,
+          "lineno": 48,
           "members": [],
           "name": "SELECTIONS",
           "path": "MEDS_DEV.evaluation.subset.SELECTIONS",
@@ -421,9 +467,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 44,
+          "endlineno": 50,
           "kind": "attribute",
-          "lineno": 44,
+          "lineno": 50,
           "members": [],
           "name": "SUBSET_BLOCK_KEYS",
           "path": "MEDS_DEV.evaluation.subset.SUBSET_BLOCK_KEYS",
@@ -431,9 +477,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 46,
+          "endlineno": 52,
           "kind": "attribute",
-          "lineno": 46,
+          "lineno": 52,
           "members": [],
           "name": "SUBSET_BLOCK_FILENAME",
           "path": "MEDS_DEV.evaluation.subset.SUBSET_BLOCK_FILENAME",
@@ -441,9 +487,19 @@
         },
         {
           "docstring": null,
-          "endlineno": 47,
+          "endlineno": 55,
           "kind": "attribute",
-          "lineno": 47,
+          "lineno": 55,
+          "members": [],
+          "name": "WHOLE_SPLIT_FILENAME",
+          "path": "MEDS_DEV.evaluation.subset.WHOLE_SPLIT_FILENAME",
+          "signature": "WHOLE_SPLIT_FILENAME = 'test_subset_whole_split.json'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 56,
+          "kind": "attribute",
+          "lineno": 56,
           "members": [],
           "name": "EVALUATION_SUBSET_FILENAME",
           "path": "MEDS_DEV.evaluation.subset.EVALUATION_SUBSET_FILENAME",
@@ -467,15 +523,15 @@
               }
             ]
           },
-          "endlineno": 132,
+          "endlineno": 141,
           "kind": "class",
-          "lineno": 50,
+          "lineno": 59,
           "members": [
             {
               "docstring": null,
-              "endlineno": 77,
+              "endlineno": 86,
               "kind": "attribute",
-              "lineno": 77,
+              "lineno": 86,
               "members": [],
               "name": "selection",
               "path": "MEDS_DEV.evaluation.subset.TestSubset.selection",
@@ -483,9 +539,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 78,
+              "endlineno": 87,
               "kind": "attribute",
-              "lineno": 78,
+              "lineno": 87,
               "members": [],
               "name": "n_positive",
               "path": "MEDS_DEV.evaluation.subset.TestSubset.n_positive",
@@ -493,9 +549,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 79,
+              "endlineno": 88,
               "kind": "attribute",
-              "lineno": 79,
+              "lineno": 88,
               "members": [],
               "name": "n_negative",
               "path": "MEDS_DEV.evaluation.subset.TestSubset.n_negative",
@@ -503,9 +559,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 80,
+              "endlineno": 89,
               "kind": "attribute",
-              "lineno": 80,
+              "lineno": 89,
               "members": [],
               "name": "n_samples",
               "path": "MEDS_DEV.evaluation.subset.TestSubset.n_samples",
@@ -513,9 +569,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 81,
+              "endlineno": 90,
               "kind": "attribute",
-              "lineno": 81,
+              "lineno": 90,
               "members": [],
               "name": "seed",
               "path": "MEDS_DEV.evaluation.subset.TestSubset.seed",
@@ -539,9 +595,9 @@
                   }
                 ]
               },
-              "endlineno": 125,
+              "endlineno": 134,
               "kind": "function",
-              "lineno": 103,
+              "lineno": 112,
               "members": [],
               "name": "from_cfg",
               "path": "MEDS_DEV.evaluation.subset.TestSubset.from_cfg",
@@ -556,9 +612,9 @@
                   }
                 ]
               },
-              "endlineno": 132,
+              "endlineno": 141,
               "kind": "attribute",
-              "lineno": 128,
+              "lineno": 137,
               "members": [],
               "name": "name",
               "path": "MEDS_DEV.evaluation.subset.TestSubset.name",
@@ -568,6 +624,32 @@
           "name": "TestSubset",
           "path": "MEDS_DEV.evaluation.subset.TestSubset",
           "signature": "TestSubset(selection: str, n_positive: int | None = None, n_negative: int | None = None, n_samples: int | None = None, seed: int = 0)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Why a held-out split of ``n_pos`` positive and ``n_neg`` negative prediction times is too small for the\nsubset, or None if it is large enough."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> print(shortfall(13, 25, TestSubset(\"balanced\", n_positive=20, n_negative=20)))\nThe balanced test subset asks for 20 positive and 20 negative prediction times, but the held-out\nsplit has 13 positive and 25 negative.\n>>> shortfall(20, 20, TestSubset(\"balanced\", n_positive=20, n_negative=20)) is None\nTrue\n>>> print(shortfall(10, 20, TestSubset(\"stratified\", n_samples=40)))\nThe stratified test subset asks for 40 prediction times, but the held-out split has 30."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 173,
+          "kind": "function",
+          "lineno": 148,
+          "members": [],
+          "name": "shortfall",
+          "path": "MEDS_DEV.evaluation.subset.shortfall",
+          "signature": "shortfall(n_pos: int, n_neg: int, spec: TestSubset) -> str | None"
         },
         {
           "docstring": {
@@ -625,9 +707,9 @@
               }
             ]
           },
-          "endlineno": 216,
+          "endlineno": 245,
           "kind": "function",
-          "lineno": 139,
+          "lineno": 176,
           "members": [],
           "name": "select_subset",
           "path": "MEDS_DEV.evaluation.subset.select_subset",
@@ -642,9 +724,9 @@
               }
             ]
           },
-          "endlineno": 229,
+          "endlineno": 258,
           "kind": "function",
-          "lineno": 219,
+          "lineno": 248,
           "members": [],
           "name": "subset_block",
           "path": "MEDS_DEV.evaluation.subset.subset_block",
@@ -668,9 +750,9 @@
               }
             ]
           },
-          "endlineno": 285,
+          "endlineno": 314,
           "kind": "function",
-          "lineno": 232,
+          "lineno": 261,
           "members": [],
           "name": "validate_subset_block",
           "path": "MEDS_DEV.evaluation.subset.validate_subset_block",
@@ -685,9 +767,9 @@
               }
             ]
           },
-          "endlineno": 326,
+          "endlineno": 355,
           "kind": "function",
-          "lineno": 313,
+          "lineno": 342,
           "members": [],
           "name": "held_out_labels",
           "path": "MEDS_DEV.evaluation.subset.held_out_labels",
@@ -698,26 +780,34 @@
             "sections": [
               {
                 "kind": "text",
-                "text": "Writes the labels a model sees on a subset run, and returns the result block.\n\nEvery shard of ``labels_dir`` is copied to the same relative path under ``out_dir``, with the held-out\nprediction times outside the subset removed; the other splits are unchanged. The block is written to\n``out_dir/test_subset.json``. A second call with the same inputs rewrites the same files."
+                "text": "Writes the labels a model sees on a subset run, and returns the result block.\n\nWhen the held-out split is too small for the subset (see :func:`shortfall`), the labels are copied\nunchanged, so the run is on the whole held-out split: no block is written (the result is a whole-split\nresult) and None is returned. ``out_dir/test_subset_whole_split.json`` then records the held-out totals.\n\nEvery shard of ``labels_dir`` is copied to the same relative path under ``out_dir``, with the held-out\nprediction times outside the subset removed; the other splits are unchanged. The block is written to\n``out_dir/test_subset.json``. A second call with the same inputs rewrites the same files."
               },
               {
                 "items": [
                   {
                     "kind": "code",
                     "text": ">>> import tempfile\n>>> from datetime import datetime\n>>> with tempfile.TemporaryDirectory() as d:\n...     d = Path(d)\n...     (d / \"data/metadata\").mkdir(parents=True)\n...     pl.DataFrame({\"subject_id\": list(range(60)), \"split\": [\"train\"] * 20 + [\"held_out\"] * 40}\n...                  ).write_parquet(d / \"data/metadata/subject_splits.parquet\")\n...     for split, ids in ((\"train\", range(20)), (\"held_out\", range(20, 60))):\n...         (d / \"labels\" / split).mkdir(parents=True)\n...         pl.DataFrame({\"subject_id\": list(ids),\n...                       \"prediction_time\": [datetime(2020, 1, 1)] * len(ids),\n...                       \"boolean_value\": [i % 4 == 0 for i in ids]}\n...                      ).write_parquet(d / \"labels\" / split / \"0.parquet\")\n...     block = write_subset_labels(d / \"labels\", d / \"data\", d / \"subset\",\n...                                 TestSubset(\"balanced\", n_positive=3, n_negative=4))\n...     print(block)\n...     print(pl.read_parquet(d / \"subset/train/0.parquet\").height,\n...           pl.read_parquet(d / \"subset/held_out/0.parquet\").height,\n...           json.loads((d / \"subset/test_subset.json\").read_text()) == block)\n{'selection': 'balanced', 'seed': 0, 'n_samples': 7, 'n_positive': 3, 'of_n_samples': 40,\n 'of_n_positive': 10}\n20 7 True"
+                  },
+                  {
+                    "kind": "text",
+                    "text": "A held-out split too small for the subset is kept whole, and the run is on the whole split:"
+                  },
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempfile.TemporaryDirectory() as d:\n...     d = Path(d)\n...     (d / \"data/metadata\").mkdir(parents=True)\n...     pl.DataFrame({\"subject_id\": list(range(60)), \"split\": [\"train\"] * 20 + [\"held_out\"] * 40}\n...                  ).write_parquet(d / \"data/metadata/subject_splits.parquet\")\n...     for split, ids in ((\"train\", range(20)), (\"held_out\", range(20, 60))):\n...         (d / \"labels\" / split).mkdir(parents=True)\n...         pl.DataFrame({\"subject_id\": list(ids),\n...                       \"prediction_time\": [datetime(2020, 1, 1)] * len(ids),\n...                       \"boolean_value\": [i % 4 == 0 for i in ids]}\n...                      ).write_parquet(d / \"labels\" / split / \"0.parquet\")\n...     print(write_subset_labels(d / \"labels\", d / \"data\", d / \"subset\",\n...                               TestSubset(\"balanced\", n_positive=20, n_negative=20)))\n...     print(pl.read_parquet(d / \"subset/held_out/0.parquet\").height,\n...           read_subset_block(d / \"subset\"),\n...           json.loads((d / \"subset/test_subset_whole_split.json\").read_text()))\nNone\n40 None {'of_n_samples': 40, 'of_n_positive': 10}"
                   }
                 ],
                 "kind": "examples"
               }
             ]
           },
-          "endlineno": 391,
+          "endlineno": 465,
           "kind": "function",
-          "lineno": 329,
+          "lineno": 373,
           "members": [],
           "name": "write_subset_labels",
           "path": "MEDS_DEV.evaluation.subset.write_subset_labels",
-          "signature": "write_subset_labels(labels_dir: Path | str, dataset_dir: Path | str, out_dir: Path | str, spec: TestSubset) -> dict[str, Any]"
+          "signature": "write_subset_labels(labels_dir: Path | str, dataset_dir: Path | str, out_dir: Path | str, spec: TestSubset) -> dict[str, Any] | None"
         },
         {
           "docstring": {
@@ -728,9 +818,9 @@
               }
             ]
           },
-          "endlineno": 397,
+          "endlineno": 471,
           "kind": "function",
-          "lineno": 394,
+          "lineno": 468,
           "members": [],
           "name": "read_subset_block",
           "path": "MEDS_DEV.evaluation.subset.read_subset_block",
@@ -764,9 +854,9 @@
               }
             ]
           },
-          "endlineno": 456,
+          "endlineno": 530,
           "kind": "function",
-          "lineno": 400,
+          "lineno": 474,
           "members": [],
           "name": "check_coverage",
           "path": "MEDS_DEV.evaluation.subset.check_coverage",
@@ -923,7 +1013,7 @@
               }
             ]
           },
-          "endlineno": 130,
+          "endlineno": 131,
           "kind": "function",
           "lineno": 100,
           "members": [],
@@ -932,10 +1022,36 @@
           "signature": "plan_from_cfg(cfg: DictConfig, graph: StepGraph, model_dir: Path, tasks: list[TaskInputs] | None = None) -> list[PlannedStep]"
         },
         {
-          "docstring": null,
-          "endlineno": 165,
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The run's `model_config` file as an absolute path, or None; it must exist."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> model_config_path(None) is None\nTrue\n>>> model_config_path(\"/no/such/config.yaml\")\nTraceback (most recent call last):\n    ...\nFileNotFoundError: model_config /no/such/config.yaml is not a file."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 150,
           "kind": "function",
-          "lineno": 133,
+          "lineno": 134,
+          "members": [],
+          "name": "model_config_path",
+          "path": "MEDS_DEV.models.__main__.model_config_path",
+          "signature": "model_config_path(model_config: str | None) -> str | None"
+        },
+        {
+          "docstring": null,
+          "endlineno": 185,
+          "kind": "function",
+          "lineno": 153,
           "members": [],
           "name": "main",
           "path": "MEDS_DEV.models.__main__.main",
@@ -1028,19 +1144,19 @@
         },
         {
           "docstring": null,
-          "endlineno": 73,
+          "endlineno": 75,
           "kind": "attribute",
           "lineno": 73,
           "members": [],
           "name": "COMMON_VARIABLES",
           "path": "MEDS_DEV.models.steps.COMMON_VARIABLES",
-          "signature": "COMMON_VARIABLES = frozenset({'dataset_dir', 'model_dir', 'demo', 'predicates_path', 'step_dir'})"
+          "signature": "COMMON_VARIABLES = frozenset({'dataset_dir', 'model_dir', 'demo', 'predicates_path', 'model_config', 'step_dir'})"
         },
         {
           "docstring": null,
-          "endlineno": 74,
+          "endlineno": 76,
           "kind": "attribute",
-          "lineno": 74,
+          "lineno": 76,
           "members": [],
           "name": "TASK_VARIABLES",
           "path": "MEDS_DEV.models.steps.TASK_VARIABLES",
@@ -1048,9 +1164,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 75,
+          "endlineno": 77,
           "kind": "attribute",
-          "lineno": 75,
+          "lineno": 77,
           "members": [],
           "name": "PREDICT_VARIABLES",
           "path": "MEDS_DEV.models.steps.PREDICT_VARIABLES",
@@ -1080,15 +1196,15 @@
               }
             ]
           },
-          "endlineno": 87,
+          "endlineno": 89,
           "kind": "class",
-          "lineno": 78,
+          "lineno": 80,
           "members": [
             {
               "docstring": null,
-              "endlineno": 86,
+              "endlineno": 88,
               "kind": "attribute",
-              "lineno": 86,
+              "lineno": 88,
               "members": [],
               "name": "DATASET",
               "path": "MEDS_DEV.models.steps.Scope.DATASET",
@@ -1096,9 +1212,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 87,
+              "endlineno": 89,
               "kind": "attribute",
-              "lineno": 87,
+              "lineno": 89,
               "members": [],
               "name": "TASK",
               "path": "MEDS_DEV.models.steps.Scope.TASK",
@@ -1138,15 +1254,15 @@
               }
             ]
           },
-          "endlineno": 101,
+          "endlineno": 103,
           "kind": "class",
-          "lineno": 90,
+          "lineno": 92,
           "members": [
             {
               "docstring": null,
-              "endlineno": 99,
+              "endlineno": 101,
               "kind": "attribute",
-              "lineno": 99,
+              "lineno": 101,
               "members": [],
               "name": "NONE",
               "path": "MEDS_DEV.models.steps.Overwrite.NONE",
@@ -1154,9 +1270,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 100,
+              "endlineno": 102,
               "kind": "attribute",
-              "lineno": 100,
+              "lineno": 102,
               "members": [],
               "name": "TASK",
               "path": "MEDS_DEV.models.steps.Overwrite.TASK",
@@ -1164,9 +1280,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 101,
+              "endlineno": 103,
               "kind": "attribute",
-              "lineno": 101,
+              "lineno": 103,
               "members": [],
               "name": "ALL",
               "path": "MEDS_DEV.models.steps.Overwrite.ALL",
@@ -1195,9 +1311,9 @@
               }
             ]
           },
-          "endlineno": 134,
+          "endlineno": 136,
           "kind": "function",
-          "lineno": 104,
+          "lineno": 106,
           "members": [],
           "name": "command_variables",
           "path": "MEDS_DEV.models.steps.command_variables",
@@ -1242,15 +1358,15 @@
               }
             ]
           },
-          "endlineno": 157,
+          "endlineno": 159,
           "kind": "class",
-          "lineno": 137,
+          "lineno": 139,
           "members": [
             {
               "docstring": null,
-              "endlineno": 149,
+              "endlineno": 151,
               "kind": "attribute",
-              "lineno": 149,
+              "lineno": 151,
               "members": [],
               "name": "name",
               "path": "MEDS_DEV.models.steps.Step.name",
@@ -1258,9 +1374,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 150,
+              "endlineno": 152,
               "kind": "attribute",
-              "lineno": 150,
+              "lineno": 152,
               "members": [],
               "name": "scope",
               "path": "MEDS_DEV.models.steps.Step.scope",
@@ -1268,9 +1384,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 151,
+              "endlineno": 153,
               "kind": "attribute",
-              "lineno": 151,
+              "lineno": 153,
               "members": [],
               "name": "command",
               "path": "MEDS_DEV.models.steps.Step.command",
@@ -1278,9 +1394,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 152,
+              "endlineno": 154,
               "kind": "attribute",
-              "lineno": 152,
+              "lineno": 154,
               "members": [],
               "name": "needs",
               "path": "MEDS_DEV.models.steps.Step.needs",
@@ -1288,9 +1404,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 153,
+              "endlineno": 155,
               "kind": "attribute",
-              "lineno": 153,
+              "lineno": 155,
               "members": [],
               "name": "predict",
               "path": "MEDS_DEV.models.steps.Step.predict",
@@ -1298,9 +1414,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 157,
+              "endlineno": 159,
               "kind": "attribute",
-              "lineno": 156,
+              "lineno": 158,
               "members": [],
               "name": "variables",
               "path": "MEDS_DEV.models.steps.Step.variables",
@@ -1329,15 +1445,15 @@
               }
             ]
           },
-          "endlineno": 222,
+          "endlineno": 224,
           "kind": "class",
-          "lineno": 160,
+          "lineno": 162,
           "members": [
             {
               "docstring": null,
-              "endlineno": 189,
+              "endlineno": 191,
               "kind": "attribute",
-              "lineno": 189,
+              "lineno": 191,
               "members": [],
               "name": "steps",
               "path": "MEDS_DEV.models.steps.StepGraph.steps",
@@ -1345,9 +1461,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 190,
+              "endlineno": 192,
               "kind": "attribute",
-              "lineno": 190,
+              "lineno": 192,
               "members": [],
               "name": "profile",
               "path": "MEDS_DEV.models.steps.StepGraph.profile",
@@ -1355,9 +1471,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 194,
+              "endlineno": 196,
               "kind": "attribute",
-              "lineno": 193,
+              "lineno": 195,
               "members": [],
               "name": "by_name",
               "path": "MEDS_DEV.models.steps.StepGraph.by_name",
@@ -1365,9 +1481,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 198,
+              "endlineno": 200,
               "kind": "attribute",
-              "lineno": 197,
+              "lineno": 199,
               "members": [],
               "name": "predict_step",
               "path": "MEDS_DEV.models.steps.StepGraph.predict_step",
@@ -1382,9 +1498,9 @@
                   }
                 ]
               },
-              "endlineno": 222,
+              "endlineno": 224,
               "kind": "function",
-              "lineno": 200,
+              "lineno": 202,
               "members": [],
               "name": "closure",
               "path": "MEDS_DEV.models.steps.StepGraph.closure",
@@ -1432,9 +1548,9 @@
               }
             ]
           },
-          "endlineno": 319,
+          "endlineno": 321,
           "kind": "function",
-          "lineno": 225,
+          "lineno": 227,
           "members": [],
           "name": "parse_step_graph",
           "path": "MEDS_DEV.models.steps.parse_step_graph",
@@ -1449,15 +1565,15 @@
               }
             ]
           },
-          "endlineno": 328,
+          "endlineno": 330,
           "kind": "class",
-          "lineno": 322,
+          "lineno": 324,
           "members": [
             {
               "docstring": null,
-              "endlineno": 326,
+              "endlineno": 328,
               "kind": "attribute",
-              "lineno": 326,
+              "lineno": 328,
               "members": [],
               "name": "name",
               "path": "MEDS_DEV.models.steps.TaskInputs.name",
@@ -1465,9 +1581,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 327,
+              "endlineno": 329,
               "kind": "attribute",
-              "lineno": 327,
+              "lineno": 329,
               "members": [],
               "name": "labels_dir",
               "path": "MEDS_DEV.models.steps.TaskInputs.labels_dir",
@@ -1475,9 +1591,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 328,
+              "endlineno": 330,
               "kind": "attribute",
-              "lineno": 328,
+              "lineno": 330,
               "members": [],
               "name": "task_criteria_path",
               "path": "MEDS_DEV.models.steps.TaskInputs.task_criteria_path",
@@ -1527,15 +1643,15 @@
               }
             ]
           },
-          "endlineno": 352,
+          "endlineno": 354,
           "kind": "class",
-          "lineno": 331,
+          "lineno": 333,
           "members": [
             {
               "docstring": null,
-              "endlineno": 343,
+              "endlineno": 345,
               "kind": "attribute",
-              "lineno": 343,
+              "lineno": 345,
               "members": [],
               "name": "step",
               "path": "MEDS_DEV.models.steps.PlannedStep.step",
@@ -1543,9 +1659,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 344,
+              "endlineno": 346,
               "kind": "attribute",
-              "lineno": 344,
+              "lineno": 346,
               "members": [],
               "name": "task_name",
               "path": "MEDS_DEV.models.steps.PlannedStep.task_name",
@@ -1553,9 +1669,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 345,
+              "endlineno": 347,
               "kind": "attribute",
-              "lineno": 345,
+              "lineno": 347,
               "members": [],
               "name": "run_dir",
               "path": "MEDS_DEV.models.steps.PlannedStep.run_dir",
@@ -1563,9 +1679,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 346,
+              "endlineno": 348,
               "kind": "attribute",
-              "lineno": 346,
+              "lineno": 348,
               "members": [],
               "name": "output_dir",
               "path": "MEDS_DEV.models.steps.PlannedStep.output_dir",
@@ -1573,9 +1689,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 347,
+              "endlineno": 349,
               "kind": "attribute",
-              "lineno": 347,
+              "lineno": 349,
               "members": [],
               "name": "command",
               "path": "MEDS_DEV.models.steps.PlannedStep.command",
@@ -1590,9 +1706,9 @@
                   }
                 ]
               },
-              "endlineno": 352,
+              "endlineno": 354,
               "kind": "attribute",
-              "lineno": 350,
+              "lineno": 352,
               "members": [],
               "name": "external",
               "path": "MEDS_DEV.models.steps.PlannedStep.external",
@@ -1621,9 +1737,9 @@
               }
             ]
           },
-          "endlineno": 364,
+          "endlineno": 366,
           "kind": "function",
-          "lineno": 355,
+          "lineno": 357,
           "members": [],
           "name": "predict_dir_name",
           "path": "MEDS_DEV.models.steps.predict_dir_name",
@@ -1647,7 +1763,7 @@
               },
               {
                 "kind": "text",
-                "text": "Outputs of earlier runs can be reused through `step_dirs` (those steps are not run) or `shared_root`:\n    >>> plan = plan_steps(\n    ...     graph, graph.steps, output_dir=\"/runs\", dataset_name=\"D\", dataset_dir=\"/data\",\n    ...     model_dir=\"/m\", predicates_path=\"/p.yaml\", tasks=[TaskInputs(\"t1\", \"/l\", \"/c.yaml\")],\n    ...     split=\"tuning\", step_dirs={\"preprocess_data\": \"/old/pre\"},\n    ... )\n    >>> [(p.step.name, p.external, p.run_dir and p.run_dir.as_posix()) for p in plan]\n    [('preprocess_data', True, None),\n     ('train_supervised', False, '/runs/D/t1/train_supervised'),\n     ('predict_supervised', False, '/runs/D/t1/predict.tuning')]\n    >>> plan[1].command\n    'fit /old/pre /l /runs/D/t1/train_supervised/output'"
+                "text": "Outputs of earlier runs can be reused through `step_dirs` (those steps are not run) or `shared_root`:\n    >>> plan = plan_steps(\n    ...     graph, graph.steps, output_dir=\"/runs\", dataset_name=\"D\", dataset_dir=\"/data\",\n    ...     model_dir=\"/m\", predicates_path=\"/p.yaml\", tasks=[TaskInputs(\"t1\", \"/l\", \"/c.yaml\")],\n    ...     split=\"tuning\", step_dirs={\"preprocess_data\": \"/old/pre\"},\n    ... )\n    >>> [(p.step.name, p.external, p.run_dir and p.run_dir.as_posix()) for p in plan]\n    [('preprocess_data', True, None),\n     ('train_supervised', False, '/runs/D/t1/train_supervised'),\n     ('predict_supervised', False, '/runs/D/t1/predict.tuning')]\n    >>> plan[1].command\n    'fit /old/pre /l /runs/D/t1/train_supervised/output'\n\n`{model_config}` is the `model_config` file given for this run, or an empty string, so a model can fall back to\nits own configuration:\n    >>> configured = parse_step_graph({\"profile\": \"supervised\", \"steps\": {\n    ...     \"train_supervised\": \"fit cfg={model_config} {labels_dir} {step_dir}\",\n    ...     \"predict_supervised\": \"pred {train_supervised_dir} {task_criteria_path} {step_dir}\",\n    ... }})\n    >>> kw = dict(output_dir=\"/runs\", dataset_name=\"D\", dataset_dir=\"/data\", model_dir=\"/m\",\n    ...           tasks=[TaskInputs(\"t1\", \"/l\", \"/c.yaml\")])\n    >>> plan_steps(configured, configured.steps, **kw)[0].command\n    'fit cfg= /l /runs/D/t1/train_supervised/output'\n    >>> plan_steps(configured, configured.steps, model_config=\"/cfg/run.yaml\", **kw)[0].command\n    'fit cfg=/cfg/run.yaml /l /runs/D/t1/train_supervised/output'"
               },
               {
                 "kind": "admonition",
@@ -1656,13 +1772,13 @@
               }
             ]
           },
-          "endlineno": 522,
+          "endlineno": 539,
           "kind": "function",
-          "lineno": 378,
+          "lineno": 380,
           "members": [],
           "name": "plan_steps",
           "path": "MEDS_DEV.models.steps.plan_steps",
-          "signature": "plan_steps(graph: StepGraph, selected: Sequence[Step], *, output_dir: Path | str, dataset_name: str | None, dataset_dir: Path | str, model_dir: Path | str, tasks: Sequence[TaskInputs] = (), split: str = meds.held_out_split, demo: bool = False, predicates_path: Path | str | None = None, shared_root: Path | str | None = None, step_dirs: Mapping[str, Path | str] | None = None) -> list[PlannedStep]"
+          "signature": "plan_steps(graph: StepGraph, selected: Sequence[Step], *, output_dir: Path | str, dataset_name: str | None, dataset_dir: Path | str, model_dir: Path | str, tasks: Sequence[TaskInputs] = (), split: str = meds.held_out_split, demo: bool = False, predicates_path: Path | str | None = None, shared_root: Path | str | None = None, step_dirs: Mapping[str, Path | str] | None = None, model_config: Path | str | None = None) -> list[PlannedStep]"
         },
         {
           "docstring": {
@@ -1682,9 +1798,9 @@
               }
             ]
           },
-          "endlineno": 540,
+          "endlineno": 557,
           "kind": "function",
-          "lineno": 525,
+          "lineno": 542,
           "members": [],
           "name": "resolve_overwrite",
           "path": "MEDS_DEV.models.steps.resolve_overwrite",
@@ -1708,9 +1824,9 @@
               }
             ]
           },
-          "endlineno": 583,
+          "endlineno": 600,
           "kind": "function",
-          "lineno": 543,
+          "lineno": 560,
           "members": [],
           "name": "step_lock",
           "path": "MEDS_DEV.models.steps.step_lock",
@@ -1734,9 +1850,9 @@
               }
             ]
           },
-          "endlineno": 647,
+          "endlineno": 664,
           "kind": "function",
-          "lineno": 586,
+          "lineno": 603,
           "members": [],
           "name": "run_planned_steps",
           "path": "MEDS_DEV.models.steps.run_planned_steps",
@@ -1771,7 +1887,7 @@
                 "items": [
                   {
                     "annotation": "str",
-                    "description": "The name of the dataset.",
+                    "description": "The name of the dataset; for a result of a dataset's demo build, its demo name\n(``MIMIC-IV-demo``, see :func:`MEDS_DEV.datasets.demo_name`).",
                     "name": "dataset"
                   },
                   {
@@ -1945,15 +2061,15 @@
               }
             ]
           },
-          "endlineno": 511,
+          "endlineno": 513,
           "kind": "class",
           "lineno": 86,
           "members": [
             {
               "docstring": null,
-              "endlineno": 363,
+              "endlineno": 364,
               "kind": "attribute",
-              "lineno": 363,
+              "lineno": 364,
               "members": [],
               "name": "dataset",
               "path": "MEDS_DEV.results.Result.dataset",
@@ -1961,9 +2077,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 364,
+              "endlineno": 365,
               "kind": "attribute",
-              "lineno": 364,
+              "lineno": 365,
               "members": [],
               "name": "task",
               "path": "MEDS_DEV.results.Result.task",
@@ -1971,9 +2087,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 365,
+              "endlineno": 366,
               "kind": "attribute",
-              "lineno": 365,
+              "lineno": 366,
               "members": [],
               "name": "model",
               "path": "MEDS_DEV.results.Result.model",
@@ -1981,9 +2097,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 366,
+              "endlineno": 367,
               "kind": "attribute",
-              "lineno": 366,
+              "lineno": 367,
               "members": [],
               "name": "timestamp",
               "path": "MEDS_DEV.results.Result.timestamp",
@@ -1991,9 +2107,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 367,
+              "endlineno": 368,
               "kind": "attribute",
-              "lineno": 367,
+              "lineno": 368,
               "members": [],
               "name": "result",
               "path": "MEDS_DEV.results.Result.result",
@@ -2001,9 +2117,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 369,
+              "endlineno": 370,
               "kind": "attribute",
-              "lineno": 369,
+              "lineno": 370,
               "members": [],
               "name": "version",
               "path": "MEDS_DEV.results.Result.version",
@@ -2011,9 +2127,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 370,
+              "endlineno": 371,
               "kind": "attribute",
-              "lineno": 370,
+              "lineno": 371,
               "members": [],
               "name": "cohort_stats",
               "path": "MEDS_DEV.results.Result.cohort_stats",
@@ -2021,9 +2137,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 371,
+              "endlineno": 372,
               "kind": "attribute",
-              "lineno": 371,
+              "lineno": 372,
               "members": [],
               "name": "compute",
               "path": "MEDS_DEV.results.Result.compute",
@@ -2031,9 +2147,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 372,
+              "endlineno": 373,
               "kind": "attribute",
-              "lineno": 372,
+              "lineno": 373,
               "members": [],
               "name": "status",
               "path": "MEDS_DEV.results.Result.status",
@@ -2041,9 +2157,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 373,
+              "endlineno": 374,
               "kind": "attribute",
-              "lineno": 373,
+              "lineno": 374,
               "members": [],
               "name": "evaluation_subset",
               "path": "MEDS_DEV.results.Result.evaluation_subset",
@@ -2058,9 +2174,9 @@
                   }
                 ]
               },
-              "endlineno": 459,
+              "endlineno": 461,
               "kind": "function",
-              "lineno": 435,
+              "lineno": 437,
               "members": [],
               "name": "to_json",
               "path": "MEDS_DEV.results.Result.to_json",
@@ -2096,9 +2212,9 @@
                   }
                 ]
               },
-              "endlineno": 492,
+              "endlineno": 494,
               "kind": "function",
-              "lineno": 461,
+              "lineno": 463,
               "members": [],
               "name": "from_dict",
               "path": "MEDS_DEV.results.Result.from_dict",
@@ -2113,9 +2229,9 @@
                   }
                 ]
               },
-              "endlineno": 511,
+              "endlineno": 513,
               "kind": "function",
-              "lineno": 494,
+              "lineno": 496,
               "members": [],
               "name": "from_json",
               "path": "MEDS_DEV.results.Result.from_json",
@@ -2128,9 +2244,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 514,
+          "endlineno": 516,
           "kind": "attribute",
-          "lineno": 514,
+          "lineno": 516,
           "members": [],
           "name": "PACK_YAML",
           "path": "MEDS_DEV.results.PACK_YAML",
@@ -2138,9 +2254,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 515,
+          "endlineno": 517,
           "kind": "attribute",
-          "lineno": 515,
+          "lineno": 517,
           "members": [],
           "name": "VALIDATE_YAML",
           "path": "MEDS_DEV.results.VALIDATE_YAML",
@@ -2235,9 +2351,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 33,
+          "endlineno": 34,
           "kind": "attribute",
-          "lineno": 33,
+          "lineno": 34,
           "members": [],
           "name": "logger",
           "path": "MEDS_DEV.results.cohort_stats.logger",
@@ -2245,9 +2361,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 35,
+          "endlineno": 36,
           "kind": "attribute",
-          "lineno": 35,
+          "lineno": 36,
           "members": [],
           "name": "COHORT_STATS_DIR_NAME",
           "path": "MEDS_DEV.results.cohort_stats.COHORT_STATS_DIR_NAME",
@@ -2271,9 +2387,9 @@
               }
             ]
           },
-          "endlineno": 56,
+          "endlineno": 57,
           "kind": "function",
-          "lineno": 45,
+          "lineno": 46,
           "members": [],
           "name": "default_cohort_stats_dir",
           "path": "MEDS_DEV.results.cohort_stats.default_cohort_stats_dir",
@@ -2284,22 +2400,22 @@
             "sections": [
               {
                 "kind": "text",
-                "text": "Where the stats file of a dataset, dataset version and task belongs under ``root``.\n\nThe layout is ``<root>/<dataset>/<dataset_version>/<task>.json``. ``dataset`` and ``task`` are MEDS-DEV\nnames; ``dataset_version`` is the ``dataset_version`` of the dataset's ``metadata/dataset.json``, with\nevery character other than letters, digits, ``.``, ``_`` and ``-`` replaced by ``_`` (MEDS ETLs write\nversions such as ``2.2:0.4.0``, and a colon cannot be checked out on Windows)."
+                "text": "Where the stats file of a dataset, dataset version and task belongs under ``root``.\n\nThe layout is ``<root>/<dataset>/<dataset_version>/<task>.json``. ``dataset`` and ``task`` are MEDS-DEV\nnames, and ``dataset`` is the name the result is recorded under: the demo name (``MIMIC-IV-demo``) for a\ndemo build, whose ``dataset.json`` carries the full dataset's name and release. ``dataset_version`` is the\n``dataset_version`` of the dataset's ``metadata/dataset.json``, with every character other than letters,\ndigits, ``.``, ``_`` and ``-`` replaced by ``_`` (MEDS ETLs write versions such as ``2.2:0.4.0``, and a\ncolon cannot be checked out on Windows)."
               },
               {
                 "items": [
                   {
                     "kind": "code",
-                    "text": ">>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"2.2:0.4.0\", \"mortality/in_icu/first_24h\").as_posix()\n'cohort_stats/MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"..\", \"mortality/in_icu/first_24h\")\nTraceback (most recent call last):\n    ...\nValueError: Unsafe path component '..' in '..'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"3.1\", \"../../secrets\")\nTraceback (most recent call last):\n    ...\nValueError: Unsafe path component '..' in '../../secrets'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"\", \"t\")\nTraceback (most recent call last):\n    ...\nValueError: A stats file needs a dataset, a dataset version and a task to be placed."
+                    "text": ">>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"3.1:0.4.0\", \"mortality/in_icu/first_24h\").as_posix()\n'cohort_stats/MIMIC-IV/3.1_0.4.0/mortality/in_icu/first_24h.json'\n>>> fp = hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV-demo\", \"2.2:0.4.0\", \"mortality/in_icu/first_24h\")\n>>> fp.as_posix()\n'cohort_stats/MIMIC-IV-demo/2.2_0.4.0/mortality/in_icu/first_24h.json'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"..\", \"mortality/in_icu/first_24h\")\nTraceback (most recent call last):\n    ...\nValueError: Unsafe path component '..' in '..'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"3.1\", \"../../secrets\")\nTraceback (most recent call last):\n    ...\nValueError: Unsafe path component '..' in '../../secrets'\n>>> hosted_stats_fp(\"cohort_stats\", \"MIMIC-IV\", \"\", \"t\")\nTraceback (most recent call last):\n    ...\nValueError: A stats file needs a dataset, a dataset version and a task to be placed."
                   }
                 ],
                 "kind": "examples"
               }
             ]
           },
-          "endlineno": 91,
+          "endlineno": 97,
           "kind": "function",
-          "lineno": 59,
+          "lineno": 60,
           "members": [],
           "name": "hosted_stats_fp",
           "path": "MEDS_DEV.results.cohort_stats.hosted_stats_fp",
@@ -2331,9 +2447,9 @@
               }
             ]
           },
-          "endlineno": 137,
+          "endlineno": 143,
           "kind": "function",
-          "lineno": 94,
+          "lineno": 100,
           "members": [],
           "name": "compact_block",
           "path": "MEDS_DEV.results.cohort_stats.compact_block",
@@ -2357,9 +2473,9 @@
               }
             ]
           },
-          "endlineno": 218,
+          "endlineno": 224,
           "kind": "function",
-          "lineno": 140,
+          "lineno": 146,
           "members": [],
           "name": "validate_block",
           "path": "MEDS_DEV.results.cohort_stats.validate_block",
@@ -2376,7 +2492,7 @@
                 "items": [
                   {
                     "annotation": "str",
-                    "description": "The MEDS-DEV dataset name.",
+                    "description": "The MEDS-DEV dataset name, or its demo name (``MIMIC-IV-demo``) for a demo build.",
                     "name": "dataset"
                   },
                   {
@@ -2434,9 +2550,9 @@
               }
             ]
           },
-          "endlineno": 307,
+          "endlineno": 356,
           "kind": "function",
-          "lineno": 255,
+          "lineno": 302,
           "members": [],
           "name": "cohort_block_for_result",
           "path": "MEDS_DEV.results.cohort_stats.cohort_block_for_result",
@@ -2485,9 +2601,9 @@
               }
             ]
           },
-          "endlineno": 351,
+          "endlineno": 403,
           "kind": "function",
-          "lineno": 310,
+          "lineno": 359,
           "members": [],
           "name": "check_block",
           "path": "MEDS_DEV.results.cohort_stats.check_block",
@@ -3259,9 +3375,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 511,
+          "endlineno": 558,
           "kind": "function",
-          "lineno": 428,
+          "lineno": 475,
           "members": [],
           "name": "run_in_env",
           "path": "MEDS_DEV.utils.run_in_env",
@@ -3696,7 +3812,7 @@
         "sections": [
           {
             "kind": "text",
-            "text": "Collate dataset, task, and model entries and documentation pages into JSON manifests for the website.\n\nThe website (https://medical-event-data-standard.github.io) fetches these JSON files at runtime from the\n``_web`` orphan branch of this repo:\n\n- ``entities/datasets.json``\n- ``entities/tasks.json``\n- ``entities/models.json``\n- ``entities/docs.json``\n\n(``entities/api.json``, the API reference parsed from docstrings, comes from the sibling ``collate_api``\nmodule, which needs the optional griffe dependency.)\n\nThe first three are each a flat record keyed by entity name (relative path from\n``src/MEDS_DEV/<datasets|tasks|models>/``), with values shaped like::\n\n    {\n        \"name\": \"<relative path>\",\n        \"data\": {\n            \"type\": \"dataset\" | \"task\" | \"model\",\n            \"entity\": <contents of dataset.yaml / task yaml / model.yaml>,\n            \"readme\": <README.md text, optional>,\n            \"refs\": <refs.bib text, optional>,\n            \"requirements\": [<requirements.txt entries>, optional],\n            \"predicates\": <predicates.yaml dict, datasets only>,\n        },\n        \"children\": [<names of nested entities, for category nodes>],\n    }\n\n``docs.json`` holds the repo's markdown pages that are not entity READMEs (those are already in the entity\nmanifests as ``data.readme``): the root ``README.md`` and ``CONTRIBUTORS.md``, the non-empty\n``templates/*.md``, and every ``README.md`` under ``src/MEDS_DEV/`` outside ``datasets/``, ``tasks/`` and\n``models/``. It is keyed by repo-relative path, sorted, with values shaped like::\n\n    {\"path\": \"<repo-relative path>\", \"title\": \"<first '# ' heading, else file stem>\", \"markdown\": \"<text>\"}\n\nThe markdown is verbatim; the website rewrites its links.\n\nThis module produces those manifests deterministically from the source tree. See ``parse_tree.ts`` and\n``types.ts`` in the website repo for the consumer-side schema."
+            "text": "Collate dataset, task, and model entries and documentation pages into JSON manifests for the website.\n\nThe website (https://medical-event-data-standard.github.io) fetches these JSON files at runtime from the\n``_web`` orphan branch of this repo:\n\n- ``entities/datasets.json``\n- ``entities/tasks.json``\n- ``entities/models.json``\n- ``entities/docs.json``\n\n(``entities/api.json``, the API reference parsed from docstrings, comes from the sibling ``collate_api``\nmodule, which needs the optional griffe dependency.)\n\nThe first three are each a flat record keyed by entity name (relative path from\n``src/MEDS_DEV/<datasets|tasks|models>/``), with values shaped like::\n\n    {\n        \"name\": \"<relative path>\",\n        \"data\": {\n            \"type\": \"dataset\" | \"task\" | \"model\",\n            \"entity\": <contents of dataset.yaml / task yaml / model.yaml>,\n            \"readme\": <README.md text, optional>,\n            \"refs\": <refs.bib text, optional>,\n            \"requirements\": [<requirements.txt entries>, optional],\n            \"predicates\": <predicates.yaml dict, datasets only>,\n            \"cohort_stats\": [<hosted cohort stats files, tasks only; see _hosted_cohort_stats>, optional],\n        },\n        \"children\": [<names of nested entities, for category nodes>],\n    }\n\n``docs.json`` holds the repo's markdown pages that are not entity READMEs (those are already in the entity\nmanifests as ``data.readme``): the root ``README.md`` and ``CONTRIBUTORS.md``, the non-empty\n``templates/*.md``, and every ``README.md`` under ``src/MEDS_DEV/`` outside ``datasets/``, ``tasks/`` and\n``models/``. It is keyed by repo-relative path, sorted, with values shaped like::\n\n    {\"path\": \"<repo-relative path>\", \"title\": \"<first '# ' heading, else file stem>\", \"markdown\": \"<text>\"}\n\nThe markdown is verbatim; the website rewrites its links.\n\nThis module produces those manifests deterministically from the source tree. See ``parse_tree.ts`` and\n``types.ts`` in the website repo for the consumer-side schema."
           }
         ]
       },
@@ -3705,9 +3821,9 @@
       "members": [
         {
           "docstring": null,
-          "endlineno": 52,
+          "endlineno": 54,
           "kind": "attribute",
-          "lineno": 52,
+          "lineno": 54,
           "members": [],
           "name": "EntityType",
           "path": "MEDS_DEV.web.collate_entities.EntityType",
@@ -3715,9 +3831,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 54,
+          "endlineno": 56,
           "kind": "attribute",
-          "lineno": 54,
+          "lineno": 56,
           "members": [],
           "name": "DATASETS_REL_PATH",
           "path": "MEDS_DEV.web.collate_entities.DATASETS_REL_PATH",
@@ -3725,9 +3841,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 55,
+          "endlineno": 57,
           "kind": "attribute",
-          "lineno": 55,
+          "lineno": 57,
           "members": [],
           "name": "TASKS_REL_PATH",
           "path": "MEDS_DEV.web.collate_entities.TASKS_REL_PATH",
@@ -3735,9 +3851,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 56,
+          "endlineno": 58,
           "kind": "attribute",
-          "lineno": 56,
+          "lineno": 58,
           "members": [],
           "name": "MODELS_REL_PATH",
           "path": "MEDS_DEV.web.collate_entities.MODELS_REL_PATH",
@@ -3745,9 +3861,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 57,
+          "endlineno": 59,
           "kind": "attribute",
-          "lineno": 57,
+          "lineno": 59,
           "members": [],
           "name": "PACKAGE_REL_PATH",
           "path": "MEDS_DEV.web.collate_entities.PACKAGE_REL_PATH",
@@ -3755,9 +3871,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 58,
+          "endlineno": 60,
           "kind": "attribute",
-          "lineno": 58,
+          "lineno": 60,
           "members": [],
           "name": "TEMPLATES_REL_PATH",
           "path": "MEDS_DEV.web.collate_entities.TEMPLATES_REL_PATH",
@@ -3765,9 +3881,19 @@
         },
         {
           "docstring": null,
-          "endlineno": 61,
+          "endlineno": 62,
           "kind": "attribute",
-          "lineno": 61,
+          "lineno": 62,
+          "members": [],
+          "name": "COHORT_STATS_REL_PATH",
+          "path": "MEDS_DEV.web.collate_entities.COHORT_STATS_REL_PATH",
+          "signature": "COHORT_STATS_REL_PATH = Path('cohort_stats')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 65,
+          "kind": "attribute",
+          "lineno": 65,
           "members": [],
           "name": "ROOT_DOCS",
           "path": "MEDS_DEV.web.collate_entities.ROOT_DOCS",
@@ -3775,9 +3901,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 70,
+          "endlineno": 74,
           "kind": "attribute",
-          "lineno": 65,
+          "lineno": 69,
           "members": [],
           "name": "LEAF_FILES",
           "path": "MEDS_DEV.web.collate_entities.LEAF_FILES",
@@ -3785,15 +3911,15 @@
         },
         {
           "docstring": null,
-          "endlineno": 77,
+          "endlineno": 81,
           "kind": "class",
-          "lineno": 73,
+          "lineno": 77,
           "members": [
             {
               "docstring": null,
-              "endlineno": 75,
+              "endlineno": 79,
               "kind": "attribute",
-              "lineno": 75,
+              "lineno": 79,
               "members": [],
               "name": "name",
               "path": "MEDS_DEV.web.collate_entities.Node.name",
@@ -3801,9 +3927,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 76,
+              "endlineno": 80,
               "kind": "attribute",
-              "lineno": 76,
+              "lineno": 80,
               "members": [],
               "name": "data",
               "path": "MEDS_DEV.web.collate_entities.Node.data",
@@ -3811,9 +3937,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 77,
+              "endlineno": 81,
               "kind": "attribute",
-              "lineno": 77,
+              "lineno": 81,
               "members": [],
               "name": "children",
               "path": "MEDS_DEV.web.collate_entities.Node.children",
@@ -3833,9 +3959,9 @@
               }
             ]
           },
-          "endlineno": 306,
+          "endlineno": 310,
           "kind": "function",
-          "lineno": 303,
+          "lineno": 307,
           "members": [],
           "name": "collate_datasets",
           "path": "MEDS_DEV.web.collate_entities.collate_datasets",
@@ -3846,13 +3972,22 @@
             "sections": [
               {
                 "kind": "text",
-                "text": "Collate task entries rooted at ``repo_dir / src / MEDS_DEV / tasks``."
+                "text": "Collate task entries rooted at ``repo_dir / src / MEDS_DEV / tasks``.\n\nA task with hosted cohort stats lists them under ``data.cohort_stats`` (see :func:`_hosted_cohort_stats`);\nthe website reads each file from the repository when it shows one."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> tree = {\n...     \"src/MEDS_DEV/tasks/mortality/in_icu/first_24h.yaml\": {\"predicates\": {\"x\": \"y\"}},\n...     \"src/MEDS_DEV/tasks/mortality/in_hospital/first_24h.yaml\": {\"predicates\": {\"x\": \"y\"}},\n...     \"cohort_stats/eICU/2.0.1_0.4.0/mortality/in_icu/first_24h.json\": {\"counts\": {\"n_samples\": 5}},\n... }\n>>> with yaml_disk(tree) as repo:\n...     tasks = collate_tasks(repo)\n>>> [entry[\"path\"] for entry in tasks[\"mortality/in_icu/first_24h\"][\"data\"][\"cohort_stats\"]]\n['cohort_stats/eICU/2.0.1_0.4.0/mortality/in_icu/first_24h.json']\n>>> \"cohort_stats\" in tasks[\"mortality/in_hospital/first_24h\"][\"data\"]\nFalse"
+                  }
+                ],
+                "kind": "examples"
               }
             ]
           },
-          "endlineno": 312,
+          "endlineno": 411,
           "kind": "function",
-          "lineno": 309,
+          "lineno": 389,
           "members": [],
           "name": "collate_tasks",
           "path": "MEDS_DEV.web.collate_entities.collate_tasks",
@@ -3867,9 +4002,9 @@
               }
             ]
           },
-          "endlineno": 318,
+          "endlineno": 417,
           "kind": "function",
-          "lineno": 315,
+          "lineno": 414,
           "members": [],
           "name": "collate_models",
           "path": "MEDS_DEV.web.collate_entities.collate_models",
@@ -3893,9 +4028,9 @@
               }
             ]
           },
-          "endlineno": 412,
+          "endlineno": 511,
           "kind": "function",
-          "lineno": 384,
+          "lineno": 483,
           "members": [],
           "name": "collate_docs",
           "path": "MEDS_DEV.web.collate_entities.collate_docs",
@@ -3968,9 +4103,9 @@
               }
             ]
           },
-          "endlineno": 529,
+          "endlineno": 628,
           "kind": "function",
-          "lineno": 415,
+          "lineno": 514,
           "members": [],
           "name": "collate_entities",
           "path": "MEDS_DEV.web.collate_entities.collate_entities",
@@ -3978,9 +4113,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 552,
+          "endlineno": 651,
           "kind": "function",
-          "lineno": 532,
+          "lineno": 631,
           "members": [],
           "name": "main",
           "path": "MEDS_DEV.web.collate_entities.main",
