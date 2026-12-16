@@ -1,0 +1,209 @@
+{
+  "age_at_prediction": {
+    "by_bin": {
+      "<suppressed>": {
+        "n_keys": 7
+      }
+    },
+    "mean": 54.0,
+    "n": 55,
+    "present": true,
+    "quantiles": {
+      "p50": 59.1759
+    },
+    "std": 17.0,
+    "top_coded_at": 90
+  },
+  "config": {
+    "min_cell_size": 20,
+    "min_cohort_size": 20,
+    "min_numeric_cell_size": 20,
+    "min_outcome_cell_size": 20,
+    "quantiles": [
+      0.01,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      0.99
+    ],
+    "round_counts": 5
+  },
+  "counts": {
+    "<suppressed>": [
+      "n_subjects_with_death"
+    ],
+    "n_null_labels": 0,
+    "n_samples": 55,
+    "n_subjects": 55,
+    "outcome_suppressed": true
+  },
+  "dataset": {
+    "dataset_name": "EHRSHOT",
+    "dataset_version": "v3.2",
+    "etl_name": "OMOP_MEDS",
+    "etl_version": "0.7.0",
+    "meds_version": "0.4.1"
+  },
+  "demographics": {
+    "sex": {
+      "by_category": {
+        "female": {
+          "n_samples": 35,
+          "n_subjects": 35,
+          "outcome_suppressed": true
+        },
+        "male": {
+          "n_samples": 20,
+          "n_subjects": 20,
+          "outcome_suppressed": true
+        }
+      },
+      "present": true
+    }
+  },
+  "extracted_at": "2026-12-15T20:59:39+00:00",
+  "history": {
+    "days": {
+      "mean": 2500.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 1730.43
+      },
+      "std": 2600.0
+    },
+    "n_measurements": 298065,
+    "n_unique_codes": 6428,
+    "per_sample": {
+      "n_events": {
+        "mean": 800.0,
+        "n": 55,
+        "quantiles": {
+          "p50": 206.0
+        },
+        "std": 1300.0
+      },
+      "n_measurements": {
+        "mean": 5000.0,
+        "n": 55,
+        "quantiles": {
+          "p50": 762.0
+        },
+        "std": 9000.0
+      },
+      "n_unique_codes": {
+        "mean": 340.0,
+        "n": 55,
+        "quantiles": {
+          "p50": 204.0
+        },
+        "std": 380.0
+      }
+    },
+    "present": true
+  },
+  "kind": "cohort",
+  "layout": {
+    "label_columns": {
+      "boolean_value": "Boolean",
+      "prediction_time": "Datetime(time_unit='us', time_zone=None)",
+      "subject_id": "Int64"
+    },
+    "n_label_shards": 8
+  },
+  "meds_summary_stats_version": "0.1.1",
+  "per_subject": {
+    "age_years": {
+      "mean": 54.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 57.553
+      },
+      "std": 16.0
+    },
+    "follow_up_days": {
+      "mean": 4700.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 4235.0
+      },
+      "std": 2900.0
+    },
+    "measurements_per_day": {
+      "mean": 5.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 3.71147
+      },
+      "std": 9.0
+    },
+    "n_events": {
+      "mean": 2400.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 1976.0
+      },
+      "std": 1900.0
+    },
+    "n_measurements": {
+      "mean": 17000.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 14779.0
+      },
+      "std": 13000.0
+    },
+    "n_samples": {
+      "mean": 1.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 1.0
+      },
+      "std": 0.0
+    },
+    "n_unique_codes": {
+      "mean": 830.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 751.0
+      },
+      "std": 490.0
+    },
+    "span_days": {
+      "mean": 22000.0,
+      "n": 55,
+      "quantiles": {
+        "p50": 24282.7
+      },
+      "std": 6000.0
+    }
+  },
+  "quality": {
+    "n_duplicate_samples": 0,
+    "n_null_prediction_time": 0,
+    "n_samples_before_birth": 0,
+    "n_samples_without_birth": 0,
+    "n_samples_without_history": 0
+  },
+  "splits": {
+    "by_split": {
+      "<suppressed>": {
+        "n_keys": 3
+      }
+    },
+    "present": true
+  },
+  "stats_schema_version": 2,
+  "task": {
+    "config_sha256": "3d11d18b38ba66dac66633b6a347f5ebb8e90db78daddf77b315a78b9d3db36b",
+    "name": "disease_progression/thyroid_cancer_mortality_1825d"
+  },
+  "time": {
+    "by_year": {
+      "<suppressed>": {
+        "n_keys": 14
+      }
+    }
+  }
+}

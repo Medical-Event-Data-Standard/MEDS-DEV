@@ -1,0 +1,245 @@
+{
+  "age_at_prediction": {
+    "by_bin": {
+      "60-69": {
+        "n_samples": 25,
+        "n_subjects": 25,
+        "outcome_suppressed": true
+      },
+      "70-79": {
+        "n_samples": 20,
+        "n_subjects": 20,
+        "outcome_suppressed": true
+      },
+      "<suppressed>": {
+        "n_keys": 5
+      }
+    },
+    "mean": 62.0,
+    "n": 85,
+    "present": true,
+    "quantiles": {
+      "p25": 54.6804,
+      "p50": 62.8227,
+      "p75": 71.3807
+    },
+    "std": 13.0,
+    "top_coded_at": 90
+  },
+  "config": {
+    "min_cell_size": 20,
+    "min_cohort_size": 20,
+    "min_numeric_cell_size": 20,
+    "min_outcome_cell_size": 20,
+    "quantiles": [
+      0.01,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      0.99
+    ],
+    "round_counts": 5
+  },
+  "counts": {
+    "<suppressed>": [
+      "n_subjects_with_death"
+    ],
+    "n_null_labels": 0,
+    "n_samples": 85,
+    "n_subjects": 85,
+    "outcome_suppressed": true
+  },
+  "dataset": {
+    "dataset_name": "EHRSHOT",
+    "dataset_version": "v3.2",
+    "etl_name": "OMOP_MEDS",
+    "etl_version": "0.7.0",
+    "meds_version": "0.4.1"
+  },
+  "demographics": {
+    "sex": {
+      "by_category": {
+        "female": {
+          "n_samples": 30,
+          "n_subjects": 30,
+          "outcome_suppressed": true
+        },
+        "male": {
+          "n_samples": 55,
+          "n_subjects": 55,
+          "outcome_suppressed": true
+        }
+      },
+      "present": true
+    }
+  },
+  "extracted_at": "2026-12-15T20:59:33+00:00",
+  "history": {
+    "days": {
+      "mean": 2500.0,
+      "n": 85,
+      "quantiles": {
+        "p25": 119.0,
+        "p50": 1772.0,
+        "p75": 4158.2
+      },
+      "std": 2500.0
+    },
+    "n_measurements": 435460,
+    "n_unique_codes": 7768,
+    "per_sample": {
+      "n_events": {
+        "mean": 800.0,
+        "n": 85,
+        "quantiles": {
+          "p25": 62.0,
+          "p50": 285.0,
+          "p75": 847.5
+        },
+        "std": 1200.0
+      },
+      "n_measurements": {
+        "mean": 5200.0,
+        "n": 85,
+        "quantiles": {
+          "p25": 253.0,
+          "p50": 1714.0,
+          "p75": 6831.0
+        },
+        "std": 8100.0
+      },
+      "n_unique_codes": {
+        "mean": 340.0,
+        "n": 85,
+        "quantiles": {
+          "p25": 118.5,
+          "p50": 225.0,
+          "p75": 445.0
+        },
+        "std": 340.0
+      }
+    },
+    "present": true
+  },
+  "kind": "cohort",
+  "layout": {
+    "label_columns": {
+      "boolean_value": "Boolean",
+      "prediction_time": "Datetime(time_unit='us', time_zone=None)",
+      "subject_id": "Int64"
+    },
+    "n_label_shards": 8
+  },
+  "meds_summary_stats_version": "0.1.1",
+  "per_subject": {
+    "age_years": {
+      "mean": 62.0,
+      "n": 85,
+      "quantiles": {
+        "p25": 53.4003,
+        "p50": 63.4031,
+        "p75": 69.8304
+      },
+      "std": 12.0
+    },
+    "follow_up_days": {
+      "mean": 4500.0,
+      "n": 85,
+      "quantiles": {
+        "p25": 2706.36,
+        "p50": 4058.0,
+        "p75": 6219.42
+      },
+      "std": 2700.0
+    },
+    "measurements_per_day": {
+      "mean": 5.7,
+      "n": 85,
+      "quantiles": {
+        "p25": 1.76318,
+        "p50": 3.29416,
+        "p75": 6.74832
+      },
+      "std": 6.1
+    },
+    "n_events": {
+      "mean": 2500.0,
+      "n": 85,
+      "quantiles": {
+        "p25": 809.0,
+        "p50": 1828.0,
+        "p75": 2855.0
+      },
+      "std": 2500.0
+    },
+    "n_measurements": {
+      "mean": 17000.0,
+      "n": 85,
+      "quantiles": {
+        "p25": 6574.0,
+        "p50": 12807.0,
+        "p75": 22433.5
+      },
+      "std": 16000.0
+    },
+    "n_samples": {
+      "mean": 1.0,
+      "n": 85,
+      "quantiles": {
+        "p25": 1.0,
+        "p50": 1.0,
+        "p75": 1.0
+      },
+      "std": 0.0
+    },
+    "n_unique_codes": {
+      "mean": 860.0,
+      "n": 85,
+      "quantiles": {
+        "p25": 496.0,
+        "p50": 709.0,
+        "p75": 1077.5
+      },
+      "std": 500.0
+    },
+    "span_days": {
+      "mean": 24700.0,
+      "n": 85,
+      "quantiles": {
+        "p25": 21618.5,
+        "p50": 25003.6,
+        "p75": 28181.8
+      },
+      "std": 4700.0
+    }
+  },
+  "quality": {
+    "n_duplicate_samples": 0,
+    "n_null_prediction_time": 0,
+    "n_samples_before_birth": 0,
+    "n_samples_without_birth": 0,
+    "n_samples_without_history": 0
+  },
+  "splits": {
+    "by_split": {
+      "<suppressed>": {
+        "n_keys": 3
+      }
+    },
+    "present": true
+  },
+  "stats_schema_version": 2,
+  "task": {
+    "config_sha256": "aa4345b49bb98ab268d776c580905d50b4d981dfc43133bfe9b9e71558443b35",
+    "name": "disease_progression/kidney_cancer_mortality_1095d"
+  },
+  "time": {
+    "by_year": {
+      "<suppressed>": {
+        "n_keys": 16
+      }
+    }
+  }
+}
