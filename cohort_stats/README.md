@@ -21,7 +21,10 @@ They serve two purposes:
 cohort_stats/<dataset>/<dataset_version>/<task>.json
 ```
 
-- `<dataset>` is the MEDS-DEV dataset name (`MIMIC-IV`).
+- `<dataset>` is the MEDS-DEV dataset name (`MIMIC-IV`), or for a demo build its demo name (`MIMIC-IV-demo`),
+    the name its results are recorded under. A demo build writes the full dataset's name and release into its
+    `dataset.json` (the MIMIC-IV demo records `MIMIC-IV` and `2.2`, a release the full dataset also had), so
+    only this name keeps a demo cohort from being compared with a full one, or the reverse.
 - `<dataset_version>` is the `dataset_version` in the dataset's `metadata/dataset.json`, with every character
     other than letters, digits, `.`, `_` and `-` replaced by `_` (`2.2:0.4.0` becomes `2.2_0.4.0`). A new
     dataset version adds files next to the old ones.
@@ -59,10 +62,10 @@ of `meds_summary_stats`.
 
 The files so far come from open-access demo datasets and are examples of the format:
 
-- `MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json`, from the
+- `MIMIC-IV-demo/2.2_0.4.0/mortality/in_icu/first_24h.json`, from the
     [MIMIC-IV demo](https://physionet.org/content/mimic-iv-demo/2.2/) (100 patients). With 55 subjects in
     the cohort, nearly every cell is suppressed.
-- `eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`, from the
+- `eICU-demo/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`, from the
     [eICU-CRD demo](https://physionet.org/content/eicu-crd-demo/2.0.1/). With about 1,900 subjects, most of
     the file is reported; see the next section.
 
@@ -72,7 +75,7 @@ The files so far come from open-access demo datasets and are examples of the for
 the default thresholds (the hosted file), and once with the floors and the rounding turned off
 (`--min-cell-size 1 --min-outcome-cell-size 0 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`).
 The first output is the hosted file,
-[`eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`](eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json).
+[`eICU-demo/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`](eICU-demo/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json).
 The second is kept with `meds_summary_stats`, as
 [`docs/cohort-examples/eicu_demo/unprotected.json`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats/blob/main/docs/cohort-examples/eicu_demo/unprotected.json),
 next to a copy of the first. Each records the thresholds it was extracted with in its `config` block. The
@@ -140,7 +143,9 @@ extract_MEDS_cohort_stats $LABELS_DIR $DATASET_DIR -o stats.json \
 	--task-config src/MEDS_DEV/tasks/$TASK.yaml --task-name $TASK
 ```
 
-Then move `stats.json` to the path above. The extractor prints only the output path, never data.
+Then move `stats.json` to the path above: under `MIMIC-IV-demo/` if `$DATASET_DIR` is a demo build
+(`meds-dev-task` itself takes the registered name, `MIMIC-IV`). The extractor prints only the output path,
+never data.
 
 ## Freshness check
 
@@ -168,7 +173,9 @@ meds-dev-pack-result evaluation_fp=$EVALUATION_DIR/results.json result_fp=result
 This extracts the stats of your cohort, compares them with the hosted file for your dataset version under the
 default policy of `compare_MEDS_cohort_stats` (counts fail at 1%, prevalence at 1 point, a different task
 definition always fails), and stops if they do not match. If no file is hosted for your dataset version, the
-result is packaged with a warning. `cohort_stats_dir=...` points to this folder when MEDS-DEV is installed
+result is packaged with a warning. For a demo build, pass its demo name (`dataset=MIMIC-IV-demo`): that is the
+name its result is recorded under and the folder its stats are hosted in. If you pass the other name, the
+warning says so. `cohort_stats_dir=...` points to this folder when MEDS-DEV is installed
 from PyPI and not run from a checkout; `dataset_version=...` supplies a version that `dataset.json` lacks.
 
 The result then carries a compact block: the rounded headline `counts`, the `held_out` cell of

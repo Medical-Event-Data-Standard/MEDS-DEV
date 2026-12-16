@@ -128,7 +128,9 @@ that is removed after the build. `do_overwrite=True` never deletes `raw_input_di
 
 > [!NOTE]
 > Note that you can also specify `demo=True` to build a demo version of this dataset (if supported) for ease
-> of testing the pipeline and your downstream code.
+> of testing the pipeline and your downstream code. A result from a demo build is recorded under the dataset's
+> demo name (`MIMIC-IV-demo`), never the full dataset's, and so are the cohort stats hosted for it (see
+> [`cohort_stats/`](cohort_stats/README.md)).
 
 > [!NOTE]
 > Note that here, `$DATASET_NAME` is the entire, slash-separated path from `src/MEDS_DEV/datasets/` to the
