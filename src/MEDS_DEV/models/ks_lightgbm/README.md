@@ -6,7 +6,7 @@ Baseline Beats Most Deep Learning Methods for Structured EHR Prediction". In tha
 paper-agnostic baseline beat 81% of the proposed deep learning methods on 34 MIMIC-III/MIMIC-IV tasks
 from 20 papers.
 
-This model runs the [`meds-algo-ks-lightgbm`](https://pypi.org/project/meds-algo-ks-lightgbm/) package
+This model runs the [`meds-algorithm-ks-lightgbm`](https://pypi.org/project/meds-algorithm-ks-lightgbm/) package
 (pinned to `0.1.0`, [source](https://github.com/McDermottHealthAI/meds-algo-ks-lightgbm)), built with the
 [MEDS algorithm template](https://github.com/McDermottHealthAI/MEDS_algorithm_template). The package does
 not reimplement the method. On first use it fetches the authors' code
