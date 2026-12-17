@@ -20,7 +20,7 @@ steps:
   # Each step publishes its artifact as a new subdirectory of its {step_dir}. A demo run uses demo_config.yaml (a
   # tiny model trained briefly); a full run uses config.yaml (the medium size preset, paper settings otherwise).
   # A run given model_config (e.g. one run of a scaling study: its own shape, learning rate and FLOP budget) uses that
-  # file instead, at every step.
+  # file instead, at every step. model_seed (default 0) seeds training and sampling (pretrain, infer_trajectories).
 
   # Fits the vocabulary and value buckets on the train split and writes every split's events. Dataset-agnostic: every
   # code is a whole-code token, with a value bucket when it has numeric values.
@@ -34,14 +34,14 @@ steps:
   pretrain: |-
     CONFIG=$([ "{demo}" = "True" ] && echo "{model_dir}/demo_config.yaml" || echo "{model_dir}/config.yaml")
     if [ -n "{model_config}" ]; then CONFIG="{model_config}"; fi
-    curiosity-meds pretrain --profile zero_shot_materialized         "input_data_dir={preprocess_data_dir}/data" "output_pretrained_algorithm_dir={step_dir}/pretrained"         "config_file=$CONFIG"
+    curiosity-meds pretrain --profile zero_shot_materialized         "input_data_dir={preprocess_data_dir}/data" "output_pretrained_algorithm_dir={step_dir}/pretrained"         "config_file=$CONFIG" "seed={model_seed}"
 
   # Samples futures from each held-out prediction time's history (the task's keys only; no label is read). This step
   # cannot see {split}: futures are generated for held_out, the split MEDS-DEV predicts by default.
   infer_trajectories: |-
     CONFIG=$([ "{demo}" = "True" ] && echo "{model_dir}/demo_config.yaml" || echo "{model_dir}/config.yaml")
     if [ -n "{model_config}" ]; then CONFIG="{model_config}"; fi
-    curiosity-meds infer_trajectories --profile zero_shot_materialized         "input_data_dir={preprocess_data_dir}/data" "input_pretrained_algorithm_dir={pretrain_dir}/pretrained"         "external_index_dir={labels_dir}" "splits=[held_out]" "output_trajectories_dir={step_dir}/trajectories"         "config_file=$CONFIG"
+    curiosity-meds infer_trajectories --profile zero_shot_materialized         "input_data_dir={preprocess_data_dir}/data" "input_pretrained_algorithm_dir={pretrain_dir}/pretrained"         "external_index_dir={labels_dir}" "splits=[held_out]" "output_trajectories_dir={step_dir}/trajectories"         "config_file=$CONFIG" "seed={model_seed}"
 
   # Evaluates the task's ACES criteria on history plus each future. The labels are only attached to the
   # predictions, for evaluation, after the probabilities are final.
