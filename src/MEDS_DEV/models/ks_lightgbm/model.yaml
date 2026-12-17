@@ -1,0 +1,37 @@
+metadata:
+  display_name: "LightGBM (KineticSystems EHR baseline)"
+  description: >-
+    The LightGBM baseline of Steinberg, Ahmed and Wornow (ML4H 2026): per-code count, recency and numeric
+    summary features over each prediction time's observation window (from the latest hospital admission, or
+    the subject's first event), with a recent/earlier split at half the median window length; a 50-trial
+    random search over representation and LightGBM parameters tuned on the tuning split; and a top-5
+    logit-averaged ensemble. It runs the authors' code at commit 707acf1 and its Rust executor (Linux or
+    macOS, with cargo) through the `meds-algo-ks-lightgbm` package.
+  links:
+    - https://openreview.net/pdf?id=aC4vidBsiC
+    - https://github.com/KineticSystems/lightgbm-ehr-baseline
+    - https://github.com/McDermottHealthAI/meds-algo-ks-lightgbm
+    - https://pypi.org/project/meds-algo-ks-lightgbm/
+  contacts:
+    - name: "Florent Pollet"
+      github_username: "florian6973"
+profile: supervised
+steps:
+  # Label-free normalization of every MEDS shard (codes, times, numeric values), shared by every task.
+  preprocess_data: >-
+    ks-lightgbm preprocess_data --profile supervised
+    external_meds_dir={dataset_dir} output_data_dir={step_dir}/data do_overwrite=true
+
+  # Builds the pinned source environment on first use, fits the code vocabulary on the train split,
+  # and runs the random search: fit on train, early stopping and selection on tuning.
+  train_supervised: >-
+    ks-lightgbm train_supervised --profile supervised
+    input_data_dir={preprocess_data_dir}/data external_labels_dir={labels_dir}
+    output_supervised_algorithm_dir={step_dir}/algorithm
+
+  # Scores the requested split's keys with the ensemble; labels are attached only after scoring.
+  predict_supervised: >-
+    ks-lightgbm predict_supervised --profile supervised
+    input_data_dir={preprocess_data_dir}/data input_supervised_algorithm_dir={train_supervised_dir}/algorithm
+    external_index_dir={labels_dir} splits=[{split}] external_evaluation_labels_dir={labels_dir}
+    output_predictions_dir={step_dir}/predictions do_overwrite=true
