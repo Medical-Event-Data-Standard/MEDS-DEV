@@ -127640,5 +127640,1670 @@
     "task": "disease_progression/copd_to_exacerbation_1095d",
     "timestamp": "2026-12-15T01:10:20+00:00",
     "version": "meds-dev@e930fa7a7efc13ef2fbf6b91573f5d3f3046a644"
+  },
+  "679/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 45893,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 42030551040,
+          "source": "scheduler",
+          "wall_seconds": 9133
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.9329,
+        "binary_accuracy": 0.8024,
+        "brier_score": 0.1379,
+        "calibration_error": 0.0266,
+        "f1_score": 0.8802,
+        "roc_auc_score": 0.8047
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.9431,
+        "binary_accuracy": 0.8167,
+        "brier_score": 0.1292,
+        "calibration_error": 0.0318,
+        "f1_score": 0.8883,
+        "roc_auc_score": 0.8249
+      }
+    },
+    "task": "length_of_stay/hospital/shorter_than_7d_after_24h",
+    "timestamp": "2026-12-18T16:38:39+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/1": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 55148,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 128804900864,
+          "source": "scheduler",
+          "wall_seconds": 10109
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4731,
+        "binary_accuracy": 0.7613,
+        "brier_score": 0.1656,
+        "calibration_error": 0.0208,
+        "f1_score": 0.3243,
+        "roc_auc_score": 0.7274
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.7231,
+        "binary_accuracy": 0.5693,
+        "brier_score": 0.2571,
+        "calibration_error": 0.1612,
+        "f1_score": 0.4242,
+        "roc_auc_score": 0.7032
+      }
+    },
+    "task": "length_of_stay/icu/discharge_in_2h_to_24h_hourly",
+    "timestamp": "2026-12-18T16:38:39+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/10": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 22951,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 34435915776,
+          "source": "scheduler",
+          "wall_seconds": 4498
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.6,
+        "binary_accuracy": 0.8458,
+        "brier_score": 0.108,
+        "calibration_error": 0.0199,
+        "f1_score": 0.4932,
+        "roc_auc_score": 0.8588
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.6272,
+        "binary_accuracy": 0.8566,
+        "brier_score": 0.1006,
+        "calibration_error": 0.0325,
+        "f1_score": 0.5036,
+        "roc_auc_score": 0.8772
+      }
+    },
+    "task": "mortality/fixed_horizon/90d_after_first_24h_of_icu",
+    "timestamp": "2026-12-18T16:39:06+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/11": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 22069,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 35555872768,
+          "source": "scheduler",
+          "wall_seconds": 4507
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4706,
+        "binary_accuracy": 0.901,
+        "brier_score": 0.0704,
+        "calibration_error": 0.0436,
+        "f1_score": 0.3077,
+        "roc_auc_score": 0.8788
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4905,
+        "binary_accuracy": 0.9006,
+        "brier_score": 0.0693,
+        "calibration_error": 0.0557,
+        "f1_score": 0.3123,
+        "roc_auc_score": 0.8898
+      }
+    },
+    "task": "mortality/in_hospital/first_12h_of_icu",
+    "timestamp": "2026-12-18T16:39:08+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/12": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 43399,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 45919006720,
+          "source": "scheduler",
+          "wall_seconds": 8895
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.3431,
+        "binary_accuracy": 0.9785,
+        "brier_score": 0.0174,
+        "calibration_error": 0.0552,
+        "f1_score": 0.1977,
+        "roc_auc_score": 0.9288
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4139,
+        "binary_accuracy": 0.9705,
+        "brier_score": 0.023,
+        "calibration_error": 0.0824,
+        "f1_score": 0.2336,
+        "roc_auc_score": 0.9405
+      }
+    },
+    "task": "mortality/in_hospital/first_24h",
+    "timestamp": "2026-12-18T16:39:11+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/13": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 25000,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 29660835840,
+          "source": "scheduler",
+          "wall_seconds": 5205
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4809,
+        "binary_accuracy": 0.9093,
+        "brier_score": 0.0658,
+        "calibration_error": 0.0359,
+        "f1_score": 0.3194,
+        "roc_auc_score": 0.887
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.5094,
+        "binary_accuracy": 0.9109,
+        "brier_score": 0.0634,
+        "calibration_error": 0.0351,
+        "f1_score": 0.3271,
+        "roc_auc_score": 0.9016
+      }
+    },
+    "task": "mortality/in_hospital/first_24h_of_icu",
+    "timestamp": "2026-12-18T16:39:11+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/14": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 41429,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 53722419200,
+          "source": "scheduler",
+          "wall_seconds": 8443
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.3596,
+        "binary_accuracy": 0.9758,
+        "brier_score": 0.0196,
+        "calibration_error": 0.0556,
+        "f1_score": 0.2183,
+        "roc_auc_score": 0.924
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4049,
+        "binary_accuracy": 0.9682,
+        "brier_score": 0.0248,
+        "calibration_error": 0.0745,
+        "f1_score": 0.2323,
+        "roc_auc_score": 0.9339
+      }
+    },
+    "task": "mortality/in_hospital/first_48h",
+    "timestamp": "2026-12-18T16:39:17+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/15": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 21964,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 32002162688,
+          "source": "scheduler",
+          "wall_seconds": 4503
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4974,
+        "binary_accuracy": 0.9182,
+        "brier_score": 0.06,
+        "calibration_error": 0.0376,
+        "f1_score": 0.3414,
+        "roc_auc_score": 0.8998
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.5326,
+        "binary_accuracy": 0.921,
+        "brier_score": 0.0564,
+        "calibration_error": 0.0469,
+        "f1_score": 0.3538,
+        "roc_auc_score": 0.9174
+      }
+    },
+    "task": "mortality/in_hospital/first_48h_of_icu",
+    "timestamp": "2026-12-18T16:39:18+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/16": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 22282,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 36315013120,
+          "source": "scheduler",
+          "wall_seconds": 4451
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4902,
+        "binary_accuracy": 0.9215,
+        "brier_score": 0.0578,
+        "calibration_error": 0.0343,
+        "f1_score": 0.3382,
+        "roc_auc_score": 0.9013
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.5267,
+        "binary_accuracy": 0.9267,
+        "brier_score": 0.0538,
+        "calibration_error": 0.0445,
+        "f1_score": 0.3679,
+        "roc_auc_score": 0.9153
+      }
+    },
+    "task": "mortality/in_hospital/first_72h_of_icu",
+    "timestamp": "2026-12-18T16:39:21+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/17": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 16827,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 21315428352,
+          "source": "scheduler",
+          "wall_seconds": 3263
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.3578,
+        "binary_accuracy": 0.911,
+        "brier_score": 0.07,
+        "calibration_error": 0.0346,
+        "f1_score": 0.1605,
+        "roc_auc_score": 0.8433
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.3894,
+        "binary_accuracy": 0.9056,
+        "brier_score": 0.0726,
+        "calibration_error": 0.0332,
+        "f1_score": 0.1613,
+        "roc_auc_score": 0.8534
+      }
+    },
+    "task": "mortality/in_icu/first_24h",
+    "timestamp": "2026-12-18T16:39:21+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/18": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 20054,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 29368164352,
+          "source": "scheduler",
+          "wall_seconds": 4097
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4193,
+        "binary_accuracy": 0.9297,
+        "brier_score": 0.054,
+        "calibration_error": 0.0475,
+        "f1_score": 0.2667,
+        "roc_auc_score": 0.8873
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4513,
+        "binary_accuracy": 0.9232,
+        "brier_score": 0.0572,
+        "calibration_error": 0.0524,
+        "f1_score": 0.2626,
+        "roc_auc_score": 0.897
+      }
+    },
+    "task": "mortality/in_icu/first_24h_gap_2h",
+    "timestamp": "2026-12-18T16:39:27+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/19": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 19501,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 29041098752,
+          "source": "scheduler",
+          "wall_seconds": 3970
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4115,
+        "binary_accuracy": 0.9291,
+        "brier_score": 0.0553,
+        "calibration_error": 0.0579,
+        "f1_score": 0.2681,
+        "roc_auc_score": 0.8825
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4451,
+        "binary_accuracy": 0.9235,
+        "brier_score": 0.058,
+        "calibration_error": 0.0502,
+        "f1_score": 0.2665,
+        "roc_auc_score": 0.8924
+      }
+    },
+    "task": "mortality/in_icu/first_24h_gap_4h",
+    "timestamp": "2026-12-18T16:39:28+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/2": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 21071,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 34393399296,
+          "source": "scheduler",
+          "wall_seconds": 4292
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.8308,
+        "binary_accuracy": 0.736,
+        "brier_score": 0.1795,
+        "calibration_error": 0.0145,
+        "f1_score": 0.7858,
+        "roc_auc_score": 0.7942
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.8361,
+        "binary_accuracy": 0.7385,
+        "brier_score": 0.1788,
+        "calibration_error": 0.0166,
+        "f1_score": 0.792,
+        "roc_auc_score": 0.7925
+      }
+    },
+    "task": "length_of_stay/icu/shorter_than_3d_after_24h",
+    "timestamp": "2026-12-18T16:38:39+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/20": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 19659,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 27728441344,
+          "source": "scheduler",
+          "wall_seconds": 4026
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4078,
+        "binary_accuracy": 0.9268,
+        "brier_score": 0.0569,
+        "calibration_error": 0.0517,
+        "f1_score": 0.2492,
+        "roc_auc_score": 0.8789
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4326,
+        "binary_accuracy": 0.9219,
+        "brier_score": 0.0593,
+        "calibration_error": 0.0477,
+        "f1_score": 0.2446,
+        "roc_auc_score": 0.8873
+      }
+    },
+    "task": "mortality/in_icu/first_24h_gap_6h",
+    "timestamp": "2026-12-18T16:39:30+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/21": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 19874,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 30143909888,
+          "source": "scheduler",
+          "wall_seconds": 4044
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.3927,
+        "binary_accuracy": 0.9249,
+        "brier_score": 0.0585,
+        "calibration_error": 0.0727,
+        "f1_score": 0.23,
+        "roc_auc_score": 0.8738
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4283,
+        "binary_accuracy": 0.918,
+        "brier_score": 0.0619,
+        "calibration_error": 0.056,
+        "f1_score": 0.2274,
+        "roc_auc_score": 0.8841
+      }
+    },
+    "task": "mortality/in_icu/first_24h_gap_8h",
+    "timestamp": "2026-12-18T16:39:30+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/22": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 43127,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 52196413440,
+          "source": "scheduler",
+          "wall_seconds": 9083
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.1524,
+        "binary_accuracy": 0.9973,
+        "brier_score": 0.0025,
+        "calibration_error": 0.1824,
+        "f1_score": 0.065,
+        "roc_auc_score": 0.9718
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.1848,
+        "binary_accuracy": 0.9958,
+        "brier_score": 0.0037,
+        "calibration_error": 0.2163,
+        "f1_score": 0.0483,
+        "roc_auc_score": 0.9725
+      }
+    },
+    "task": "mortality/next_24h/first_24h",
+    "timestamp": "2026-12-18T16:39:37+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/23": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 48953,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 56930107392,
+          "source": "scheduler",
+          "wall_seconds": 10262
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4288,
+        "binary_accuracy": 0.9784,
+        "brier_score": 0.0181,
+        "calibration_error": 0.041,
+        "f1_score": 0.317,
+        "roc_auc_score": 0.9236
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4774,
+        "binary_accuracy": 0.9765,
+        "brier_score": 0.0193,
+        "calibration_error": 0.0527,
+        "f1_score": 0.3478,
+        "roc_auc_score": 0.9346
+      }
+    },
+    "task": "mortality/post_discharge/32d",
+    "timestamp": "2026-12-18T16:39:38+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/24": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 46414,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 53160292352,
+          "source": "scheduler",
+          "wall_seconds": 9929
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0966,
+        "binary_accuracy": 0.9843,
+        "brier_score": 0.0149,
+        "calibration_error": 0.2249,
+        "f1_score": 0.0046,
+        "roc_auc_score": 0.7947
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.124,
+        "binary_accuracy": 0.9853,
+        "brier_score": 0.0137,
+        "calibration_error": 0.2061,
+        "f1_score": 0.0105,
+        "roc_auc_score": 0.8187
+      }
+    },
+    "task": "new_diagnosis/after_admission/pulmonary_embolism_90d",
+    "timestamp": "2026-12-18T16:39:40+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/25": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 42599,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 57581314048,
+          "source": "scheduler",
+          "wall_seconds": 8953
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0681,
+        "binary_accuracy": 0.9884,
+        "brier_score": 0.0111,
+        "calibration_error": 0.0135,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8438
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0515,
+        "binary_accuracy": 0.9918,
+        "brier_score": 0.0079,
+        "calibration_error": 0.1019,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8557
+      }
+    },
+    "task": "new_diagnosis/after_discharge/acute_myocardial_infarction_1y",
+    "timestamp": "2026-12-18T16:39:40+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/26": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 33214,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 46960459776,
+          "source": "scheduler",
+          "wall_seconds": 7025
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.1675,
+        "binary_accuracy": 0.97,
+        "brier_score": 0.0267,
+        "calibration_error": 0.064,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8593
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0759,
+        "binary_accuracy": 0.9897,
+        "brier_score": 0.01,
+        "calibration_error": 0.1198,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8666
+      }
+    },
+    "task": "new_diagnosis/after_discharge/acute_myocardial_infarction_1y_with_2y_history",
+    "timestamp": "2026-12-18T16:39:48+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/27": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 21691,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 35730743296,
+          "source": "scheduler",
+          "wall_seconds": 4451
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.1576,
+        "binary_accuracy": 0.9484,
+        "brier_score": 0.0462,
+        "calibration_error": 0.0444,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7722
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.2097,
+        "binary_accuracy": 0.9477,
+        "brier_score": 0.0459,
+        "calibration_error": 0.1124,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8104
+      }
+    },
+    "task": "new_diagnosis/after_discharge/essential_hypertension_1y",
+    "timestamp": "2026-12-18T16:39:48+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/28": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 17459,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 33154392064,
+          "source": "scheduler",
+          "wall_seconds": 3618
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.2048,
+        "binary_accuracy": 0.9283,
+        "brier_score": 0.0612,
+        "calibration_error": 0.1243,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7855
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.1266,
+        "binary_accuracy": 0.9625,
+        "brier_score": 0.0351,
+        "calibration_error": 0.0977,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7752
+      }
+    },
+    "task": "new_diagnosis/after_discharge/fomoh/acute_myocardial_infarction_1y",
+    "timestamp": "2026-12-18T16:39:51+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/29": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 8346,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 21146996736,
+          "source": "scheduler",
+          "wall_seconds": 1684
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.1646,
+        "binary_accuracy": 0.9039,
+        "brier_score": 0.0855,
+        "calibration_error": 0.1014,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.6366
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.2239,
+        "binary_accuracy": 0.89,
+        "brier_score": 0.0957,
+        "calibration_error": 0.1387,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.6974
+      }
+    },
+    "task": "new_diagnosis/after_discharge/fomoh/hypertension_1y",
+    "timestamp": "2026-12-18T16:39:51+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/3": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 55770,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 159930322944,
+          "source": "scheduler",
+          "wall_seconds": 11246
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0816,
+        "binary_accuracy": 0.9802,
+        "brier_score": 0.0188,
+        "calibration_error": 0.2562,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7597
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.2254,
+        "binary_accuracy": 0.9624,
+        "brier_score": 0.0344,
+        "calibration_error": 0.2625,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8543
+      }
+    },
+    "task": "mortality/decompensation/icu_hourly_24h",
+    "timestamp": "2026-12-18T16:38:40+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/30": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 20808,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 38766587904,
+          "source": "scheduler",
+          "wall_seconds": 4483
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0165,
+        "binary_accuracy": 0.982,
+        "brier_score": 0.0178,
+        "calibration_error": 0.0023,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.5032
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.016,
+        "binary_accuracy": 0.9891,
+        "brier_score": 0.0108,
+        "calibration_error": 0.0035,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.6585
+      }
+    },
+    "task": "new_diagnosis/after_discharge/fomoh/ischemic_stroke_1y",
+    "timestamp": "2026-12-18T16:39:58+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/31": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 19603,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 32158236672,
+          "source": "scheduler",
+          "wall_seconds": 4249
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0363,
+        "binary_accuracy": 0.9883,
+        "brier_score": 0.0115,
+        "calibration_error": 0.0014,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7735
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0317,
+        "binary_accuracy": 0.986,
+        "brier_score": 0.0137,
+        "calibration_error": 0.0014,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7518
+      }
+    },
+    "task": "new_diagnosis/after_discharge/fomoh/osteoporosis_1y",
+    "timestamp": "2026-12-18T16:39:58+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/32": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 14599,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 23162400768,
+          "source": "scheduler",
+          "wall_seconds": 3158
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0338,
+        "binary_accuracy": 0.9947,
+        "brier_score": 0.0052,
+        "calibration_error": 0.0005,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8153
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0502,
+        "binary_accuracy": 0.9952,
+        "brier_score": 0.0047,
+        "calibration_error": 0.0007,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8533
+      }
+    },
+    "task": "new_diagnosis/after_discharge/fomoh/schizophrenia_1y",
+    "timestamp": "2026-12-18T16:40:01+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/33": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 21417,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 38186041344,
+          "source": "scheduler",
+          "wall_seconds": 4690
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0325,
+        "binary_accuracy": 0.9865,
+        "brier_score": 0.0132,
+        "calibration_error": 0.0542,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.6975
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0407,
+        "binary_accuracy": 0.9835,
+        "brier_score": 0.0161,
+        "calibration_error": 0.0575,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.6975
+      }
+    },
+    "task": "new_diagnosis/after_discharge/fomoh/steatotic_liver_disease_1y",
+    "timestamp": "2026-12-18T16:40:00+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/34": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 17071,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 25560985600,
+          "source": "scheduler",
+          "wall_seconds": 3539
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.1355,
+        "binary_accuracy": 0.9794,
+        "brier_score": 0.0191,
+        "calibration_error": 0.0965,
+        "f1_score": 0.008,
+        "roc_auc_score": 0.7774
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.1922,
+        "binary_accuracy": 0.9786,
+        "brier_score": 0.0192,
+        "calibration_error": 0.1531,
+        "f1_score": 0.0054,
+        "roc_auc_score": 0.8118
+      }
+    },
+    "task": "new_diagnosis/after_discharge/fomoh/type_2_diabetes_1y",
+    "timestamp": "2026-12-18T16:40:09+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/35": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 32601,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 42961588224,
+          "source": "scheduler",
+          "wall_seconds": 6948
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0231,
+        "binary_accuracy": 0.9889,
+        "brier_score": 0.011,
+        "calibration_error": 0.0432,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.6765
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0352,
+        "binary_accuracy": 0.9943,
+        "brier_score": 0.0057,
+        "calibration_error": 0.1272,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7713
+      }
+    },
+    "task": "new_diagnosis/after_discharge/ischemic_stroke_1y_with_2y_history",
+    "timestamp": "2026-12-18T16:40:09+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/36": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 47051,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 56630128640,
+          "source": "scheduler",
+          "wall_seconds": 9883
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.1003,
+        "binary_accuracy": 0.9986,
+        "brier_score": 0.0013,
+        "calibration_error": 0.2565,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8365
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.2717,
+        "binary_accuracy": 0.9978,
+        "brier_score": 0.002,
+        "calibration_error": 0.3023,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.9153
+      }
+    },
+    "task": "new_diagnosis/after_discharge/pancreatic_cancer_1y",
+    "timestamp": "2026-12-18T16:40:10+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/4": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 22294,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 33221242880,
+          "source": "scheduler",
+          "wall_seconds": 4514
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.284,
+        "binary_accuracy": 0.9866,
+        "brier_score": 0.0117,
+        "calibration_error": 0.0603,
+        "f1_score": 0.1733,
+        "roc_auc_score": 0.9281
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.3159,
+        "binary_accuracy": 0.984,
+        "brier_score": 0.0136,
+        "calibration_error": 0.1283,
+        "f1_score": 0.1629,
+        "roc_auc_score": 0.932
+      }
+    },
+    "task": "mortality/fixed_horizon/1d_after_first_24h_of_icu",
+    "timestamp": "2026-12-18T16:38:50+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/5": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 22867,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 33700319232,
+          "source": "scheduler",
+          "wall_seconds": 4629
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.5322,
+        "binary_accuracy": 0.8879,
+        "brier_score": 0.0818,
+        "calibration_error": 0.0315,
+        "f1_score": 0.4098,
+        "roc_auc_score": 0.8754
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.576,
+        "binary_accuracy": 0.8906,
+        "brier_score": 0.0792,
+        "calibration_error": 0.0488,
+        "f1_score": 0.4272,
+        "roc_auc_score": 0.8927
+      }
+    },
+    "task": "mortality/fixed_horizon/28d_after_first_24h_of_icu",
+    "timestamp": "2026-12-18T16:38:50+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/6": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 22679,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 24913321984,
+          "source": "scheduler",
+          "wall_seconds": 4451
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.3379,
+        "binary_accuracy": 0.9751,
+        "brier_score": 0.0207,
+        "calibration_error": 0.0793,
+        "f1_score": 0.1901,
+        "roc_auc_score": 0.9219
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.3875,
+        "binary_accuracy": 0.9709,
+        "brier_score": 0.0236,
+        "calibration_error": 0.0864,
+        "f1_score": 0.1959,
+        "roc_auc_score": 0.9288
+      }
+    },
+    "task": "mortality/fixed_horizon/2d_after_first_24h_of_icu",
+    "timestamp": "2026-12-18T16:38:55+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/7": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 23915,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 25828282368,
+          "source": "scheduler",
+          "wall_seconds": 4623
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.6734,
+        "binary_accuracy": 0.8031,
+        "brier_score": 0.1364,
+        "calibration_error": 0.01,
+        "f1_score": 0.5954,
+        "roc_auc_score": 0.8455
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.6789,
+        "binary_accuracy": 0.8224,
+        "brier_score": 0.1244,
+        "calibration_error": 0.0161,
+        "f1_score": 0.5947,
+        "roc_auc_score": 0.8617
+      }
+    },
+    "task": "mortality/fixed_horizon/365d_after_first_24h_of_icu",
+    "timestamp": "2026-12-18T16:38:58+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/8": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 23971,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 25710489600,
+          "source": "scheduler",
+          "wall_seconds": 4833
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.3642,
+        "binary_accuracy": 0.9676,
+        "brier_score": 0.0266,
+        "calibration_error": 0.0341,
+        "f1_score": 0.1984,
+        "roc_auc_score": 0.9124
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4032,
+        "binary_accuracy": 0.9623,
+        "brier_score": 0.0304,
+        "calibration_error": 0.0465,
+        "f1_score": 0.1959,
+        "roc_auc_score": 0.9179
+      }
+    },
+    "task": "mortality/fixed_horizon/3d_after_first_24h_of_icu",
+    "timestamp": "2026-12-18T16:39:00+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "679/9": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 24894,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 35733401600,
+          "source": "scheduler",
+          "wall_seconds": 4984
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.4267,
+        "binary_accuracy": 0.9385,
+        "brier_score": 0.0483,
+        "calibration_error": 0.0514,
+        "f1_score": 0.2646,
+        "roc_auc_score": 0.8857
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.4663,
+        "binary_accuracy": 0.9321,
+        "brier_score": 0.052,
+        "calibration_error": 0.0642,
+        "f1_score": 0.2658,
+        "roc_auc_score": 0.8964
+      }
+    },
+    "task": "mortality/fixed_horizon/7d_after_first_24h_of_icu",
+    "timestamp": "2026-12-18T16:39:00+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
   }
 }
