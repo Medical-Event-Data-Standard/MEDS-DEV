@@ -85,6 +85,10 @@ Full datasets, every task each supports, extracted and checked as one release ba
 
 - `EHRShot-OMOP/v3.2/`: all 52 tasks of [EHRSHOT](https://som-shahlab.github.io/ehrshot-website/) (OMOP MEDS
     ETL `0.7.0`, dataset version `v3.2`), extracted at MEDS-DEV commit `a182f06`.
+- `INSPECT-OMOP/v1.2/`: 133 tasks of [INSPECT](https://som-shahlab.github.io/inspect-website/) (OMOP MEDS ETL
+    `0.7.1` with rvandewater/OMOP_MEDS#142 applied, dataset version `v1.2`), extracted at MEDS-DEV commit
+    `de5bcb0`: every task that lists INSPECT-OMOP and has at least 10 positive and 10 negative labels in each
+    split (#675 unlists the others).
 
 ## Example: a larger cohort, with and without the protections
 
