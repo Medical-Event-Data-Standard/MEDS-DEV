@@ -94,29 +94,26 @@ official splits; to use those, replace `metadata/subject_splits.parquet` with th
 
 ## Supported Tasks
 
-`EHRShot-OMOP` supports 52 tasks:
+`EHRShot-OMOP` supports 24 tasks. A task lists this dataset when every split (`train`, `tuning`, `held_out`) of its
+ACES 0.8.2 cohort has at least 10 positive and 10 negative labels (the rule of #419):
 
 - the 15 EHRSHOT lab tasks, `abnormal_lab/{cbc,blood_chemistry}/<lab>/next_result_*` (thrombocytopenia,
     hyperkalemia, hypoglycemia, hyponatremia, anemia);
-- the 26 `disease_progression/*` tasks that `EHRShot` supports. All have both classes, though six have fewer than
-    11 positive labels;
-- 11 ICU tasks that use only ICU stays, not hospital stays: the 7
-    `mortality/fixed_horizon/*_after_first_24h_of_icu` tasks (which `EHRShot` also supports),
+- 2 `disease_progression` tasks:
+    `disease_progression/hypertension_to_{atrial_fibrillation,chronic_kidney_disease_stage_3}_1825d`;
+- 7 ICU tasks that use only ICU stays, not hospital stays:
+    `mortality/fixed_horizon/{28d,90d,365d}_after_first_24h_of_icu` (which `EHRShot` also supports),
     `length_of_stay/icu/{shorter_than_3d_after_24h,discharge_in_2h_to_24h_hourly}`,
-    `mortality/decompensation/icu_hourly_24h` and `readmission/icu/30d`. Each has at least 11 positive and 11
-    negative samples.
+    `mortality/decompensation/icu_hourly_24h` and `readmission/icu/30d`.
 
-`disease_progression/barrett_esophagus_to_esophageal_cancer_1825d` has no positive label.
+Fewer than 10 positives or negatives in a split, so not listed: the other 24 `disease_progression` tasks that
+`EHRShot` supports, and `mortality/fixed_horizon/{1d,2d,3d,7d}_after_first_24h_of_icu`.
 
 | ICU task (ACES 0.8.2)                                 | Positive rate |
 | ----------------------------------------------------- | ------------: |
 | `length_of_stay/icu/discharge_in_2h_to_24h_hourly`    |         28.8% |
 | `length_of_stay/icu/shorter_than_3d_after_24h`        |         56.4% |
 | `mortality/decompensation/icu_hourly_24h`             |          1.3% |
-| `mortality/fixed_horizon/1d_after_first_24h_of_icu`   |          1.2% |
-| `mortality/fixed_horizon/2d_after_first_24h_of_icu`   |          2.4% |
-| `mortality/fixed_horizon/3d_after_first_24h_of_icu`   |          4.0% |
-| `mortality/fixed_horizon/7d_after_first_24h_of_icu`   |          7.0% |
 | `mortality/fixed_horizon/28d_after_first_24h_of_icu`  |         12.5% |
 | `mortality/fixed_horizon/90d_after_first_24h_of_icu`  |         18.0% |
 | `mortality/fixed_horizon/365d_after_first_24h_of_icu` |         24.3% |

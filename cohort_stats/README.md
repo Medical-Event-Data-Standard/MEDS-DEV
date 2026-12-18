@@ -83,8 +83,9 @@ The files so far come from open-access demo datasets and are examples of the for
 
 Full datasets, every task each supports, extracted and checked as one release batch:
 
-- `EHRShot-OMOP/v3.2/`: all 52 tasks of [EHRSHOT](https://som-shahlab.github.io/ehrshot-website/) (OMOP MEDS
-    ETL `0.7.0`, dataset version `v3.2`), extracted at MEDS-DEV commit `a182f06`.
+- `EHRShot-OMOP/v3.2/`: the 24 tasks [EHRSHOT](https://som-shahlab.github.io/ehrshot-website/) (OMOP MEDS ETL
+    `0.7.0`, dataset version `v3.2`) supports, extracted at MEDS-DEV commit `a182f06`. The files of the 28 tasks
+    unlisted for fewer than 10 positives or negatives in a split were removed.
 - `INSPECT-OMOP/v1.2/`: 133 tasks of [INSPECT](https://som-shahlab.github.io/inspect-website/) (OMOP MEDS ETL
     `0.7.1` with rvandewater/OMOP_MEDS#142 applied, dataset version `v1.2`), extracted at MEDS-DEV commit
     `de5bcb0`: every task that lists INSPECT-OMOP and has at least 10 positive and 10 negative labels in each
