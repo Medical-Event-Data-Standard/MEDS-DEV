@@ -50,4 +50,18 @@ A result can also say that the run did not simply succeed, with an optional `sta
 }
 ```
 
-More to come on this later!
+A result can also say why it was submitted, with an optional `submission` block (see
+[`submission.py`](submission.py)), which `meds-dev-submit --reason ... --notes ...` adds: `reason` is one of
+`new`, `reproduction` (a rerun to check an existing result), `hardware` (a rerun on different hardware or
+software) or `correction` (it replaces an earlier, wrong result), and `notes` is public free text of at most
+280 characters, such as the hardware it ran on:
+
+```json
+"submission": {"reason": "hardware", "notes": "Rerun on 1x H100 (bf16) instead of the A100 of the first run."}
+```
+
+## Submitting results
+
+`meds-dev-submit` validates packed results and opens the GitHub issues that record them (and, for a model
+that is not in MEDS-DEV yet, the pull request that adds it). See the README's "Adding your result to
+MEDS-DEV" section and [`submit.py`](submit.py).
