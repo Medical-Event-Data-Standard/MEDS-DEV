@@ -579,15 +579,20 @@ def submit(
     yes: bool = False,
     github: GitHub | None = None,
     out: Callable[[str], None] = print,
+    model: str | None = None,
 ) -> int:
     """Validates the results under ``paths`` and submits them (see the module docstring); returns an exit
     code.
 
-    Without ``yes``, nothing is opened: the plan is printed.
+    With no ``paths``, only the pull request that adds the model in ``model_dir`` is opened (named ``model``,
+    else after the folder), so a model can be proposed before it has results. Without ``yes``, nothing is
+    opened: the plan is printed.
     """
     github = github or GitHub()
     if notes is not None and len(notes) > MAX_NOTES_CHARS:
         raise SubmitError(f"--notes holds {len(notes)} characters; at most {MAX_NOTES_CHARS}.")
+    if not paths:
+        return _submit_model_only(model_dir, model, yes, github, out)
 
     files = find_result_files(paths)
     if not files:
@@ -651,7 +656,7 @@ def submit(
             raise SubmitError(
                 f"Model {model} is not in MEDS-DEV and has no open pull request. Pass its folder (with "
                 "model.yaml, README.md, requirements.txt) as --model-dir to open one; see https://github.com/"
-                "McDermottHealthAI/MEDS_algorithm_template to make one."
+                "McDermottHealthAI/meds-algorithm to make one."
             )
         model_prs.append((model, folder, model_entries))
         waiting.append((model, None, model_entries))
@@ -696,6 +701,35 @@ def submit(
     return 0
 
 
+def _submit_model_only(
+    model_dir: Path | None, model: str | None, yes: bool, github: GitHub, out: Callable[[str], None]
+) -> int:
+    """Opens the pull request that adds the model in ``model_dir``, with no results yet."""
+    if model_dir is None:
+        raise SubmitError("Give result files to submit, or --model-dir to open the pull request of a model.")
+    name = model or model_dir.name
+    check_model_dir(model_dir, name)
+    github.ensure_ready()
+    if github.has_model(name):
+        raise SubmitError(
+            f"{github.repo}@{github.base} already has model {name}; pass --model to name a new one."
+        )
+    pr = github.find_model_pr(name)
+    if pr:
+        out(f"Model {name} already has an open pull request: {pr}.")
+        return 0
+    out(
+        f"Open a pull request that adds model {name} from {model_dir.as_posix()} "
+        f"to {github.repo}@{github.base}."
+    )
+    if not yes:
+        out("\nDry run: nothing was opened. Run again with --yes to open it.")
+        return 0
+    url = github.open_model_pr(name, model_dir, f"Add model {name}", model_pr_body(name, []))
+    out(f"Opened the pull request for model {name}: {url}")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         prog="meds-dev-submit",
@@ -705,7 +739,12 @@ def main(argv: Sequence[str] | None = None) -> None:
             "Prints what it would do unless --yes is given."
         ),
     )
-    parser.add_argument("results", nargs="+", type=Path, help="Result files, or folders to search for them.")
+    parser.add_argument(
+        "results",
+        nargs="*",
+        type=Path,
+        help="Result files, or folders to search for them. None, with --model-dir: only open the model's PR.",
+    )
     parser.add_argument(
         "--model-dir",
         type=Path,
@@ -720,6 +759,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         "--notes",
         default=None,
         help=f"Public notes on the results, e.g. the hardware they ran on (at most {MAX_NOTES_CHARS} chars).",
+    )
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="The model's MEDS-DEV name when opening its PR without results (default: the folder's name).",
     )
     parser.add_argument("--one-issue-per-result", action="store_true", help="Open one issue per result.")
     parser.add_argument("--force", action="store_true", help="Submit results that were already submitted.")
@@ -739,6 +783,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             force=args.force,
             yes=args.yes,
             github=GitHub(args.repo, args.base),
+            model=args.model,
         )
     except SubmitError as e:
         sys.exit(f"meds-dev-submit: {e}")

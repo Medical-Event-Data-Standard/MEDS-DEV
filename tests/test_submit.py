@@ -184,6 +184,28 @@ def test_an_open_model_pull_request_is_reused(tmp_path: Path, model_dir: Path):
     assert "https://github.com/x/y/pull/9" in out
 
 
+def test_a_model_pr_without_results(model_dir: Path):
+    gh = FakeGitHub()
+    code, out = run_submit([], model_dir=model_dir, github=gh)
+    assert code == 0 and gh.opened_prs == [] and "Dry run" in out
+    code, out = run_submit([], model_dir=model_dir, github=gh, yes=True, model="my/new_model")
+    assert code == 0
+    (model, folder, title, body) = gh.opened_prs[0]
+    assert (model, folder, title) == ("my/new_model", model_dir, "Add model my/new_model")
+    assert "Results waiting" not in body
+
+
+def test_a_model_pr_without_results_needs_a_new_model(model_dir: Path):
+    with pytest.raises(SubmitError, match="already has model random_predictor"):
+        run_submit([], model_dir=model_dir, model="random_predictor", github=FakeGitHub())
+    with pytest.raises(SubmitError, match="--model-dir"):
+        run_submit([], github=FakeGitHub())
+    code, out = run_submit(
+        [], model_dir=model_dir, github=FakeGitHub(model_prs={"my_new_model": "https://pr/3"})
+    )
+    assert code == 0 and "https://pr/3" in out
+
+
 def test_a_model_folder_with_weights_is_refused(tmp_path: Path, model_dir: Path):
     (model_dir / "weights.bin").write_bytes(b"0" * 1_000_001)
     write_result(tmp_path / "r.json", MIMIC_TASKS[0], model="my_new_model")

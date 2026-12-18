@@ -545,12 +545,16 @@ they already finished), and nothing else has to be declared. `{task_criteria_pat
 
 #### Opening the pull request with `meds-dev-submit`
 
-Once you have results of the model, `meds-dev-submit` can open the pull request for you: give it the model's
-folder (with `model.yaml`, `README.md` and `requirements.txt`) as `--model-dir`, or register the model in your
-checkout of MEDS-DEV first:
+`meds-dev-submit` can open the pull request for you: give it the model's folder (with `model.yaml`,
+`README.md` and `requirements.txt`) as `--model-dir`, or register the model in your checkout of MEDS-DEV first
+(a model made with [`meds-algorithm`](https://github.com/McDermottHealthAI/meds-algorithm) is registered with
+`meds-algorithm-add-to-meds-dev`). With results, they wait for the model; without, only the pull request is
+opened, so the model can be reviewed before you run it at scale:
 
 ```bash
-meds-dev-submit $RESULTS_DIR --model-dir path/to/my_model       # checks the folder; prints the plan
+meds-dev-submit --model-dir path/to/my_model --yes              # only the pull request (named after the folder)
+meds-dev-submit --model-dir path/to/x --model my/model --yes    # ... under another MEDS-DEV name
+meds-dev-submit $RESULTS_DIR --model-dir path/to/my_model       # with results: checks everything; prints the plan
 meds-dev-submit $RESULTS_DIR --model-dir path/to/my_model --yes # forks MEDS-DEV and opens the pull request
 ```
 
