@@ -1,0 +1,435 @@
+{
+  "age_at_prediction": {
+    "by_bin": {
+      "30-39": {
+        "n_positive": 205,
+        "n_samples": 4715,
+        "n_subjects": 1360,
+        "prevalence": 0.0435
+      },
+      "40-49": {
+        "n_positive": 315,
+        "n_samples": 5900,
+        "n_subjects": 1800,
+        "prevalence": 0.0534
+      },
+      "50-59": {
+        "n_positive": 615,
+        "n_samples": 8280,
+        "n_subjects": 2785,
+        "prevalence": 0.0742
+      },
+      "60-69": {
+        "n_positive": 670,
+        "n_samples": 9175,
+        "n_subjects": 3265,
+        "prevalence": 0.073
+      },
+      "70-79": {
+        "n_positive": 435,
+        "n_samples": 7105,
+        "n_subjects": 2810,
+        "prevalence": 0.0612
+      },
+      "80-89": {
+        "n_positive": 295,
+        "n_samples": 3905,
+        "n_subjects": 1550,
+        "prevalence": 0.0755
+      },
+      "<suppressed>": {
+        "n_keys": 2
+      }
+    },
+    "mean": 56.91,
+    "n": 42945,
+    "present": true,
+    "quantiles": {
+      "p1": 20.4657,
+      "p25": 44.0006,
+      "p5": 25.6698,
+      "p50": 58.5955,
+      "p75": 70.3371,
+      "p95": 83.3502,
+      "p99": 88.057
+    },
+    "std": 17.46,
+    "top_coded_at": 90
+  },
+  "config": {
+    "min_cell_size": 20,
+    "min_cohort_size": 20,
+    "min_numeric_cell_size": 20,
+    "min_outcome_cell_size": 20,
+    "quantiles": [
+      0.01,
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95,
+      0.99
+    ],
+    "round_counts": 5
+  },
+  "counts": {
+    "n_null_labels": 0,
+    "n_positive": 2830,
+    "n_samples": 42945,
+    "n_subjects": 12355,
+    "n_subjects_with_death": 2685,
+    "n_subjects_with_positive": 895,
+    "prevalence": 0.0659,
+    "subject_prevalence": 0.0724
+  },
+  "dataset": {
+    "dataset_name": "INSPECT",
+    "dataset_version": "v1.2",
+    "etl_name": "OMOP_MEDS",
+    "etl_version": "0.7.2.dev1+gd45953de5",
+    "meds_version": "0.4.1"
+  },
+  "demographics": {
+    "sex": {
+      "by_category": {
+        "female": {
+          "n_positive": 1545,
+          "n_samples": 23335,
+          "n_subjects": 6680,
+          "prevalence": 0.0662
+        },
+        "male": {
+          "n_positive": 1285,
+          "n_samples": 19610,
+          "n_subjects": 5675,
+          "prevalence": 0.0655
+        }
+      },
+      "present": true
+    }
+  },
+  "extracted_at": "2026-12-18T15:53:54+00:00",
+  "history": {
+    "days": {
+      "mean": 3192.0,
+      "n": 42945,
+      "quantiles": {
+        "p1": 5.8399,
+        "p25": 1109.56,
+        "p5": 53.5575,
+        "p50": 2821.35,
+        "p75": 4854.58,
+        "p95": 7685.97,
+        "p99": 9102.19
+      },
+      "std": 2465.0
+    },
+    "n_measurements": 179392675,
+    "n_unique_codes": 92935,
+    "per_sample": {
+      "n_events": {
+        "mean": 2686.0,
+        "n": 42945,
+        "quantiles": {
+          "p1": 91.0,
+          "p25": 716.0,
+          "p5": 204.25,
+          "p50": 1628.0,
+          "p75": 3354.75,
+          "p95": 8928.0,
+          "p99": 16311.2
+        },
+        "std": 3238.0
+      },
+      "n_measurements": {
+        "mean": 16470.0,
+        "n": 42945,
+        "quantiles": {
+          "p1": 432.0,
+          "p25": 3956.0,
+          "p5": 946.0,
+          "p50": 9901.0,
+          "p75": 21304.8,
+          "p95": 54640.2,
+          "p99": 99447.0
+        },
+        "std": 19860.0
+      },
+      "n_unique_codes": {
+        "mean": 874.7,
+        "n": 42945,
+        "quantiles": {
+          "p1": 122.0,
+          "p25": 455.0,
+          "p5": 225.0,
+          "p50": 739.0,
+          "p75": 1150.0,
+          "p95": 2004.0,
+          "p99": 2713.55
+        },
+        "std": 568.3
+      }
+    },
+    "present": true
+  },
+  "kind": "cohort",
+  "layout": {
+    "label_columns": {
+      "boolean_value": "Boolean",
+      "prediction_time": "Datetime(time_unit='us', time_zone=None)",
+      "subject_id": "Int64"
+    },
+    "n_label_shards": 20
+  },
+  "meds_summary_stats_version": "0.1.1",
+  "per_subject": {
+    "age_years": {
+      "mean": 57.47,
+      "n": 12355,
+      "quantiles": {
+        "p1": 21.7694,
+        "p25": 46.1877,
+        "p5": 27.1634,
+        "p50": 59.4832,
+        "p75": 70.3378,
+        "p95": 81.1758,
+        "p99": 85.7849
+      },
+      "std": 16.42
+    },
+    "follow_up_days": {
+      "mean": 4451.0,
+      "n": 12355,
+      "quantiles": {
+        "p1": 166.53,
+        "p25": 2298.0,
+        "p5": 600.74,
+        "p50": 4050.06,
+        "p75": 6534.74,
+        "p95": 9070.35,
+        "p99": 9527.19
+      },
+      "std": 2663.0
+    },
+    "measurements_per_day": {
+      "mean": 6.41,
+      "n": 12355,
+      "quantiles": {
+        "p1": 0.172248,
+        "p25": 1.37669,
+        "p5": 0.401118,
+        "p50": 3.03013,
+        "p75": 6.74728,
+        "p95": 20.8224,
+        "p99": 48.8302
+      },
+      "std": 15.48
+    },
+    "n_events": {
+      "mean": 2834.0,
+      "n": 12355,
+      "quantiles": {
+        "p1": 142.0,
+        "p25": 913.0,
+        "p5": 290.0,
+        "p50": 1865.5,
+        "p75": 3519.5,
+        "p95": 8484.15,
+        "p99": 16053.8
+      },
+      "std": 3338.0
+    },
+    "n_measurements": {
+      "mean": 17740.0,
+      "n": 12355,
+      "quantiles": {
+        "p1": 669.06,
+        "p25": 4999.5,
+        "p5": 1319.0,
+        "p50": 11569.5,
+        "p75": 23066.5,
+        "p95": 53523.8,
+        "p99": 102114.0
+      },
+      "std": 20900.0
+    },
+    "n_samples": {
+      "mean": 3.476,
+      "n": 12355,
+      "quantiles": {
+        "p1": 1.0,
+        "p25": 1.0,
+        "p5": 1.0,
+        "p50": 2.0,
+        "p75": 4.0,
+        "p95": 11.0,
+        "p99": 20.0
+      },
+      "std": 4.237
+    },
+    "n_unique_codes": {
+      "mean": 982.7,
+      "n": 12355,
+      "quantiles": {
+        "p1": 204.0,
+        "p25": 569.0,
+        "p5": 306.65,
+        "p50": 861.0,
+        "p75": 1260.0,
+        "p95": 2086.35,
+        "p99": 2870.41
+      },
+      "std": 568.8
+    },
+    "span_days": {
+      "mean": 23217.0,
+      "n": 12355,
+      "quantiles": {
+        "p1": 9014.23,
+        "p25": 19153.5,
+        "p5": 11654.3,
+        "p50": 23997.0,
+        "p75": 28038.6,
+        "p95": 32289.8,
+        "p99": 32742.0
+      },
+      "std": 6166.0
+    }
+  },
+  "quality": {
+    "n_duplicate_samples": 0,
+    "n_null_prediction_time": 0,
+    "n_samples_before_birth": 0,
+    "n_samples_without_birth": 0,
+    "n_samples_without_history": 0
+  },
+  "splits": {
+    "by_split": {
+      "held_out": {
+        "n_positive": 305,
+        "n_samples": 4205,
+        "n_subjects": 1215,
+        "prevalence": 0.0725
+      },
+      "train": {
+        "n_positive": 2225,
+        "n_samples": 34245,
+        "n_subjects": 9905,
+        "prevalence": 0.065
+      },
+      "tuning": {
+        "n_positive": 300,
+        "n_samples": 4495,
+        "n_subjects": 1230,
+        "prevalence": 0.0667
+      }
+    },
+    "present": true
+  },
+  "stats_schema_version": 2,
+  "task": {
+    "config_sha256": "3fb50821fbdbb6a3b5a7908f893fe2a25cc57a58bc1548d712cfab2e36ee7a46",
+    "name": "new_diagnosis/after_discharge_30d_blackout/chronic_obstructive_pulmonary_disease_1825d"
+  },
+  "time": {
+    "by_year": {
+      "2008": {
+        "n_positive": 90,
+        "n_samples": 1485,
+        "n_subjects": 865,
+        "prevalence": 0.0606
+      },
+      "2009": {
+        "n_positive": 140,
+        "n_samples": 1745,
+        "n_subjects": 975,
+        "prevalence": 0.0802
+      },
+      "2010": {
+        "n_positive": 135,
+        "n_samples": 1740,
+        "n_subjects": 980,
+        "prevalence": 0.0776
+      },
+      "2011": {
+        "n_positive": 120,
+        "n_samples": 1630,
+        "n_subjects": 975,
+        "prevalence": 0.0734
+      },
+      "2012": {
+        "n_positive": 145,
+        "n_samples": 1750,
+        "n_subjects": 1085,
+        "prevalence": 0.0829
+      },
+      "2013": {
+        "n_positive": 185,
+        "n_samples": 1870,
+        "n_subjects": 1080,
+        "prevalence": 0.0992
+      },
+      "2014": {
+        "n_positive": 200,
+        "n_samples": 1925,
+        "n_subjects": 1135,
+        "prevalence": 0.1039
+      },
+      "2015": {
+        "n_positive": 320,
+        "n_samples": 2320,
+        "n_subjects": 1270,
+        "prevalence": 0.1379
+      },
+      "2016": {
+        "n_positive": 245,
+        "n_samples": 3290,
+        "n_subjects": 1690,
+        "prevalence": 0.0746
+      },
+      "2017": {
+        "n_positive": 270,
+        "n_samples": 3715,
+        "n_subjects": 1875,
+        "prevalence": 0.0727
+      },
+      "2018": {
+        "n_positive": 265,
+        "n_samples": 4290,
+        "n_subjects": 2200,
+        "prevalence": 0.0618
+      },
+      "2019": {
+        "n_positive": 310,
+        "n_samples": 4905,
+        "n_subjects": 2495,
+        "prevalence": 0.0632
+      },
+      "2020": {
+        "n_positive": 235,
+        "n_samples": 5205,
+        "n_subjects": 2790,
+        "prevalence": 0.0451
+      },
+      "2021": {
+        "n_positive": 115,
+        "n_samples": 4665,
+        "n_subjects": 2460,
+        "prevalence": 0.0247
+      },
+      "2022": {
+        "n_samples": 2065,
+        "n_subjects": 1040,
+        "outcome_suppressed": true
+      },
+      "2023": {
+        "n_samples": 300,
+        "n_subjects": 235,
+        "outcome_suppressed": true
+      },
+      "<suppressed>": {
+        "n_keys": 4
+      }
+    }
+  }
+}
