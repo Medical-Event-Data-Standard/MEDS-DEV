@@ -20,7 +20,9 @@
 :mod:`MEDS_DEV.results.submission`) and are repeated in the issue's description.
 
 Nothing is opened without ``--yes``: by default the command prints what it would do. It drives GitHub
-through the ``gh`` command line tool, logged in as the submitter.
+through the ``gh`` command line tool, logged in as the submitter. Without ``gh`` (or not logged in), it still
+validates everything, then prints links instead: one GitHub issue form per result, filled in, and the steps
+to open a model's pull request by hand (:func:`print_links`).
 """
 
 import argparse
@@ -32,6 +34,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any
@@ -66,6 +71,8 @@ REASON_LABELS = {
     "correction": "Correction of an earlier result",
 }
 NO_RESPONSE = "_No response_"
+# GitHub refuses longer URLs; a filled-in issue form link must stay under this.
+MAX_URL_CHARS = 8_000
 
 
 class SubmitError(Exception):
@@ -429,15 +436,31 @@ class GitHub:
         self.repo = repo
         self.base = base
 
+    def unavailable(self) -> str | None:
+        """Why ``gh`` cannot be used (not installed, not logged in), or ``None`` if it can."""
+        if shutil.which("gh") is None:
+            return "the GitHub command line tool `gh` is not installed (https://cli.github.com)"
+        if run(["gh", "auth", "status"], check=False).returncode != 0:
+            return "`gh` is not logged in to GitHub (run `gh auth login`)"
+        return None
+
     def ensure_ready(self) -> None:
         """Raises :class:`SubmitError` unless ``gh`` is installed and logged in."""
-        if shutil.which("gh") is None:
-            raise SubmitError(
-                "meds-dev-submit needs the GitHub command line tool `gh`: install it from "
-                "https://cli.github.com, then run `gh auth login`."
-            )
-        if run(["gh", "auth", "status"], check=False).returncode != 0:
-            raise SubmitError("`gh` is not logged in to GitHub: run `gh auth login`, then try again.")
+        problem = self.unavailable()
+        if problem:
+            raise SubmitError(f"meds-dev-submit cannot reach GitHub: {problem}.")
+
+    def public_has_model(self, model: str) -> bool | None:
+        """Whether the base branch has the model, read without ``gh`` from the public repository; ``None``
+        when GitHub cannot be reached."""
+        url = f"https://raw.githubusercontent.com/{self.repo}/{self.base}/{MODELS_PATH}/{model}/model.yaml"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=10):
+                return True
+        except urllib.error.HTTPError as e:
+            return False if e.code == 404 else None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            return None
 
     def has_model(self, model: str) -> bool:
         """Whether the base branch of the repository has the model."""
@@ -592,6 +615,15 @@ def submit(
     if notes is not None and len(notes) > MAX_NOTES_CHARS:
         raise SubmitError(f"--notes holds {len(notes)} characters; at most {MAX_NOTES_CHARS}.")
     if not paths:
+        problem = github.unavailable()
+        if problem:
+            name = model or (model_dir.name if model_dir else None)
+            if model_dir is None or name is None:
+                raise SubmitError("Give result files to submit, or --model-dir to propose a model.")
+            check_model_dir(model_dir, name)
+            out(f"Not using GitHub directly: {problem}. Open it yourself:\n")
+            print_model_pr_steps(name, model_dir, [], github, out)
+            return 0
         return _submit_model_only(model_dir, model, yes, github, out)
 
     files = find_result_files(paths)
@@ -623,7 +655,11 @@ def submit(
         if e.result.dataset in DEMO_DATASETS:
             out(f"  note: {e.path.as_posix()} is a result on demo data ({e.result.dataset}).")
 
-    github.ensure_ready()
+    problem = github.unavailable()
+    if problem:
+        out(f"\nNot using GitHub directly: {problem}. Open these yourself:\n")
+        print_links(entries, model_dirs, reason, notes, github, out)
+        return 0
 
     by_model: dict[str, list[Entry]] = {}
     for e in entries:
@@ -699,6 +735,123 @@ def submit(
             "asks a maintainer to add it. The results are recorded once the label is on."
         )
     return 0
+
+
+def prefilled_issue_url(repo: str, entry: Entry, reason: str | None, notes: str | None) -> str | None:
+    """A link to the ``benchmark-result.yml`` form with one result filled in (GitHub fills a form's fields
+    from query parameters named by their ids), or ``None`` if it would be too long for a URL.
+
+    Examples:
+        >>> import datetime
+        >>> ts = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)
+        >>> r = Result(dataset="MIMIC-IV", task="a/b", model="m", timestamp=ts, result={}, version="old")
+        >>> url = prefilled_issue_url("o/r", Entry(Path("r.json"), r, "meds-dev-0123"), "new", "1x A100")
+        >>> q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        >>> q["template"], q["labels"], q["reason"]
+        (['benchmark-result.yml'], ['result-submission'], ['New result'])
+        >>> q["title"]
+        ['[Result Submission] m on MIMIC-IV: a/b']
+        >>> json.loads(q["result"][0])["task"]
+        'a/b'
+        >>> print(q["description"][0])
+        1x A100
+        <BLANKLINE>
+        Submitted with `meds-dev-submit` (MEDS-DEV ...). Result digests: `meds-dev-0123`.
+        >>> big = Result(dataset="MIMIC-IV", task="a/b", model="m", timestamp=ts, version="old",
+        ...              result={f"k{i}": 0.5 for i in range(2000)})
+        >>> prefilled_issue_url("o/r", Entry(Path("r.json"), big, "x"), None, None) is None
+        True
+    """
+    r = entry.result
+    footer = f"Submitted with `meds-dev-submit` (MEDS-DEV {__version__}). Result digests: `{entry.digest}`."
+    fields = {
+        "template": "benchmark-result.yml",
+        "title": issue_title([entry]),
+        "labels": RESULT_LABEL,
+        "dataset": r.dataset,
+        "task": r.task,
+        "model": r.model,
+        **({"reason": REASON_LABELS[reason]} if reason else {}),
+        "description": f"{notes}\n\n{footer}" if notes else footer,
+    }
+    for indent in (2, None):
+        fields["result"] = json.dumps(entry.as_dict, indent=indent, allow_nan=False)
+        url = f"https://github.com/{repo}/issues/new?{urllib.parse.urlencode(fields)}"
+        if len(url) <= MAX_URL_CHARS:
+            return url
+    return None
+
+
+def print_model_pr_steps(
+    model: str, folder: Path | None, entries: Sequence[Entry], github: GitHub, out: Callable[[str], None]
+) -> None:
+    """How to open the pull request that adds a model, by hand."""
+    branch = f"add-model/{model}"
+    title = urllib.parse.quote(f"Add model {model}")
+    body = urllib.parse.quote(
+        model_pr_body(model, entries).replace("opened by `meds-dev-submit`", "via `meds-dev-submit`")
+    )
+    source = folder.as_posix() if folder else f"<the folder of {model}, with model.yaml and README.md>"
+    out(f"Model {model} is not in MEDS-DEV yet: open its pull request against `{github.base}` first.")
+    out(f"  1. Fork https://github.com/{github.repo}/fork, then in a clone of your fork:")
+    out(f"       git checkout -b {branch} origin/{github.base}")
+    out(f"       cp -r {source} {MODELS_PATH}/{model}")
+    out(
+        f"       git add {MODELS_PATH}/{model} && "
+        f'git commit -m "Add model {model}" && git push -u origin {branch}'
+    )
+    out("  2. Open the pull request (replace YOUR_GITHUB_USER):")
+    out(
+        f"       https://github.com/{github.repo}/compare/{github.base}...YOUR_GITHUB_USER:{branch}"
+        f"?expand=1&title={title}&body={body}"
+    )
+    if entries:
+        out(f"  {len(entries)} result(s) of {model} wait for it: run this command again once it is merged.")
+
+
+def print_links(
+    entries: Sequence[Entry],
+    model_dirs: dict[str, Path],
+    reason: str | None,
+    notes: str | None,
+    github: GitHub,
+    out: Callable[[str], None],
+) -> None:
+    """Without ``gh``: a filled-in issue form link per result of a model MEDS-DEV has, and the steps to open
+    the pull request of a model it does not have yet.
+
+    Earlier submissions cannot be looked up this way.
+    """
+    by_model: dict[str, list[Entry]] = {}
+    for e in entries:
+        by_model.setdefault(e.result.model, []).append(e)
+    for model, model_entries in by_model.items():
+        known = github.public_has_model(model)
+        if known is False:
+            folder = model_dirs.get(model)
+            if folder is None and model in MODELS:
+                folder = Path(MODELS[model]["model_dir"])
+            print_model_pr_steps(model, folder, model_entries, github, out)
+            out("")
+            continue
+        if known is None:
+            out(f"Could not check whether MEDS-DEV has model {model}: the issues below need it merged.")
+        out(f"Results of {model}: open each link, check the form, and submit it.")
+        for e in model_entries:
+            url = prefilled_issue_url(github.repo, e, reason, notes)
+            what = f"{e.result.dataset} · {e.result.task}"
+            if url:
+                out(f"  {what}:\n    {url}")
+            else:
+                out(
+                    f"  {what}: too long for a link; open https://github.com/{github.repo}/issues/new?"
+                    f"template=benchmark-result.yml and paste {e.path.as_posix()} into it."
+                )
+        out("")
+    out(
+        "Before opening them, check that these results are not already submitted: "
+        f"https://github.com/{github.repo}/issues?q=label%3A{RESULT_LABEL}"
+    )
 
 
 def _submit_model_only(
