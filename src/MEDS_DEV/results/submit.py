@@ -617,7 +617,7 @@ def submit(
     if not paths:
         problem = github.unavailable()
         if problem:
-            name = model or (model_dir.name if model_dir else None)
+            name = model or (model_name_of(model_dir) if model_dir else None)
             if model_dir is None or name is None:
                 raise SubmitError("Give result files to submit, or --model-dir to propose a model.")
             check_model_dir(model_dir, name)
@@ -737,6 +737,26 @@ def submit(
     return 0
 
 
+def model_name_of(model_dir: Path) -> str:
+    """A model's MEDS-DEV name from its folder: the path under ``src/MEDS_DEV/models`` (so the approaches of
+    one model, in subfolders, keep their full name), else the folder's own name.
+
+    Examples:
+        >>> model_name_of(Path("MEDS-DEV/src/MEDS_DEV/models/eic_ar/ft"))
+        'eic_ar/ft'
+        >>> model_name_of(Path("src/MEDS_DEV/models/retain/"))
+        'retain'
+        >>> model_name_of(Path("/home/me/my_model"))
+        'my_model'
+    """
+    parts = model_dir.resolve().parts
+    anchor = tuple(Path(MODELS_PATH).parts)
+    for i in range(len(parts) - len(anchor), -1, -1):
+        if tuple(parts[i : i + len(anchor)]) == anchor and i + len(anchor) < len(parts):
+            return "/".join(parts[i + len(anchor) :])
+    return model_dir.name
+
+
 def prefilled_issue_url(repo: str, entry: Entry, reason: str | None, notes: str | None) -> str | None:
     """A link to the ``benchmark-result.yml`` form with one result filled in (GitHub fills a form's fields
     from query parameters named by their ids), or ``None`` if it would be too long for a URL.
@@ -795,6 +815,8 @@ def print_model_pr_steps(
     out(f"Model {model} is not in MEDS-DEV yet: open its pull request against `{github.base}` first.")
     out(f"  1. Fork https://github.com/{github.repo}/fork, then in a clone of your fork:")
     out(f"       git checkout -b {branch} origin/{github.base}")
+    if "/" in model:
+        out(f"       mkdir -p {MODELS_PATH}/{model.rsplit('/', 1)[0]}")
     out(f"       cp -r {source} {MODELS_PATH}/{model}")
     out(
         f"       git add {MODELS_PATH}/{model} && "
@@ -860,7 +882,7 @@ def _submit_model_only(
     """Opens the pull request that adds the model in ``model_dir``, with no results yet."""
     if model_dir is None:
         raise SubmitError("Give result files to submit, or --model-dir to open the pull request of a model.")
-    name = model or model_dir.name
+    name = model or model_name_of(model_dir)
     check_model_dir(model_dir, name)
     github.ensure_ready()
     if github.has_model(name):
@@ -916,7 +938,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--model",
         default=None,
-        help="The model's MEDS-DEV name when opening its PR without results (default: the folder's name).",
+        help=(
+            "The model's MEDS-DEV name when opening its PR without results (default: its path under "
+            "src/MEDS_DEV/models, e.g. eic_ar/ft, else the folder's name)."
+        ),
     )
     parser.add_argument("--one-issue-per-result", action="store_true", help="Open one issue per result.")
     parser.add_argument("--force", action="store_true", help="Submit results that were already submitted.")

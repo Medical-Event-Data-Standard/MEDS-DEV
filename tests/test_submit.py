@@ -360,6 +360,15 @@ def test_main_dry_run(results_dir: Path, monkeypatch, capsys):
     assert "Dry run" in capsys.readouterr().out
 
 
+def test_model_only_names_a_subfolder_model_by_its_path(tmp_path: Path, model_dir: Path):
+    nested = tmp_path / "MEDS-DEV" / "src" / "MEDS_DEV" / "models" / "my_family" / "ft"
+    shutil.copytree(model_dir, nested)
+    gh = FakeGitHub()
+    code, out = run_submit([], model_dir=nested, github=gh, yes=True)
+    assert code == 0
+    assert gh.opened_prs and gh.opened_prs[0][0] == "my_family/ft"
+
+
 def test_without_gh_it_prints_a_filled_in_form_per_result(results_dir: Path):
     gh = FakeGitHub(gh_problem="`gh` is not installed")
     code, out = run_submit([results_dir], github=gh, reason="hardware", notes="1x H100", yes=True)

@@ -472,6 +472,13 @@ information about the model: a `metadata` key (see the existing models for examp
 the `steps` needed to train the model from scratch on a MEDS dataset and predict with it. Note you can also
 specify a `refs.bib` file here, like with a dataset.
 
+A `model.yaml` has exactly one profile. A model that supports several approaches (e.g. trained from scratch,
+fine-tuned, probed, zero-shot) gets one subfolder per approach, each with its own `model.yaml`,
+`requirements.txt` and `README.md`, and the model's folder keeps a `README.md` comparing them. Each subfolder is
+a model in its own right, named by its path: `eic_ar/sup`, `eic_ar/ft`, `eic_ar/lp` and `eic_ar/zs` are four
+models, benchmarked and ranked separately. See [`eic_ar`](src/MEDS_DEV/models/eic_ar) and
+[`motor`](src/MEDS_DEV/models/motor).
+
 #### `model.yaml`
 
 A `model.yaml` names the model's `profile` and gives one shell command per step of that profile:
