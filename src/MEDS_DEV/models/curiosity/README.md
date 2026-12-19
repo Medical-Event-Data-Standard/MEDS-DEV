@@ -61,6 +61,8 @@ So any task whose codes occur in the training split can be answered.
     `train_flops_budget` makes `pretrain` a budget run (stage 1 only, a cosine schedule over exactly the steps the
     budget buys) that writes its tuning-loss curve to `pretrained/scaling/run.json`, as
     [scale-ladder](https://github.com/mmcdermott/scale-ladder) reads it (`meds-algorithm-curiosity` 0.1.8 and later).
+- `model_seed` (default 0) is the package's `seed`, for `pretrain` (initialization and data order) and
+    `infer_trajectories` (sampling); repeat a run with other seeds to measure its variance.
 - A demo run (`demo=True`) uses `demo_config.yaml`: a two-layer model trained for 5 epochs on CPU, with 8 futures of
     up to 256 tokens. Its predictions only show that the pipeline runs.
 

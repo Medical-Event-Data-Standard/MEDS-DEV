@@ -279,6 +279,9 @@ meds-dev-model ... 'steps=[predict_finetune]' +step_dirs.pretrain=/path/to/pretr
 # Run with a configuration of the model's own settings, for models whose steps use {model_config}
 # (e.g., one run of a scaling study); use a separate output_dir per configuration
 meds-dev-model ... 'steps=[pretrain]' model_config=/path/to/run_config.yaml
+
+# Repeat a run with another seed, for models whose steps use {model_seed}; use a separate output_dir per seed
+meds-dev-model ... model_seed=1
 ```
 
 #### Overwriting
@@ -532,6 +535,7 @@ Commands run with the model's requirements installed, and can use these template
 | `{demo}`               | every step        | whether this is a demo run (`True` or `False`)                                          |
 | `{predicates_path}`    | every step        | the dataset's predicates file, from the `predicates_path` argument (e.g., to featurize) |
 | `{model_config}`       | every step        | the `model_config` argument (a file of the model's own settings), or an empty string    |
+| `{model_seed}`         | every step        | the `model_seed` argument, for the model's own randomness (default `0`)                 |
 | `{step_dir}`           | every step        | this step's output directory                                                            |
 | `{<step>_dir}`         | every later step  | the output directory of an earlier step, e.g. `{pretrain_dir}`                          |
 | `{labels_dir}`         | task-scoped steps | the task's labels                                                                       |
