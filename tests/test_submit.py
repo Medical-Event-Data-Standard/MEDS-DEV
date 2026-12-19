@@ -361,12 +361,12 @@ def test_main_dry_run(results_dir: Path, monkeypatch, capsys):
 
 
 def test_model_only_names_a_subfolder_model_by_its_path(tmp_path: Path, model_dir: Path):
-    nested = tmp_path / "MEDS-DEV" / "src" / "MEDS_DEV" / "models" / "my_family" / "ft"
+    nested = tmp_path / "MEDS-DEV" / "src" / "MEDS_DEV" / "models" / "my_family" / "finetune"
     shutil.copytree(model_dir, nested)
     gh = FakeGitHub()
     code, out = run_submit([], model_dir=nested, github=gh, yes=True)
     assert code == 0
-    assert gh.opened_prs and gh.opened_prs[0][0] == "my_family/ft"
+    assert gh.opened_prs and gh.opened_prs[0][0] == "my_family/finetune"
 
 
 def test_without_gh_it_prints_a_filled_in_form_per_result(results_dir: Path):

@@ -742,8 +742,8 @@ def model_name_of(model_dir: Path) -> str:
     one model, in subfolders, keep their full name), else the folder's own name.
 
     Examples:
-        >>> model_name_of(Path("MEDS-DEV/src/MEDS_DEV/models/eic_ar/ft"))
-        'eic_ar/ft'
+        >>> model_name_of(Path("MEDS-DEV/src/MEDS_DEV/models/my_model/finetune"))
+        'my_model/finetune'
         >>> model_name_of(Path("src/MEDS_DEV/models/retain/"))
         'retain'
         >>> model_name_of(Path("/home/me/my_model"))
@@ -940,7 +940,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         default=None,
         help=(
             "The model's MEDS-DEV name when opening its PR without results (default: its path under "
-            "src/MEDS_DEV/models, e.g. eic_ar/ft, else the folder's name)."
+            "src/MEDS_DEV/models, e.g. my_model/finetune, else the folder's name)."
         ),
     )
     parser.add_argument("--one-issue-per-result", action="store_true", help="Open one issue per result.")

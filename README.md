@@ -473,11 +473,10 @@ the `steps` needed to train the model from scratch on a MEDS dataset and predict
 specify a `refs.bib` file here, like with a dataset.
 
 A `model.yaml` has exactly one profile. A model that supports several approaches (e.g. trained from scratch,
-fine-tuned, probed, zero-shot) gets one subfolder per approach, each with its own `model.yaml`,
-`requirements.txt` and `README.md`, and the model's folder keeps a `README.md` comparing them. Each subfolder is
-a model in its own right, named by its path: `eic_ar/sup`, `eic_ar/ft`, `eic_ar/lp` and `eic_ar/zs` are four
-models, benchmarked and ranked separately. See [`eic_ar`](src/MEDS_DEV/models/eic_ar) and
-[`motor`](src/MEDS_DEV/models/motor).
+fine-tuned, probed, zero-shot) uses the layout `src/MEDS_DEV/models/<name>/<profile>/`: one subfolder per
+profile, named after it, each with its own `model.yaml`, `requirements.txt` and `README.md`, and a `README.md` in
+`<name>/` comparing them. Each subfolder is a model in its own right, named by its path (e.g. `my_model/finetune`
+and `my_model/probe`), benchmarked and ranked separately.
 
 #### `model.yaml`
 
