@@ -42,8 +42,9 @@ def write_result(path: Path, task: str, model: str = "random_predictor", dataset
 class FakeGitHub(GitHub):
     """Records what would be opened on a GitHub with these models, model pull requests and issues."""
 
-    def __init__(self, upstream_models=("random_predictor",), model_prs=None, digests=None):
+    def __init__(self, upstream_models=("random_predictor",), model_prs=None, digests=None, gh_problem=None):
         super().__init__()
+        self.gh_problem = gh_problem
         self.upstream_models = set(upstream_models)
         self.model_prs = model_prs or {}
         self.digests = digests or {}
@@ -53,6 +54,12 @@ class FakeGitHub(GitHub):
 
     def ensure_ready(self):
         self.ready_checked = True
+
+    def unavailable(self):
+        return self.gh_problem
+
+    def public_has_model(self, model):
+        return model in self.upstream_models
 
     def has_model(self, model):
         return model in self.upstream_models
@@ -351,3 +358,67 @@ def test_main_dry_run(results_dir: Path, monkeypatch, capsys):
         main([str(results_dir), "--reason", "new"])
     assert e.value.code == 0
     assert "Dry run" in capsys.readouterr().out
+
+
+def test_without_gh_it_prints_a_filled_in_form_per_result(results_dir: Path):
+    gh = FakeGitHub(gh_problem="`gh` is not installed")
+    code, out = run_submit([results_dir], github=gh, reason="hardware", notes="1x H100", yes=True)
+    assert code == 0 and gh.issues == [] and gh.opened_prs == []
+    assert "Not using GitHub directly: `gh` is not installed" in out
+    urls = [
+        line.strip()
+        for line in out.splitlines()
+        if line.strip().startswith("https://github.com/") and "issues/new" in line
+    ]
+    assert len(urls) == 2
+    from urllib.parse import parse_qs, urlsplit
+
+    q = parse_qs(urlsplit(urls[0]).query)
+    assert q["template"] == ["benchmark-result.yml"] and q["model"] == ["random_predictor"]
+    assert q["reason"] == ["Rerun on different hardware or software"]
+    assert json.loads(q["result"][0])["submission"]["notes"] == "1x H100"
+    assert "already submitted" in out
+
+
+def test_without_gh_a_new_model_gets_the_steps_for_its_pull_request(tmp_path: Path, model_dir: Path):
+    write_result(tmp_path / "r.json", MIMIC_TASKS[0], model="my_new_model")
+    gh = FakeGitHub(gh_problem="`gh` is not logged in")
+    code, out = run_submit([tmp_path / "r.json"], model_dir=model_dir, github=gh)
+    assert code == 0 and gh.opened_prs == []
+    assert "git checkout -b add-model/my_new_model origin/dev" in out
+    assert "compare/dev...YOUR_GITHUB_USER:add-model/my_new_model?expand=1" in out
+    assert "issues/new" not in out
+
+    code, out = run_submit([], model_dir=model_dir, github=gh)
+    assert code == 0 and "cp -r " in out and "add-model/my_new_model" in out
+
+
+def test_public_has_model_reads_the_public_repository(monkeypatch):
+    import urllib.error
+    import urllib.request
+
+    seen = []
+
+    class Ok:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake_urlopen(req, timeout):
+        seen.append(req.full_url)
+        if "missing" in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+        if "offline" in req.full_url:
+            raise urllib.error.URLError("no network")
+        return Ok()
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    gh = GitHub()
+    assert gh.public_has_model("random_predictor") is True
+    assert gh.public_has_model("missing") is False
+    assert gh.public_has_model("offline") is None
+    assert seen[0].endswith(
+        "/Medical-Event-Data-Standard/MEDS-DEV/dev/src/MEDS_DEV/models/random_predictor/model.yaml"
+    )

@@ -360,7 +360,10 @@ meds-dev-submit $RESULTS_DIR --reason hardware --notes "Rerun on 1x H100 (bf16).
 e.g. the hardware it ran on) are written into each result's optional `submission` block and into the issue.
 
 It drives GitHub through the [`gh` command line tool](https://cli.github.com), logged in as you
-(`gh auth login`). Without `--yes`, it only prints what it would open. If GitHub does not let you label the
+(`gh auth login`). Without `gh` (or not logged in), it still validates everything, then prints links instead
+of opening anything: one GitHub issue form per result, already filled in, and, for a model MEDS-DEV does not
+have yet, the steps and the link to open its pull request by hand. Check the open submissions first: without
+`gh` it cannot tell which results were already submitted. Without `--yes`, it only prints what it would open. If GitHub does not let you label the
 issues (only maintainers may, through its API), the command asks a maintainer, in a comment, to add the
 `result-submission` label: the results are recorded once it is on. You can also open the issue form by hand
 and paste a result's JSON into it.
