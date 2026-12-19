@@ -54,6 +54,9 @@ Running several tasks with the same `output_dir` therefore pretrains the model o
     preprocessing is memory-hungry with several threads: on the eICU demo (54 MB of data) it peaks at about
     15 GB with two or more threads, and at about 5 GB with one. A full run does not set this limit, so plan
     its memory accordingly, or set `POLARS_MAX_THREADS` yourself.
+- Prediction (from 0.1.4) reads only the index's subjects to find which rows have history at the prediction time,
+    on polars' streaming engine. Up to 0.1.3 every task's prediction grouped every subject's events of every split
+    in memory: about 27 GB per task on MIMIC-IV, whatever the task.
 
 ## Known limitations
 
