@@ -55,6 +55,31 @@ Running several tasks with the same `output_dir` therefore pretrains the model o
     15 GB with two or more threads, and at about 5 GB with one. A full run does not set this limit, so plan
     its memory accordingly, or set `POLARS_MAX_THREADS` yourself.
 
+## Resources
+
+These configurations completed on the MEDS-DEV study cluster, under SLURM, with one job per task in an Apptainer
+sandbox using node-local scratch. The tasks of a dataset share one pretraining job, which runs once and is then read by every task. Each row gives the CPUs and GPUs requested and the memory request most
+tasks ran with, plus the largest request any completed task used when it differs. Memory is a request, not a
+measured peak: SLURM's reported peak (MaxRSS) is not given, as memory-mapped data can make it exceed the
+request of a job that completed. The suggested `--time` is 1.5 times the longest run, rounded up. The GPU model
+was not recorded.
+
+| Dataset  | Pretraining job (once per dataset)                                  | Per-task job                                                             | Tasks completed |
+| -------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------------- |
+| CDSL     | 1 GPU, 8 CPUs, 128 GB; `--time 4 h` (typical 2.1 h, longest 2.1 h)  | 1 GPU, 8 CPUs, 64 GB; `--time 30 min` (typical \<1 min, longest \<1 min) | 23              |
+| INSPIRE  | 1 GPU, 8 CPUs, 256 GB; `--time 8 h` (typical 2.7 h, longest 2.7 h)  | 1 GPU, 8 CPUs, 128 GB; `--time 30 min` (typical 1 min, longest 2 min)    | 74              |
+| MIMIC-IV | 1 GPU, 8 CPUs, 256 GB; `--time 12 h` (typical 7.8 h, longest 7.8 h) | 1 GPU, 8 CPUs, 192 GB; `--time 30 min` (typical 3 min, longest 8 min)    | 129             |
+| NWICU    | 1 GPU, 8 CPUs, 192 GB; `--time 4 h` (typical 2.2 h, longest 2.2 h)  | 1 GPU, 8 CPUs, 96 GB; `--time 30 min` (typical \<1 min, longest 2 min)   | 90              |
+| PICdb    | 1 GPU, 8 CPUs, 128 GB; `--time 4 h` (typical 2.1 h, longest 2.1 h)  | 1 GPU, 8 CPUs, 64 GB; `--time 30 min` (typical \<1 min, longest 3 min)   | 28              |
+| Zigong   | 1 GPU, 8 CPUs, 128 GB; `--time 4 h` (typical 2.2 h, longest 2.2 h)  | 1 GPU, 8 CPUs, 64 GB; `--time 30 min` (typical \<1 min, longest \<1 min) | 34              |
+
+Not in the table yet:
+
+- **HIRID**: pretraining with a 1-GPU, 8-CPU, 256 GB job has not completed (Stage 4M).
+- On large datasets, cap the labeling pool with `sampler.max_workers` (8 here). Without it, EveryQuery sizes the
+    pool from the node's core count when the sandbox hides SLURM's CPU allocation, and it ran out of 256 GB with 192
+    workers on HIRID and MIMIC-IV.
+
 ## Known limitations
 
 - Only the `tuning` and `held_out` splits can be predicted: the `train` split is the pretraining data.
