@@ -129305,5 +129305,190 @@
     "task": "mortality/fixed_horizon/7d_after_first_24h_of_icu",
     "timestamp": "2026-12-18T16:39:00+00:00",
     "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "684/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 883520,
+          "cpus": 16,
+          "gpus": 1,
+          "peak_memory_bytes": 102602346496,
+          "source": "scheduler",
+          "wall_seconds": 153220
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "genhpf",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.9376,
+        "binary_accuracy": 0.8055,
+        "brier_score": 0.1357,
+        "calibration_error": 0.0374,
+        "f1_score": 0.881,
+        "roc_auc_score": 0.8161
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.9466,
+        "binary_accuracy": 0.8188,
+        "brier_score": 0.1275,
+        "calibration_error": 0.037,
+        "f1_score": 0.8895,
+        "roc_auc_score": 0.8338
+      }
+    },
+    "task": "length_of_stay/hospital/shorter_than_7d_after_24h",
+    "timestamp": "2026-12-19T18:46:17+00:00",
+    "version": "meds-dev@d762ca9dbd7aca43f470dbc1ffe465477c1fc235"
+  },
+  "684/1": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 549788,
+          "cpus": 16,
+          "gpus": 1,
+          "peak_memory_bytes": 71544336384,
+          "source": "scheduler",
+          "wall_seconds": 81447
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "genhpf",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.5621,
+        "binary_accuracy": 0.8899,
+        "brier_score": 0.0815,
+        "calibration_error": 0.057,
+        "f1_score": 0.479,
+        "roc_auc_score": 0.8685
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.6183,
+        "binary_accuracy": 0.8942,
+        "brier_score": 0.0768,
+        "calibration_error": 0.0379,
+        "f1_score": 0.5125,
+        "roc_auc_score": 0.891
+      }
+    },
+    "task": "mortality/fixed_horizon/28d_after_first_24h_of_icu",
+    "timestamp": "2026-12-18T22:50:15+00:00",
+    "version": "meds-dev@d762ca9dbd7aca43f470dbc1ffe465477c1fc235"
+  },
+  "684/2": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 850182,
+          "cpus": 16,
+          "gpus": 1,
+          "peak_memory_bytes": 160564584448,
+          "source": "scheduler",
+          "wall_seconds": 153926
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "genhpf",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.2585,
+        "binary_accuracy": 0.9779,
+        "brier_score": 0.0188,
+        "calibration_error": 0.0542,
+        "f1_score": 0.1867,
+        "roc_auc_score": 0.8421
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.3227,
+        "binary_accuracy": 0.9697,
+        "brier_score": 0.0251,
+        "calibration_error": 0.0679,
+        "f1_score": 0.218,
+        "roc_auc_score": 0.8581
+      }
+    },
+    "task": "mortality/in_hospital/first_24h",
+    "timestamp": "2026-12-19T18:57:03+00:00",
+    "version": "meds-dev@d762ca9dbd7aca43f470dbc1ffe465477c1fc235"
+  },
+  "684/3": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 689755,
+          "cpus": 16,
+          "gpus": 1,
+          "peak_memory_bytes": 94697713664,
+          "source": "scheduler",
+          "wall_seconds": 107198
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "genhpf",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0472,
+        "binary_accuracy": 0.9899,
+        "brier_score": 0.0099,
+        "calibration_error": 0.0038,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7996
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0259,
+        "binary_accuracy": 0.9934,
+        "brier_score": 0.0065,
+        "calibration_error": 0.0015,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.7972
+      }
+    },
+    "task": "new_diagnosis/after_discharge_30d_blackout/acute_myocardial_infarction_365d",
+    "timestamp": "2026-12-19T05:59:45+00:00",
+    "version": "meds-dev@d762ca9dbd7aca43f470dbc1ffe465477c1fc235"
+  },
+  "684/4": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 986125,
+          "cpus": 16,
+          "gpus": 1,
+          "peak_memory_bytes": 80115994624,
+          "source": "scheduler",
+          "wall_seconds": 161452
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "genhpf",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.509,
+        "binary_accuracy": 0.8147,
+        "brier_score": 0.1381,
+        "calibration_error": 0.0494,
+        "f1_score": 0.3311,
+        "roc_auc_score": 0.7585
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.371,
+        "binary_accuracy": 0.9123,
+        "brier_score": 0.0745,
+        "calibration_error": 0.1171,
+        "f1_score": 0.2808,
+        "roc_auc_score": 0.7687
+      }
+    },
+    "task": "readmission/hospital/30d",
+    "timestamp": "2026-12-19T21:02:29+00:00",
+    "version": "meds-dev@d762ca9dbd7aca43f470dbc1ffe465477c1fc235"
   }
 }
