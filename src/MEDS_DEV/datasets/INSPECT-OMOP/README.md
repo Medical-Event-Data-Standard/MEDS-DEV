@@ -9,7 +9,7 @@ patients with 23,248 CT pulmonary angiography (CTPA) studies performed to diagno
 `cdm_source` table says `v5.3.1`.
 
 `INSPECT-OMOP` is the same OMOP tables (Redivis `shahlab/inspect_ehr`, version v1.2) converted to MEDS with
-[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.7.0, with `prefer_source=true` and
+[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.8.0, with `prefer_source=true` and
 `midnight_is_unknown_time=auto`. Its subjects are the OMOP `person` table, more than 99.9% of INSPECT's patients.
 Unlike `INSPECT`, it has an end event for every visit and ICU stay, so the tasks that predict at or after a hospital or ICU discharge can be extracted.
 
@@ -21,7 +21,7 @@ Stanford's Redivis platform.
 
 ## Building the dataset
 
-The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
+The build is pinned to **OMOP_MEDS 0.8.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
 **INSPECT v1.2**, **`prefer_source=true`** and **`midnight_is_unknown_time=auto`**, with OMOP_MEDS' other defaults
 (`billing_leak_guard` on). The predicates and the figures below match this build only:
 
@@ -51,7 +51,7 @@ The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9
     ```
 
     ```bash
-    pip install 'OMOP_MEDS[redivis]==0.7.0'
+    pip install 'OMOP_MEDS[redivis]==0.8.0'
     read -rs REDIVIS_API_TOKEN && export REDIVIS_API_TOKEN # paste the token; kept out of the shell history
     meds-extract-download spec=./inspect_download.yaml output_dir=$OMOP_DIR
     ```
@@ -73,7 +73,7 @@ The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9
     With `REDIVIS_API_TOKEN` exported and an empty (or new) `$OMOP_DIR`, the same command downloads the tables
     first.
 
-    This is the same as running, with OMOP_MEDS 0.7.0 installed:
+    This is the same as running, with OMOP_MEDS 0.8.0 installed:
 
     ```bash
     OMOP_VERSION=5.3 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
@@ -187,7 +187,7 @@ counts as on `INSPECT`.
 
 |                     | `INSPECT` (`meds_etl` conversion)                         | `INSPECT-OMOP` (this dataset)                                              |
 | ------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Conversion          | `meds_etl.omop` 0.3.9.dev11, source concepts, MEDS 0.3.3  | OMOP_MEDS 0.7.0, `prefer_source=true`, MEDS 0.4.1                          |
+| Conversion          | `meds_etl.omop` 0.3.9.dev11, source concepts, MEDS 0.3.3  | OMOP_MEDS 0.8.0, `prefer_source=true`, MEDS 0.4.1                          |
 | Codes               | `LOINC/2951-2`, `ICD10CM/I27.2`, `STANFORD_VISIT/<visit>` | `LOINC//2951-2`, `ICD10CM//I27.2//start`, `STANFORD_VISIT//<visit>//start` |
 | Visit ends          | none (only an `end` column, which ACES can't use)         | `STANFORD_VISIT//<visit>//end` for every visit                             |
 | ICU stays           | `visit_detail` starts, `Visit/OMOP4822460`                | `VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`                      |
