@@ -132505,5 +132505,95 @@
     "task": "new_diagnosis/after_discharge_30d_blackout/asthma_1095d",
     "timestamp": "2026-12-20T03:54:45+00:00",
     "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "693/0": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 47897,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 63506960384,
+          "source": "scheduler",
+          "wall_seconds": 10128
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0053,
+        "binary_accuracy": 0.9977,
+        "brier_score": 0.0023,
+        "calibration_error": 0.0001,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.6626
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0084,
+        "binary_accuracy": 0.9977,
+        "brier_score": 0.0023,
+        "calibration_error": 0.0003,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.738
+      }
+    },
+    "task": "new_diagnosis/after_discharge_30d_blackout/colorectal_cancer_1825d",
+    "timestamp": "2026-12-20T17:59:58+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
+  },
+  "693/1": {
+    "compute": {
+      "jobs": {
+        "run": {
+          "cpu_seconds": 47580,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 67572645888,
+          "source": "scheduler",
+          "wall_seconds": 9962
+        },
+        "shared": {
+          "cpu_seconds": 913575,
+          "cpus": 8,
+          "gpus": 1,
+          "peak_memory_bytes": 200971952128,
+          "source": "scheduler",
+          "wall_seconds": 157722
+        }
+      }
+    },
+    "dataset": "MIMIC-IV",
+    "model": "motor/lp",
+    "result": {
+      "samples_equally_weighted": {
+        "average_precision_score": 0.0112,
+        "binary_accuracy": 0.997,
+        "brier_score": 0.003,
+        "calibration_error": 0.0001,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8227
+      },
+      "subjects_equally_weighted": {
+        "average_precision_score": 0.0196,
+        "binary_accuracy": 0.9972,
+        "brier_score": 0.0028,
+        "calibration_error": 0.0003,
+        "f1_score": 0.0,
+        "roc_auc_score": 0.8837
+      }
+    },
+    "task": "new_diagnosis/after_discharge_30d_blackout/macular_degeneration_1825d",
+    "timestamp": "2026-12-20T17:57:14+00:00",
+    "version": "meds-dev@62709eb27df8269cf8e72ec7a433027712ae514e"
   }
 }
