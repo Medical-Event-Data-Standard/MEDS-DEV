@@ -282,6 +282,14 @@ for the tasks (ACES 0.8.2, both conversions):
     prediction made during the day no longer sees a diagnosis coded that day, but a prediction at 23:59:59 (the CTPA
     tasks) sees the whole day, and a diagnosis coded on a discharge day counts as made after the discharge. Visit
     starts with an unknown time stay at 00:00.
+- **Records after death.** Many decedents have records dated more than 30 days after `MEDS_DEATH` (released
+    aggregates of OMOP_MEDS 0.8.0, k ≥ 10): an observation-period end for 96% of them, a drug exposure end for 78%,
+    a LOINC-coded record for 37%, and a new visit for 56% (mostly "Reconciled Outside Data", "History" and "Orders
+    Only" encounters); drug exposure starts only for 5%. The end-date rows are benign, but the lab records and visits
+    are not explained. OMOP_MEDS takes the death from the OMOP `death` table, as it should; STARR jitters death
+    dates in its de-identified data and links them from several sources (Epic, the California death file, the SSA
+    death master file). Treat death dates as approximate: mortality labels and the death exclusions of discharge
+    tasks are only as precise as the linkage.
 - **Provider specialty** (`VISIT_SPECIALTY//...`) is the visit provider's specialty, written at the visit start.
 
 ## Sources
