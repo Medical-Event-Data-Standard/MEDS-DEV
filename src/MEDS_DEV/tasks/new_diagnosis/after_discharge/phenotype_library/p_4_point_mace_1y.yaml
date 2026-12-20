@@ -20,9 +20,8 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
-  # Unlisted (not expressible on KCD 3-character codes (the list does not cover whole categories)): INSPIRE
   # Unlisted (no diagnosis codes on this dataset, ICU admissions only): AUMCdb
-  # Unlisted (not expressible as whole WHO ICD-10 categories): SICdb
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): SICdb
   # Unlisted (positives often had the outcome on their PMH list (share >= 1/3)): MC-MED
   # Unlisted (one hospital stay per subject, see README): CDSL, eICU, Zigong
   # Unlisted (one ICU stay per subject, see README): HIRID
@@ -35,6 +34,7 @@ metadata:
     - EHRShot-OMOP
     - MIMIC-III-CareVue
     - ALOTT
+    - INSPIRE
 predicates:
   hospital_discharge: ???
   p_4_point_mace: ???

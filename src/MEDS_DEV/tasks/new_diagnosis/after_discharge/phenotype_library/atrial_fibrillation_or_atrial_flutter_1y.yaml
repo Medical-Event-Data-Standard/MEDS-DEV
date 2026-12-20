@@ -19,8 +19,9 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (not expressible: no KCD7 3-character code maps into the reviewed concept set (Athena v5.0 29-AUG-26)): INSPIRE
   # Unlisted (no diagnosis codes on this dataset, ICU admissions only): AUMCdb
-  # Unlisted (not expressible as whole WHO ICD-10 categories): SICdb
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): SICdb
   # Unlisted (positives often had the outcome on their PMH list (share >= 1/3)): MC-MED
   # Unlisted (one hospital stay per subject, see README): CDSL, eICU, Zigong
   # Unlisted (one ICU stay per subject, see README): HIRID
@@ -33,7 +34,6 @@ metadata:
     - EHRShot-OMOP
     - MIMIC-III-CareVue
     - ALOTT
-    - INSPIRE
 predicates:
   hospital_discharge: ???
   atrial_fibrillation_or_atrial_flutter: ???
