@@ -162,6 +162,11 @@ predicates:
   # v5.0 27-FEB-26; exact codes in this dataset's spelling, one sorted regex per predicate. A <x>_history predicate
   # appears only where the history differs from the label (the task default is or(<x>, <x>)). LLM-reviewed
   # code lists, no human terminology review: see the family README.
+  # dataset-level predicates of this family
+  died_by_discharge:
+    expr: "or(death, icu_discharge_death)"
+  icu_discharge_death:
+    code: "ICU_DISCHARGE//Overleden"
   # cohort 702: alt_elevated_1y
   alanine_aminotransferase_elevated:
     code:
