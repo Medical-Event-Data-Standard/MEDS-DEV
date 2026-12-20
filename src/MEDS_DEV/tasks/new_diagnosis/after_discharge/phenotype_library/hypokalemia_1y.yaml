@@ -1,0 +1,61 @@
+metadata:
+  description:
+    "A coded diagnosis of hypokalemia, including Bartter syndrome and transitory neonatal hypokalemia, which the
+    source concept set contains (coded diagnosis, no potassium threshold, as in the source), first recorded in this
+    dataset more than 1 day and at most 365 days after a hospital discharge, predicted at discharge (code-list
+    approximation of OHDSI PhenotypeLibrary cohort 585: the ICD-9-CM and ICD-10-CM codes that map into its entry
+    concept set in OMOP vocabulary v5.0 27-FEB-26; the cohort has no further inclusion rules, and its era collapse
+    and exit rule are not part of the label). Every discharge is a row, so a patient can contribute several.
+    Excluded: discharges with an earlier record of the same codes (including the discharging stay), with a label
+    code in the first day after discharge, or with a death recorded at or before the discharge. Diagnosis codes are
+    timed at the discharge of the stay that carries them (on MC-MED: emergency-department diagnoses timed at the ED
+    departure, plus past-medical-history codes on the history side only), so a positive is a later stay ending in
+    the window (on MC-MED a return ED visit). No follow-up is required: a patient who dies, is treated elsewhere or
+    whose record ends in the window is labelled negative. Provenance, review state and dataset notes:
+    phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/585.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MOVER
+  # Unlisted (framing not defensible on this dataset, see README): EHRShot-OMOP, MIMIC-III-CareVue, ALOTT
+  # Unlisted (on hold, see README): MC-MED, INSPIRE
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+    - INSPECT-OMOP
+predicates:
+  hospital_discharge: ???
+  hypokalemia: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  hypokalemia_history:
+    expr: or(hypokalemia, hypokalemia)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      hypokalemia_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hypokalemia: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: hypokalemia

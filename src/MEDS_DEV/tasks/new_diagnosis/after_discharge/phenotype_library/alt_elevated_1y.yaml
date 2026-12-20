@@ -1,0 +1,59 @@
+metadata:
+  description:
+    "First recorded ALT above 40 U/L after discharge: an alanine aminotransferase (ALT) result above 40 U/L first
+    recorded in this dataset more than 1 day and at most 365 days after a hospital discharge, predicted at discharge
+    (code-list approximation of OHDSI PhenotypeLibrary cohort 702, which is 'all events' of an ALT measurement above
+    40 U/L with no incidence rule; the first-record framing comes from the task template). A laboratory finding, not
+    a diagnosis: one mildly elevated value counts and the fixed threshold is not sex- or laboratory-specific. No
+    prior ALT measurement is required, so a discharge with no ALT ever measured has 'no earlier record', and a
+    patient who is not re-tested in this dataset in the window is labelled negative. Every discharge is a row, so a
+    patient can contribute several. Excluded: discharges with an earlier record of an ALT result above 40 U/L
+    (including the discharging stay), with one in the first day after discharge, or with a death recorded at or
+    before the discharge. No follow-up is required: a patient who dies, is treated elsewhere or whose record ends in
+    the window is labelled negative. Provenance, review state and dataset notes: phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/702.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (framing not defensible on this dataset, see README): EHRShot-OMOP, MIMIC-III-CareVue, ALOTT
+  # Unlisted (on hold, see README): MC-MED, INSPIRE
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+    - INSPECT-OMOP
+    - MOVER
+predicates:
+  hospital_discharge: ???
+  alanine_aminotransferase_elevated: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  alanine_aminotransferase_elevated_history:
+    expr: or(alanine_aminotransferase_elevated, alanine_aminotransferase_elevated)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      alanine_aminotransferase_elevated_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      alanine_aminotransferase_elevated: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: alanine_aminotransferase_elevated

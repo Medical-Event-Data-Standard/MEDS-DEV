@@ -1,0 +1,63 @@
+metadata:
+  description:
+    "A gastrointestinal bleeding diagnosis code (hematemesis or unspecified gastrointestinal hemorrhage; peptic
+    ulcer with hemorrhage or with perforation; bleeding esophageal varices, esophagitis, gastritis, angiodysplasia,
+    Dieulafoy lesion or diverticular disease with bleeding; Mallory-Weiss tear) first recorded in this dataset more
+    than 1 day and at most 365 days after a hospital discharge, predicted at discharge (code-list approximation of
+    OHDSI PhenotypeLibrary cohort 77; its inpatient/ER visit requirement and other inclusion rules are not applied).
+    Melena and blood in stool (ICD-10-CM K92.1, ICD-9-CM 578.1) are not label codes: they are outside the source
+    concept set as resolved here; peptic ulcers with perforation but no hemorrhage are label codes because the
+    source set holds them. Every discharge is a row, so a patient can contribute several. Excluded: discharges with
+    an earlier record of the same codes or of melena / blood in stool (including the discharging stay; on MC-MED
+    also as a past-medical-history code), with a label code in the first day after discharge, or with a death
+    recorded at or before the discharge. On MIMIC-IV and NWICU diagnosis codes are timed at the discharge of the
+    stay that carries them, so a positive is a later stay ending in the window; on MC-MED they are
+    emergency-department diagnoses timed at ED departure, so a positive is a return ED visit. No follow-up is
+    required: a patient who dies, is treated elsewhere or whose record ends in the window is labelled negative.
+    Provenance, review state and dataset notes: phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/77.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MOVER
+  # Unlisted (framing not defensible on this dataset, see README): EHRShot-OMOP, MIMIC-III-CareVue, ALOTT
+  # Unlisted (on hold, see README): MC-MED, INSPIRE
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+    - INSPECT-OMOP
+predicates:
+  hospital_discharge: ???
+  gastrointestinal_bleeding_with_inpatient_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  gastrointestinal_bleeding_with_inpatient_admission_history:
+    expr: or(gastrointestinal_bleeding_with_inpatient_admission, gastrointestinal_bleeding_with_inpatient_admission)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      gastrointestinal_bleeding_with_inpatient_admission_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      gastrointestinal_bleeding_with_inpatient_admission: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: gastrointestinal_bleeding_with_inpatient_admission

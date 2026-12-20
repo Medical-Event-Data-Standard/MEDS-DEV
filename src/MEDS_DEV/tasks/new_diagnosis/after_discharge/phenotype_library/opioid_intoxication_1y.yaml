@@ -1,0 +1,64 @@
+metadata:
+  description:
+    "Coded opioid poisoning or intoxication after discharge (diagnosis codes only; main task): an opioid poisoning
+    or opioid intoxication diagnosis code (the ICD codes that map into the source's condition concept set: ICD-10-CM
+    opioid poisoning T40.0X1 (opium, accidental), T40.1X1-4 (heroin), T40.2X1-4 (other opioids), T40.3X1-4
+    (methadone), T40.411-414 (fentanyl), T40.424 (tramadol, undetermined), T40.491 (other synthetic narcotics,
+    accidental), each with encounter A or D, T40.494D, T40.603 and the category codes above them, opioid
+    intoxication F11.12x, F11.22x, F11.92x, and P04.14; ICD-9-CM 965.0, 965.00, 965.01, 965.02, 965.09, E850.0,
+    E850.1, E850.2) first recorded in this dataset more than 1 day and at most 365 days after a hospital discharge,
+    predicted at discharge (code-list approximation of the condition branch of OHDSI PhenotypeLibrary cohort 1424;
+    the source's second entry branch, any naloxone or nalmefene drug exposure, is not applied here because in
+    hospital data naloxone is mostly reversal of therapeutic opioids; see the candidate-r1-naloxone variant for the
+    label with both branches. Opioid poisoning codes that the vocabulary does not map into the source set, such as
+    T40.60n and T40.69n, unspecified and other narcotics, are not counted). Adverse-effect and underdosing codes are
+    not counted. Diagnosis codes are timed at the discharge of the stay that carries them, so a positive is a later
+    stay ending in the window (MC-MED: a later emergency-department visit with the code as an ED diagnosis). Every
+    discharge is a row, so a patient can contribute several. Excluded: discharges with an earlier record of the same
+    codes (including the discharging stay), with one in the first day after discharge, or with a death recorded at
+    or before the discharge. No follow-up is required: a patient who dies, is treated elsewhere or whose record ends
+    in the window is labelled negative. Provenance, review state and dataset notes: phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1424.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): NWICU, INSPECT-OMOP, MOVER
+  # Unlisted (framing not defensible on this dataset, see README): EHRShot-OMOP, MIMIC-III-CareVue, ALOTT
+  # Unlisted (on hold, see README): MC-MED, INSPIRE
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  hospital_discharge: ???
+  opioid_acute_intoxication: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  opioid_acute_intoxication_history:
+    expr: or(opioid_acute_intoxication, opioid_acute_intoxication)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      opioid_acute_intoxication_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      opioid_acute_intoxication: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: opioid_acute_intoxication

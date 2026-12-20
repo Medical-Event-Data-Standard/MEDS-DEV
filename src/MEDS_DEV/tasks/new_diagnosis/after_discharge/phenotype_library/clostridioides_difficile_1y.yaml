@@ -1,0 +1,60 @@
+metadata:
+  description:
+    "Coded C. difficile infection after discharge: a Clostridioides difficile infection diagnosis code (ICD-10-CM
+    A04.7, A04.71, A04.72; ICD-9-CM 008.45) first recorded in this dataset more than 1 day and at most 365 days
+    after a hospital discharge, predicted at discharge (code-list approximation of OHDSI PhenotypeLibrary cohort
+    1105; diagnosis codes only: the source's second entry branch, a positive C. difficile toxin test, is not applied
+    on any dataset because no released evidence shows how a positive result is recorded, and its other inclusion
+    rules are not applied). A04.71 ('recurrent') counts as a first record when the dataset holds no earlier one.
+    Diagnosis codes are timed at the discharge of the stay that carries them, so a positive is a later stay ending
+    in the window (MC-MED: a later emergency-department visit with the code as an ED diagnosis). Every discharge is
+    a row, so a patient can contribute several. Excluded: discharges with an earlier record of the same codes
+    (including the discharging stay), with one in the first day after discharge, or with a death recorded at or
+    before the discharge. No follow-up is required: a patient who dies, is treated elsewhere or whose record ends in
+    the window is labelled negative. Provenance, review state and dataset notes: phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1105.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MOVER
+  # Unlisted (framing not defensible on this dataset, see README): EHRShot-OMOP, MIMIC-III-CareVue, ALOTT
+  # Unlisted (on hold, see README): MC-MED, INSPIRE
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+    - INSPECT-OMOP
+predicates:
+  hospital_discharge: ???
+  clostridium_difficile_first_episode: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  clostridium_difficile_first_episode_history:
+    expr: or(clostridium_difficile_first_episode, clostridium_difficile_first_episode)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      clostridium_difficile_first_episode_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      clostridium_difficile_first_episode: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: clostridium_difficile_first_episode

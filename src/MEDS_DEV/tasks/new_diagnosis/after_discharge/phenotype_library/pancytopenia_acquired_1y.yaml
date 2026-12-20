@@ -1,0 +1,64 @@
+metadata:
+  description:
+    "Coded acquired pancytopenia: a pancytopenia or acquired aplastic anemia diagnosis code, or a neutropenia /
+    leukopenia code, an anemia code and a thrombocytopenia code all at the same timestamp (the same stay or ED
+    visit), first recorded in this dataset more than 1 day and at most 365 days after a hospital discharge,
+    predicted at discharge (code-list approximation of OHDSI PhenotypeLibrary cohort 211; blood-count values are not
+    used: any acquired-anemia diagnosis stands in for the source's hemoglobin / hematocrit criterion, and the
+    source's requirement of three low cell lines within one day of a blood count is reduced to three diagnosis codes
+    on one stay. Congenital cytopenia codes are left out of the lists, but the source's exclusion of patients with a
+    congenital cytopenia and its other inclusion rules are not applied). Every discharge is a row, so a patient can
+    contribute several. Excluded: discharges with an earlier pancytopenia / aplastic anemia code or an earlier stay
+    or visit carrying all three cytopenia codes (including the discharging stay; on MC-MED also as a
+    past-medical-history code), with such a code or code triple in the first day after discharge, or with a death
+    recorded at or before the discharge. On MIMIC-IV and NWICU diagnosis codes are timed at the discharge of the
+    stay that carries them, so a positive is a later stay ending in the window; on MC-MED they are
+    emergency-department diagnoses timed at ED departure, so a positive is a return ED visit. No follow-up is
+    required: a patient who dies, is treated elsewhere or whose record ends in the window is labelled negative.
+    Provenance, review state and dataset notes: phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/211.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MOVER
+  # Unlisted (framing not defensible on this dataset, see README): EHRShot-OMOP, MIMIC-III-CareVue, ALOTT
+  # Unlisted (on hold, see README): MC-MED, INSPIRE
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+    - INSPECT-OMOP
+predicates:
+  hospital_discharge: ???
+  pancytopenia_acquired: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  pancytopenia_acquired_history:
+    expr: or(pancytopenia_acquired, pancytopenia_acquired)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      pancytopenia_acquired_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      pancytopenia_acquired: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: pancytopenia_acquired
