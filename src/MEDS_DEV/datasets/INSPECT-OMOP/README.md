@@ -92,7 +92,7 @@ billing and problem-list diagnoses, billing procedures (including the CTPA code 
 visit times are date-only, while lab results, medication administrations and `visit_detail` segments are timed. The
 decisions are recorded in `metadata/dataset.json` (`omop_meds.midnight_decisions`).
 
-- Events at 00:00:00 drop from 17.6% to 1.9%; 17.1% of the events are now at 23:59:59.
+- Events at 00:00:00 drop from 17.6% (OMOP_MEDS 0.6.0) to 1.5%; 17.1% of the events are now at 23:59:59.
 - `false`, the OMOP_MEDS default, reproduces `meds_etl`'s times and so `INSPECT`'s task counts, but leaks a date-only
     event into predictions made earlier the same day.
 
@@ -214,6 +214,23 @@ counts as on `INSPECT`.
     by 0.1–0.5% for the lab predicates, and by 24% for CPT 71275, which is often billed twice for one study. The
     subjects with CPT 71275 are the same (80% of all subjects), but its subject-days differ (see Caveats).
 
+## Changes in OMOP_MEDS 0.8.0
+
+The build moved from OMOP_MEDS 0.7.0 to 0.8.0 (see
+[Upgrading to 0.8.0](https://rvandewater.github.io/OMOP_MEDS/reference/upgrading/#upgrading-to-080)). The subjects,
+the supported tasks and the stay, ICU and CTPA figures above are the same (ACES 0.8.2, both builds):
+
+- **Billing copies without a visit** are dropped when a billing row with a visit has the same person, time and code:
+    2.9% fewer procedure and 0.4% fewer condition events. CPT 71275 loses 0.3% of its events, so the 7 CTPA tasks
+    have 0.06% fewer samples, at the same positive rates. The diagnosis predicates lose up to 2.4% of their events
+    and match the same subjects. 19 listed `disease_progression` tasks keep their sample and positive counts but
+    change up to 1% of their prediction times, and two other listed tasks change by less than 0.5% of their
+    positives.
+- **Provider specialty**: a provider whose specialty concept is 0 no longer gets
+    `VISIT_SPECIALTY//None//No matching concept`, so there are 11% fewer visit events, and the events at 00:00:00
+    fall from 1.9% to 1.5%. No predicate uses them.
+- **`codes.parquet`** lists each code's ancestors in `parent_codes`.
+
 ## Changes from OMOP_MEDS 0.6.0
 
 This dataset was first built with OMOP_MEDS 0.6.0. OMOP_MEDS 0.7.0 changes the conversion as follows (see
@@ -264,7 +281,7 @@ for the tasks (ACES 0.8.2, both conversions):
 ## Caveats
 
 - **CTPA prediction times.** The CTPA tasks trigger on the billing code CPT 71275, which is recorded by date only.
-    OMOP_MEDS 0.7.0's `billing_leak_guard` (on by default) times a billing record at the end of the visit it is
+    OMOP_MEDS' `billing_leak_guard` (on by default) times a billing record at the end of the visit it is
     billed to, so the prediction comes at the end of the emergency visit or hospital stay of the CTPA (32% of the
     samples are at a hospital discharge), or at 23:59:59 of the CTPA day for a date-only visit end. It therefore sees
     the scan's own results and the diagnoses of that visit. On `INSPECT` (`meds_etl`, midnights kept) the trigger is

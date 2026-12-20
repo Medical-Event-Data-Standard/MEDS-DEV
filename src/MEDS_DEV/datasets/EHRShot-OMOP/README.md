@@ -85,7 +85,7 @@ billing and problem-list diagnoses, billing procedures, medication orders, patie
 times are date-only, while lab results, medication administrations and `visit_detail` segments are timed. The
 decisions are recorded in `metadata/dataset.json` (`omop_meds.midnight_decisions`).
 
-- Events at 00:00:00 drop from 16.1% to 1.9%; 15.6% of the events are now at 23:59:59.
+- Events at 00:00:00 drop from 16.1% (OMOP_MEDS 0.6.0) to 1.5%; 15.6% of the events are now at 23:59:59.
 - `false`, the OMOP_MEDS default, reproduces 0.6.0's times (and `meds_etl`'s), but leaks a date-only event into
     predictions made earlier the same day. EHRSHOT's own MEDS release moves these times to 23:59 as well.
 
@@ -198,6 +198,22 @@ and hypoglycemia labels are reproduced because some of the codes in EHRSHOT's co
 An event's OMOP table is the first part of its `source_block` (`<table>/<event>`, e.g.
 `condition_occurrence/condition_occurrence`); OMOP_MEDS 0.8.0 writes no `table_name` column, and leaves out the
 `record_type` and `provider_specialty` columns, which are off by default. No predicate here uses them.
+
+## Changes in OMOP_MEDS 0.8.0
+
+The build moved from OMOP_MEDS 0.7.0 to 0.8.0 (see
+[Upgrading to 0.8.0](https://rvandewater.github.io/OMOP_MEDS/reference/upgrading/#upgrading-to-080)). The subjects,
+the supported tasks, their positive rates and the visit and ICU figures above are the same (ACES 0.8.2, both builds):
+
+- **Billing copies without a visit** are dropped when a billing row with a visit has the same person, time and code:
+    3.7% fewer procedure and 0.6% fewer condition events. The diagnosis predicates lose 0.1–2.2% of their events and
+    match the same subjects. The 24 listed tasks keep their sample and positive counts, but the 2 `disease_progression`
+    tasks change 0.2% of their prediction times. 6 unlisted discharge-triggered tasks change by less than 0.4% of
+    their positives.
+- **Provider specialty**: a provider whose specialty concept is 0 no longer gets
+    `VISIT_SPECIALTY//None//No matching concept`, so there are 12% fewer visit events, and the events at 00:00:00
+    fall from 1.9% to 1.5%. No predicate uses them.
+- **`codes.parquet`** lists each code's ancestors in `parent_codes`.
 
 ## Changes from OMOP_MEDS 0.6.0
 
