@@ -21,51 +21,88 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 
 ## Supported Tasks
 
-The six blood `abnormal_lab` tasks, each extracted on the full 1.0.0 release:
+35 tasks, each meeting MEDS-DEV's rule of at least 10 positive and 10 negative labels in every split
+(`train`, `tuning`, `held_out`) on a full ALOTT-MEDS 0.3.0 build of the 1.0.0 release, extracted with ACES
+0.8.2:
 
-- `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/first_24h.yaml`
-- `tasks/abnormal_lab/blood_chemistry/hyponatremia/first_24h.yaml`
-- `tasks/abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h.yaml`
-- `tasks/abnormal_lab/cbc/anemia/first_24h.yaml`
-- `tasks/abnormal_lab/cbc/leukocytosis/first_24h.yaml`
-- `tasks/abnormal_lab/cbc/thrombocytopenia/first_24h.yaml`
+- `abnormal_lab`: elevated creatinine, hyponatremia, anemia, leukocytosis and thrombocytopenia (each
+    `first_24h` and `until_discharge_after_24h`), and `blood_chemistry/metabolic_acidosis/first_24h`;
+- `icu_transfer`: `in_hospital/first_24h`, `next_24h/first_24h`;
+- `length_of_stay`: `hospital/discharge_within_7d_after_48h`, `hospital/shorter_than_48h_after_24h`,
+    `hospital/shorter_than_7d_after_24h`, `icu/discharge_in_2h_to_24h_hourly`,
+    `icu/shorter_than_3d_after_24h`;
+- `mortality` (since ALOTT-MEDS 0.3.0): `in_hospital/first_24h`, `in_hospital/first_48h`,
+    `in_hospital/first_12h_of_icu`, `in_hospital/first_24h_of_icu`, `in_hospital/first_48h_of_icu`,
+    `in_hospital/first_72h_of_icu`, `in_icu/first_24h`;
+- `new_diagnosis`: `after_admission/pulmonary_embolism_90d`,
+    `after_discharge_30d_blackout/chronic_kidney_disease_1095d`,
+    `after_discharge_30d_blackout/heart_failure_1095d`, `after_discharge_30d_blackout/lung_cancer_2190d`,
+    `after_discharge_30d_blackout/venous_thromboembolism_365d`;
+- `readmission`: `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `hospital_or_death/30d`,
+    `icu/30d`, `icu/same_hospital_stay`.
 
-Two caveats apply to all six. Labs carry only a result *date* and are placed at 23:59:59, so the tasks'
-24 h windows act as calendar days: the input window holds the labs of the admission day and the target
-window those of the next day. The release has no birth date or age, so the tasks' adult filter excludes
-no one.
+Caveats:
 
-Not supported:
+- Labs carry only a result *date* and are placed at 23:59:59, so 24 h windows over labs act as calendar
+    days: the input window holds the labs of the admission day and the target window those of the next day.
+- The release has no birth date or age, so the tasks' adult filters exclude no one.
+- Only deaths in hospital are recorded (see [Deaths](#deaths)). Mortality labels therefore mean "died
+    before the end of this ALOTT stay", which is what the `in_hospital` and `in_icu` tasks ask; ALOTT is
+    not listed for any task whose label needs a death after discharge.
+- Follow-up ends with the patient's last ALOTT telemetry admission, so the `new_diagnosis` and
+    `readmission` labels only see later stays at the two ALOTT hospitals in 2018-2020.
 
-- `mortality/in_icu/first_24h`: the release records no deaths, and no discharge destination marks one, so
-    every label would be False. The ICU predicates are defined only because metabolic acidosis excludes
-    stays with an ICU discharge in its first 48 h.
-- `abnormal_lab/vital/hypotension/first_24h`: the EMR flowsheet has no blood pressure.
+Not supported: `abnormal_lab/vital/hypotension/first_24h`, because the EMR flowsheet has no blood pressure.
 
 ALOTT has no demo, so the integration tests do not exercise these pairs.
 
 ## MEDS Transformation
 
-[`ALOTT-MEDS`](https://github.com/rvandewater/ALOTT_MEDS) 0.2.0, pinned to its PyPI release in
+[`ALOTT-MEDS`](https://github.com/rvandewater/ALOTT_MEDS) 0.3.0, pinned to its PyPI release in
 `requirements.txt`, is a configuration-only [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract)
 pipeline, registered as `spec=ALOTT` for `meds-extract-run`. It transforms the EMR tables of the PhysioNet
 release into MEDS and, as a last step, enriches `metadata/codes.parquet` with suMEDS; the telemetry is out
 of scope. There is no public demo, so only `build_full` is provided.[2] Since 0.0.1 the ETL renamed
 medication and order codes (`MEDICATION//START//<drug>//<dose unit>`, order ends `END` instead of `STOP`)
 and diagnoses (`ICD//<edition>//<code>`), as listed under "Breaking changes" in its README. The predicates
-below use none of these codes, and every predicate code has events in a full 0.2.0 build. Notable
+below use none of these codes, and every predicate code has events in a full 0.3.0 build. Notable
 properties of the conversion:
 
 - **Dates are shifted** by a random offset of up to 180 days in either direction per patient; the time of
     day is kept.
 - **Admissions** are `HOSPITAL_ADMISSION//<type>//<source>` and `HOSPITAL_DISCHARGE//<destination>`. ICU
     stays are `ICU_ADMISSION` and `ICU_DISCHARGE`; the release does not say which unit.
-- **No birth or death.** There is no `MEDS_BIRTH` or `MEDS_DEATH` event.
+- **No birth.** There is no `MEDS_BIRTH` event. Deaths: see below.
 - **Labs** are `LAB//RESULT//<panel>//<component>`, timed at the end of the result date. The code carries
     no unit; the values are in US units (mg/dL, mmol/L, g/dL, K/uL). A chemistry panel reports each analyte
     under one of two component names, `BKR <ANALYTE>` or the plain name, and total CO2 as `CARBON DIOXIDE`
     or `CARBON DIOXIDE (CO2)`. The predicates list both names wherever a code occurs in at least 20
     subjects.
+
+### Deaths
+
+The release records no death time, and no discharge destination says died. The one death marker is the
+Epic order "DISCHARGE DECEASED PATIENT" (`ORDER//ORDERED//Discharge//10228843`). Since ALOTT-MEDS 0.3.0
+([ALOTT_MEDS#25](https://github.com/rvandewater/ALOTT_MEDS/issues/25),
+[#26](https://github.com/rvandewater/ALOTT_MEDS/pull/26)), every stay with that order, whatever its status,
+has a `MEDS_DEATH` at its `HOSPITAL_DISCHARGE` time, with the stay's `hadm_id`: 681 of the 29,771 stays
+(2.3%). All but fewer than 10 of them are the patient's last stay. The discharge keeps its recorded
+destination (mostly `UNK` or `Other`). Deaths after discharge, at home or elsewhere, are not recorded, and
+the recorded discharge time can be a few hours before charting stops (see the ETL README, "Deaths").
+
+## Changes in ALOTT-MEDS 0.3.0
+
+The only output change from 0.2.0 is the `MEDS_DEATH` above: one new code and 681 events. Every other code
+and its event count are the same as in 0.2.0. For the tasks this means:
+
+- The `mortality/in_hospital` and `mortality/in_icu` tasks have positive labels and are listed (prevalence
+    2.1-4.8%). On 0.2.0 every label was False.
+- Tasks that exclude a death at or before their prediction time now drop the stays that end in death,
+    which used to be negatives: `readmission/hospital/30d`, `readmission/hospital_or_death/30d`,
+    `readmission/icu/30d`, `readmission/hospital/30d_after_heart_failure_stay`, the four listed
+    `new_diagnosis/after_discharge_30d_blackout` tasks and, marginally,
+    `new_diagnosis/after_admission/pulmonary_embolism_90d`. The other 19 tasks listed before 0.3.0 have
+    the same sample and positive counts as on 0.2.0. No task crosses the listing rule.
 
 ## Sources
 
