@@ -38,3 +38,9 @@ ACES labels count events, so a single reading below the threshold makes a positi
 duration. Each dataset's `map` and `spo2` predicates say which readings count (for example, cuff and arterial-line
 pressures, and which artefacts are left out). A stay gives no sample if a surgery, with or without operating-room
 times, precedes the one the task predicts from (the dataset's `surgery` predicate).
+
+## After discharge (`after_discharge/*`)
+
+These tasks predict, at a hospital discharge, the first abnormal result of a lab more than 1 day and at most 365 days
+later. `after_discharge/phenotype_library` holds the lab cohorts of the OHDSI PhenotypeLibrary (ALT above 40 U/L, INR
+above 1.5), which share their framing and dataset notes with `new_diagnosis/after_discharge/phenotype_library`.
