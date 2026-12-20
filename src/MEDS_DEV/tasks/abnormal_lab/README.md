@@ -42,5 +42,5 @@ times, precedes the one the task predicts from (the dataset's `surgery` predicat
 ## After discharge (`after_discharge/*`)
 
 These tasks predict, at a hospital discharge, the first abnormal result of a lab more than 1 day and at most 365 days
-later. `after_discharge/phenotype_library` holds the lab cohorts of the OHDSI PhenotypeLibrary (ALT above 40 U/L, INR
-above 1.5), which share their framing and dataset notes with `new_diagnosis/after_discharge/phenotype_library`.
+later. `after_discharge/phenotype_library` holds the lab cohorts of the OHDSI PhenotypeLibrary (ALT and AST above 40
+U/L, INR above 1.5), which share their framing and dataset notes with `new_diagnosis/after_discharge/phenotype_library`.

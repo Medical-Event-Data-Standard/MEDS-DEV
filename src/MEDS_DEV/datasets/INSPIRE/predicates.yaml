@@ -285,6 +285,10 @@ predicates:
       regex: "^(?:LAB//(?:alt(?://|$)))"
     value_min: 40
     value_min_inclusive: false
+  # cohort 1201: aminoglycoside_antibiotic_1y
+  aminoglycoside_antibiotic:
+    code:
+      regex: "^(?:(?:MEDICATION//J01GB01//iv$|MEDICATION//J01GB03//iv$|MEDICATION//J01GB04//iv$|MEDICATION//J01GB04//po$|MEDICATION//J01GB06//iv$))"
   # cohort 592: anemia_1y
   anemia:
     code:
@@ -293,6 +297,14 @@ predicates:
   angina_pectoris:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:I20)$"
+  # cohort 1183: antiepileptic_drug_1y
+  antiepileptic_drug:
+    code:
+      regex: "^(?:MEDICATION//(?:A08AA02(?://|$)|N02BF01(?://|$)|N02BF02(?://|$)|N03AA01(?://|$)|N03AA02(?://|$)|N03AA03(?://|$)|N03AA04(?://|$)|N03AA30(?://|$)|N03AB01(?://|$)|N03AB02(?://|$)|N03AB04(?://|$)|N03AB05(?://|$)|N03AB52(?://|$)|N03AB54(?://|$)|N03AC01(?://|$)|N03AC02(?://|$)|N03AD01(?://|$)|N03AD02(?://|$)|N03AD03(?://|$)|N03AD51(?://|$)|N03AE01(?://|$)|N03AF01(?://|$)|N03AF02(?://|$)|N03AF03(?://|$)|N03AF04(?://|$)|N03AG01(?://|$)|N03AG02(?://|$)|N03AG03(?://|$)|N03AG04(?://|$)|N03AG05(?://|$)|N03AG06(?://|$)|N03AX03(?://|$)|N03AX07(?://|$)|N03AX09(?://|$)|N03AX10(?://|$)|N03AX11(?://|$)|N03AX12(?://|$)|N03AX14(?://|$)|N03AX15(?://|$)|N03AX16(?://|$)|N03AX17(?://|$)|N03AX18(?://|$)|N03AX21(?://|$)|N03AX22(?://|$)|N03AX23(?://|$)|N03AX24(?://|$)|N03AX25(?://|$)|N03AX26(?://|$)|N03AX30(?://|$)))"
+  # cohort 1158: aspirin_1y
+  aspirin:
+    code:
+      regex: "^(?:MEDICATION//(?:B01AC06(?://|$)|B01AC56(?://|$)|M01BA03(?://|$)|N02BA01(?://|$)|N02BA51(?://|$)|N02BA71(?://|$)))"
   # cohort 521: asthma_1y
   pl_asthma:
     code:
@@ -305,10 +317,22 @@ predicates:
   pl_benign_prostatic_hyperplasia:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:N40)$"
+  # cohort 1036: beta_blocker_1y
+  beta_blocker:
+    code:
+      regex: "^(?:MEDICATION//(?:C07AA03(?://|$)|C07AA05(?://|$)|C07AA12(?://|$)|C07AA23(?://|$)|C07AB02(?://|$)|C07AB03(?://|$)|C07AB04(?://|$)|C07AB05(?://|$)|C07AB07(?://|$)|C07AB11(?://|$)|C07AB12(?://|$)|C07AG01(?://|$)|C07AG02(?://|$)|C07BA05(?://|$)|C07BA12(?://|$)|C07BB02(?://|$)|C07BB03(?://|$)|C07BB04(?://|$)|C07BB07(?://|$)|C07BB12(?://|$)|C07BB52(?://|$)|C07BG01(?://|$)|C07CA03(?://|$)|C07CA23(?://|$)|C07CB02(?://|$)|C07CB03(?://|$)|C07CB53(?://|$)|C07CG01(?://|$)|C07DB01(?://|$)|C07FA05(?://|$)|C07FX01(?://|$)))"
+  # cohort 1202: carbapenem_antibiotic_1y
+  carbapenem_antibiotic:
+    code:
+      regex: "^(?:MEDICATION//(?:J01DH02(?://|$)|J01DH03(?://|$)|J01DH04(?://|$)))"
   # cohort 685: cardiac_arrhythmia_or_conduction_disorder_1y
   cardiac_arrhythmia_or_conduction_disorder:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:I44|I45|I47|I48|I49)$"
+  # cohort 1203: cephalosporin_antibiotic_1y
+  cephalosporin_antibiotic:
+    code:
+      regex: "^(?:MEDICATION//(?:J01DA01(?://|$)|J01DA04(?://|$)|J01DA05(?://|$)|J01DA06(?://|$)|J01DA08(?://|$)|J01DA09(?://|$)|J01DA10(?://|$)|J01DA11(?://|$)|J01DA13(?://|$)|J01DA14(?://|$)|J01DA23(?://|$)|J01DA24(?://|$)|J01DA32(?://|$)|J01DA33(?://|$)|J01DA39(?://|$)|J01DA41(?://|$)|J01DA42(?://|$)|J01DA63(?://|$)|J01DB01(?://|$)|J01DB04(?://|$)|J01DB05(?://|$)|J01DC01(?://|$)|J01DC02(?://|$)|J01DC04(?://|$)|J01DC05(?://|$)|J01DC10(?://|$)|J01DC52(?://|$)|J01DD01(?://|$)|J01DD02(?://|$)|J01DD04(?://|$)|J01DD08(?://|$)|J01DD12(?://|$)|J01DD13(?://|$)|J01DD14(?://|$)|J01DD15(?://|$)|J01DD16(?://|$)|J01DD51(?://|$)|J01DD52(?://|$)|J01DD54(?://|$)|J01DD58(?://|$)|J01DD62(?://|$)|J01DD63(?://|$)|J01DD64(?://|$)|J01DE01(?://|$)|J01DE51(?://|$)|J01DI04(?://|$)|J01DI54(?://|$)))"
   # cohort 609: cerebral_infarction_1y
   cerebral_infarction:
     code:
@@ -333,6 +357,14 @@ predicates:
   copd:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:J43|J44)$"
+  # cohort 1047: dihydropyridine_calcium_channel_blocker_1y
+  dihydropyridine_calcium_channel_blocker:
+    code:
+      regex: "^(?:MEDICATION//(?:C08CA01(?://|$)|C08CA02(?://|$)|C08CA03(?://|$)|C08CA04(?://|$)|C08CA05(?://|$)|C08CA07(?://|$)|C08CA55(?://|$)|C08GA01(?://|$)|C08GA02(?://|$)|C09DB09(?://|$)))"
+  # cohort 1039: dpp_4_inhibitor_1y
+  dpp_4_inhibitor:
+    code:
+      regex: "^(?:MEDICATION//(?:A10BH01(?://|$)|A10BH02(?://|$)|A10BH03(?://|$)|A10BH04(?://|$)|A10BH05(?://|$)))"
   # cohort 448: dysphagia_1y
   dysphagia:
     code:
@@ -345,6 +377,10 @@ predicates:
   gastroesophageal_reflux_disease:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:K21)$"
+  # cohort 1205: glycopeptide_or_lipoglycopeptide_antibiotic_1y
+  glycopeptide_or_lipoglycopeptide_antibiotic:
+    code:
+      regex: "^(?:(?:MEDICATION//A07AA09//iv$|MEDICATION//A07AA09//po$|MEDICATION//J01XA02//iv$))"
   # cohort 596: gout_1y
   pl_gout:
     code:
@@ -419,6 +455,10 @@ predicates:
   p_4_point_mace:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:I21|I22|I46|I50|I60|I61|I63)$"
+  # cohort 1209: penicillin_antibiotic_1y
+  penicillin_antibiotic:
+    code:
+      regex: "^(?:MEDICATION//(?:J01CA01(?://|$)|J01CA03(?://|$)|J01CA04(?://|$)|J01CA05(?://|$)|J01CA12(?://|$)|J01CA13(?://|$)|J01CA51(?://|$)|J01CE01(?://|$)|J01CE02(?://|$)|J01CE08(?://|$)|J01CE09(?://|$)|J01CE10(?://|$)|J01CF01(?://|$)|J01CF02(?://|$)|J01CF04(?://|$)|J01CF06(?://|$)|J01CR01(?://|$)|J01CR02(?://|$)|J01CR03(?://|$)|J01CR05(?://|$)))"
   # cohort 360: pleural_effusion_1y
   pleural_effusion:
     code:
@@ -447,6 +487,10 @@ predicates:
   rhinitis_common_cold_or_sinusitis:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:J00|J01|J30|J32)$"
+  # cohort 1211: rifamycin_antibiotic_1y
+  rifamycin_antibiotic:
+    code:
+      regex: "^(?:MEDICATION//(?:A07AA11(?://|$)|J04AB02(?://|$)|J04AB04(?://|$)|J04AB05(?://|$)))"
   # cohort 386: seborrheic_dermatitis_1y
   seborrheic_dermatitis:
     code:
@@ -471,6 +515,18 @@ predicates:
   pl_stroke:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:I60|I61|I63)$"
+  # cohort 1181: systemic_corticosteroid_1y
+  systemic_corticosteroid:
+    code:
+      regex: "^(?:(?:MEDICATION//H02AA02//po$|MEDICATION//H02AB01//iv$|MEDICATION//H02AB02//po$|MEDICATION//H02AB04//iv$|MEDICATION//H02AB04//po$|MEDICATION//H02AB06//po$|MEDICATION//H02AB09//iv$|MEDICATION//H02AB09//po$|MEDICATION//H02AB13//po$))"
+  # cohort 1035: thiazide_or_thiazide_like_diuretic_1y
+  thiazide_or_thiazide_like_diuretic:
+    code:
+      regex: "^(?:MEDICATION//(?:C03AA03(?://|$)|C03AX01(?://|$)|C03BA04(?://|$)|C03BA08(?://|$)|C03BA11(?://|$)|C03EA01(?://|$)|C03EA06(?://|$)|C03EA12(?://|$)))"
+  # cohort 1045: trimethoprim_or_sulfamethoxazole_trimethoprim_1y
+  trimethoprim_or_sulfamethoxazole_trimethoprim:
+    code:
+      regex: "^(?:MEDICATION//(?:J01EA01(?://|$)))"
   # cohort 565: tuberculosis_1y
   tuberculosis:
     code:

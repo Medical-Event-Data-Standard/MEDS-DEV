@@ -293,14 +293,44 @@ predicates:
       regex: "^(?:LAB//617//UNSPEC)$"
     value_min: 40
     value_min_inclusive: false
+  # cohort 1183: antiepileptic_drug_1y
+  antiepileptic_drug:
+    code:
+      regex: "^(?:(?:MEDICATION_ADMINISTRATION//START//1416$|MEDICATION_ADMINISTRATION//START//1425$|MEDICATION_ADMINISTRATION//START//1478$|MEDICATION_ADMINISTRATION//START//1501$|MEDICATION_ADMINISTRATION//START//1656$))"
+  # cohort 703: aspartate_aminotransferase_above_40_u_l_1y
+  aspartate_aminotransferase_above_40_u_l:
+    code:
+      regex: "^(?:(?:LAB//616//UNSPEC$))"
+    value_min: 40
+    value_min_inclusive: false
+  # cohort 1036: beta_blocker_1y
+  beta_blocker:
+    code:
+      regex: "^(?:(?:MEDICATION_ADMINISTRATION//START//1403$|MEDICATION_ADMINISTRATION//START//1407$|MEDICATION_ADMINISTRATION//START//1415$|MEDICATION_ADMINISTRATION//START//1438$|MEDICATION_ADMINISTRATION//START//1505$|MEDICATION_ADMINISTRATION//START//1646$|MEDICATION_ADMINISTRATION//START//1661$|MEDICATION_ADMINISTRATION//START//1791$|MEDICATION_ADMINISTRATION//START//1915$))"
+  # cohort 1202: carbapenem_antibiotic_1y
+  carbapenem_antibiotic:
+    code:
+      regex: "^(?:(?:MEDICATION_ADMINISTRATION//START//1446$|MEDICATION_ADMINISTRATION//START//1451$))"
   # cohort 1043: fluoroquinolone_new_use_1y
   new_users_of_fluoroquinolone_systemic:
     code:
       regex: "^(?:MEDICATION_ADMINISTRATION//START//1408|MEDICATION_ADMINISTRATION//START//1422|MEDICATION_ADMINISTRATION//START//1458)$"
+  # cohort 1205: glycopeptide_or_lipoglycopeptide_antibiotic_1y
+  glycopeptide_or_lipoglycopeptide_antibiotic:
+    code:
+      regex: "^(?:(?:MEDICATION_ADMINISTRATION//START//1461$|MEDICATION_ADMINISTRATION//START//1606$))"
   # cohort 708: inr_elevated_1y
   international_normalized_ratio_elevated:
     code:
       regex: "^(?:LAB//3128//UNSPEC)$"
     value_min: 1.5
     value_min_inclusive: false
+  # cohort 1206: macrolide_antibiotic_1y
+  macrolide_antibiotic:
+    code:
+      regex: "^(?:(?:MEDICATION_ADMINISTRATION//START//1431$|MEDICATION_ADMINISTRATION//START//1449$|MEDICATION_ADMINISTRATION//START//1913$))"
+  # cohort 1209: penicillin_antibiotic_1y
+  penicillin_antibiotic:
+    code:
+      regex: "^(?:(?:MEDICATION_ADMINISTRATION//START//1406$|MEDICATION_ADMINISTRATION//START//1454$|MEDICATION_ADMINISTRATION//START//1457$|MEDICATION_ADMINISTRATION//START//1459$|MEDICATION_ADMINISTRATION//START//1460$))"
   # END generated: OHDSI PhenotypeLibrary tasks
