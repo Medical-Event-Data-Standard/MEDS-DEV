@@ -1,0 +1,85 @@
+metadata:
+  description:
+    "An alanine aminotransferase (ALT) result above 40 U/L first recorded in this dataset in the 48 hours after hour
+    24 of the first ICU admission of the record (hours 24 to 72), predicted at hour 24, for patients still in that
+    ICU stay and alive at hour 72. Code-list approximation of OHDSI PhenotypeLibrary cohort 702 ('all events' of an
+    ALT measurement above 40 U/L, no incidence rule); codes and threshold are those of alt_elevated_1y. A laboratory
+    finding, not a diagnosis. A measurement of the same test (any value) between 24 hours before the ICU admission
+    and hour 24 is required, so a positive had an earlier result in that period that was not above the threshold.
+    One mildly elevated value counts, and the fixed threshold is not sex- or laboratory-specific. 'First recorded'
+    covers the whole record: an earlier record of the outcome, including one in the first 24 hours, excludes the
+    row. Rows whose ICU stay or hospital stay ends, or who die, before hour 72 are dropped, not counted as
+    negatives; later ICU admissions of the record are not rows. The window is fixed because on eICU every hospital
+    discharge is dated 31 December, so the calendar reveals the remaining stay (eICU-L001): a label that runs to the
+    discharge would be predicted by the date. The calendar still carries the remaining stay; do not use
+    absolute-time or calendar features. Provenance, review state and dataset notes:
+    abnormal_lab/within_48h_after_24h_of_icu/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/702.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (the to-discharge task (abnormal_lab/until_discharge_after_24h/phenotype_library) is the definition for this dataset; this fixed window is the remedy for eICU's leaking stay end): MIMIC-IV, MIMIC-III-CareVue, NWICU, MOVER, ALOTT, INSPIRE, INSPECT-OMOP, EHRShot-OMOP, SICdb, AUMCdb, HIRID, Zigong, PICdb, MC-MED
+  # Unlisted (not included; CDSL-MEDS 0.2.0 (the MEDS-DEV pin) stamps discharge diagnoses at the admission (CDSL-E001), and its lab results after day 0 carry only their date; revisit with a pin of CDSL-MEDS >= 0.4.0): CDSL
+  supported_datasets:
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  hospital_discharge: ???
+  alanine_aminotransferase_elevated: ???
+  alanine_aminotransferase_elevated_measured: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_icu_admission:
+    expr: "or(icu_admission, icu_admission)"
+  earlier_icu_admission:
+    expr: "or(icu_admission, icu_admission)"
+  stay_end:
+    expr: "or(icu_discharge, hospital_discharge, death)"
+  # 'New' means no earlier record of the outcome, anywhere in the record. Defaults to the outcome's own codes (or()
+  # needs two members); a dataset whose history differs from the label maps it in its predicates file (shared with
+  # the after_discharge/phenotype_library task of the same cohort).
+  alanine_aminotransferase_elevated_history:
+    expr: or(alanine_aminotransferase_elevated, alanine_aminotransferase_elevated)
+trigger: index_icu_admission
+windows:
+  first_index:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      earlier_icu_admission: (None, 0)
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      alanine_aminotransferase_elevated_history: (None, 0)
+      death: (None, 0)
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      stay_end: (None, 0)
+  baseline:
+    start: end - 48h
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      alanine_aminotransferase_elevated_measured: (1, None)
+  target:
+    start: in_stay.end
+    end: start + 48h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      stay_end: (None, 0)
+    label: alanine_aminotransferase_elevated

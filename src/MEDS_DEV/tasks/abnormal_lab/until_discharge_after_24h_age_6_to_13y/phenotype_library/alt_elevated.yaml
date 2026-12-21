@@ -1,0 +1,92 @@
+metadata:
+  description:
+    "An alanine aminotransferase (ALT) result above 40 U/L first recorded in this dataset after hour 24 of a
+    hospital admission of a child aged 6 to 13 years and at or before the end of that stay (its discharge or death),
+    predicted at hour 24. Code-list approximation of OHDSI PhenotypeLibrary cohort 702 ('all events' of an ALT
+    measurement above 40 U/L, no incidence rule); codes and threshold are those of alt_elevated_1y. A laboratory
+    finding, not a diagnosis. A measurement of the same test (any value) between 24 hours before the admission and
+    hour 24 is required, so a positive had an earlier result in that period that was not above the threshold. One
+    mildly elevated value counts, and the fixed threshold is not sex- or laboratory-specific. Only admissions with a
+    recorded birth 2192 to 5113 days before the admission are rows: published paediatric reference intervals put 40
+    U/L above the upper reference limit of ALT and AST from age 6 (Li X et al., World J Pediatr 2018;14:151-159,
+    Table 2, healthy children aged 2-14); younger children have higher AST limits and adolescents are not covered by
+    the reference. 'First recorded' covers the whole record. Also excluded: stays that end, or deaths, in the first
+    24 hours, and stays without a recorded end. The label runs to the end of the stay, so the remaining length of
+    stay alone predicts it well. Provenance, review state and dataset notes:
+    abnormal_lab/until_discharge_after_24h_age_6_to_13y/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/702.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (the to-discharge task (abnormal_lab/until_discharge_after_24h/phenotype_library) is the definition for this dataset (adult or all-age data)): MIMIC-IV, MIMIC-III-CareVue, NWICU, MOVER, ALOTT, INSPIRE, INSPECT-OMOP, EHRShot-OMOP, SICdb, AUMCdb, HIRID, Zigong, eICU, MC-MED
+  # Unlisted (adult data; not in the to-discharge family either (lab results after day 0 carry only their date)): CDSL
+  supported_datasets:
+    - PICdb
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  alanine_aminotransferase_elevated: ???
+  alanine_aminotransferase_elevated_measured: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_admission:
+    expr: "or(hospital_admission, hospital_admission)"
+  earlier_index_in_stay:
+    code:
+      regex: ^MEDS_DEV_NEVER_MATCHES$
+  stay_end:
+    expr: "or(hospital_discharge, death)"
+  meds_birth:
+    code: MEDS_BIRTH
+  # 'New' means no earlier record of the outcome, anywhere in the record. Defaults to the outcome's own codes (or()
+  # needs two members); a dataset whose history differs from the label maps it in its predicates file (shared with
+  # the after_discharge/phenotype_library task of the same cohort).
+  alanine_aminotransferase_elevated_history:
+    expr: or(alanine_aminotransferase_elevated, alanine_aminotransferase_elevated)
+trigger: index_admission
+windows:
+  first_index:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      earlier_index_in_stay: (None, 0)
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      alanine_aminotransferase_elevated_history: (None, 0)
+      death: (None, 0)
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      stay_end: (None, 0)
+  age:
+    start: end - 2921d
+    end: trigger - 2192d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      meds_birth: (1, None)
+  baseline:
+    start: end - 48h
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      alanine_aminotransferase_elevated_measured: (1, None)
+  target:
+    start: in_stay.end
+    end: start -> stay_end
+    start_inclusive: false
+    end_inclusive: true
+    label: alanine_aminotransferase_elevated
