@@ -80,6 +80,10 @@ The files so far come from open-access demo datasets and are examples of the for
 - `eICU-demo/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`, from the
     [eICU-CRD demo](https://physionet.org/content/eicu-crd-demo/2.0.1/). With about 1,900 subjects, most of
     the file is reported; see the next section.
+- The same two tasks from the demo builds of MIMIC-IV-MEDS 0.5.1 and eICU-MEDS 0.5.0:
+    `MIMIC-IV-demo/2.2_0.5.1/mortality/in_icu/first_24h.json` and
+    `eICU-demo/2.0.1_0.5.0/mortality/in_hospital/first_24h_of_icu.json`. Their counts are those of the 0.4.0
+    files.
 
 Full datasets, every task each supports, extracted and checked as one release batch:
 
