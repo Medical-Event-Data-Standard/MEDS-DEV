@@ -515,6 +515,52 @@ predicates:
   pl_acute_kidney_injury:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:N1411$|N17$|N170$|N171$|N172$|N178$|N179$|O904$|O9049$))"
+  # cohort 719: acute_liver_injury_no_viral_or_alcoholic_hepatitis_1y
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis:
+    expr: "and(acute_liver_injury_no_viral_or_alcoholic_hepatitis_e1f, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r1_within, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r2_within, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r3_within)"
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_e1f:
+    expr: "and(acute_liver_injury_no_viral_or_alcoholic_hepatitis_event, acute_liver_injury_no_viral_or_alcoholic_hepatitis_event_first)"
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_r1_within:
+    within:
+      of: acute_liver_injury_no_viral_or_alcoholic_hepatitis_s1
+      start: 0d
+      end: 0d
+      max: 0
+      truncate: 1d
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_r2_within:
+    within:
+      of: acute_liver_injury_no_viral_or_alcoholic_hepatitis_s2
+      start: -3d
+      end: 3d
+      max: 0
+      truncate: 1d
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_r3_within:
+    within:
+      of: acute_liver_injury_no_viral_or_alcoholic_hepatitis_s3
+      start: -3d
+      end: 3d
+      max: 0
+      truncate: 1d
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_event:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:B150$|B160$|B162$|B1711$|B190$|B1911$|B1921$|K701$|K7010$|K704$|K7040$|K7041$|K71$|K710$|K711$|K7110$|K7111$|K712$|K716$|K718$|K719$|K72$|K720$|K7200$|K7201$|K7211$|K729$|K7290$|K7291$|K75$|K758$|K7589$|K759$|K762$|K767$|K7682$|K9182$|K9183$|O9041$))"
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_event_first:
+    within:
+      of: acute_liver_injury_no_viral_or_alcoholic_hepatitis_event
+      start: null
+      end: 0d
+      end_inclusive: false
+      max: 0
+      truncate: 1d
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_s1:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K721$|K7210$|K7211$))"
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_s2:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:B0081$|B15$|B150$|B159$|B16$|B160$|B161$|B162$|B169$|B17$|B170$|B171$|B1710$|B1711$|B172$|B178$|B179$|B18$|B180$|B181$|B182$|B188$|B189$|B19$|B190$|B191$|B1910$|B1911$|B192$|B1920$|B1921$|B199$|B251$|B2681$|B942$|O984$|O9841$|O98411$|O98412$|O98413$|O98419$|O9842$|O9843$|P353$))"
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_s3:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K701$|K7010$|K7011$|K704$|K7040$|K7041$))"
   # cohort 293: acute_liver_injury_or_hepatic_failure_1y
   acute_liver_injury_or_hepatic_failure:
     code:
@@ -988,6 +1034,31 @@ predicates:
   leukopenia_or_neutropenia:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D610$|D6102$|D6103$|D6109$|D611$|D612$|D613$|D6181$|D61810$|D61811$|D61818$|D619$|D700$|D701$|D702$|D703$|D704$|D7281$|D72810$|D72818$|D72819$|D810$|M050$|M0500$|M0501$|M05011$|M05012$|M05019$|M0502$|M05021$|M05022$|M05029$|M0503$|M05031$|M05032$|M05039$|M0504$|M05041$|M05042$|M05049$|M0505$|M05051$|M05052$|M05059$|M0506$|M05061$|M05062$|M05069$|M0507$|M05071$|M05072$|M05079$|M0509$|P615$))"
+  # cohort 1281: lung_cancer_or_nodule_confirmed_as_lung_cancer_1y
+  lung_cancer_or_nodule_confirmed_as_lung_cancer:
+    expr: "and(lung_cancer_or_nodule_confirmed_as_lung_cancer_e1f, lung_cancer_or_nodule_confirmed_as_lung_cancer_r1_within)"
+  lung_cancer_or_nodule_confirmed_as_lung_cancer_e1f:
+    expr: "and(lung_cancer_or_nodule_confirmed_as_lung_cancer_event, lung_cancer_or_nodule_confirmed_as_lung_cancer_event_first)"
+  lung_cancer_or_nodule_confirmed_as_lung_cancer_r1_within:
+    within:
+      of: lung_cancer_or_nodule_confirmed_as_lung_cancer_s1
+      start: 0d
+      end: 180d
+      truncate: 1d
+  lung_cancer_or_nodule_confirmed_as_lung_cancer_event:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C34$|C340$|C3400$|C3401$|C3402$|C341$|C3410$|C3411$|C3412$|C342$|C343$|C3430$|C3431$|C3432$|C348$|C3480$|C3481$|C3482$|C349$|C3490$|C3491$|C3492$|C399$|D022$|D0220$|D0221$|D0222$|R91$|R911$))"
+  lung_cancer_or_nodule_confirmed_as_lung_cancer_event_first:
+    within:
+      of: lung_cancer_or_nodule_confirmed_as_lung_cancer_event
+      start: null
+      end: 0d
+      end_inclusive: false
+      max: 0
+      truncate: 1d
+  lung_cancer_or_nodule_confirmed_as_lung_cancer_s1:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C34$|C340$|C3400$|C3401$|C3402$|C341$|C3410$|C3411$|C3412$|C342$|C343$|C3430$|C3431$|C3432$|C348$|C3480$|C3481$|C3482$|C349$|C3490$|C3491$|C3492$|C399$|D022$|D0220$|D0221$|D0222$))"
   # cohort 1276: lung_nodule_mass_or_lung_neoplasm_1y
   lung_nodule_mass_or_lung_neoplasm:
     code:

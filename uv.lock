@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.12'",
@@ -160,8 +160,8 @@ wheels = [
 
 [[package]]
 name = "es-aces"
-version = "0.8.2"
-source = { registry = "https://pypi.org/simple" }
+version = "0.7.4.dev41+ga2ed7c062"
+source = { git = "https://github.com/rvandewater/ACES.git?rev=a2ed7c0621ecdf287d579b0acc7f68c8b433a690#a2ed7c0621ecdf287d579b0acc7f68c8b433a690" }
 dependencies = [
     { name = "bigtree" },
     { name = "hydra-core" },
@@ -172,10 +172,6 @@ dependencies = [
     { name = "pyarrow" },
     { name = "pytimeparse" },
     { name = "ruamel-yaml" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/23/50/75fcaf20397d2468b44c53c7bb30ff5c7d3bc6e3ce9557d2e11b37ab8406/es_aces-0.8.2.tar.gz", hash = "sha256:2db328f609ebbd28b5f4a2eeae0eeb833914d9734428f22ba465bf0092800a6e", size = 2693076, upload-time = "2026-11-20T21:47:16.698Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/77/5c8603417280d7effb056b4ef9b92e54f49a82363f1bf3c3ec1da053e3f3/es_aces-0.8.2-py3-none-any.whl", hash = "sha256:13219b2f12a637d7f1e87786c3135903621a2f04e57b011f01339ff8257d7f3f", size = 85658, upload-time = "2026-11-20T21:47:15.556Z" },
 ]
 
 [[package]]
@@ -359,7 +355,7 @@ web = [
 
 [package.metadata]
 requires-dist = [
-    { name = "es-aces", specifier = "==0.8.2" },
+    { name = "es-aces", git = "https://github.com/rvandewater/ACES.git?rev=a2ed7c0621ecdf287d579b0acc7f68c8b433a690" },
     { name = "griffe", marker = "extra == 'web'", specifier = ">=1" },
     { name = "hydra-core" },
     { name = "meds", specifier = "==0.4.1" },
@@ -408,9 +404,9 @@ name = "meds-summary-stats"
 version = "0.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "meds", marker = "python_full_version >= '3.12'" },
-    { name = "polars", marker = "python_full_version >= '3.12'" },
-    { name = "pyyaml", marker = "python_full_version >= '3.12'" },
+    { name = "meds" },
+    { name = "polars" },
+    { name = "pyyaml" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/53/2f/b3740c05575cf06369786c0e17ef948c9ca41acdbb88e270e98056905e91/meds_summary_stats-0.1.1.tar.gz", hash = "sha256:56e21c70e32fd1399bc8f01a37ef9a5167c001bfcba5dae7c2dcc11a39632d57", size = 354187, upload-time = "2026-12-10T11:31:06.09Z" }
 wheels = [
