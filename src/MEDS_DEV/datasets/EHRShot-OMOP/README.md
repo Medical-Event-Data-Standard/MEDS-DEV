@@ -9,7 +9,7 @@ same patients. (Its `cdm_source` table says `v5.3.1`, and `visit_occurrence` and
 names, so convert it as 5.3.)
 
 `EHRShot-OMOP` is that OMOP release (Redivis dataset `53gc-8rhx41kgt`, version v3.2) converted to MEDS with
-[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.7.0, with standard OMOP concepts (the default) and
+[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.8.0, with standard OMOP concepts (the default) and
 `midnight_is_unknown_time=auto`. Its subjects are the OMOP `person` table, more than 99.8% of EHRSHOT's patients.
 
 ## Access Requirements
@@ -20,7 +20,7 @@ subject protection and HIPAA.[3] The tables are distributed through [Redivis](ht
 
 ## Building the dataset
 
-The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
+The build is pinned to **OMOP_MEDS 0.8.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
 **EHRSHOT v3.2** and **`midnight_is_unknown_time=auto`**, with OMOP_MEDS' other defaults (`billing_leak_guard` on).
 The predicates need it: OMOP_MEDS 0.6.0 emits no ICU (`visit_detail`) events, and its codes and times differ (see
 [Changes from OMOP_MEDS 0.6.0](#changes-from-omop_meds-060)).
@@ -45,7 +45,7 @@ The predicates need it: OMOP_MEDS 0.6.0 emits no ICU (`visit_detail`) events, an
     ```
 
     ```bash
-    pip install 'OMOP_MEDS[redivis]==0.7.0'
+    pip install 'OMOP_MEDS[redivis]==0.8.0'
     read -rs REDIVIS_API_TOKEN && export REDIVIS_API_TOKEN # paste the token; kept out of the shell history
     meds-extract-download spec=./ehrshot_download.yaml output_dir=$OMOP_DIR
     ```
@@ -67,7 +67,7 @@ The predicates need it: OMOP_MEDS 0.6.0 emits no ICU (`visit_detail`) events, an
     With `REDIVIS_API_TOKEN` exported and an empty (or new) `$OMOP_DIR`, the same command downloads the tables
     first.
 
-    This is the same as running, with OMOP_MEDS 0.7.0 installed:
+    This is the same as running, with OMOP_MEDS 0.8.0 installed:
 
     ```bash
     OMOP_VERSION=5.3 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
@@ -85,7 +85,7 @@ billing and problem-list diagnoses, billing procedures, medication orders, patie
 times are date-only, while lab results, medication administrations and `visit_detail` segments are timed. The
 decisions are recorded in `metadata/dataset.json` (`omop_meds.midnight_decisions`).
 
-- Events at 00:00:00 drop from 16.1% to 1.9%; 15.6% of the events are now at 23:59:59.
+- Events at 00:00:00 drop from 16.1% (OMOP_MEDS 0.6.0) to 1.5%; 15.6% of the events are now at 23:59:59.
 - `false`, the OMOP_MEDS default, reproduces 0.6.0's times (and `meds_etl`'s), but leaks a date-only event into
     predictions made earlier the same day. EHRSHOT's own MEDS release moves these times to 23:59 as well.
 
@@ -156,8 +156,8 @@ The other undefined tasks need diagnosis groups that the `EHRShot` predicates do
 ### Validation against the original EHRSHOT labels
 
 Labels were extracted with ACES 0.8.2, the version `meds-dev-task` uses, from the OMOP_MEDS 0.6.0 conversion and
-compared with EHRSHOT's released labels. OMOP_MEDS 0.7.0 gives the same lab-task sample and positive counts (the
-billing guard moves no measurements); the other comparisons have not been redone on it. Labels
+compared with EHRSHOT's released labels. OMOP_MEDS 0.7.0 and 0.8.0 give the same lab-task sample and positive
+counts (the billing guard moves no measurements); the other comparisons have not been redone on them. Labels
 were compared lab tasks by subject and prediction minute, discharge tasks by subject and discharge date, admission tasks by
 subject and admission date. "Reproduced" is the share of EHRSHOT's labels that ACES also extracts; "agreement" is the share of
 those with the same label.
@@ -183,7 +183,7 @@ and hypoglycemia labels are reproduced because some of the codes in EHRSHOT's co
 
 |                     | `EHRShot` (EHRSHOT MEDS release)                  | `EHRShot-OMOP` (this dataset)                                                                  |
 | ------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS 0.7.0 (MEDS 0.4.1)               |
+| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS 0.8.0 (MEDS 0.4.1)               |
 | Codes               | `LOINC/2951-2`, `SNOMED/59621000`, `Visit/IP`     | `LOINC//2951-2`, `SNOMED//59621000//start`, `Visit//IP//start`                                 |
 | Visit ends          | none                                              | `Visit//<type>//end` for every visit                                                           |
 | ICU                 | `CARE_SITE/<id>` events                           | `VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`                                          |
@@ -196,8 +196,24 @@ and hypoglycemia labels are reproduced because some of the codes in EHRSHOT's co
 | `codes.parquet`     | descriptions, no parent codes                     | one row per code, with descriptions and parent codes                                           |
 
 An event's OMOP table is the first part of its `source_block` (`<table>/<event>`, e.g.
-`condition_occurrence/condition_occurrence`); OMOP_MEDS 0.7.0 writes no `table_name` column, and leaves out the
+`condition_occurrence/condition_occurrence`); OMOP_MEDS 0.8.0 writes no `table_name` column, and leaves out the
 `record_type` and `provider_specialty` columns, which are off by default. No predicate here uses them.
+
+## Changes in OMOP_MEDS 0.8.0
+
+The build moved from OMOP_MEDS 0.7.0 to 0.8.0 (see
+[Upgrading to 0.8.0](https://rvandewater.github.io/OMOP_MEDS/reference/upgrading/#upgrading-to-080)). The subjects,
+the supported tasks, their positive rates and the visit and ICU figures above are the same (ACES 0.8.2, both builds):
+
+- **Billing copies without a visit** are dropped when a billing row with a visit has the same person, time and code:
+    3.7% fewer procedure and 0.6% fewer condition events. The diagnosis predicates lose 0.1–2.2% of their events and
+    match the same subjects. The 24 listed tasks keep their sample and positive counts, but the 2 `disease_progression`
+    tasks change 0.2% of their prediction times. 6 unlisted discharge-triggered tasks change by less than 0.4% of
+    their positives.
+- **Provider specialty**: a provider whose specialty concept is 0 no longer gets
+    `VISIT_SPECIALTY//None//No matching concept`, so there are 12% fewer visit events, and the events at 00:00:00
+    fall from 1.9% to 1.5%. No predicate uses them.
+- **`codes.parquet`** lists each code's ancestors in `parent_codes`.
 
 ## Changes from OMOP_MEDS 0.6.0
 
