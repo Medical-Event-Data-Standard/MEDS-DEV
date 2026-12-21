@@ -194,6 +194,15 @@ predicates:
   alanine_aminotransferase_elevated_measured:
     code:
       regex: '^(?:LAB//Biochemical\ 1//Alanine\ aminotransferase\ \(ALT\)//U/L|LAB//Biochemistry\ 2//Alanine\ aminotransferase\ \(ALT\)//U/L|LAB//Liver\ function\ 1//Alanine\ aminotransferase\ \(ALT\)//U/L|LAB//Liver\ function\ 2//Alanine\ aminotransferase\ \(ALT\)//U/L)$'
+  # abnormal_lab: aspartate_aminotransferase_above_40_u_l (cohort 703)
+  aspartate_aminotransferase_above_40_u_l:
+    code:
+      regex: '^(?:LAB//Liver function 1//Aspartate aminotransferase \(AST\)//U/L|LAB//Liver function 2//Aspartate aminotransferase \(AST\)//U/L|LAB//Biochemistry 2//Aspartate aminotransferase \(AST\)//U/L|LAB//Biochemical 1//Aspartate aminotransferase \(AST\)//U/L|LAB//Myocardial zymogram//Aspartate aminotransferase \(AST\)//U/L)$'
+    value_min: 40
+    value_min_inclusive: false
+  aspartate_aminotransferase_above_40_u_l_measured:
+    code:
+      regex: '^(?:LAB//Liver function 1//Aspartate aminotransferase \(AST\)//U/L|LAB//Liver function 2//Aspartate aminotransferase \(AST\)//U/L|LAB//Biochemistry 2//Aspartate aminotransferase \(AST\)//U/L|LAB//Biochemical 1//Aspartate aminotransferase \(AST\)//U/L|LAB//Myocardial zymogram//Aspartate aminotransferase \(AST\)//U/L)$'
   # abnormal_lab: inr_elevated (cohort 708)
   international_normalized_ratio_elevated:
     code:

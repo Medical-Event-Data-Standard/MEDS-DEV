@@ -23,7 +23,6 @@ metadata:
   # Unlisted (Visit//IP boundaries are not hospital stays (nested and same-day inpatient visits)): EHRShot-OMOP
   # Unlisted (no outcome code list for this dataset in the after-discharge export or its reviewed candidates): SICdb
   # Unlisted (excluded by the review: name matching misses most of the class here (carbasalate calcium, Aspegic)): AUMCdb
-  # Unlisted (not evaluated for drugs (the within-stay pilot's fluoroquinolone task did not meet the rule here)): HIRID
   # Unlisted (drug codes are orders here, not administrations): Zigong
   # Unlisted (drug codes are prescriptions here, not administrations): PICdb
   # Unlisted (date-only drug starts (CDSL-S003), so hour 24 cannot be placed): CDSL
@@ -36,6 +35,7 @@ metadata:
     - ALOTT
     - INSPIRE
     - INSPECT-OMOP
+    - HIRID
 predicates:
   hospital_admission: ???
   hospital_discharge: ???
