@@ -21,7 +21,7 @@ metadata:
     - name: Robin van de Water
       github_username: rvandewater
   # Unlisted (the to-discharge task (abnormal_lab/until_discharge_after_24h/phenotype_library) is the definition for this dataset; this fixed window is the remedy for eICU's leaking stay end): MIMIC-IV, MIMIC-III-CareVue, NWICU, MOVER, ALOTT, INSPIRE, INSPECT-OMOP, EHRShot-OMOP, SICdb, AUMCdb, HIRID, Zigong, PICdb, MC-MED
-  # Unlisted (not included; CDSL-MEDS 0.2.0 (the MEDS-DEV pin) stamps discharge diagnoses at the admission (CDSL-E001), and its lab results after day 0 carry only their date; revisit with a pin of CDSL-MEDS >= 0.4.0): CDSL
+  # Unlisted (lab results after day 0 carry only their date (CDSL-T004); the day-aligned task (abnormal_lab/until_discharge_after_day_1/phenotype_library) is the definition for this dataset): CDSL
   supported_datasets:
     - eICU
 predicates:
