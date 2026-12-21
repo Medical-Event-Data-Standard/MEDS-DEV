@@ -120,7 +120,7 @@ Not definable (72 tasks):
 
 ## MEDS Transformation
 
-[`OMOP_MEDS`](https://github.com/rvandewater/OMOP_MEDS) 0.7.0 converts OMOP CDM 5.3–5.5 into MEDS with
+[`OMOP_MEDS`](https://github.com/rvandewater/OMOP_MEDS) 0.8.0 converts OMOP CDM 5.3–5.5 into MEDS with
 [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract), registered as `spec=OMOP`.[2] Notable properties of
 the conversion:
 
