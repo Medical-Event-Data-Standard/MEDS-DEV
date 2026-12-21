@@ -273,15 +273,38 @@ for the tasks (ACES 0.8.2, both conversions):
     from its cohort file, which is not part of the EHR release, so the trigger has not been matched against
     INSPECT's studies. Building with `"overrides=['++stage_cfg.billing_leak_guard=false']"` keeps the code on the
     CTPA day (at 23:59:59). The tasks skip the first day after the CTPA.
+
 - **Date-only deaths.** INSPECT's deaths have dates but no times and are placed at 23:59:59, after any other event of
     that day (see above). Patients who die in hospital are therefore kept as samples of discharge-triggered tasks such
     as readmission, where they are negatives, and are counted as discharged in the length-of-stay tasks. 44% of the
     deaths fall on a discharge date. Short-horizon mortality labels (`1d_after_first_24h_of_icu`, ICU
     decompensation) are only as precise as a date.
+
 - **Midnight times.** With `auto`, a date-only event is placed at 23:59:59, after every timed event of its day. A
     prediction made during the day no longer sees a diagnosis coded that day, but a prediction at 23:59:59 (the CTPA
     tasks) sees the whole day, and a diagnosis coded on a discharge day counts as made after the discharge. Visit
     starts with an unknown time stay at 00:00.
+
+- **Records after death.** Almost every decedent has some record more than 30 days after `MEDS_DEATH`: 3,082 of
+    3,148 (aggregates of the local OMOP_MEDS 0.8.0 build, counts below 10 withheld). Nearly all of these records are
+    administrative, not care:
+
+    - the observation period ends exactly 60 days after death for nearly every decedent. This is STARR's documented
+        rule, to allow for events such as final notes;
+    - drug exposure end dates (79% of these decedents);
+    - administrative encounters that start after death (58%): "History", "Orders Only", "Refill" and "Reconciled
+        Outside Data". Of the records after death, 92% of the observations are in History encounters, 81% of the
+        diagnoses in Orders Only encounters and 61% of the drug starts in Refill encounters;
+    - LOINC note-type codes and observations (37%). 44% of the notes after death have no visit at all.
+
+    Clinical records after death are rare. A lab result after death occurs for 1.2% of decedents, a clinical visit
+    starting after death for 17 decedents, and a CTPA or an ICU stay after death for fewer than 10. STARR takes deaths
+    from Epic only; the Social Security death file is only in the identified dataset. It shifts all of a patient's
+    dates, death included, by one random offset, so the shift does not move records past a death. Death dates are
+    therefore as reliable as Epic's. The practical risk is different: a diagnosis recorded in an Orders Only
+    encounter after death (10–13% of decedents in the two STARR datasets) can serve as a trigger or a label in
+    diagnosis-based tasks.
+
 - **Provider specialty** (`VISIT_SPECIALTY//...`) is the visit provider's specialty, written at the visit start.
 
 ## Sources

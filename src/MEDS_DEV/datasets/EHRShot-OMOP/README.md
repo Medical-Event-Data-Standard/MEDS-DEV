@@ -241,11 +241,33 @@ What this changes for the tasks (ACES 0.8.2, both conversions):
 - **Midnight times.** With `auto`, a date-only event is placed at 23:59:59, after every timed event of its day. A
     prediction made during the day no longer sees a diagnosis coded that day, but a prediction at 23:59:59 can sit
     next to events of the same second. Visit starts with an unknown time stay at 00:00.
+
 - **Hospital stays.** `hospital_admission` and `hospital_discharge` include same-day inpatient appointments (see
     above).
+
 - **Billing and discharge times.** With `billing_leak_guard` (on by default), a diagnosis billed for a visit
     counts from the visit's end. A disease-progression task triggered by such a diagnosis predicts at that end, not
     on the day the diagnosis was dated.
+
+- **Records after death.** Almost every decedent has some record more than 30 days after `MEDS_DEATH`: 660 of 680
+    (aggregates of the local OMOP_MEDS 0.8.0 build, counts below 10 withheld). Nearly all of these records are
+    administrative, not care:
+
+    - the observation period ends exactly 60 days after death for nearly every decedent. This is STARR's documented
+        rule, to allow for events such as final notes;
+    - drug exposure end dates (69% of these decedents);
+    - administrative encounters that start after death (63%). These are coded `Medicare Specialty//A0` (mostly
+        "History" and "Hx Scan" encounters) and `NUCC//251B00000X` (mostly "Orders Only", plus "Reconciled Outside
+        Data"), not as `Visit//...`;
+    - LOINC note-type codes and observations (50%).
+
+    Clinical records after death are rare. A lab result after death occurs for 2.8% of decedents, and fewer than 10
+    decedents have a clinical visit or an ICU stay starting after death. STARR takes deaths from Epic only; the Social
+    Security death file is only in the identified dataset. It shifts all of a patient's dates, death included, by one
+    random offset, so the shift does not move records past a death. Death dates are therefore as reliable as Epic's.
+    The practical risk is different: a diagnosis recorded in an Orders Only encounter after death (10–13% of
+    decedents in the two STARR datasets) can serve as a trigger or a label in diagnosis-based tasks.
+
 - **Provider specialty** (`VISIT_SPECIALTY//...`) is the visit provider's specialty, written at the visit start.
 
 ## Sources
