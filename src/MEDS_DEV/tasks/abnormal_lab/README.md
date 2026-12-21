@@ -44,3 +44,11 @@ times, precedes the one the task predicts from (the dataset's `surgery` predicat
 These tasks predict, at a hospital discharge, the first abnormal result of a lab more than 1 day and at most 365 days
 later. `after_discharge/phenotype_library` holds the lab cohorts of the OHDSI PhenotypeLibrary (ALT and AST above 40
 U/L, INR above 1.5), which share their framing and dataset notes with `new_diagnosis/after_discharge/phenotype_library`.
+
+## Within the stay (`until_discharge_after_24h/*`)
+
+`until_discharge_after_24h/phenotype_library` holds the same PhenotypeLibrary lab cohorts as
+`after_discharge/phenotype_library`, framed within the stay: the first abnormal result after hour 24 of a hospital
+admission and by its end, predicted at hour 24. Unlike the `*/until_discharge_after_24h` tasks of the panels above,
+they exclude an abnormal result anywhere earlier in the record (not only in the first 24 hours) and require a
+measurement of the lab between 24 hours before the admission and hour 24. Its README lists the differences.

@@ -1,0 +1,88 @@
+metadata:
+  description:
+    "An administration of a drug of the group 'Naloxone' first recorded in this dataset after hour 24 of a hospital
+    admission and at or before the end of that stay (its discharge or death), predicted at hour 24. The outcome is
+    the dataset's drug administration codes of the drugs in the entry concept set of OHDSI PhenotypeLibrary cohort
+    1412 (OMOP vocabulary v5.0 29-AUG-26; NDC, ATC, RxNorm, RxNorm Extension). Not applied from the cohort: none
+    besides the cohort's era and exit logic. Only administrations label (on INSPECT-OMOP, any drug record); orders,
+    prescriptions and home medications count as history only. At least one administration of any drug must be
+    recorded in the first 24 hours of the stay (`drug_documented`), so that the stay is covered by the dataset's
+    administration record. 'First recorded' covers the whole record: an admission with an earlier record of the
+    outcome, at an earlier stay or in the first 24 hours of this one, is excluded. Every admission is a row (the ICU
+    admission on the ICU databases AUMCdb, HiRID and SICdb). Also excluded: stays that end, or deaths, in the first
+    24 hours, and stays without a recorded end. Records dated after the discharge never count. The label runs to the
+    end of the stay, so the remaining length of stay alone predicts it well. Provenance, review state and dataset
+    notes: new_medication/until_discharge_after_24h/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1412.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (drug codes are prescriptions with date-only starts here, not administrations): MIMIC-III-CareVue
+  # Unlisted (fewer than 10 positives or negatives in a split, circe2aces screen k=10 (ACES 0.8.2 semantics)): MOVER
+  # Unlisted (excluded by the review: the label is almost only oral naloxone (V03AB15 po), not a reversal): INSPIRE
+  # Unlisted (Visit//IP boundaries are not hospital stays (nested and same-day inpatient visits)): EHRShot-OMOP
+  # Unlisted (no outcome code list for this dataset in the after-discharge export or its reviewed candidates): SICdb, AUMCdb
+  # Unlisted (not evaluated for drugs (the within-stay pilot's fluoroquinolone task did not meet the rule here)): HIRID
+  # Unlisted (drug codes are orders here, not administrations): Zigong
+  # Unlisted (drug codes are prescriptions here, not administrations): PICdb
+  # Unlisted (date-only drug starts (CDSL-S003), so hour 24 cannot be placed): CDSL
+  # Unlisted (the ETL dates every hospital discharge on 31 December, so the calendar date reveals the remaining stay (eICU-L001, eICU_MEDS#62); drug codes are orders): eICU
+  # Unlisted (emergency department data: almost no record falls after hour 24 of a stay): MC-MED
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+    - ALOTT
+    - INSPECT-OMOP
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  naloxone: ???
+  drug_documented: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_admission:
+    expr: "or(hospital_admission, hospital_admission)"
+  earlier_index_in_stay:
+    code:
+      regex: ^MEDS_DEV_NEVER_MATCHES$
+  stay_end:
+    expr: "or(hospital_discharge, death)"
+  # 'New' means no earlier record of the outcome, anywhere in the record. Defaults to the outcome's own codes (or()
+  # needs two members); a dataset whose history differs from the label maps it in its predicates file (shared with
+  # the after_discharge/phenotype_library task of the same cohort).
+  naloxone_history:
+    expr: or(naloxone, naloxone)
+trigger: index_admission
+windows:
+  first_index:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      earlier_index_in_stay: (None, 0)
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      naloxone_history: (None, 0)
+      death: (None, 0)
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      stay_end: (None, 0)
+      drug_documented: (1, None)
+  target:
+    start: in_stay.end
+    end: start -> stay_end
+    start_inclusive: false
+    end_inclusive: true
+    label: naloxone
