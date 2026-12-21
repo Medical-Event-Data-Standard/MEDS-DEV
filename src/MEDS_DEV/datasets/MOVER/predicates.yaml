@@ -686,6 +686,19 @@ predicates:
   methadone_buprenorphine_or_naltrexone_history:
     code:
       regex: "^(?:(?:MEDICATION//START//34711$|MEDICATION//START//34712$|MEDICATION//START//4951$|MEDICATION//START//4953$|MEDICATION//START//4954$|MEDICATION//START//507860$|MEDICATION_ADMINISTRATION//34711//Given//Sublingual//mg$|MEDICATION_ADMINISTRATION//34712//Given//Sublingual//mg$|MEDICATION_ADMINISTRATION//4951//Given//NG Tube//mg$|MEDICATION_ADMINISTRATION//4951//Given//Oral//mg$|MEDICATION_ADMINISTRATION//4953//Given//Oral//mg$|MEDICATION_ADMINISTRATION//4954//Given//Oral//mg$|MEDICATION_ADMINISTRATION//507860//Given//IntraVENOUS//mg$))"
+  # cohort 32: obesity_by_diagnosis_bmi_or_weight_1y
+  obesity_by_diagnosis_bmi_or_weight:
+    expr: "or(obesity_by_diagnosis_bmi_or_weight_b1, obesity_by_diagnosis_bmi_or_weight_b2)"
+  obesity_by_diagnosis_bmi_or_weight_b1:
+    code:
+      regex: '^(?:(?:MEASUREMENT//CCP Vital Signs//BMI kg/m2//kg/m2$|MEASUREMENT//Custom Formula Data//BMI \(Calculated\)//UNK$|MEASUREMENT//Custom Formula Data//BMI kg/m2//kg/m2$|MEASUREMENT//ED Tech Vitals//BMI kg/m2//kg/m2$|MEASUREMENT//IP Nutrition//BMI \(Calculated\)//UNK$|MEASUREMENT//Intake//BMI kg/m2//kg/m2$|MEASUREMENT//Vital Signs//BMI kg/m2//kg/m2$|MEASUREMENT//Vital Signs/Intake//BMI kg/m2//kg/m2$|MEASUREMENT//Vitals//BMI \(Calculated\)//UNK$))'
+    value_min: 30
+    value_min_inclusive: true
+    value_max: 60
+    value_max_inclusive: true
+  obesity_by_diagnosis_bmi_or_weight_b2:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//9CM//(?:278[.]00$|278[.]01$|278[.]03$|649[.]1$|649[.]10$|649[.]12$|649[.]13$|649[.]14$|V85[.]3$|V85[.]30$|V85[.]31$|V85[.]32$|V85[.]33$|V85[.]34$|V85[.]35$|V85[.]36$|V85[.]37$|V85[.]38$|V85[.]39$|V85[.]4$|V85[.]41$|V85[.]42$|V85[.]43$|V85[.]44$|V85[.]45$|V85[.]54$))"
   # cohort 967: p_4_point_mace_1y
   p_4_point_mace:
     code:

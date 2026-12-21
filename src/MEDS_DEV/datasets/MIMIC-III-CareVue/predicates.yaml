@@ -278,6 +278,23 @@ predicates:
   anemia:
     code:
       regex: "^(?:DIAGNOSIS//ICD//9CM//(?:280$|2800$|2801$|2808$|2809$|281$|2810$|2811$|2812$|2813$|2814$|2818$|2819$|282$|2820$|2821$|2822$|2823$|2824$|28240$|28241$|28242$|28243$|28244$|28245$|28246$|28247$|28249$|28261$|28262$|28268$|28269$|2828$|2829$|283$|2830$|2831$|28310$|28311$|28319$|2832$|2839$|2840$|28401$|28409$|2841$|28411$|28412$|28419$|2848$|28481$|28489$|2849$|285$|2850$|2851$|2852$|28521$|28522$|28529$|2853$|2858$|2859$|28732$|6482$|64820$|64821$|64822$|64823$|64824$|773$|7730$|7731$|7732$|7735$|7765$|7766$))"
+  # cohort 1188: anemia_by_diagnosis_or_lab_1y
+  anemia_by_diagnosis_or_lab:
+    expr: "or(anemia_by_diagnosis_or_lab_b2, anemia_by_diagnosis_or_lab_b3)"
+  anemia_by_diagnosis_or_lab_b2:
+    code:
+      regex: "^(?:(?:LAB//RESULT//50811//g/dL$|LAB//RESULT//51222//g/dL$))"
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 11
+    value_max_inclusive: true
+  anemia_by_diagnosis_or_lab_b3:
+    code:
+      regex: "^(?:(?:ICU_CHART//813//%$|LAB//RESULT//50810//%$|LAB//RESULT//51221//%$))"
+    value_min: 5
+    value_min_inclusive: true
+    value_max: 30
+    value_max_inclusive: true
   # cohort 703: aspartate_aminotransferase_above_40_u_l_1y
   aspartate_aminotransferase_above_40_u_l:
     code:
@@ -355,6 +372,17 @@ predicates:
   hyperkalemia:
     code:
       regex: "^(?:DIAGNOSIS//ICD//9CM//(?:2767$))"
+  # cohort 940: hyperkalemia_by_diagnosis_or_lab_1y
+  hyperkalemia_by_diagnosis_or_lab:
+    expr: "or(hyperkalemia_by_diagnosis_or_lab_b1, hyperkalemia_by_diagnosis_or_lab_b2)"
+  hyperkalemia_by_diagnosis_or_lab_b1:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//9CM//(?:2767$))"
+  hyperkalemia_by_diagnosis_or_lab_b2:
+    code:
+      regex: "^(?:(?:LAB//RESULT//50971//mEq/L$))"
+    value_min: 5.6
+    value_min_inclusive: false
   # cohort 558: hyperlipidemia_1y
   pl_hyperlipidemia:
     code:
@@ -381,6 +409,19 @@ predicates:
   ischemic_heart_disease:
     code:
       regex: "^(?:DIAGNOSIS//ICD//9CM//(?:410$|4100$|41000$|41001$|41002$|4101$|41010$|41011$|41012$|4102$|41020$|41021$|41022$|4103$|41030$|41031$|41032$|4104$|41040$|41041$|41042$|4105$|41050$|41051$|41052$|4106$|41060$|41061$|41062$|4107$|41070$|41071$|41072$|4108$|41080$|41081$|41082$|4109$|41090$|41091$|41092$|411$|4111$|4118$|41189$|413$|4130$|4131$|4139$|414$|4148$|4149$))"
+  # cohort 32: obesity_by_diagnosis_bmi_or_weight_1y
+  obesity_by_diagnosis_bmi_or_weight:
+    expr: "or(obesity_by_diagnosis_bmi_or_weight_b2, obesity_by_diagnosis_bmi_or_weight_b3)"
+  obesity_by_diagnosis_bmi_or_weight_b2:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//9CM//(?:27800$|27801$|27803$|6491$|64910$|64912$|64913$|64914$|V853$|V8530$|V8531$|V8532$|V8533$|V8534$|V8535$|V8536$|V8537$|V8538$|V8539$|V854$|V8541$|V8542$|V8543$|V8544$|V8545$|V8554$))"
+  obesity_by_diagnosis_bmi_or_weight_b3:
+    code:
+      regex: "^(?:(?:ICU_CHART//3580//kg$|ICU_CHART//3583//kg$|ICU_CHART//580//kg$|ICU_CHART//763//kg$))"
+    value_min: 120
+    value_min_inclusive: true
+    value_max: 200
+    value_max_inclusive: true
   # cohort 965: p_3_point_mace_1y
   p_3_point_mace:
     code:

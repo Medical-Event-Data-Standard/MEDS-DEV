@@ -193,6 +193,12 @@ predicates:
   glycopeptide_or_lipoglycopeptide_antibiotic:
     code:
       regex: "^(?:(?:DRUG//START//Injecties Antimicrobiele middelen//Vancomycine//Nieuwe toediening$|DRUG//START//Niet iv Antimicrobiele middelen//Vancomycine//Nieuwe toediening$))"
+  # cohort 940: hyperkalemia_by_diagnosis_or_lab_1y
+  hyperkalemia_by_diagnosis_or_lab:
+    code:
+      regex: '^(?:(?:MEASURE//Kalium \(bloed\)//mmol/l$|MEASURE//Kalium//mmol/l$))'
+    value_min: 5.6
+    value_min_inclusive: false
   # cohort 708: inr_elevated_1y
   international_normalized_ratio_elevated:
     code:

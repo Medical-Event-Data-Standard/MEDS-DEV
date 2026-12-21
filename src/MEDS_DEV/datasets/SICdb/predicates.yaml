@@ -293,6 +293,14 @@ predicates:
       regex: "^(?:LAB//617//UNSPEC)$"
     value_min: 40
     value_min_inclusive: false
+  # cohort 1188: anemia_by_diagnosis_or_lab_1y
+  anemia_by_diagnosis_or_lab:
+    code:
+      regex: "^(?:(?:LAB//289//UNSPEC$))"
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 11
+    value_max_inclusive: true
   # cohort 1183: antiepileptic_drug_1y
   antiepileptic_drug:
     code:
@@ -319,6 +327,12 @@ predicates:
   glycopeptide_or_lipoglycopeptide_antibiotic:
     code:
       regex: "^(?:(?:MEDICATION_ADMINISTRATION//START//1461$|MEDICATION_ADMINISTRATION//START//1606$))"
+  # cohort 940: hyperkalemia_by_diagnosis_or_lab_1y
+  hyperkalemia_by_diagnosis_or_lab:
+    code:
+      regex: "^(?:(?:LAB//463//UNSPEC$|LAB//685//ARTERIAL$|LAB//685//UNSPEC$))"
+    value_min: 5.6
+    value_min_inclusive: false
   # cohort 708: inr_elevated_1y
   international_normalized_ratio_elevated:
     code:

@@ -503,6 +503,10 @@ predicates:
   hospital_discharge_expired:
     code:
       regex: "^HOSPITAL_DISCHARGE//EXPIRED(?: - HOSPICE)?$"
+  # cohort 213: acquired_neutropenia_or_leukopenia_1y
+  acquired_neutropenia_or_leukopenia:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D70$|D701$|D702$|D703$|D708$|D709$|D7281$|D72818$|D72819$))"
   # cohort 1330: acute_intoxication_or_poisoning_by_psychoactive_1y
   acute_intoxication_or_poisoning_by_psychoactive:
     code:
@@ -574,6 +578,26 @@ predicates:
   anemia:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D50$|D500$|D501$|D508$|D509$|D51$|D510$|D511$|D513$|D518$|D519$|D52$|D520$|D521$|D528$|D529$|D53$|D530$|D531$|D532$|D538$|D539$|D55$|D550$|D551$|D552$|D5521$|D5529$|D553$|D558$|D559$|D56$|D560$|D561$|D562$|D563$|D565$|D568$|D569$|D57$|D570$|D5700$|D5701$|D5702$|D5703$|D5704$|D5709$|D571$|D57212$|D574$|D5740$|D5741$|D57411$|D57412$|D57413$|D57414$|D57418$|D57419$|D5742$|D5743$|D57431$|D57432$|D57433$|D57434$|D57438$|D57439$|D5744$|D5745$|D57451$|D57452$|D57453$|D57454$|D57458$|D57459$|D5780$|D57812$|D58$|D580$|D581$|D588$|D589$|D59$|D590$|D591$|D5910$|D5911$|D5912$|D5913$|D5919$|D592$|D593$|D5930$|D5931$|D5932$|D5939$|D594$|D595$|D596$|D598$|D599$|D60$|D600$|D601$|D608$|D609$|D610$|D6101$|D6103$|D6109$|D611$|D612$|D613$|D6181$|D61810$|D61811$|D61818$|D619$|D62$|D63$|D630$|D631$|D638$|D64$|D640$|D641$|D642$|D643$|D644$|D648$|D6481$|D6489$|D649$|D6941$|O9081$|O990$|O9901$|O99011$|O99012$|O99013$|O99019$|O9902$|O9903$|P55$|P550$|P551$|P558$|P559$|P612$|P613$|P614$))"
+  # cohort 1188: anemia_by_diagnosis_or_lab_1y
+  anemia_by_diagnosis_or_lab:
+    expr: "or(anemia_by_diagnosis_or_lab_b1, anemia_by_diagnosis_or_lab_b2, anemia_by_diagnosis_or_lab_b3)"
+  anemia_by_diagnosis_or_lab_b1:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D56$|D560$|D561$|D562$|D565$|D568$|D569$|D57$|D570$|D5700$|D5701$|D5702$|D5703$|D5704$|D5709$|D571$|D572$|D5720$|D5721$|D57211$|D57212$|D57213$|D57214$|D57218$|D57219$|D574$|D5740$|D5741$|D57411$|D57412$|D57413$|D57414$|D57418$|D57419$|D5742$|D5743$|D57431$|D57432$|D57433$|D57434$|D57438$|D57439$|D5744$|D5745$|D57451$|D57452$|D57453$|D57454$|D57458$|D57459$|D578$|D5780$|D5781$|D57811$|D57812$|D57813$|D57814$|D57818$|D57819$|D6481$))"
+  anemia_by_diagnosis_or_lab_b2:
+    code:
+      regex: "^(?:(?:LAB//100007//g/dL$))"
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 11
+    value_max_inclusive: true
+  anemia_by_diagnosis_or_lab_b3:
+    code:
+      regex: "^(?:(?:LAB//100006//%$))"
+    value_min: 5
+    value_min_inclusive: true
+    value_max: 30
+    value_max_inclusive: true
   # cohort 531: angina_pectoris_1y
   angina_pectoris:
     code:
@@ -887,6 +911,19 @@ predicates:
   hyperkalemia:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:E875$|P7431$))"
+  # cohort 940: hyperkalemia_by_diagnosis_or_lab_1y
+  hyperkalemia_by_diagnosis_or_lab:
+    expr: "or(hyperkalemia_by_diagnosis_or_lab_b1, hyperkalemia_by_diagnosis_or_lab_b2)"
+  hyperkalemia_by_diagnosis_or_lab_b1:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:E875$|P7431$))"
+  hyperkalemia_by_diagnosis_or_lab_b2:
+    code:
+      regex: "^(?:(?:LAB//100011//mEq/L$|LAB//100011//mmol/L$))"
+    value_min: 5.6
+    value_min_inclusive: false
+    value_max: 9999999
+    value_max_inclusive: false
   # cohort 558: hyperlipidemia_1y
   pl_hyperlipidemia:
     code:

@@ -817,6 +817,19 @@ predicates:
   anemia:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D50$|D50[.]0$|D50[.]1$|D50[.]8$|D50[.]9$|D51$|D51[.]0$|D51[.]1$|D51[.]3$|D51[.]8$|D51[.]9$|D52$|D52[.]0$|D52[.]1$|D52[.]8$|D52[.]9$|D53$|D53[.]0$|D53[.]1$|D53[.]2$|D53[.]8$|D53[.]9$|D55$|D55[.]0$|D55[.]1$|D55[.]2$|D55[.]21$|D55[.]29$|D55[.]3$|D55[.]8$|D55[.]9$|D56$|D56[.]0$|D56[.]1$|D56[.]2$|D56[.]3$|D56[.]5$|D56[.]8$|D56[.]9$|D57$|D57[.]0$|D57[.]00$|D57[.]01$|D57[.]02$|D57[.]03$|D57[.]04$|D57[.]09$|D57[.]1$|D57[.]212$|D57[.]4$|D57[.]40$|D57[.]41$|D57[.]411$|D57[.]412$|D57[.]413$|D57[.]414$|D57[.]418$|D57[.]419$|D57[.]42$|D57[.]43$|D57[.]431$|D57[.]432$|D57[.]433$|D57[.]434$|D57[.]438$|D57[.]439$|D57[.]44$|D57[.]45$|D57[.]451$|D57[.]452$|D57[.]453$|D57[.]454$|D57[.]458$|D57[.]459$|D57[.]80$|D57[.]812$|D58$|D58[.]0$|D58[.]1$|D58[.]8$|D58[.]9$|D59$|D59[.]0$|D59[.]1$|D59[.]10$|D59[.]11$|D59[.]12$|D59[.]13$|D59[.]19$|D59[.]2$|D59[.]3$|D59[.]30$|D59[.]31$|D59[.]32$|D59[.]39$|D59[.]4$|D59[.]5$|D59[.]6$|D59[.]8$|D59[.]9$|D60$|D60[.]0$|D60[.]1$|D60[.]8$|D60[.]9$|D61[.]0$|D61[.]01$|D61[.]03$|D61[.]09$|D61[.]1$|D61[.]2$|D61[.]3$|D61[.]81$|D61[.]810$|D61[.]811$|D61[.]818$|D61[.]9$|D62$|D63$|D63[.]0$|D63[.]1$|D63[.]8$|D64$|D64[.]0$|D64[.]1$|D64[.]2$|D64[.]3$|D64[.]4$|D64[.]8$|D64[.]81$|D64[.]89$|D64[.]9$|D69[.]41$|O90[.]81$|O99[.]0$|O99[.]01$|O99[.]011$|O99[.]012$|O99[.]013$|O99[.]019$|O99[.]02$|O99[.]03$|P55$|P55[.]0$|P55[.]1$|P55[.]8$|P55[.]9$|P61[.]2$|P61[.]3$|P61[.]4$))"
+  # cohort 1188: anemia_by_diagnosis_or_lab_1y
+  anemia_by_diagnosis_or_lab:
+    expr: "or(anemia_by_diagnosis_or_lab_b1, anemia_by_diagnosis_or_lab_b2)"
+  anemia_by_diagnosis_or_lab_b1:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D56$|D56[.]0$|D56[.]1$|D56[.]2$|D56[.]5$|D56[.]8$|D56[.]9$|D57$|D57[.]0$|D57[.]00$|D57[.]01$|D57[.]02$|D57[.]03$|D57[.]04$|D57[.]09$|D57[.]1$|D57[.]2$|D57[.]20$|D57[.]21$|D57[.]211$|D57[.]212$|D57[.]213$|D57[.]214$|D57[.]218$|D57[.]219$|D57[.]4$|D57[.]40$|D57[.]41$|D57[.]411$|D57[.]412$|D57[.]413$|D57[.]414$|D57[.]418$|D57[.]419$|D57[.]42$|D57[.]43$|D57[.]431$|D57[.]432$|D57[.]433$|D57[.]434$|D57[.]438$|D57[.]439$|D57[.]44$|D57[.]45$|D57[.]451$|D57[.]452$|D57[.]453$|D57[.]454$|D57[.]458$|D57[.]459$|D57[.]8$|D57[.]80$|D57[.]81$|D57[.]811$|D57[.]812$|D57[.]813$|D57[.]814$|D57[.]818$|D57[.]819$|D64[.]81$))"
+  anemia_by_diagnosis_or_lab_b2:
+    code:
+      regex: '^(?:(?:LAB//RESULT//10201247//HEMOGLOBIN$|LAB//RESULT//10201247//HEMOGLOBIN \(HGB\)$|LAB//RESULT//10201249//HEMOGLOBIN$|LAB//RESULT//10201249//HEMOGLOBIN \(HGB\)$|LAB//RESULT//10281581//HEMOGLOBIN$|LAB//RESULT//1692//HEMOGLOBIN$|LAB//RESULT//1692//HEMOGLOBIN \(HGB\)$|LAB//RESULT//1696//HEMOGLOBIN \(HGB\)$))'
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 11
+    value_max_inclusive: true
   # cohort 1183: antiepileptic_drug_1y
   antiepileptic_drug:
     code:
@@ -915,6 +928,12 @@ predicates:
   pl_heart_failure:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:I11[.]0$|I13[.]0$|I13[.]2$|I27[.]81$|I50$|I50[.]1$|I50[.]2$|I50[.]20$|I50[.]21$|I50[.]22$|I50[.]23$|I50[.]3$|I50[.]30$|I50[.]31$|I50[.]32$|I50[.]33$|I50[.]4$|I50[.]40$|I50[.]41$|I50[.]42$|I50[.]43$|I50[.]8$|I50[.]81$|I50[.]810$|I50[.]811$|I50[.]812$|I50[.]813$|I50[.]814$|I50[.]82$|I50[.]83$|I50[.]84$|I50[.]89$|I50[.]9$|I97[.]11$|I97[.]110$|I97[.]111$|I97[.]13$|I97[.]130$|I97[.]131$|O90[.]3$|P29[.]0$))"
+  # cohort 940: hyperkalemia_by_diagnosis_or_lab_1y
+  hyperkalemia_by_diagnosis_or_lab:
+    code:
+      regex: "^(?:(?:LAB//RESULT//10201113//BKR POTASSIUM$|LAB//RESULT//10201113//POTASSIUM$|LAB//RESULT//10201892//BKR POTASSIUM$|LAB//RESULT//10201892//POTASSIUM$|LAB//RESULT//10201908//BKR POTASSIUM$|LAB//RESULT//10201908//POTASSIUM$|LAB//RESULT//10202804//BKR WHOLE BLOOD POTASSIUM$|LAB//RESULT//10202804//BLOOD GAS POTASSIUM$|LAB//RESULT//10261879//BLOOD GAS POTASSIUM$|LAB//RESULT//33387//BKR POTASSIUM$|LAB//RESULT//33387//POTASSIUM$|LAB//RESULT//678//BKR POTASSIUM$|LAB//RESULT//678//POTASSIUM$|LAB//RESULT//682//BKR POTASSIUM$|LAB//RESULT//682//POTASSIUM$|LAB//RESULT//876//BKR POTASSIUM$|LAB//RESULT//876//POTASSIUM$|ORDER//RESULT//Blood Gas//10203278$))"
+    value_min: 5.6
+    value_min_inclusive: false
   # cohort 708: inr_elevated_1y
   international_normalized_ratio_elevated:
     code:
