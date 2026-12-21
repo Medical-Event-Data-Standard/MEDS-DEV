@@ -8981,7 +8981,7 @@
           "dataset": "EHRShot-OMOP",
           "dataset_version": "v3.2",
           "path": "cohort_stats/EHRShot-OMOP/v3.2/mortality/decompensation/icu_hourly_24h.json",
-          "status": "fresh"
+          "status": "stale"
         },
         {
           "counts": {
@@ -8997,7 +8997,7 @@
           "dataset": "INSPECT-OMOP",
           "dataset_version": "v1.2",
           "path": "cohort_stats/INSPECT-OMOP/v1.2/mortality/decompensation/icu_hourly_24h.json",
-          "status": "fresh"
+          "status": "stale"
         }
       ],
       "entity": {
@@ -9014,6 +9014,7 @@
             "https://github.com/mostafaalishahi/eICU_Benchmark/blob/82dcd1e511c616a18a2f97f71dec84939c5a6abf/data_extraction/utils.py#L463-L494"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "EHRShot-OMOP",
@@ -10020,6 +10021,7 @@
             "https://github.com/alistairewj/reproducibility-mimic/blob/1f233f1b0f3d876cf4c5cc322efcd8587bd26002/queries/dm_cohort.sql#L137-L139"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10095,6 +10097,7 @@
             "https://www.nature.com/articles/s41746-018-0029-1#Sec13"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10172,7 +10175,7 @@
           "dataset": "eICU-demo",
           "dataset_version": "2.0.1:0.4.0",
           "path": "cohort_stats/eICU-demo/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json",
-          "status": "fresh"
+          "status": "stale"
         }
       ],
       "entity": {
@@ -10189,6 +10192,7 @@
             "https://github.com/alistairewj/reproducibility-mimic/blob/1f233f1b0f3d876cf4c5cc322efcd8587bd26002/queries/dm_cohort.sql#L137-L139"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10264,6 +10268,7 @@
             "https://github.com/som-shahlab/femr/blob/51a43019095c033eeffa653ec46cc4c6c6a60f5a/src/femr/labelers/omop_inpatient_admissions.py#L182-L254"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10340,6 +10345,7 @@
             "https://github.com/alistairewj/reproducibility-mimic/blob/1f233f1b0f3d876cf4c5cc322efcd8587bd26002/queries/dm_cohort.sql#L137-L139"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10415,6 +10421,7 @@
             "https://github.com/alistairewj/reproducibility-mimic/blob/1f233f1b0f3d876cf4c5cc322efcd8587bd26002/queries/dm_cohort.sql#L137-L139"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10502,7 +10509,7 @@
           "dataset": "MIMIC-IV-demo",
           "dataset_version": "2.2:0.4.0",
           "path": "cohort_stats/MIMIC-IV-demo/2.2_0.4.0/mortality/in_icu/first_24h.json",
-          "status": "fresh"
+          "status": "stale"
         }
       ],
       "entity": {
@@ -10516,6 +10523,7 @@
           "description": "This file specifies the base configuration for the prediction of in ICU mortality, leveraging only the first 24 hours of data after ICU admission, with a 24 hour gap between the input window and the target window. Patients who die or are discharged from the ICU in the gap window are excluded. Patients who die in the same hospital stay but in a subsequent ICU stay are **not** positive labels for this task. Note that this task is in-**ICU** mortality, not in-**hospital** mortality or **30-day** mortality, which are different tasks. Note that this task is predicting the outcome for a patient's entire ICU admission, not just the first 24 hours or the subsequent 24 hours after the trigger event. Imminent mortality (on various time-scales) are different tasks.",
           "links": [],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10586,6 +10594,7 @@
             "https://github.com/healthylaife/MIMIC-IV-Data-Pipeline/blob/4679a0a647ab789728466a04bc84bebfc9c3ddbf/preprocessing/day_intervals_preproc/day_intervals_cohort.py#L180-L213"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10669,6 +10678,7 @@
             "https://github.com/healthylaife/MIMIC-IV-Data-Pipeline/blob/4679a0a647ab789728466a04bc84bebfc9c3ddbf/preprocessing/day_intervals_preproc/day_intervals_cohort.py#L180-L213"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10752,6 +10762,7 @@
             "https://github.com/healthylaife/MIMIC-IV-Data-Pipeline/blob/4679a0a647ab789728466a04bc84bebfc9c3ddbf/preprocessing/day_intervals_preproc/day_intervals_cohort.py#L180-L213"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
@@ -10835,6 +10846,7 @@
             "https://github.com/healthylaife/MIMIC-IV-Data-Pipeline/blob/4679a0a647ab789728466a04bc84bebfc9c3ddbf/preprocessing/day_intervals_preproc/day_intervals_cohort.py#L180-L213"
           ],
           "supported_datasets": [
+            "ALOTT",
             "AUMCdb",
             "CDSL",
             "HIRID",
