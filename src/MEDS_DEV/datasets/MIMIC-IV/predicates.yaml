@@ -1141,13 +1141,13 @@ predicates:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C50$|C500$|C5001$|C50011$|C50012$|C50019$|C5002$|C50021$|C50022$|C50029$|C501$|C5011$|C50111$|C50112$|C50119$|C5012$|C50121$|C50122$|C50129$|C502$|C5021$|C50211$|C50212$|C50219$|C5022$|C50221$|C50222$|C50229$|C503$|C5031$|C50311$|C50312$|C50319$|C5032$|C50321$|C50322$|C50329$|C504$|C5041$|C50411$|C50412$|C50419$|C5042$|C50421$|C50422$|C50429$|C505$|C5051$|C50511$|C50512$|C50519$|C5052$|C50521$|C50522$|C50529$|C506$|C5061$|C50611$|C50612$|C50619$|C5062$|C50621$|C50622$|C50629$|C508$|C5081$|C50811$|C50812$|C50819$|C5082$|C50821$|C50822$|C50829$|C509$|C5091$|C50911$|C50912$|C50919$|C5092$|C50921$|C50922$|C50929$|C50A$|C50A0$|C50A1$|C50A2$)|DIAGNOSIS//ICD//9CM//(?:174$|1740$|1741$|1742$|1743$|1744$|1745$|1746$|1748$|1749$|175$|1750$|1759$))"
   # cohort 991: breast_cancer_after_a_year_of_prior_records_1y
   breast_cancer_after_a_year_of_prior_records:
-    expr: "and(breast_cancer_after_a_year_of_prior_records_event, breast_cancer_after_a_year_of_prior_records_event_first, breast_cancer_after_a_year_of_prior_records_r1_observed_before)"
+    expr: "and(breast_cancer_after_a_year_of_prior_records_event, breast_cancer_after_a_year_of_prior_records_first_record, breast_cancer_after_a_year_of_prior_records_r1_observed_before)"
   breast_cancer_after_a_year_of_prior_records_event:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C50$|C500$|C5001$|C50011$|C50012$|C50019$|C5002$|C50021$|C50022$|C50029$|C501$|C5011$|C50111$|C50112$|C50119$|C5012$|C50121$|C50122$|C50129$|C502$|C5021$|C50211$|C50212$|C50219$|C5022$|C50221$|C50222$|C50229$|C503$|C5031$|C50311$|C50312$|C50319$|C5032$|C50321$|C50322$|C50329$|C504$|C5041$|C50411$|C50412$|C50419$|C5042$|C50421$|C50422$|C50429$|C505$|C5051$|C50511$|C50512$|C50519$|C5052$|C50521$|C50522$|C50529$|C506$|C5061$|C50611$|C50612$|C50619$|C5062$|C50621$|C50622$|C50629$|C508$|C5081$|C50811$|C50812$|C50819$|C5082$|C50821$|C50822$|C50829$|C509$|C5091$|C50911$|C50912$|C50919$|C5092$|C50921$|C50922$|C50929$|C50A$|C50A0$|C50A1$|C50A2$)|DIAGNOSIS//ICD//9CM//(?:174$|1740$|1741$|1742$|1743$|1744$|1745$|1746$|1748$|1749$|175$|1750$|1759$))"
-  breast_cancer_after_a_year_of_prior_records_event_first:
+  breast_cancer_after_a_year_of_prior_records_first_record:
     within:
-      of: breast_cancer_after_a_year_of_prior_records_event
+      of: breast_cancer_after_a_year_of_prior_records_history
       start: null
       end: 0d
       end_inclusive: false
@@ -1264,7 +1264,7 @@ predicates:
   colectomy_with_new_atrial_fibrillation:
     expr: "and(colectomy_with_new_atrial_fibrillation_e0f, colectomy_with_new_atrial_fibrillation_r1_age, colectomy_with_new_atrial_fibrillation_r2_within, colectomy_with_new_atrial_fibrillation_r3_within)"
   colectomy_with_new_atrial_fibrillation_e0f:
-    expr: "and(colectomy_with_new_atrial_fibrillation_event, colectomy_with_new_atrial_fibrillation_event_first)"
+    expr: "and(colectomy_with_new_atrial_fibrillation_event, colectomy_with_new_atrial_fibrillation_first_record)"
   colectomy_with_new_atrial_fibrillation_r1_age:
     within:
       of: colectomy_with_new_atrial_fibrillation_birth
@@ -1286,9 +1286,9 @@ predicates:
   colectomy_with_new_atrial_fibrillation_event:
     code:
       regex: "^(?:PROCEDURE//ICD//10PCS//(?:0DBE0ZZ(?://|$)|0DBE3ZZ(?://|$)|0DBE4ZZ(?://|$)|0DBE7ZZ(?://|$)|0DBE8ZZ(?://|$)|0DBGFZZ(?://|$)|0DBLFZZ(?://|$)|0DBMFZZ(?://|$)|0DBNFZZ(?://|$)|0DTE0ZZ(?://|$)|0DTE4ZZ(?://|$)|0DTE7ZZ(?://|$)|0DTE8ZZ(?://|$)|0DTF0ZZ(?://|$)|0DTF4ZZ(?://|$)|0DTF7ZZ(?://|$)|0DTF8ZZ(?://|$)|0DTG0ZZ(?://|$)|0DTG4ZZ(?://|$)|0DTG7ZZ(?://|$)|0DTG8ZZ(?://|$)|0DTGFZZ(?://|$)|0DTH0ZZ(?://|$)|0DTH4ZZ(?://|$)|0DTH7ZZ(?://|$)|0DTH8ZZ(?://|$)|0DTK0ZZ(?://|$)|0DTL0ZZ(?://|$)|0DTL4ZZ(?://|$)|0DTL7ZZ(?://|$)|0DTL8ZZ(?://|$)|0DTLFZZ(?://|$)|0DTMFZZ(?://|$)|0DTN0ZZ(?://|$)|0DTN4ZZ(?://|$)|0DTN7ZZ(?://|$)|0DTN8ZZ(?://|$)|0DTNFZZ(?://|$))|PROCEDURE//ICD//9CM//(?:1731(?://|$)|1732(?://|$)|1733(?://|$)|1734(?://|$)|1735(?://|$)|1736(?://|$)|1739(?://|$)|4571(?://|$)|4572(?://|$)|4573(?://|$)|4574(?://|$)|4575(?://|$)|4576(?://|$)|4579(?://|$)|4581(?://|$)|4582(?://|$)|4583(?://|$)))"
-  colectomy_with_new_atrial_fibrillation_event_first:
+  colectomy_with_new_atrial_fibrillation_first_record:
     within:
-      of: colectomy_with_new_atrial_fibrillation_event
+      of: colectomy_with_new_atrial_fibrillation_history
       start: null
       end: 0d
       end_inclusive: false
@@ -1338,7 +1338,7 @@ predicates:
   coronary_bypass_graft_with_new_atrial_fibrillation:
     expr: "and(coronary_bypass_graft_with_new_atrial_fibrillation_e0f, coronary_bypass_graft_with_new_atrial_fibrillation_r1_age, coronary_bypass_graft_with_new_atrial_fibrillation_r2_within, coronary_bypass_graft_with_new_atrial_fibrillation_r3_within)"
   coronary_bypass_graft_with_new_atrial_fibrillation_e0f:
-    expr: "and(coronary_bypass_graft_with_new_atrial_fibrillation_event, coronary_bypass_graft_with_new_atrial_fibrillation_event_first)"
+    expr: "and(coronary_bypass_graft_with_new_atrial_fibrillation_event, coronary_bypass_graft_with_new_atrial_fibrillation_first_record)"
   coronary_bypass_graft_with_new_atrial_fibrillation_r1_age:
     within:
       of: coronary_bypass_graft_with_new_atrial_fibrillation_birth
@@ -1360,9 +1360,9 @@ predicates:
   coronary_bypass_graft_with_new_atrial_fibrillation_event:
     code:
       regex: "^(?:PROCEDURE//ICD//10PCS//(?:0210083(?://|$)|0210088(?://|$)|0210089(?://|$)|021008C(?://|$)|021008F(?://|$)|021008W(?://|$)|0210093(?://|$)|0210098(?://|$)|0210099(?://|$)|021009C(?://|$)|021009F(?://|$)|021009W(?://|$)|02100A3(?://|$)|02100A8(?://|$)|02100A9(?://|$)|02100AC(?://|$)|02100AF(?://|$)|02100AW(?://|$)|02100J3(?://|$)|02100J8(?://|$)|02100J9(?://|$)|02100JC(?://|$)|02100JF(?://|$)|02100JW(?://|$)|02100K3(?://|$)|02100K8(?://|$)|02100K9(?://|$)|02100KC(?://|$)|02100KF(?://|$)|02100KW(?://|$)|02100Z3(?://|$)|02100Z8(?://|$)|02100Z9(?://|$)|02100ZC(?://|$)|02100ZF(?://|$)|0210483(?://|$)|0210488(?://|$)|0210489(?://|$)|021048C(?://|$)|021048F(?://|$)|021048W(?://|$)|0210493(?://|$)|0210498(?://|$)|0210499(?://|$)|021049C(?://|$)|021049F(?://|$)|021049W(?://|$)|02104A3(?://|$)|02104A8(?://|$)|02104A9(?://|$)|02104AC(?://|$)|02104AF(?://|$)|02104AW(?://|$)|02104J3(?://|$)|02104J8(?://|$)|02104J9(?://|$)|02104JC(?://|$)|02104JF(?://|$)|02104JW(?://|$)|02104K3(?://|$)|02104K8(?://|$)|02104K9(?://|$)|02104KC(?://|$)|02104KF(?://|$)|02104KW(?://|$)|02104Z3(?://|$)|02104Z8(?://|$)|02104Z9(?://|$)|02104ZC(?://|$)|02104ZF(?://|$)|0211088(?://|$)|0211089(?://|$)|021108C(?://|$)|021108W(?://|$)|0211098(?://|$)|0211099(?://|$)|021109C(?://|$)|021109W(?://|$)|02110A8(?://|$)|02110A9(?://|$)|02110AC(?://|$)|02110AW(?://|$)|02110J8(?://|$)|02110J9(?://|$)|02110JC(?://|$)|02110JW(?://|$)|02110K8(?://|$)|02110K9(?://|$)|02110KC(?://|$)|02110KW(?://|$)|02110Z8(?://|$)|02110Z9(?://|$)|02110ZC(?://|$)|0211488(?://|$)|0211489(?://|$)|021148C(?://|$)|021148W(?://|$)|0211498(?://|$)|0211499(?://|$)|021149C(?://|$)|021149W(?://|$)|02114A8(?://|$)|02114A9(?://|$)|02114AC(?://|$)|02114AW(?://|$)|02114J8(?://|$)|02114J9(?://|$)|02114JC(?://|$)|02114JW(?://|$)|02114K8(?://|$)|02114K9(?://|$)|02114KC(?://|$)|02114KW(?://|$)|02114Z8(?://|$)|02114Z9(?://|$)|02114ZC(?://|$)|021208C(?://|$)|021208W(?://|$)|021209C(?://|$)|021209W(?://|$)|02120AC(?://|$)|02120AW(?://|$)|02120JC(?://|$)|02120JW(?://|$)|02120KC(?://|$)|02120KW(?://|$)|02120ZC(?://|$)|021248C(?://|$)|021248W(?://|$)|021249C(?://|$)|021249W(?://|$)|02124AC(?://|$)|02124AW(?://|$)|02124JC(?://|$)|02124JW(?://|$)|02124KC(?://|$)|02124KW(?://|$)|02124ZC(?://|$)|021308C(?://|$)|021308W(?://|$)|021309C(?://|$)|021309W(?://|$)|02130AC(?://|$)|02130AW(?://|$)|02130JC(?://|$)|02130JW(?://|$)|02130KC(?://|$)|02130KW(?://|$)|02130ZC(?://|$)|021348C(?://|$)|021348W(?://|$)|021349C(?://|$)|021349W(?://|$)|02134AC(?://|$)|02134AW(?://|$)|02134JC(?://|$)|02134JW(?://|$)|02134KC(?://|$)|02134KW(?://|$)|02134ZC(?://|$)|021K0Z8(?://|$)|021K0Z9(?://|$)|021K0ZC(?://|$)|021K0ZW(?://|$)|021K4Z8(?://|$)|021K4Z9(?://|$)|021K4ZC(?://|$)|021K4ZW(?://|$)|021L0Z8(?://|$)|021L0Z9(?://|$)|021L0ZC(?://|$)|021L4Z8(?://|$)|021L4Z9(?://|$)|021L4ZC(?://|$))|PROCEDURE//ICD//9CM//(?:361(?://|$)|3610(?://|$)|3611(?://|$)|3612(?://|$)|3613(?://|$)|3614(?://|$)|3615(?://|$)|3616(?://|$)|3617(?://|$)|3619(?://|$)|362(?://|$)))"
-  coronary_bypass_graft_with_new_atrial_fibrillation_event_first:
+  coronary_bypass_graft_with_new_atrial_fibrillation_first_record:
     within:
-      of: coronary_bypass_graft_with_new_atrial_fibrillation_event
+      of: coronary_bypass_graft_with_new_atrial_fibrillation_history
       start: null
       end: 0d
       end_inclusive: false
@@ -1570,7 +1570,7 @@ predicates:
   heart_valve_operation_with_new_atrial_fibrillation:
     expr: "and(heart_valve_operation_with_new_atrial_fibrillation_e0f, heart_valve_operation_with_new_atrial_fibrillation_r1_age, heart_valve_operation_with_new_atrial_fibrillation_r2_within, heart_valve_operation_with_new_atrial_fibrillation_r3_within)"
   heart_valve_operation_with_new_atrial_fibrillation_e0f:
-    expr: "and(heart_valve_operation_with_new_atrial_fibrillation_event, heart_valve_operation_with_new_atrial_fibrillation_event_first)"
+    expr: "and(heart_valve_operation_with_new_atrial_fibrillation_event, heart_valve_operation_with_new_atrial_fibrillation_first_record)"
   heart_valve_operation_with_new_atrial_fibrillation_r1_age:
     within:
       of: heart_valve_operation_with_new_atrial_fibrillation_birth
@@ -1592,9 +1592,9 @@ predicates:
   heart_valve_operation_with_new_atrial_fibrillation_event:
     code:
       regex: "^(?:PROCEDURE//ICD//10PCS//(?:027F04Z(?://|$)|027F0DZ(?://|$)|027F0ZZ(?://|$)|027G04Z(?://|$)|027G0DZ(?://|$)|027G0ZZ(?://|$)|027H04Z(?://|$)|027H0DZ(?://|$)|027H0ZZ(?://|$)|027J04Z(?://|$)|027J0DZ(?://|$)|027J0ZZ(?://|$)|02NF0ZZ(?://|$)|02NF3ZZ(?://|$)|02NF4ZZ(?://|$)|02NG0ZZ(?://|$)|02NG3ZZ(?://|$)|02NG4ZZ(?://|$)|02NH0ZZ(?://|$)|02NH3ZZ(?://|$)|02NH4ZZ(?://|$)|02NJ0ZZ(?://|$)|02NJ3ZZ(?://|$)|02NJ4ZZ(?://|$)|02QF0ZJ(?://|$)|02QF0ZZ(?://|$)|02QF3ZJ(?://|$)|02QF4ZJ(?://|$)|02QG0ZE(?://|$)|02QG0ZZ(?://|$)|02QG3ZE(?://|$)|02QG4ZE(?://|$)|02QH0ZZ(?://|$)|02QJ0ZG(?://|$)|02QJ0ZZ(?://|$)|02QJ3ZG(?://|$)|02QJ4ZG(?://|$)|02RF07Z(?://|$)|02RF08Z(?://|$)|02RF0JZ(?://|$)|02RF0KZ(?://|$)|02RF37H(?://|$)|02RF37Z(?://|$)|02RF38H(?://|$)|02RF38Z(?://|$)|02RF3JH(?://|$)|02RF3JZ(?://|$)|02RF3KH(?://|$)|02RF3KZ(?://|$)|02RF47Z(?://|$)|02RF48Z(?://|$)|02RF4JZ(?://|$)|02RF4KZ(?://|$)|02RG07Z(?://|$)|02RG08Z(?://|$)|02RG0JZ(?://|$)|02RG0KZ(?://|$)|02RG37H(?://|$)|02RG37Z(?://|$)|02RG38H(?://|$)|02RG38Z(?://|$)|02RG3JH(?://|$)|02RG3JZ(?://|$)|02RG3KH(?://|$)|02RG3KZ(?://|$)|02RG47Z(?://|$)|02RG48Z(?://|$)|02RG4JZ(?://|$)|02RG4KZ(?://|$)|02RH07Z(?://|$)|02RH08Z(?://|$)|02RH0JZ(?://|$)|02RH0KZ(?://|$)|02RH37H(?://|$)|02RH37Z(?://|$)|02RH38H(?://|$)|02RH38Z(?://|$)|02RH3JH(?://|$)|02RH3JZ(?://|$)|02RH3KH(?://|$)|02RH3KZ(?://|$)|02RH47Z(?://|$)|02RH48Z(?://|$)|02RH4JZ(?://|$)|02RH4KZ(?://|$)|02RJ07Z(?://|$)|02RJ08Z(?://|$)|02RJ0JZ(?://|$)|02RJ0KZ(?://|$)|02RJ37H(?://|$)|02RJ37Z(?://|$)|02RJ38H(?://|$)|02RJ38Z(?://|$)|02RJ3JH(?://|$)|02RJ3JZ(?://|$)|02RJ3KH(?://|$)|02RJ3KZ(?://|$)|02RJ47Z(?://|$)|02RJ48Z(?://|$)|02RJ4JZ(?://|$)|02RJ4KZ(?://|$)|02UG3JZ(?://|$)|02VG0ZZ(?://|$)|02VG3ZZ(?://|$)|02VG4ZZ(?://|$)|02W50JZ(?://|$)|02W54JZ(?://|$)|02WF07Z(?://|$)|02WF08Z(?://|$)|02WF0JZ(?://|$)|02WF0KZ(?://|$)|02WF37Z(?://|$)|02WF38Z(?://|$)|02WF3JZ(?://|$)|02WF3KZ(?://|$)|02WF47Z(?://|$)|02WF48Z(?://|$)|02WF4JZ(?://|$)|02WF4KZ(?://|$)|02WG07Z(?://|$)|02WG08Z(?://|$)|02WG0JZ(?://|$)|02WG0KZ(?://|$)|02WG37Z(?://|$)|02WG38Z(?://|$)|02WG3JZ(?://|$)|02WG3KZ(?://|$)|02WG47Z(?://|$)|02WG48Z(?://|$)|02WG4JZ(?://|$)|02WG4KZ(?://|$)|02WH07Z(?://|$)|02WH08Z(?://|$)|02WH0JZ(?://|$)|02WH0KZ(?://|$)|02WH37Z(?://|$)|02WH38Z(?://|$)|02WH3JZ(?://|$)|02WH3KZ(?://|$)|02WH47Z(?://|$)|02WH48Z(?://|$)|02WH4JZ(?://|$)|02WH4KZ(?://|$)|02WJ07Z(?://|$)|02WJ08Z(?://|$)|02WJ0JZ(?://|$)|02WJ0KZ(?://|$)|02WJ37Z(?://|$)|02WJ38Z(?://|$)|02WJ3JZ(?://|$)|02WJ3KZ(?://|$)|02WJ47Z(?://|$)|02WJ48Z(?://|$)|02WJ4JZ(?://|$)|02WJ4KZ(?://|$)|02WM0JZ(?://|$)|02WM4JZ(?://|$)|X2RF032(?://|$)|X2RF332(?://|$)|X2RF432(?://|$))|PROCEDURE//ICD//9CM//(?:350(?://|$)|3500(?://|$)|3501(?://|$)|3502(?://|$)|3503(?://|$)|3504(?://|$)|3505(?://|$)|3506(?://|$)|3507(?://|$)|3508(?://|$)|3509(?://|$)|351(?://|$)|3510(?://|$)|3511(?://|$)|3512(?://|$)|3513(?://|$)|3514(?://|$)|352(?://|$)|3520(?://|$)|3521(?://|$)|3522(?://|$)|3523(?://|$)|3524(?://|$)|3525(?://|$)|3526(?://|$)|3527(?://|$)|3528(?://|$)|3595(?://|$)|3597(?://|$)|3599(?://|$)))"
-  heart_valve_operation_with_new_atrial_fibrillation_event_first:
+  heart_valve_operation_with_new_atrial_fibrillation_first_record:
     within:
-      of: heart_valve_operation_with_new_atrial_fibrillation_event
+      of: heart_valve_operation_with_new_atrial_fibrillation_history
       start: null
       end: 0d
       end_inclusive: false
@@ -2000,13 +2000,13 @@ predicates:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C64$|C641$|C642$|C649$|C65$|C651$|C652$|C659$)|DIAGNOSIS//ICD//9CM//(?:1890$|1891$))"
   # cohort 1003: kidney_cancer_after_a_year_of_prior_records_1y
   kidney_cancer_after_a_year_of_prior_records:
-    expr: "and(kidney_cancer_after_a_year_of_prior_records_event, kidney_cancer_after_a_year_of_prior_records_event_first, kidney_cancer_after_a_year_of_prior_records_r1_observed_before)"
+    expr: "and(kidney_cancer_after_a_year_of_prior_records_event, kidney_cancer_after_a_year_of_prior_records_first_record, kidney_cancer_after_a_year_of_prior_records_r1_observed_before)"
   kidney_cancer_after_a_year_of_prior_records_event:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C64$|C641$|C642$|C649$|C65$|C651$|C652$|C659$)|DIAGNOSIS//ICD//9CM//(?:1890$|1891$))"
-  kidney_cancer_after_a_year_of_prior_records_event_first:
+  kidney_cancer_after_a_year_of_prior_records_first_record:
     within:
-      of: kidney_cancer_after_a_year_of_prior_records_event
+      of: kidney_cancer_after_a_year_of_prior_records_history
       start: null
       end: 0d
       end_inclusive: false

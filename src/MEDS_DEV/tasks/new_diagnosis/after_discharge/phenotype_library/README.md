@@ -547,11 +547,11 @@ Each listed or pending dataset's `predicates.yaml` ends with one generated block
 
 | Dataset           | Tasks | Predicates | Lines added | Bytes added |
 | ----------------- | ----- | ---------- | ----------- | ----------- |
-| MIMIC-IV          | 319   | 527        | 2124        | 1483278     |
+| MIMIC-IV          | 319   | 527        | 2124        | 1483298     |
 | NWICU             | 165   | 225        | 881         | 197346      |
-| INSPECT-OMOP      | 273   | 471        | 1928        | 1810737     |
+| INSPECT-OMOP      | 273   | 471        | 1928        | 1810749     |
 | MOVER             | 29    | 45         | 183         | 68740       |
-| EHRShot-OMOP      | 136   | 278        | 1149        | 1094792     |
+| EHRShot-OMOP      | 136   | 278        | 1149        | 1094796     |
 | MIMIC-III-CareVue | 41    | 55         | 233         | 23177       |
 | ALOTT             | 50    | 74         | 294         | 115506      |
 | INSPIRE           | 72    | 72         | 300         | 13530       |
