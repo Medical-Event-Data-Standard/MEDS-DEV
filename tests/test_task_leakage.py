@@ -92,41 +92,65 @@ def test_l2_label_at_prediction_timestamp(tmp_path):
     assert "L2" not in rules(lint(tmp_path, CLEAN))
 
 
-def test_l4_cohort_chosen_by_later_events(tmp_path):
-    body = CLEAN + textwrap.indent(
-        textwrap.dedent("""
-        gap:
-          start: input.end
-          end: start + 24h
-          start_inclusive: false
-          end_inclusive: true
-          has:
-            death: (None, 0)
-        """),
+def window(name: str, start: str, end: str, has: str) -> str:
+    """A window of the tasks below, with one ``has`` constraint."""
+    return textwrap.indent(
+        f"{name}:\n  start: {start}\n  end: {end}\n  start_inclusive: false\n  end_inclusive: true\n"
+        f"  has:\n    {has}\n",
         "  ",
     )
-    assert "L4" in rules(lint(tmp_path, body), WARNING)
+
+
+def test_l4_gap_convention_is_info(tmp_path):
+    """No death in the day after the prediction time, for a mortality label: the MEDS-DEV gap convention."""
+    body = CLEAN + window("gap", "input.end", "start + 24h", "death: (None, 0)")
+    found = lint(tmp_path, body)
+    assert ("L4.gap", INFO) in found
+    assert rules(found, WARNING) == set()
     # The same constraint inside the input window is fine.
-    inside = body.replace("start: input.end\n    end: start + 24h", "start: trigger\n    end: start + 24h")
-    assert "L4" not in rules(lint(tmp_path, inside))
+    inside = CLEAN + window("gap", "trigger", "start + 24h", "death: (None, 0)")
+    assert not {r for r in rules(lint(tmp_path, inside)) if r.startswith("L4")}
+
+
+def test_l4_censor_constraint_and_trigger(tmp_path):
+    # Excluding a later death when the label is something else is censoring ...
+    mi_label = CLEAN.replace("label: death", "label: mi")
+    found = lint(tmp_path, mi_label + window("gap", "input.end", "start + 24h", "death: (None, 0)"))
+    assert ("L4.censor", WARNING) in found and "L4.gap" not in rules(found)
+    # ... and so is requiring later data (follow-up).
+    follow_up = CLEAN + window("follow_up", "input.end", "null", "_ANY_EVENT: (1, None)")
+    assert ("L4.censor", WARNING) in lint(tmp_path, follow_up)
+    # Excluding an unrelated later event is an other constraint, as is requiring the label's event.
+    found = lint(tmp_path, CLEAN + window("gap", "input.end", "start + 24h", "admission: (None, 0)"))
+    assert ("L4.constraint", WARNING) in found
+    found = lint(tmp_path, CLEAN + window("gap", "input.end", "start + 24h", "death: (1, None)"))
+    assert ("L4.constraint", WARNING) in found
+    # A trigger after the prediction time chooses the samples by a later event.
+    later = CLEAN.replace("end: trigger + 24h", "end: trigger - 24h")
+    assert ("L4.trigger", WARNING) in lint(tmp_path, later)
 
 
 def test_l4_declared_exception_is_info(tmp_path):
-    body = CLEAN.replace("    index_timestamp: end\n", "    index_timestamp: end\n").replace(
-        "  target:", "  gap:\n    start: input.end\n    end: start + 24h\n    start_inclusive: false\n"
-        "    end_inclusive: true\n    has:\n      death: (None, 0)\n  target:"
-    )  # fmt: skip
+    body = CLEAN.replace("label: death", "label: mi") + window(
+        "gap", "input.end", "start + 24h", "death: (None, 0)"
+    )
     metadata = """
     metadata:
       description: x
       contacts:
         - name: x
       leakage_exceptions:
-        - rule: L4
+        - rule: {rule}
           reason: Deaths in the first day after the prediction time are excluded, as in the source.
     """
-    assert ("L4", WARNING) in lint(tmp_path, body)
-    assert lint(tmp_path, body, metadata) == {("L4", INFO)}
+    assert ("L4.censor", WARNING) in lint(tmp_path, body)
+    # By rule, or by family.
+    assert lint(tmp_path, body, metadata.format(rule="L4.censor")) == {("L4.censor", INFO)}
+    assert lint(tmp_path, body, metadata.format(rule="L4")) == {("L4.censor", INFO)}
+    # Declaring another sub-kind does not hide it.
+    assert ("L4.censor", WARNING) in lint(tmp_path, body, metadata.format(rule="L4.trigger"))
+    # An unknown rule is an error.
+    assert ("L0", ERROR) in lint(tmp_path, body, metadata.format(rule="L4.typo"))
 
 
 def test_l5_trivial_label(tmp_path):
@@ -263,8 +287,8 @@ def test_l4_trigger_reading_the_end_of_the_record(tmp_path):
     body = AT_TRIGGER.replace("trigger: mi", "trigger: mi_followed")
     body = body.replace("start: trigger\n    end: start + 1s\n    start_inclusive: true",
                         "start: trigger\n    end: start + 30d\n    start_inclusive: false")  # fmt: skip
-    assert "L4" in rules(lint(tmp_path, body, predicates=followed), WARNING)
-    assert "L4" not in rules(
+    assert "L4.trigger" in rules(lint(tmp_path, body, predicates=followed), WARNING)
+    assert "L4.trigger" not in rules(
         lint(tmp_path, body.replace("trigger: mi_followed", "trigger: mi"), predicates=followed)
     )
 

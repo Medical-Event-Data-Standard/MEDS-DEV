@@ -15,19 +15,30 @@ Rules (stable ids; see :data:`RULES`):
 - ``L2`` (error): the label can be settled positive by an event at the prediction timestamp itself.
 - ``L3`` (warning): the label also reads data from before the prediction time (e.g. a look-back ``within``
   with ``max: 0``, or a ``during`` state opened earlier), so part of it is visible in the input.
-- ``L4`` (warning; info when declared): the cohort is chosen using data after the prediction time: a ``has``
-  constraint reading after it, a trigger that lies or reads after it, a window that needs a later event to
-  exist, or a read of ``_RECORD_END``. Often deliberate (censoring, exclusions); declare it.
+- ``L4``: the cohort is chosen using data after the prediction time. Often deliberate; four sub-kinds:
+
+  - ``L4.gap`` (info): an outcome blackout right after the prediction time: a window starting at or before
+    it, of bounded length, whose ``has`` constraint excludes (``max`` 0) only predicates the label reads.
+    This is the MEDS-DEV gap convention (e.g. no death in ``(0, +1d]`` for a mortality task), so it needs
+    no declaration.
+  - ``L4.censor`` (warning): follow-up or censoring: a constraint or window bound that needs later data to
+    exist (``_RECORD_END``, ``_ANY_EVENT``), or excludes a later death or discharge, or a window that needs
+    a later death or discharge event.
+  - ``L4.trigger`` (warning): the trigger lies after the prediction time, or its predicate reads after it,
+    so the samples are chosen by later data.
+  - ``L4.constraint`` (warning): any other ``has`` constraint or window bound reading after the prediction
+    time (e.g. a required measurement in the label window).
 - ``L5`` (error; info when the codes are only shared): the label is trivially positive because the trigger
   event itself satisfies the label predicate inside the label window.
 - ``L6`` (error): the prediction time is missing, or is placed by an event or record end after it, or by an
   event whose predicate reads after it.
 
-A task declares deliberate findings in its metadata; a declared finding is reported at ``info``::
+A task declares deliberate findings in its metadata, by rule or by family (``L4``: every sub-kind); a declared
+finding is reported at ``info``::
 
     metadata:
       leakage_exceptions:
-        - rule: L4
+        - rule: L4.censor
           reason: Patients who die within a day of the CTPA are excluded, as in INSPECT.
 
 Birth (``MEDS_BIRTH``), static (patient demographic) and ``_RECORD_START`` reads are known at the prediction
@@ -50,9 +61,9 @@ from typing import TYPE_CHECKING, Any
 
 import yaml
 from aces.config import PlainPredicateConfig, TaskExtractorConfig
-from aces.types import START_OF_RECORD_KEY
+from aces.types import ANY_EVENT_COLUMN, END_OF_RECORD_KEY, START_OF_RECORD_KEY
 
-from . import LEAKAGE_RULE_IDS
+from . import LEAKAGE_RULE_FAMILIES, LEAKAGE_RULE_IDS
 from .timing import (
     INF,
     PLAIN,
@@ -93,11 +104,20 @@ RULES = {
     "L1": Rule("L1", ERROR, "Label at or before prediction time"),
     "L2": Rule("L2", ERROR, "Same-timestamp label"),
     "L3": Rule("L3", WARNING, "Label decided by input history"),
-    "L4": Rule("L4", WARNING, "Cohort chosen using the future"),
+    "L4.gap": Rule("L4.gap", INFO, "Outcome blackout after the prediction time (gap convention)"),
+    "L4.censor": Rule("L4.censor", WARNING, "Cohort censored by follow-up, record end, death or discharge"),
+    "L4.trigger": Rule("L4.trigger", WARNING, "Trigger chosen using the future"),
+    "L4.constraint": Rule("L4.constraint", WARNING, "Cohort constraint reading the future"),
     "L5": Rule("L5", ERROR, "Trivial label"),
     "L6": Rule("L6", ERROR, "Prediction time"),
 }
 assert tuple(RULES) == LEAKAGE_RULE_IDS
+assert all(any(r.startswith(f"{fam}.") for r in RULES) for fam in LEAKAGE_RULE_FAMILIES)
+
+
+def family(rule: str) -> str:
+    """The family of a rule id (``"L4.gap"`` -> ``"L4"``)."""
+    return rule.split(".")[0]
 
 
 @dataclasses.dataclass
@@ -129,6 +149,24 @@ def _is_birth(cfg: TaskExtractorConfig, name: str) -> bool:
 
 def _known_at_prediction(cfg: TaskExtractorConfig, r: Read) -> bool:
     return r.kind in (STATIC, START_OF_RECORD_KEY) or _is_birth(cfg, r.predicate)
+
+
+_ENDS_OBSERVATION = re.compile(r"death|dead|died|deceased|discharge|stay_end|end_of_stay", re.IGNORECASE)
+
+
+def _ends_observation(predicates: dict[str, Any], name: str) -> bool:
+    """Whether a predicate is a death or a discharge (by its name, or a ``MEDS_DEATH`` code), or the record
+    end.
+
+    Examples:
+        >>> preds = {"x": PlainPredicateConfig({"regex": "^MEDS_DEATH.*"}), "y": PlainPredicateConfig("Y")}
+        >>> [_ends_observation(preds, n) for n in ("x", "y", "icu_discharge", "_RECORD_END")]
+        [True, False, True, True]
+    """
+    if name == END_OF_RECORD_KEY or _ENDS_OBSERVATION.search(name):
+        return True
+    p = predicates.get(name)
+    return isinstance(p, PlainPredicateConfig) and "MEDS_DEATH" in str(p.code)
 
 
 def _union(reads: list[Read]) -> TimeRange:
@@ -447,31 +485,50 @@ def lint_config(cfg: TaskExtractorConfig) -> list[Finding]:
                     f"{_describe_reads(past)}",
                 )
 
-    # L4: the cohort.
+    # L4: the cohort, by sub-kind (gap convention, censoring, trigger, other constraints).
+    label_leaves = {r.predicate for r in t.label_reads if r.kind == PLAIN}
     for w, by_pred in t.constraint_reads.items():
+        span = t.windows[w].span
         for pred, reads in by_pred.items():
             reads = [r for r in reads if not _known_at_prediction(cfg, r)]
             late = [r for r in reads if r.offset.reaches_after(0)]
-            if late:
-                span = _union(late)
-                end = " (to the end of the record)" if span.hi.at == INF else ""
-                add(
-                    "L4",
-                    f"window `{w}` constraint `{pred}: {_constraint(cfg.windows[w].has[pred])}` reads "
-                    f"{_fmt(span)}{end} relative to the prediction time: {_describe_reads(late)}",
-                )
+            if not late:
+                continue
+            constraint = cfg.windows[w].has[pred]
+            absence = isinstance(constraint, tuple) and constraint[1] == 0 and constraint[0] in (None, 0)
+            if (
+                absence
+                and w != t.label_window
+                and span.lo.at <= 0 < span.hi.at < INF
+                and all(r.kind == PLAIN and r.predicate in label_leaves for r in reads)
+            ):
+                rule, note = "L4.gap", "; an outcome blackout (the label's own predicates are excluded)"
+            elif any(r.kind in (END_OF_RECORD_KEY, ANY_EVENT_COLUMN) for r in late) or (
+                absence
+                and all(r.kind == PLAIN and _ends_observation(cfg.predicates, r.predicate) for r in late)
+            ):
+                rule, note = "L4.censor", ""
+            else:
+                rule, note = "L4.constraint", ""
+            whole = _union(late)
+            end = " (to the end of the record)" if whole.hi.at == INF else ""
+            add(
+                rule,
+                f"window `{w}` constraint `{pred}: {_constraint(constraint)}` reads "
+                f"{_fmt(whole)}{end} relative to the prediction time: {_describe_reads(late)}{note}",
+            )
     trigger_late = [
         r for r in t.trigger_reads if not _known_at_prediction(cfg, r) and r.offset.reaches_after(0)
     ]
     if t.index_point and t.trigger.reaches_after(0):
         add(
-            "L4",
+            "L4.trigger",
             f"the trigger `{cfg.trigger.predicate}` lies {_fmt(t.trigger)} from the prediction time: samples "
             f"are chosen by a later event; it reads {_describe_reads(trigger_late)}",
         )
     elif trigger_late:
         add(
-            "L4",
+            "L4.trigger",
             f"the trigger `{cfg.trigger.predicate}` reads after the prediction time: "
             f"{_describe_reads(trigger_late)}",
         )
@@ -484,11 +541,17 @@ def lint_config(cfg: TaskExtractorConfig) -> list[Finding]:
             continue  # reported by L6
         where = wt.start if side == "start" else wt.end
         if where.reaches_after(0):
+            bound = wt.steps[side].predicate
+            reads = [r for r in t.bound_reads[(w, side)] if not _known_at_prediction(cfg, r)]
+            censor = all(
+                r.kind in (END_OF_RECORD_KEY, ANY_EVENT_COLUMN)
+                or _ends_observation(cfg.predicates, r.predicate)
+                for r in reads
+            )
             add(
-                "L4",
+                "L4.censor" if censor else "L4.constraint",
                 f"window `{w}` {side} is the {'previous' if where.lo.at == -INF else 'next'} "
-                f"`{wt.steps[side].predicate}` event, {_fmt(where)} from the prediction time: samples "
-                "without one are dropped",
+                f"`{bound}` event, {_fmt(where)} from the prediction time: samples without one are dropped",
             )
 
     return findings
@@ -648,6 +711,7 @@ def lint_task(
     metadata = raw.get("metadata") or {}
     supported = list(metadata.get("supported_datasets") or []) if use_datasets else []
     exceptions = {e["rule"]: e.get("reason") for e in (metadata.get("leakage_exceptions") or [])}
+    unknown = sorted(set(exceptions) - set(RULES) - set(LEAKAGE_RULE_FAMILIES))
 
     per_dataset: list[tuple[str, list[Finding]]] = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -672,8 +736,14 @@ def lint_task(
             merged[key].datasets.append(ds)
     findings = sorted(merged.values(), key=lambda f: (f.rule, -SEVERITY_ORDER[f.severity], f.message))
     for f in findings:
-        if f.rule in exceptions:
-            f.declared, f.reason, f.severity = True, exceptions[f.rule], INFO
+        for key in (f.rule, family(f.rule)):
+            if key in exceptions:
+                f.declared, f.reason, f.severity = True, exceptions[key], INFO
+                break
+    if unknown:
+        findings.insert(
+            0, Finding("L0", ERROR, f"`leakage_exceptions` names unknown rules: {', '.join(unknown)}")
+        )
     return TaskReport(task, [ds for ds, _ in per_dataset], findings)
 
 
