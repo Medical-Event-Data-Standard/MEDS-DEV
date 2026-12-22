@@ -6,6 +6,9 @@ from omegaconf import ListConfig, OmegaConf
 from ..datasets import DATASETS
 from ..utils import Metadata
 
+#: The rule ids of the task leakage lint (``MEDS_DEV.tasks.leakage``), which ``leakage_exceptions`` may name.
+LEAKAGE_RULE_IDS = ("L0", "L1", "L2", "L3", "L4", "L5", "L6")
+
 
 @dataclasses.dataclass
 class TaskMetadata(Metadata):
@@ -13,6 +16,9 @@ class TaskMetadata(Metadata):
 
     Args:
         supported_datasets: List of datasets that this task supports.
+        leakage_exceptions: Findings of the leakage lint (``meds-dev-lint-tasks``) that the task makes on
+            purpose, e.g. a cohort chosen by a later event: a list of ``{rule: <id>, reason: <text>}``. The
+            lint reports a declared finding as ``info``.
 
     Examples:
         >>> TaskMetadata(description="foo", contacts=[{"name": "bar"}]) # doctest: +NORMALIZE_WHITESPACE
@@ -49,12 +55,36 @@ class TaskMetadata(Metadata):
         Traceback (most recent call last):
             ...
         ValueError: supported_datasets[0] = '_not_real' is not a MEDS-DEV dataset. Valid datasets are: ...
+        >>> TaskMetadata(
+        ...     description="foo", contacts=[{"name": "bar"}],
+        ...     leakage_exceptions=[{"rule": "L4", "reason": "Excludes deaths in the gap, as in the source"}],
+        ... ).leakage_exceptions[0]["rule"]
+        'L4'
+        >>> TaskMetadata(description="foo", contacts=[{"name": "bar"}], leakage_exceptions=[{"rule": "L9"}])
+        Traceback (most recent call last):
+            ...
+        ValueError: leakage_exceptions[0] must be {rule: one of L0, L1, L2, L3, L4, L5, L6, reason: non-empty
+        text}. Got {'rule': 'L9'}
     """
 
     supported_datasets: list[str] | None = None
+    leakage_exceptions: list[dict] | None = dataclasses.field(default=None, repr=False)
 
     def __post_init__(self):
         super().__post_init__()
+
+        for i, exc in enumerate(self.leakage_exceptions or []):
+            if not (
+                hasattr(exc, "get")
+                and exc.get("rule") in LEAKAGE_RULE_IDS
+                and isinstance(exc.get("reason"), str)
+                and exc.get("reason").strip()
+                and set(exc.keys()) <= {"rule", "reason"}
+            ):
+                raise ValueError(
+                    f"leakage_exceptions[{i}] must be {{rule: one of {', '.join(LEAKAGE_RULE_IDS)}, reason: "
+                    f"non-empty text}}. Got {exc}"
+                )
 
         if self.supported_datasets is None:
             return
@@ -86,4 +116,4 @@ for path in task_files.glob("**/*.yaml"):
         "metadata": metadata,
     }
 
-__all__ = ["ACES_CFG_YAML", "CFG_YAML", "TASKS"]
+__all__ = ["ACES_CFG_YAML", "CFG_YAML", "LEAKAGE_RULE_IDS", "TASKS"]
