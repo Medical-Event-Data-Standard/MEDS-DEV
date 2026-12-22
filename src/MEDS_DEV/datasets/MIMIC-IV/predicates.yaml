@@ -617,9 +617,10 @@ predicates:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D59$|D590$|D591$|D5910$|D5911$|D5912$|D5913$|D5919$|D592$|D593$|D5930$|D5931$|D5932$|D5939$|D594$|D596$|D598$|D599$|D6941$)|DIAGNOSIS//ICD//9CM//(?:283$|2830$|2831$|28310$|28311$|28319$|2832$|2839$|28732$))"
   # cohort 210: acquired_hemolytic_anemia_no_hereditary_red_cell_1y
   acquired_hemolytic_anemia_no_hereditary_red_cell:
-    expr: "and(acquired_hemolytic_anemia_no_hereditary_red_cell_e1f, acquired_hemolytic_anemia_no_hereditary_red_cell_r1_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r2_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r3_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r4_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r5_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r6_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r7_within)"
-  acquired_hemolytic_anemia_no_hereditary_red_cell_e1f:
-    expr: "and(acquired_hemolytic_anemia_no_hereditary_red_cell_event, acquired_hemolytic_anemia_no_hereditary_red_cell_event_first)"
+    expr: "and(acquired_hemolytic_anemia_no_hereditary_red_cell_event, acquired_hemolytic_anemia_no_hereditary_red_cell_r1_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r2_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r3_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r4_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r5_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r6_within, acquired_hemolytic_anemia_no_hereditary_red_cell_r7_within)"
+  acquired_hemolytic_anemia_no_hereditary_red_cell_event:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D59$|D590$|D591$|D5910$|D5911$|D5912$|D5913$|D5919$|D592$|D593$|D5930$|D5931$|D5932$|D5939$|D594$|D596$|D598$|D599$|D6941$)|DIAGNOSIS//ICD//9CM//(?:283$|2830$|2831$|28310$|28311$|28319$|2832$|2839$|28732$))"
   acquired_hemolytic_anemia_no_hereditary_red_cell_r1_within:
     within:
       of: acquired_hemolytic_anemia_no_hereditary_red_cell_s1
@@ -667,17 +668,6 @@ predicates:
       of: acquired_hemolytic_anemia_no_hereditary_red_cell_s7
       start: null
       end: 7d
-      max: 0
-      truncate: 1d
-  acquired_hemolytic_anemia_no_hereditary_red_cell_event:
-    code:
-      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D59$|D590$|D591$|D5910$|D5911$|D5912$|D5913$|D5919$|D592$|D593$|D5930$|D5931$|D5932$|D5939$|D594$|D596$|D598$|D599$|D6941$)|DIAGNOSIS//ICD//9CM//(?:283$|2830$|2831$|28310$|28311$|28319$|2832$|2839$|28732$))"
-  acquired_hemolytic_anemia_no_hereditary_red_cell_event_first:
-    within:
-      of: acquired_hemolytic_anemia_no_hereditary_red_cell_event
-      start: null
-      end: 0d
-      end_inclusive: false
       max: 0
       truncate: 1d
   acquired_hemolytic_anemia_no_hereditary_red_cell_s1:
@@ -881,9 +871,10 @@ predicates:
       regex: '^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:0(?:006(?:2740(?:003|103|201|501)|913(?:0(?:5(?:01|10)?|6(?:01|10)?|7(?:01|10)?|8(?:01|10)?|9(?:0(?:1|4)|10)?)|1(?:1(?:0(?:1|4)|10)?|8(?:0(?:1|4)|10)?)))|55513(?:01001|1(?:26(?:10)?|4(?:4(?:10)?|8(?:10)?))|267(?:10)?))|24646009(?:0(?:01|91)|1(?:01|91)|2(?:01|91)|4(?:01|91)|5(?:01|91)|6(?:01|91)|7(?:01|91))|420230260(?:04|10)|5(?:4868(?:2523(?:0(?:0|1))?|5(?:42(?:8(?:00)?|9(?:0(?:0|1))?)|673(?:0(?:0|1))?|8(?:02(?:00)?|67(?:00)?)))|55130(?:0(?:0(?:2(?:0(?:1|4))?|3(?:0(?:1|4))?|4(?:0(?:1|4))?|5(?:0(?:1|4))?|6(?:0(?:1|4)|21)?|801)|1(?:00(?:1|4)|10(?:1|4)|20(?:1|4)|30(?:1|4)|40(?:1|4)|50(?:1|4)|601)|2(?:1(?:0(?:1|4))?|3(?:0(?:1|4))?|5(?:0(?:1|4))?|7(?:0(?:1|4))?|8(?:0(?:1|4))?)|3(?:2(?:01)?|70(?:1|4)|90(?:1|4))|4(?:10(?:1|4)|30(?:1|4)|40(?:1|4)|60(?:1|4)|801)|5(?:3(?:0(?:1|4))?|40(?:1|4)|7(?:0(?:1|4))?|80(?:1|4))|9(?:0(?:01|91)|1(?:01|91)|2(?:01|91)|3(?:01|91)|4(?:01|91)|5(?:01|91)|6(?:01|91)|7(?:01|91)|8(?:0(?:1|4))?))|1(?:1(?:0(?:0(?:1|4))?|1(?:0(?:1|4))?)|26(?:01|10|20)?|4(?:4(?:01|10|20)?|8(?:01|10|20)?))|2(?:67(?:01|10|20)?|83(?:01|10|20)?)|478(?:01|10|20)?|823(?:01|10))|7676030300|9(?:3530(?:0(?:0(?:2(?:01|10)?|3(?:01|10)?|4(?:01|10)?)|10(?:01|10)?)|120(?:01|10)?|220(?:01|10)?)|67603(?:0(?:2(?:0(?:0|1|2))?|3(?:0(?:0|1|2))?|4(?:0(?:0|1|2))?)|1(?:0(?:0(?:0|1|2))?|2(?:0(?:0|1|4))?)|20(?:0(?:0|1|4))?|40(?:0(?:0|1))?)|70300430(?:1|4)))|63552047801))$|(?:MEDICATION//Epoetin Alfa//Administered//UNK$|MEDICATION//Epoetin alfa-epbx \(Retacrit\)//Administered//UNK$))'
   # cohort 719: acute_liver_injury_no_viral_or_alcoholic_hepatitis_1y
   acute_liver_injury_no_viral_or_alcoholic_hepatitis:
-    expr: "and(acute_liver_injury_no_viral_or_alcoholic_hepatitis_e1f, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r1_within, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r2_within, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r3_within)"
-  acute_liver_injury_no_viral_or_alcoholic_hepatitis_e1f:
-    expr: "and(acute_liver_injury_no_viral_or_alcoholic_hepatitis_event, acute_liver_injury_no_viral_or_alcoholic_hepatitis_event_first)"
+    expr: "and(acute_liver_injury_no_viral_or_alcoholic_hepatitis_event, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r1_within, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r2_within, acute_liver_injury_no_viral_or_alcoholic_hepatitis_r3_within)"
+  acute_liver_injury_no_viral_or_alcoholic_hepatitis_event:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:B150$|B160$|B162$|B1711$|B190$|B1911$|B1921$|K701$|K7010$|K704$|K7040$|K7041$|K71$|K710$|K711$|K7110$|K7111$|K712$|K716$|K718$|K719$|K72$|K720$|K7200$|K7201$|K7211$|K729$|K7290$|K7291$|K75$|K758$|K7589$|K759$|K762$|K767$|K7682$|K9182$|K9183$|O9041$)|DIAGNOSIS//ICD//9CM//(?:0700$|0702$|07020$|07021$|07022$|07023$|0704$|07041$|07042$|07043$|07044$|07049$|0706$|07071$|570$|5722$|5724$|5728$|5733$))"
   acute_liver_injury_no_viral_or_alcoholic_hepatitis_r1_within:
     within:
       of: acute_liver_injury_no_viral_or_alcoholic_hepatitis_s1
@@ -903,17 +894,6 @@ predicates:
       of: acute_liver_injury_no_viral_or_alcoholic_hepatitis_s3
       start: -3d
       end: 3d
-      max: 0
-      truncate: 1d
-  acute_liver_injury_no_viral_or_alcoholic_hepatitis_event:
-    code:
-      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:B150$|B160$|B162$|B1711$|B190$|B1911$|B1921$|K701$|K7010$|K704$|K7040$|K7041$|K71$|K710$|K711$|K7110$|K7111$|K712$|K716$|K718$|K719$|K72$|K720$|K7200$|K7201$|K7211$|K729$|K7290$|K7291$|K75$|K758$|K7589$|K759$|K762$|K767$|K7682$|K9182$|K9183$|O9041$)|DIAGNOSIS//ICD//9CM//(?:0700$|0702$|07020$|07021$|07022$|07023$|0704$|07041$|07042$|07043$|07044$|07049$|0706$|07071$|570$|5722$|5724$|5728$|5733$))"
-  acute_liver_injury_no_viral_or_alcoholic_hepatitis_event_first:
-    within:
-      of: acute_liver_injury_no_viral_or_alcoholic_hepatitis_event
-      start: null
-      end: 0d
-      end_inclusive: false
       max: 0
       truncate: 1d
   acute_liver_injury_no_viral_or_alcoholic_hepatitis_s1:
@@ -1647,20 +1627,18 @@ predicates:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K640$|K641$|K642$|K643$|K645$|K648$|K649$|O224$|O2240$|O2241$|O2242$|O2243$|O872$)|DIAGNOSIS//ICD//9CM//(?:455$|4550$|4551$|4552$|4553$|4554$|4555$|4556$|4557$|4558$))"
   # cohort 264: hepatic_failure_or_encephalopathy_in_liver_disease_1y
   hepatic_failure_or_encephalopathy_in_liver_disease:
-    expr: "and(hepatic_failure_or_encephalopathy_in_liver_disease_e1f, hepatic_failure_or_encephalopathy_in_liver_disease_r24_or)"
-  hepatic_failure_or_encephalopathy_in_liver_disease_e1f:
-    expr: "and(hepatic_failure_or_encephalopathy_in_liver_disease_e0, hepatic_failure_or_encephalopathy_in_liver_disease_e0_first)"
-  hepatic_failure_or_encephalopathy_in_liver_disease_r24_or:
-    expr: "or(hepatic_failure_or_encephalopathy_in_liver_disease_r2_within, hepatic_failure_or_encephalopathy_in_liver_disease_r3_within, hepatic_failure_or_encephalopathy_in_liver_disease_r4_within, hepatic_failure_or_encephalopathy_in_liver_disease_r5_within, hepatic_failure_or_encephalopathy_in_liver_disease_r6_within, hepatic_failure_or_encephalopathy_in_liver_disease_r7_within, hepatic_failure_or_encephalopathy_in_liver_disease_r8_within, hepatic_failure_or_encephalopathy_in_liver_disease_r9_within, hepatic_failure_or_encephalopathy_in_liver_disease_r10_within, hepatic_failure_or_encephalopathy_in_liver_disease_r11_within, hepatic_failure_or_encephalopathy_in_liver_disease_r12_within, hepatic_failure_or_encephalopathy_in_liver_disease_r13_within, hepatic_failure_or_encephalopathy_in_liver_disease_r14_within, hepatic_failure_or_encephalopathy_in_liver_disease_r15_within, hepatic_failure_or_encephalopathy_in_liver_disease_r16_within, hepatic_failure_or_encephalopathy_in_liver_disease_r17_within, hepatic_failure_or_encephalopathy_in_liver_disease_r18_within, hepatic_failure_or_encephalopathy_in_liver_disease_r19_within, hepatic_failure_or_encephalopathy_in_liver_disease_r20_within, hepatic_failure_or_encephalopathy_in_liver_disease_r21_within, hepatic_failure_or_encephalopathy_in_liver_disease_r22_within, hepatic_failure_or_encephalopathy_in_liver_disease_r23_within)"
+    expr: "and(hepatic_failure_or_encephalopathy_in_liver_disease_e0, hepatic_failure_or_encephalopathy_in_liver_disease_r24_or)"
   hepatic_failure_or_encephalopathy_in_liver_disease_e0:
     expr: "and(hepatic_failure_or_encephalopathy_in_liver_disease_event, hepatic_failure_or_encephalopathy_in_liver_disease_r1_observed_before)"
-  hepatic_failure_or_encephalopathy_in_liver_disease_e0_first:
+  hepatic_failure_or_encephalopathy_in_liver_disease_r24_or:
+    expr: "or(hepatic_failure_or_encephalopathy_in_liver_disease_r2_within, hepatic_failure_or_encephalopathy_in_liver_disease_r3_within, hepatic_failure_or_encephalopathy_in_liver_disease_r4_within, hepatic_failure_or_encephalopathy_in_liver_disease_r5_within, hepatic_failure_or_encephalopathy_in_liver_disease_r6_within, hepatic_failure_or_encephalopathy_in_liver_disease_r7_within, hepatic_failure_or_encephalopathy_in_liver_disease_r8_within, hepatic_failure_or_encephalopathy_in_liver_disease_r9_within, hepatic_failure_or_encephalopathy_in_liver_disease_r10_within, hepatic_failure_or_encephalopathy_in_liver_disease_r11_within, hepatic_failure_or_encephalopathy_in_liver_disease_r12_within, hepatic_failure_or_encephalopathy_in_liver_disease_r13_within, hepatic_failure_or_encephalopathy_in_liver_disease_r14_within, hepatic_failure_or_encephalopathy_in_liver_disease_r15_within, hepatic_failure_or_encephalopathy_in_liver_disease_r16_within, hepatic_failure_or_encephalopathy_in_liver_disease_r17_within, hepatic_failure_or_encephalopathy_in_liver_disease_r18_within, hepatic_failure_or_encephalopathy_in_liver_disease_r19_within, hepatic_failure_or_encephalopathy_in_liver_disease_r20_within, hepatic_failure_or_encephalopathy_in_liver_disease_r21_within, hepatic_failure_or_encephalopathy_in_liver_disease_r22_within, hepatic_failure_or_encephalopathy_in_liver_disease_r23_within)"
+  hepatic_failure_or_encephalopathy_in_liver_disease_event:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:B150$|B160$|B162$|B1711$|B190$|B1911$|B1921$|K704$|K7040$|K7041$|K7111$|K72$|K720$|K7200$|K7201$|K7211$|K729$|K7290$|K7291$|K767$|K7682$|K9182$|K9183$|O9041$)|DIAGNOSIS//ICD//9CM//(?:0700$|0702$|07020$|07021$|07022$|07023$|0704$|07041$|07042$|07043$|07044$|07049$|0706$|07071$|5722$|5724$|5728$))"
+  hepatic_failure_or_encephalopathy_in_liver_disease_r1_observed_before:
     within:
-      of: hepatic_failure_or_encephalopathy_in_liver_disease_e0
-      start: null
-      end: 0d
-      end_inclusive: false
-      max: 0
+      of: _ANY_EVENT
+      end: -365d
       truncate: 1d
   hepatic_failure_or_encephalopathy_in_liver_disease_r2_within:
     within:
@@ -1793,14 +1771,6 @@ predicates:
       of: hepatic_failure_or_encephalopathy_in_liver_disease_s22
       start: null
       end: -7d
-      truncate: 1d
-  hepatic_failure_or_encephalopathy_in_liver_disease_event:
-    code:
-      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:B150$|B160$|B162$|B1711$|B190$|B1911$|B1921$|K704$|K7040$|K7041$|K7111$|K72$|K720$|K7200$|K7201$|K7211$|K729$|K7290$|K7291$|K767$|K7682$|K9182$|K9183$|O9041$)|DIAGNOSIS//ICD//9CM//(?:0700$|0702$|07020$|07021$|07022$|07023$|0704$|07041$|07042$|07043$|07044$|07049$|0706$|07071$|5722$|5724$|5728$))"
-  hepatic_failure_or_encephalopathy_in_liver_disease_r1_observed_before:
-    within:
-      of: _ANY_EVENT
-      end: -365d
       truncate: 1d
   hepatic_failure_or_encephalopathy_in_liver_disease_s1:
     code:
@@ -2069,25 +2039,25 @@ predicates:
       regex: "^(?:PROCEDURE//ICD//10PCS//(?:0(?:31(?:20(?:9(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|A(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|J(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|K(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|Z(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K))|30(?:9(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|A(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|J(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|K(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|Z(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K))|40(?:9(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|A(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|J(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|K(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|Z(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K))|50(?:9(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|A(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|J(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|K(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|Z(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K))|60(?:9(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|A(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|J(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|K(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K)|Z(?:0|1|2|3|4|5|6|7|8|9|B|C|D|F|J|K))|70(?:9(?:0|3|D|F)|A(?:0|3|D|F)|J(?:0|3|D|F)|K(?:0|3|D|F)|Z(?:0|3|D|F))|80(?:9(?:1|4|D|F)|A(?:1|4|D|F)|J(?:1|4|D|F)|K(?:1|4|D|F)|Z(?:1|4|D|F))|90(?:9(?:3|F)|A(?:3|F)|J(?:3|F)|K(?:3|F)|Z(?:3|F))|A0(?:9(?:4|F)|A(?:4|F)|J(?:4|F)|K(?:4|F)|Z(?:4|F))|B0(?:9(?:3|F)|A(?:3|F)|J(?:3|F)|K(?:3|F)|Z(?:3|F))|C0(?:9(?:4|F)|A(?:4|F)|J(?:4|F)|K(?:4|F)|Z(?:4|F))|G0(?:9G|AG|JG|KG|ZG)|H0(?:9J|AJ|JJ|KJ|ZJ)|J0(?:9K|AK|JK|KK|ZK)|K0(?:9J|AJ|JJ|KJ|ZJ)|L0(?:9K|AK|JK|KK|ZK)|M0(?:9J|AJ|JJ|KJ|ZJ)|N0(?:9K|AK|JK|KK|ZK))|41(?:0(?:0(?:9(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)|A(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)|J(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)|K(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)|Z(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R))|4(?:9(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)|A(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)|J(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)|K(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)|Z(?:6|7|8|9|B|C|D|F|G|H|J|K|Q|R)))|C(?:0(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K))|4(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K)))|D(?:0(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K))|4(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K)))|E(?:0(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K))|4(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K)))|F(?:0(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K))|4(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K)))|H(?:0(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K))|4(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K)))|J(?:0(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K))|4(?:9(?:H|J|K)|A(?:H|J|K)|J(?:H|J|K)|K(?:H|J|K)|Z(?:H|J|K)))|K(?:0(?:9(?:H|J|K|L|M|N|P|Q|S)|A(?:H|J|K|L|M|N|P|Q|S)|J(?:H|J|K|L|M|N|P|Q|S)|K(?:H|J|K|L|M|N|P|Q|S)|Z(?:H|J|K|L|M|N|P|Q|S))|4(?:9(?:H|J|K|L|M|N|P|Q|S)|A(?:H|J|K|L|M|N|P|Q|S)|J(?:H|J|K|L|M|N|P|Q|S)|K(?:H|J|K|L|M|N|P|Q|S)|Z(?:H|J|K|L|M|N|P|Q|S)))|L(?:0(?:9(?:H|J|K|L|M|N|P|Q|S)|A(?:H|J|K|L|M|N|P|Q|S)|J(?:H|J|K|L|M|N|P|Q|S)|K(?:H|J|K|L|M|N|P|Q|S)|Z(?:H|J|K|L|M|N|P|Q|S))|4(?:9(?:H|J|K|L|M|N|P|Q|S)|A(?:H|J|K|L|M|N|P|Q|S)|J(?:H|J|K|L|M|N|P|Q|S)|K(?:H|J|K|L|M|N|P|Q|S)|Z(?:H|J|K|L|M|N|P|Q|S)))|M(?:0(?:9(?:L|M|P|Q|S)|A(?:L|M|P|Q|S)|J(?:L|M|P|Q|S)|K(?:L|M|P|Q|S)|Z(?:L|M|P|Q|S))|4(?:9(?:L|M|P|Q|S)|A(?:L|M|P|Q|S)|J(?:L|M|P|Q|S)|K(?:L|M|P|Q|S)|Z(?:L|M|P|Q|S)))|N(?:0(?:9(?:L|M|P|Q|S)|A(?:L|M|P|Q|S)|J(?:L|M|P|Q|S)|K(?:L|M|P|Q|S)|Z(?:L|M|P|Q|S))|4(?:9(?:L|M|P|Q|S)|A(?:L|M|P|Q|S)|J(?:L|M|P|Q|S)|K(?:L|M|P|Q|S)|Z(?:L|M|P|Q|S)))|T(?:0(?:9(?:P|Q|S)|A(?:P|Q|S)|J(?:P|Q|S)|K(?:P|Q|S)|Z(?:P|Q|S))|4(?:9(?:P|Q|S)|A(?:P|Q|S)|J(?:P|Q|S)|K(?:P|Q|S)|Z(?:P|Q|S)))|U(?:0(?:9(?:P|Q|S)|A(?:P|Q|S)|J(?:P|Q|S)|K(?:P|Q|S)|Z(?:P|Q|S))|4(?:9(?:P|Q|S)|A(?:P|Q|S)|J(?:P|Q|S)|K(?:P|Q|S)|Z(?:P|Q|S)))|V(?:0(?:9(?:P|Q|S)|A(?:P|Q|S)|J(?:P|Q|S)|K(?:P|Q|S)|Z(?:P|Q|S))|4(?:9(?:P|Q|S)|A(?:P|Q|S)|J(?:P|Q|S)|K(?:P|Q|S)|Z(?:P|Q|S)))|W(?:0(?:9(?:P|Q|S)|A(?:P|Q|S)|J(?:P|Q|S)|K(?:P|Q|S)|Z(?:P|Q|S))|4(?:9(?:P|Q|S)|A(?:P|Q|S)|J(?:P|Q|S)|K(?:P|Q|S)|Z(?:P|Q|S))))|51(?:7(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|8(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|9(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|A(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|B(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|C(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|D(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|F(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|G(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|H(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|L(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|M(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|N(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|P(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|Q(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|R(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|S(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|T(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|V(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY)))|61(?:3(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|C(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|D(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|F(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|G(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|H(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|M(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|N(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|P(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|Q(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|T(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY))|V(?:0(?:7Y|9Y|AY|JY|KY|ZY)|4(?:7Y|9Y|AY|JY|KY|ZY)))))(?://|$)|PROCEDURE//ICD//9CM//(?:3925(?://|$)|3929(?://|$)))"
   # cohort 1281: lung_cancer_or_nodule_confirmed_as_lung_cancer_1y
   lung_cancer_or_nodule_confirmed_as_lung_cancer:
-    expr: "and(lung_cancer_or_nodule_confirmed_as_lung_cancer_e1f, lung_cancer_or_nodule_confirmed_as_lung_cancer_r1_within)"
-  lung_cancer_or_nodule_confirmed_as_lung_cancer_e1f:
-    expr: "and(lung_cancer_or_nodule_confirmed_as_lung_cancer_event, lung_cancer_or_nodule_confirmed_as_lung_cancer_event_first)"
+    expr: "and(lung_cancer_or_nodule_confirmed_as_lung_cancer_e2, lung_cancer_or_nodule_confirmed_as_lung_cancer_e2_first)"
+  lung_cancer_or_nodule_confirmed_as_lung_cancer_e2:
+    expr: "and(lung_cancer_or_nodule_confirmed_as_lung_cancer_event, lung_cancer_or_nodule_confirmed_as_lung_cancer_r1_within)"
+  lung_cancer_or_nodule_confirmed_as_lung_cancer_e2_first:
+    within:
+      of: lung_cancer_or_nodule_confirmed_as_lung_cancer_e2
+      start: null
+      end: 0d
+      end_inclusive: false
+      max: 0
+      truncate: 1d
+  lung_cancer_or_nodule_confirmed_as_lung_cancer_event:
+    code:
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C34$|C340$|C3400$|C3401$|C3402$|C341$|C3410$|C3411$|C3412$|C342$|C343$|C3430$|C3431$|C3432$|C348$|C3480$|C3481$|C3482$|C349$|C3490$|C3491$|C3492$|C399$|D022$|D0220$|D0221$|D0222$|R91$|R911$)|DIAGNOSIS//ICD//9CM//(?:162$|1622$|1623$|1624$|1625$|1628$|1629$|1658$|1659$|2312$|79311$))"
   lung_cancer_or_nodule_confirmed_as_lung_cancer_r1_within:
     within:
       of: lung_cancer_or_nodule_confirmed_as_lung_cancer_s1
       start: 0d
       end: 180d
-      truncate: 1d
-  lung_cancer_or_nodule_confirmed_as_lung_cancer_event:
-    code:
-      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C34$|C340$|C3400$|C3401$|C3402$|C341$|C3410$|C3411$|C3412$|C342$|C343$|C3430$|C3431$|C3432$|C348$|C3480$|C3481$|C3482$|C349$|C3490$|C3491$|C3492$|C399$|D022$|D0220$|D0221$|D0222$|R91$|R911$)|DIAGNOSIS//ICD//9CM//(?:162$|1622$|1623$|1624$|1625$|1628$|1629$|1658$|1659$|2312$|79311$))"
-  lung_cancer_or_nodule_confirmed_as_lung_cancer_event_first:
-    within:
-      of: lung_cancer_or_nodule_confirmed_as_lung_cancer_event
-      start: null
-      end: 0d
-      end_inclusive: false
-      max: 0
       truncate: 1d
   lung_cancer_or_nodule_confirmed_as_lung_cancer_s1:
     code:

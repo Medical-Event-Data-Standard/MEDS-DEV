@@ -5,12 +5,12 @@ metadata:
     diagnosis codes that map into the entry concept set of OHDSI PhenotypeLibrary cohort 1281 (OMOP vocabulary v5.0
     27-FEB-26). The cohort's own logic is applied at the outcome record: a record of these codes in the window
     counts only if it meets these parts of the cohort's definition: 1 inclusion rule; and first-event limits
-    (qualified, expression). It is expressed with the ACES within/during predicates proposed in justin13601/ACES#246
-    and #247, which no ACES release has yet. Not applied: the cohort's era and exit logic. Any earlier record of the
-    codes, whether or not it met the rules, excludes the discharge, and one in the first day after it excludes the
-    row, so this stays a first-record task. Some rules read records after the outcome record, which can lie beyond
-    the 365-day window: a patient whose record ends soon after is less likely to meet a rule that needs a later
-    record and more likely to meet one that needs an absence. Every discharge is a row, so a patient can contribute
+    (expression). It is expressed with the ACES within/during predicates proposed in justin13601/ACES#246 and #247,
+    which no ACES release has yet. Not applied: the cohort's era and exit logic. Any earlier record of the codes,
+    whether or not it met the rules, excludes the discharge, and one in the first day after it excludes the row, so
+    this stays a first-record task. Some rules read records after the outcome record, which can lie beyond the
+    365-day window: a patient whose record ends soon after is less likely to meet a rule that needs a later record
+    and more likely to meet one that needs an absence. Every discharge is a row, so a patient can contribute
     several. Excluded: discharges with an earlier record of the same codes (including the discharging stay), with
     one in the first day after discharge, or with a death recorded at or before the discharge (on some datasets also
     a death disposition of the discharge itself). On stay-based datasets (MIMIC-IV, NWICU, MIMIC-III-CareVue, MOVER,

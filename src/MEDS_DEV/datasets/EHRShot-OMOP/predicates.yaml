@@ -1235,20 +1235,18 @@ predicates:
       regex: "^(?:OMOP Extension//(?:OMOP5166008)(?://start)?$|SNOMED//(?:15969021000119101|15969701000119108|15970021000119103|15970261000119101|15970301000119109|15970341000119106|200249004|200255009|23202007|235855004|23913003|249633001|249658006|26373009|26421009|276392006|276393001|276394007|308140006|33041000119105|38059007|38214006|38996000|46276006|46516001|51551000|5201002|52931009|55168004|70153002|721703004|721704005|721705006|721706007|75884004|75955007|760871000000103|760901000000103|760911000000101|80426004|80829003|82985000|83256006|90458007)(?://start)?$)"
   # cohort 264: hepatic_failure_or_encephalopathy_in_liver_disease_1y
   hepatic_failure_or_encephalopathy_in_liver_disease:
-    expr: "and(hepatic_failure_or_encephalopathy_in_liver_disease_e1f, hepatic_failure_or_encephalopathy_in_liver_disease_r24_or)"
-  hepatic_failure_or_encephalopathy_in_liver_disease_e1f:
-    expr: "and(hepatic_failure_or_encephalopathy_in_liver_disease_e0, hepatic_failure_or_encephalopathy_in_liver_disease_e0_first)"
-  hepatic_failure_or_encephalopathy_in_liver_disease_r24_or:
-    expr: "or(hepatic_failure_or_encephalopathy_in_liver_disease_r2_within, hepatic_failure_or_encephalopathy_in_liver_disease_r3_within, hepatic_failure_or_encephalopathy_in_liver_disease_r4_within, hepatic_failure_or_encephalopathy_in_liver_disease_r5_within, hepatic_failure_or_encephalopathy_in_liver_disease_r6_within, hepatic_failure_or_encephalopathy_in_liver_disease_r7_within, hepatic_failure_or_encephalopathy_in_liver_disease_r8_within, hepatic_failure_or_encephalopathy_in_liver_disease_r9_within, hepatic_failure_or_encephalopathy_in_liver_disease_r10_within, hepatic_failure_or_encephalopathy_in_liver_disease_r11_within, hepatic_failure_or_encephalopathy_in_liver_disease_r12_within, hepatic_failure_or_encephalopathy_in_liver_disease_r13_within, hepatic_failure_or_encephalopathy_in_liver_disease_r14_within, hepatic_failure_or_encephalopathy_in_liver_disease_r15_within, hepatic_failure_or_encephalopathy_in_liver_disease_r16_within, hepatic_failure_or_encephalopathy_in_liver_disease_r17_within, hepatic_failure_or_encephalopathy_in_liver_disease_r18_within, hepatic_failure_or_encephalopathy_in_liver_disease_r19_within, hepatic_failure_or_encephalopathy_in_liver_disease_r20_within, hepatic_failure_or_encephalopathy_in_liver_disease_r21_within, hepatic_failure_or_encephalopathy_in_liver_disease_r22_within, hepatic_failure_or_encephalopathy_in_liver_disease_r23_within)"
+    expr: "and(hepatic_failure_or_encephalopathy_in_liver_disease_e0, hepatic_failure_or_encephalopathy_in_liver_disease_r24_or)"
   hepatic_failure_or_encephalopathy_in_liver_disease_e0:
     expr: "and(hepatic_failure_or_encephalopathy_in_liver_disease_event, hepatic_failure_or_encephalopathy_in_liver_disease_r1_observed_before)"
-  hepatic_failure_or_encephalopathy_in_liver_disease_e0_first:
+  hepatic_failure_or_encephalopathy_in_liver_disease_r24_or:
+    expr: "or(hepatic_failure_or_encephalopathy_in_liver_disease_r2_within, hepatic_failure_or_encephalopathy_in_liver_disease_r3_within, hepatic_failure_or_encephalopathy_in_liver_disease_r4_within, hepatic_failure_or_encephalopathy_in_liver_disease_r5_within, hepatic_failure_or_encephalopathy_in_liver_disease_r6_within, hepatic_failure_or_encephalopathy_in_liver_disease_r7_within, hepatic_failure_or_encephalopathy_in_liver_disease_r8_within, hepatic_failure_or_encephalopathy_in_liver_disease_r9_within, hepatic_failure_or_encephalopathy_in_liver_disease_r10_within, hepatic_failure_or_encephalopathy_in_liver_disease_r11_within, hepatic_failure_or_encephalopathy_in_liver_disease_r12_within, hepatic_failure_or_encephalopathy_in_liver_disease_r13_within, hepatic_failure_or_encephalopathy_in_liver_disease_r14_within, hepatic_failure_or_encephalopathy_in_liver_disease_r15_within, hepatic_failure_or_encephalopathy_in_liver_disease_r16_within, hepatic_failure_or_encephalopathy_in_liver_disease_r17_within, hepatic_failure_or_encephalopathy_in_liver_disease_r18_within, hepatic_failure_or_encephalopathy_in_liver_disease_r19_within, hepatic_failure_or_encephalopathy_in_liver_disease_r20_within, hepatic_failure_or_encephalopathy_in_liver_disease_r21_within, hepatic_failure_or_encephalopathy_in_liver_disease_r22_within, hepatic_failure_or_encephalopathy_in_liver_disease_r23_within)"
+  hepatic_failure_or_encephalopathy_in_liver_disease_event:
+    code:
+      regex: "^(?:SNOMED//(?:103931000119102|1082511000119102|1082621000119108|1085091000119108|1092691000119109|1137357005|1148573000|1187643003|1208726006|125921000119106|1260140008|1285574007|13920009|146371000119104|153091000119109|16060001|186624004|186628001|197270009|197275004|213230009|213231008|22508003|22846003|235881000|235884008|235885009|26206000|31005002|40946000|413438002|424099008|424340000|435091000124105|435101000124104|444918006|449901005|449902003|51292008|59927004|62216007|708248004|720461006|722864002|722865001|72836002|764962002|774207004)(?://start)?$)"
+  hepatic_failure_or_encephalopathy_in_liver_disease_r1_observed_before:
     within:
-      of: hepatic_failure_or_encephalopathy_in_liver_disease_e0
-      start: null
-      end: 0d
-      end_inclusive: false
-      max: 0
+      of: _ANY_EVENT
+      end: -365d
       truncate: 1d
   hepatic_failure_or_encephalopathy_in_liver_disease_r2_within:
     within:
@@ -1381,14 +1379,6 @@ predicates:
       of: hepatic_failure_or_encephalopathy_in_liver_disease_s22
       start: null
       end: -7d
-      truncate: 1d
-  hepatic_failure_or_encephalopathy_in_liver_disease_event:
-    code:
-      regex: "^(?:SNOMED//(?:103931000119102|1082511000119102|1082621000119108|1085091000119108|1092691000119109|1137357005|1148573000|1187643003|1208726006|125921000119106|1260140008|1285574007|13920009|146371000119104|153091000119109|16060001|186624004|186628001|197270009|197275004|213230009|213231008|22508003|22846003|235881000|235884008|235885009|26206000|31005002|40946000|413438002|424099008|424340000|435091000124105|435101000124104|444918006|449901005|449902003|51292008|59927004|62216007|708248004|720461006|722864002|722865001|72836002|764962002|774207004)(?://start)?$)"
-  hepatic_failure_or_encephalopathy_in_liver_disease_r1_observed_before:
-    within:
-      of: _ANY_EVENT
-      end: -365d
       truncate: 1d
   hepatic_failure_or_encephalopathy_in_liver_disease_s1:
     code:
