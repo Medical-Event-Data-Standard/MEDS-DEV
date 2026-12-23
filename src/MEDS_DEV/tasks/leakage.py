@@ -50,6 +50,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import multiprocessing
 import re
 import sys
 import tempfile
@@ -773,7 +774,9 @@ def lint_tasks(
     args = [(name, fp, datasets_dir, use_datasets) for name, fp in tasks.items()]
     if jobs <= 1:
         return [_lint_one(a) for a in args]
-    with ProcessPoolExecutor(max_workers=jobs) as pool:
+    # Spawn, not fork: polars (and pytest plugins) start threads, and forking a multi-threaded process can
+    # deadlock the workers.
+    with ProcessPoolExecutor(max_workers=jobs, mp_context=multiprocessing.get_context("spawn")) as pool:
         return list(pool.map(_lint_one, args, chunksize=4))
 
 
