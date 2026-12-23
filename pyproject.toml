@@ -35,9 +35,10 @@ classifiers = [
 dependencies = [
     "meds==0.4.1",
     # DRAFT ONLY: the PhenotypeLibrary tasks with Circe rules use the ACES `within` / `during` predicates proposed in
-    # justin13601/ACES#246 and #247 (and #248 for `where:`). Pinned to the integration branch of the fork that merges
-    # them (rvandewater/ACES `integration/circe-rules`, a2ed7c0). Replace with the ACES release that contains them
-    # (es-aces==<release>) before this is merged.
+    # justin13601/ACES#246 and #247 (and #248 for `where:`), and on MIMIC-IV the PhenotypeLibrary medication tasks
+    # keep only discharges of stays with an eMAR administration, which uses `during` (#247). Pinned to the
+    # integration branch of the fork that merges them (rvandewater/ACES `integration/circe-rules`, a2ed7c0). Replace
+    # with the ACES release that contains #246/#247 (es-aces==<release>) before this is merged.
     "es-aces @ git+https://github.com/rvandewater/ACES.git@a2ed7c0621ecdf287d579b0acc7f68c8b433a690",
     "hydra-core",
     "meds-eval==0.1.1",
