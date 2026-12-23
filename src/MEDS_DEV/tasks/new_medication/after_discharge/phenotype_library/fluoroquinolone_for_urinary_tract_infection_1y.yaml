@@ -20,8 +20,9 @@ metadata:
     diagnosis is dated at the discharge of its stay, after the drug, so the rule would reduce to a urinary tract
     infection coded at the index discharge. The urinary tract infection must be coded in the 30 days up to the day
     of the fluoroquinolone and the patient must have at least 365 days of earlier records, so part of the label's
-    precondition is in the history the model sees. Provenance, method, review state and dataset notes:
-    new_medication/after_discharge/phenotype_library/README.md."
+    precondition is in the history the model sees. On datasets whose administration record covers only part of their
+    period (MIMIC-IV: eMAR), a discharge is a row only if an administration of any drug is recorded in its stay.
+    Provenance, method, review state and dataset notes: new_medication/after_discharge/phenotype_library/README.md."
   links:
     - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1060.json
   contacts:
@@ -47,13 +48,17 @@ predicates:
     expr: "or(hospital_discharge, hospital_discharge)"
   died_by_discharge:
     expr: "or(death, death)"
+  # The index discharge of the medication tasks. A dataset whose administration record covers only part of its
+  # period keeps only discharges of stays with an administration recorded (MIMIC-IV, in its predicates file).
+  medication_index_discharge:
+    expr: "or(index_discharge, index_discharge)"
   # fluoroquinolone_for_urinary_tract_infection_event is the outcome's codes; the label fluoroquinolone_for_urinary_tract_infection is fluoroquinolone_for_urinary_tract_infection_event where the cohort's rules hold (ACES within /
   # during predicates). The gap and the history exclude any fluoroquinolone_for_urinary_tract_infection_event.
   # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
   # a dataset whose history differs from the label maps it in its predicates file.
   fluoroquinolone_for_urinary_tract_infection_history:
     expr: or(fluoroquinolone_for_urinary_tract_infection_event, fluoroquinolone_for_urinary_tract_infection_event)
-trigger: index_discharge
+trigger: medication_index_discharge
 windows:
   input:
     start: null
