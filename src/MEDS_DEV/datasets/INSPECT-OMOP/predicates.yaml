@@ -595,36 +595,6 @@ predicates:
   pl_acute_kidney_injury:
     code:
       regex: "^(?:SNOMED//(?:1048451000000103|1048481000000109|1048491000000106|1048501000000100|1048511000000103|1048521000000109|1048541000000102|1177174007|12245621000119102|1263955004|1263956003|1285574007|1293198008|1293200002|129561000119108|129721000119106|14350001000004108|145681000119101|14669001|17380002|200118004|236424009|236428007|236431008|236432001|236433006|23697004|269257004|298015003|301814009|307309005|36225005|368951000119105|422593004|423533009|429224003|429489008|430535006|438783006|609455009|609472002|722095005|722096006|722278006|733137002|733138007|733139004|733839001|840371000000100|840431000000109|840451000000102|840471000000106|841961000000100|842511000000101|842531000000109|842551000000102|844631000000104|844701000000103|844741000000100|847851000000101|870589006|88380005)(?://start)?$|ICD10CM//(?:N14[.]11|N17|N17[.]0|N17[.]1|N17[.]2|N17[.]8|N17[.]9|O90[.]4|O90[.]49)(?://start)?$|ICD9CM//(?:584|584[.]5|584[.]6|584[.]7|584[.]8|584[.]9|669[.]3|669[.]30|669[.]32|669[.]34)(?://start)?$)"
-  # cohort 898: acute_kidney_injury_in_hospital_or_emergency_1y
-  acute_kidney_injury_in_hospital_or_emergency:
-    expr: "and(acute_kidney_injury_in_hospital_or_emergency_event, acute_kidney_injury_in_hospital_or_emergency_r1_visit)"
-  acute_kidney_injury_in_hospital_or_emergency_event:
-    code:
-      regex: "^(?:SNOMED//(?:1048451000000103|1048481000000109|1048491000000106|1048501000000100|1048511000000103|1048521000000109|1048541000000102|1144961003|1163077002|1177174007|12245621000119102|1263955004|1263956003|1285574007|1293004000|1293198008|1293200002|129561000119108|129721000119106|14350001000004108|145681000119101|14669001|17380002|200118004|236424009|236426006|236427002|236428007|236431008|236432001|236433006|23697004|269257004|298015003|301814009|307309005|35455006|36225005|368951000119105|422593004|423533009|429224003|429489008|430535006|438783006|609455009|609472002|609482001|722095005|722096006|722278006|733137002|733138007|733139004|733839001|840371000000100|840431000000109|840451000000102|840471000000106|841961000000100|842511000000101|842531000000109|842551000000102|844631000000104|844701000000103|844741000000100|847851000000101|870589006|88380005)(?://start)?$|ICD10CM//(?:N14[.]11|N17|N17[.]0|N17[.]1|N17[.]2|N17[.]8|N17[.]9|O90[.]4|O90[.]49)(?://start)?$|ICD9CM//(?:584|584[.]5|584[.]6|584[.]7|584[.]8|584[.]9|669[.]3|669[.]30|669[.]32|669[.]34)(?://start)?$)"
-  acute_kidney_injury_in_hospital_or_emergency_r1_visit:
-    expr: "or(acute_kidney_injury_in_hospital_or_emergency_in_emergency, acute_kidney_injury_in_hospital_or_emergency_in_inpatient)"
-  acute_kidney_injury_in_hospital_or_emergency_in_emergency:
-    during:
-      opens: acute_kidney_injury_in_hospital_or_emergency_emergency_start
-      closes: acute_kidney_injury_in_hospital_or_emergency_emergency_end
-      truncate: 1d
-  acute_kidney_injury_in_hospital_or_emergency_in_inpatient:
-    during:
-      opens: acute_kidney_injury_in_hospital_or_emergency_inpatient_start
-      closes: acute_kidney_injury_in_hospital_or_emergency_inpatient_end
-      truncate: 1d
-  acute_kidney_injury_in_hospital_or_emergency_emergency_start:
-    code:
-      regex: "^STANFORD_VISIT//(Emergency Services|Emergency)[|][^|]*[|](Hospital Encounter|SHC ED Visit)(//start)?$"
-  acute_kidney_injury_in_hospital_or_emergency_emergency_end:
-    code:
-      regex: "^STANFORD_VISIT//(Emergency Services|Emergency)[|][^|]*[|](Hospital Encounter|SHC ED Visit)//end$"
-  acute_kidney_injury_in_hospital_or_emergency_inpatient_start:
-    code:
-      regex: "^STANFORD_VISIT//(Inpatient|Private [(]Gen/Acute[)] [(]I[)]|Ward [(]Gen/Acute[)] [(]I[)]|Intensive Care [(]IC[)]|Surgery Admit)[|][^|]*[|]Hospital Encounter(//start)?$"
-  acute_kidney_injury_in_hospital_or_emergency_inpatient_end:
-    code:
-      regex: "^STANFORD_VISIT//(Inpatient|Private [(]Gen/Acute[)] [(]I[)]|Ward [(]Gen/Acute[)] [(]I[)]|Intensive Care [(]IC[)]|Surgery Admit)[|][^|]*[|]Hospital Encounter//end$"
   # cohort 267: acute_kidney_injury_with_chronic_kidney_disease_1y
   acute_kidney_injury_with_chronic_kidney_disease:
     expr: "and(acute_kidney_injury_with_chronic_kidney_disease_event, acute_kidney_injury_with_chronic_kidney_disease_r1_within, acute_kidney_injury_with_chronic_kidney_disease_r2_within, acute_kidney_injury_with_chronic_kidney_disease_r7_or, acute_kidney_injury_with_chronic_kidney_disease_r10_and)"
@@ -830,36 +800,6 @@ predicates:
   pl_acute_pancreatitis:
     code:
       regex: "^(?:SNOMED//(?:1197710005|1197711009|197456007|197458008|197460005|235941008|235942001|235943006|235944000|235945004|235946003|235948002|235949005|235950005|277537008|4399003|7881005|811431000000107|96081000119101)(?://start)?$|ICD10CM//(?:K85|K85[.]0|K85[.]00|K85[.]02|K85[.]1|K85[.]10|K85[.]11|K85[.]12|K85[.]2|K85[.]20|K85[.]21|K85[.]22|K85[.]3|K85[.]30|K85[.]31|K85[.]32|K85[.]8|K85[.]80|K85[.]81|K85[.]82|K85[.]9|K85[.]90|K85[.]91|K85[.]92)(?://start)?$|ICD9CM//(?:577[.]0)(?://start)?$)"
-  # cohort 986: acute_pancreatitis_in_hospital_or_emergency_1y
-  acute_pancreatitis_in_hospital_or_emergency:
-    expr: "and(acute_pancreatitis_in_hospital_or_emergency_event, acute_pancreatitis_in_hospital_or_emergency_r1_visit)"
-  acute_pancreatitis_in_hospital_or_emergency_event:
-    code:
-      regex: "^(?:SNOMED//(?:1197710005|1197711009|197456007|197458008|197460005|235941008|235942001|235943006|235944000|235945004|235946003|235948002|235949005|235950005|277537008|4399003|7881005|811431000000107|96081000119101)(?://start)?$|ICD10CM//(?:K85|K85[.]0|K85[.]00|K85[.]02|K85[.]1|K85[.]10|K85[.]11|K85[.]12|K85[.]2|K85[.]20|K85[.]21|K85[.]22|K85[.]3|K85[.]30|K85[.]31|K85[.]32|K85[.]8|K85[.]80|K85[.]81|K85[.]82|K85[.]9|K85[.]90|K85[.]91|K85[.]92)(?://start)?$|ICD9CM//(?:577[.]0)(?://start)?$)"
-  acute_pancreatitis_in_hospital_or_emergency_r1_visit:
-    expr: "or(acute_pancreatitis_in_hospital_or_emergency_in_emergency, acute_pancreatitis_in_hospital_or_emergency_in_inpatient)"
-  acute_pancreatitis_in_hospital_or_emergency_in_emergency:
-    during:
-      opens: acute_pancreatitis_in_hospital_or_emergency_emergency_start
-      closes: acute_pancreatitis_in_hospital_or_emergency_emergency_end
-      truncate: 1d
-  acute_pancreatitis_in_hospital_or_emergency_in_inpatient:
-    during:
-      opens: acute_pancreatitis_in_hospital_or_emergency_inpatient_start
-      closes: acute_pancreatitis_in_hospital_or_emergency_inpatient_end
-      truncate: 1d
-  acute_pancreatitis_in_hospital_or_emergency_emergency_start:
-    code:
-      regex: "^STANFORD_VISIT//(Emergency Services|Emergency)[|][^|]*[|](Hospital Encounter|SHC ED Visit)(//start)?$"
-  acute_pancreatitis_in_hospital_or_emergency_emergency_end:
-    code:
-      regex: "^STANFORD_VISIT//(Emergency Services|Emergency)[|][^|]*[|](Hospital Encounter|SHC ED Visit)//end$"
-  acute_pancreatitis_in_hospital_or_emergency_inpatient_start:
-    code:
-      regex: "^STANFORD_VISIT//(Inpatient|Private [(]Gen/Acute[)] [(]I[)]|Ward [(]Gen/Acute[)] [(]I[)]|Intensive Care [(]IC[)]|Surgery Admit)[|][^|]*[|]Hospital Encounter(//start)?$"
-  acute_pancreatitis_in_hospital_or_emergency_inpatient_end:
-    code:
-      regex: "^STANFORD_VISIT//(Inpatient|Private [(]Gen/Acute[)] [(]I[)]|Ward [(]Gen/Acute[)] [(]I[)]|Intensive Care [(]IC[)]|Surgery Admit)[|][^|]*[|]Hospital Encounter//end$"
   # cohort 359: acute_respiratory_failure_1y
   acute_respiratory_failure:
     code:

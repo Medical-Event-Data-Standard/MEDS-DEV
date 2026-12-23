@@ -19,8 +19,9 @@ metadata:
     3-character KCD codes mostly recorded at outpatient visits, the first record at the hospital. No follow-up is
     required: a patient who dies, is treated elsewhere or whose record ends in the window is labelled negative. A
     record counts only if its date falls in an inpatient or emergency-department visit of the dataset. The visit
-    rule selects only on the longitudinal OMOP records, so the task is listed there only. Provenance, review state
-    and dataset notes: new_diagnosis/after_discharge/phenotype_library/README.md."
+    rule selects only on the longitudinal OMOP records, so the task is listed there only; on EHRShot-OMOP most
+    inpatient visits are same-day encounters, a weak proxy for a hospital stay. Provenance, review state and dataset
+    notes: new_diagnosis/after_discharge/phenotype_library/README.md."
   links:
     - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/404.json
   contacts:
@@ -28,7 +29,6 @@ metadata:
       github_username: rvandewater
   # Unlisted (excluded by the rule review: the rule does not select on this stay-based dataset): MIMIC-IV, NWICU, MIMIC-III-CareVue
   # Unlisted (no released code of the list, or of a rule's concept set, on this dataset): MOVER, ALOTT
-  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP
   # Unlisted (not evaluated: the KCD7 renderings (local variants) do not cover the rules' concept sets): INSPIRE
   # Unlisted (no diagnosis codes on this dataset, ICU admissions only): AUMCdb
   # Unlisted (not evaluated: the Austrian ICD-10 renderings (local variants) do not cover the rules' concept sets): SICdb
@@ -38,6 +38,7 @@ metadata:
   # Unlisted (no task meets the rule, see README): PICdb
   supported_datasets:
     - INSPECT-OMOP
+    - EHRShot-OMOP
 predicates:
   hospital_discharge: ???
   ventricular_tachycardia_in_hospital_or_emergency: ???
