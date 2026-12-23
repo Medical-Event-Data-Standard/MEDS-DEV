@@ -1,0 +1,24 @@
+metadata:
+  description: >-
+    The Hospital Clinic Barcelona Ward Deterioration Dataset (HCB-WDD) holds general-ward stays of adults admitted
+    to Hospital Clinic de Barcelona, Spain, in 2022, to support the prediction of unplanned ICU transfer and
+    in-hospital death. It covers 22,146 ward stays in 22,056 hospital episodes of 17,457 patients, with
+    demographics, vital signs, laboratory results, diagnoses and outcomes; ICU stays are not released. MEDS-DEV
+    builds it with HCB-WDD-MEDS 0.1.0, which converts HCB-WDD 1.0 from PhysioNet to MEDS with MEDS-Extract
+    (`meds-extract-run spec=HCB-WDD`). There is no demo build.
+  links:
+    - https://github.com/rvandewater/HCB_WDD_MEDS
+    - https://physionet.org/content/barcelona-ward-deterioration/1.0/
+    - https://doi.org/10.13026/34wm-z966
+  contacts:
+    - name: "Robin P. van de Water"
+      github_username: "rvandewater"
+  access_policy: public_with_approval
+  access_details: >-
+    Requires a credentialed PhysioNet account, completion of the required training, and acceptance of the
+    PhysioNet Credentialed Health Data Use Agreement for HCB-WDD.
+commands:
+  build_full: >-
+    meds-extract-run spec=HCB-WDD
+    download_dest_dir="{raw_input_dir}"
+    output_dir="{output_dir}"
