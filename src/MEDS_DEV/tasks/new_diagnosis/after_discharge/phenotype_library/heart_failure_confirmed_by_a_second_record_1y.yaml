@@ -22,8 +22,10 @@ metadata:
     Listed only on the longitudinal OMOP datasets: on the stay-based datasets confirmation needs a second heart
     failure stay, so the label would mostly be a readmission. A heart failure record counts only if another heart
     failure record follows 1 to 365 days later, so the label reads up to two years after discharge and patients who
-    die or leave care after their first heart failure record are labelled negative. Provenance, review state and
-    dataset notes: new_diagnosis/after_discharge/phenotype_library/README.md."
+    die or leave care after their first heart failure record are labelled negative. On INSPECT-OMOP and EHRShot-OMOP
+    the SNOMED concept chronic cor pulmonale is left out, unlike ICD-10-CM I27.81: it also holds ICD-9-CM 416.8 and
+    416.9, mostly pulmonary hypertension. Provenance, review state and dataset notes:
+    new_diagnosis/after_discharge/phenotype_library/README.md."
   links:
     - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1303.json
   contacts:
