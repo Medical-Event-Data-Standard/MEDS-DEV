@@ -43,11 +43,14 @@ The integration tests and CI run every task and model on the demo build.
 
 ## MEDS Transformation
 
-[`MIMIC-IV-MEDS`](https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS) 0.4.0 registers the
+[`MIMIC-IV-MEDS`](https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS) 0.5.1 registers the
 `MIMIC-IV` spec for MEDS-Extract's `meds-extract-run`, which downloads the release (kept in
 `raw_input_dir`), builds the MEDS dataset and, as a last step, adds external-ontology parents to
 `metadata/codes.parquet` with suMEDS.[4] `build_demo` passes `dataset_key=demo`, which builds the open
-demo instead of the full release. Notable properties of the conversion:
+demo instead of the full release. 0.5.x changes no code the predicates use: it times `HCPCS//…` events at the
+admission's discharge instead of their date (kept as `chartdate`), restores the leading zeros of NDCs in
+`MEDICATION//…` codes on the demo, and takes mimic-code's concept maps from a newer commit that repairs three
+LOINC mappings. Notable properties of the conversion:
 
 - **Visits.** `HOSPITAL_ADMISSION//<admission type>//<admission location>` and
     `HOSPITAL_DISCHARGE//<discharge location>` mark hospital stays, `ICU_ADMISSION//<first care unit>` and

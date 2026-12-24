@@ -20,7 +20,22 @@ labels_root: null
 
 split: null # the split the predict step predicts; defaults to held_out
 
+# Run on a subset of the held-out split, chosen by MEDS-DEV from the labels (see MEDS_DEV.evaluation.subset):
+#   selection=balanced with n_positive and n_negative (e.g. 20 and 20), or
+#   selection=stratified with n_samples (drawn at the held-out prevalence).
+# The task-scoped steps then receive a copy of the labels whose held-out split holds only the subset, and run
+# under <output_dir>/<dataset_name>/<task>/subset.<name>/. Off (the whole held-out split) when selection is null.
+test_subset:
+  selection: null
+  n_positive: null
+  n_negative: null
+  n_samples: null
+  seed: 0
+
 predicates_path: null # optional path to a predicates file, for models that need one (e.g., for featurization)
+# optional configuration file for the model's own settings (e.g., one run of a scaling study), given to its steps as
+# {model_config}; models that use it fall back to their registered configuration when it is not set.
+model_config: null
 
 model_initialization_dir: null # output_dir of an earlier run whose shared (dataset-scoped) steps to reuse
 step_dirs: {} # existing outputs to use for these steps instead of running them, e.g. +step_dirs.pretrain=/path
@@ -86,6 +101,21 @@ hydra:
       predict a task from its definition rather than from its labels), it is the ACES criteria file of the
       task: "task_criteria_path" when set, otherwise the registered criteria file of the task. Pair it with
       "predicates_path" to give the model the same task that "meds-dev-task" extracted the labels with.
+
+      "test_subset" runs the task-scoped steps on a subset of the held-out split, chosen by MEDS-DEV from the
+      labels with a fixed seed: "test_subset.selection=balanced" with "n_positive" and "n_negative", or
+      "test_subset.selection=stratified" with "n_samples". The steps receive a copy of the labels whose
+      held-out split holds only the subset (the train and tuning splits are unchanged), and run under
+      "<output_dir>/<dataset_name>/<task_name>/subset.<name>/", so they never mix with a whole-split run.
+      Evaluate with "labels_dir" set to that directory's "labels/", so the result records the subset. When
+      the held-out split is too small for the subset (fewer positives or negatives than asked for, or fewer
+      prediction times), the run is on the whole held-out split instead: "labels/" is then a copy of the
+      task's labels, and the result is a whole-split result.
+
+      "model_config" gives the model a configuration file of its own settings for this run (e.g., one run of a
+      scaling study, with its own size and training budget). Its steps receive it as "{model_config}" (an empty
+      string when it is not set); only models whose model.yaml uses it are affected, and they fall back to their
+      registered configuration without it. Use a separate output_dir per configuration: finished steps are reused.
 
       "overwrite" chooses which step directories are cleared before the steps run: "none" (the default),
       "task" (this run's task-scoped steps; shared dataset-scoped steps are kept) or "all" (every step this

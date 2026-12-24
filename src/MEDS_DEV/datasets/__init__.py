@@ -116,4 +116,27 @@ for path in dataset_files.rglob("*/dataset.yaml"):
         "requirements": requirements_path if requirements_path.exists() else None,
     }
 
-__all__ = ["CFG_YAML", "DATASETS"]
+DEMO_SUFFIX = "-demo"
+
+
+def demo_name(dataset: str) -> str:
+    """The dataset name under which the results of a dataset's demo build are recorded.
+
+    A demo build (``meds-dev-dataset ... demo=True``) writes the full dataset's name and release into its
+    ``metadata/dataset.json`` (the MIMIC-IV demo records ``MIMIC-IV`` and ``2.2``, a release that the full
+    dataset also had), so only the name a result is recorded under tells a demo cohort from a full one.
+    Results of a demo build, and the cohort stats hosted for one, use this name.
+
+    Examples:
+        >>> demo_name("MIMIC-IV")
+        'MIMIC-IV-demo'
+    """
+    return f"{dataset}{DEMO_SUFFIX}"
+
+
+# The demo name of each dataset that declares a `build_demo` command, mapped to the dataset.
+DEMO_DATASETS = {
+    demo_name(name): name for name, dataset in DATASETS.items() if "build_demo" in (dataset["commands"] or {})
+}
+
+__all__ = ["CFG_YAML", "DATASETS", "DEMO_DATASETS", "DEMO_SUFFIX", "demo_name"]

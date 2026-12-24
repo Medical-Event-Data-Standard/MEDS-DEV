@@ -359,3 +359,30 @@ def test_invalid_model_yaml_names_the_model(tmp_path: Path):
     model_yaml.write_text("metadata: {description: d, contacts: [{name: n}]}\nprofile: probe\nsteps: {}\n")
     with pytest.raises(ValueError, match=r"Invalid model\.yaml for model broken"):
         load_model_yaml(model_yaml, "broken")
+
+
+def test_model_config(tmp_path: Path):
+    """`model_config` reaches every step as {model_config} (absolute), and an empty string without it."""
+    graph = parse_step_graph(
+        {
+            "profile": "supervised",
+            "steps": {
+                "preprocess_data": "echo pre {model_config} > {step_dir}/cfg.txt",
+                "train_supervised": "echo fit {model_config} {labels_dir} > {step_dir}/cfg.txt",
+                "predict_supervised": "echo pred {train_supervised_dir} {task_criteria_path} {split} > {step_dir}/p.txt",
+            },
+        }
+    )
+    config = tmp_path / "run_config.yaml"
+    config.write_text("learning_rate: 0.001\n")
+    kw = {"task_name": "t1", "labels_dir": "/labels/t1", "task_criteria_path": "/c.yaml"}
+
+    planned = plan_from_cfg(make_cfg(tmp_path, model_config=str(config), **kw), graph, Path("model_dir"))
+    assert [p.command.split()[2] for p in planned[:2]] == [str(config.resolve())] * 2
+    planned = plan_from_cfg(make_cfg(tmp_path, model_config=None, **kw), graph, Path("model_dir"))
+    assert planned[1].command.startswith("echo fit  /labels/t1")
+
+    with pytest.raises(FileNotFoundError, match="is not a file"):
+        plan_from_cfg(
+            make_cfg(tmp_path, model_config=str(tmp_path / "missing.yaml"), **kw), graph, Path("model_dir")
+        )

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import __version__
-from ..datasets import DATASETS
+from ..datasets import DATASETS, DEMO_DATASETS
 from ..models import MODELS
 from ..tasks import TASKS
 
@@ -88,7 +88,8 @@ class Result:
     """The schema for a MEDS-DEV experimental result.
 
     Args:
-        dataset: The name of the dataset.
+        dataset: The name of the dataset; for a result of a dataset's demo build, its demo name
+            (``MIMIC-IV-demo``, see :func:`MEDS_DEV.datasets.demo_name`).
         task: The name of the task.
         model: The name of the model.
         timestamp: The time the experiment was run.
@@ -102,6 +103,13 @@ class Result:
             them (see :mod:`MEDS_DEV.results.compute`). Left out of the JSON file when it is not set.
         status: Optional booleans ``unsupported``, ``failed`` and ``converged``, for a run that did not simply
             succeed (see :mod:`MEDS_DEV.results.status`). Left out of the JSON file when it is not set.
+        evaluation_subset: Optional counts of the subset of the held-out split the metrics were computed on,
+            when the model was run on a test subset (see :mod:`MEDS_DEV.evaluation.subset`): ``selection``
+            (``balanced`` or ``stratified``), ``seed``, ``n_samples``, ``n_positive``, ``of_n_samples`` and
+            ``of_n_positive``. Left out of the JSON file for a result on the whole held-out split.
+        submission: Optional ``reason`` (``new``, ``reproduction``, ``hardware`` or ``correction``) and
+            public ``notes`` on why the result was submitted (see :mod:`MEDS_DEV.results.submission`); written
+            by ``meds-dev-submit``. Left out of the JSON file when it is not set.
 
     Examples:
         >>> result = Result(
@@ -331,12 +339,29 @@ class Result:
         ...     Result.from_json(Path(d) / "result.json").status
         {'failed': True}
 
+        A result computed on a subset of the held-out split says so, with aggregate counts only:
+
+        >>> subset = {"selection": "balanced", "seed": 0, "n_samples": 40, "n_positive": 20,
+        ...           "of_n_samples": 5123, "of_n_positive": 412}
+        >>> on_subset = Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...                    evaluation_subset=subset)
+        >>> with tempfile.TemporaryDirectory() as d:
+        ...     on_subset.to_json(Path(d) / "result.json")
+        ...     Result.from_json(Path(d) / "result.json") == on_subset
+        True
+        >>> Result(dataset="d", task="t", model="m", timestamp=now, result={}, version="v",
+        ...        evaluation_subset={**subset, "subject_ids": [1, 2]})
+        Traceback (most recent call last):
+            ...
+        ValueError: evaluation_subset has unexpected keys ['subject_ids']; allowed: ...
+
         Without one, the JSON file has no ``cohort_stats`` key, as before:
 
         >>> with tempfile.TemporaryDirectory() as d:
         ...     nan_result.to_json(Path(d) / "result.json")
-        ...     "cohort_stats" in (Path(d) / "result.json").read_text()
-        False
+        ...     text = (Path(d) / "result.json").read_text()
+        ...     "cohort_stats" in text, "evaluation_subset" in text
+        (False, False)
     """
 
     dataset: str
@@ -349,6 +374,8 @@ class Result:
     cohort_stats: dict[str, Any] | None = None
     compute: dict[str, Any] | None = None
     status: dict[str, Any] | None = None
+    evaluation_subset: dict[str, Any] | None = None
+    submission: dict[str, Any] | None = None
 
     def __post_init__(self):
         if not isinstance(self.timestamp, datetime.datetime):
@@ -386,10 +413,21 @@ class Result:
 
             validate_status(self.status, self.result)
 
+        if self.evaluation_subset is not None:
+            from ..evaluation.subset import validate_subset_block
+
+            validate_subset_block(self.evaluation_subset)
+
+        if self.submission is not None:
+            from .submission import validate_submission_block
+
+            validate_submission_block(self.submission)
+
         if self.version == __version__:
-            if self.dataset not in DATASETS:
+            if self.dataset not in DATASETS and self.dataset not in DEMO_DATASETS:
                 raise ValueError(
-                    f"Unknown dataset: {self.dataset}. For a current version, options are: {list(DATASETS)}"
+                    f"Unknown dataset: {self.dataset}. For a current version, options are: {list(DATASETS)}, "
+                    f"or for a demo build: {list(DEMO_DATASETS)}"
                 )
             if self.task not in TASKS:
                 raise ValueError(
@@ -404,6 +442,22 @@ class Result:
                 f"Result version mismatch: {self.version} != {__version__}.\n"
                 "Assuming this is a historical result and not validating dataset, task, and model names."
             )
+
+    def to_dict(self) -> dict[str, Any]:
+        """The result as the plain dict written to its JSON file: an ISO timestamp, and no unset blocks.
+
+        Examples:
+            >>> Result(dataset="d", task="t", model="m", timestamp=datetime.datetime(2021, 9, 1, 12, 0),
+            ...        result={"auroc": float("nan")}, version="v").to_dict()
+            {'dataset': 'd', 'task': 't', 'model': 'm', 'timestamp': '2021-09-01T12:00:00',
+             'result': {'auroc': None}, 'version': 'v'}
+        """
+        as_dict = dataclasses.asdict(self)
+        as_dict["timestamp"] = self.timestamp.isoformat()
+        for optional in ("cohort_stats", "compute", "status", "evaluation_subset", "submission"):
+            if as_dict[optional] is None:
+                del as_dict[optional]
+        return as_dict
 
     def to_json(self, fp: Path | str, do_overwrite: bool = False):
         """Write the result to a JSON file."""
@@ -420,11 +474,7 @@ class Result:
         else:
             fp.parent.mkdir(parents=True, exist_ok=True)
 
-        as_dict = dataclasses.asdict(self)
-        as_dict["timestamp"] = self.timestamp.isoformat()
-        for optional in ("cohort_stats", "compute", "status"):
-            if as_dict[optional] is None:
-                del as_dict[optional]
+        as_dict = self.to_dict()
 
         try:
             fp.write_text(json.dumps(as_dict, allow_nan=False))

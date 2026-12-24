@@ -128,7 +128,9 @@ that is removed after the build. `do_overwrite=True` never deletes `raw_input_di
 
 > [!NOTE]
 > Note that you can also specify `demo=True` to build a demo version of this dataset (if supported) for ease
-> of testing the pipeline and your downstream code.
+> of testing the pipeline and your downstream code. A result from a demo build is recorded under the dataset's
+> demo name (`MIMIC-IV-demo`), never the full dataset's, and so are the cohort stats hosted for it (see
+> [`cohort_stats/`](cohort_stats/README.md)).
 
 > [!NOTE]
 > Note that here, `$DATASET_NAME` is the entire, slash-separated path from `src/MEDS_DEV/datasets/` to the
@@ -273,6 +275,10 @@ meds-dev-model ... 'steps=[predict_finetune]' split=tuning
 
 # Use an existing output directory for a step instead of running it
 meds-dev-model ... 'steps=[predict_finetune]' +step_dirs.pretrain=/path/to/pretrain/output
+
+# Run with a configuration of the model's own settings, for models whose steps use {model_config}
+# (e.g., one run of a scaling study); use a separate output_dir per configuration
+meds-dev-model ... 'steps=[pretrain]' model_config=/path/to/run_config.yaml
 ```
 
 #### Overwriting
@@ -327,6 +333,40 @@ which is the primary metric for MEDS-DEV at this time.
     that run, and nothing else in `output_dir`. See [Overwriting](#overwriting).
 
 ### Adding your result to MEDS-DEV
+
+Package each evaluation with `meds-dev-pack-result`, then submit the packed files with `meds-dev-submit`:
+
+```bash
+meds-dev-pack-result evaluation_fp=$EVALUATION_DIR/results.json result_fp=$RESULTS_DIR/$TASK_NAME/result.json \
+	dataset=$DATASET_NAME task=$TASK_NAME model=$MODEL_NAME
+
+meds-dev-submit $RESULTS_DIR       # prints what it would do; opens nothing
+meds-dev-submit $RESULTS_DIR --yes # opens the result-submission issues
+meds-dev-submit $RESULTS_DIR --reason hardware --notes "Rerun on 1x H100 (bf16)." --yes
+```
+
+`meds-dev-submit` takes result files, or folders it searches for them, and:
+
+1. validates every result as the submission workflow will (and checks that each task supports its dataset);
+    if any is invalid, nothing is submitted;
+2. opens the [result-submission issues](.github/ISSUE_TEMPLATE/benchmark-result.yml) that record them: one
+    issue per model, with up to 100 results (`--one-issue-per-result` for one each). A result that already has
+    an issue is skipped (`--force` submits it again);
+3. if a result's model is not in MEDS-DEV yet, opens the pull request that adds it instead (see
+    [Adding a model](#adding-a-model)), and leaves that model's results for later: run the command again once
+    the pull request is merged.
+
+`--reason` (`new`, `reproduction`, `hardware` or `correction`) and `--notes` (public, at most 280 characters,
+e.g. the hardware it ran on) are written into each result's optional `submission` block and into the issue.
+
+It drives GitHub through the [`gh` command line tool](https://cli.github.com), logged in as you
+(`gh auth login`). Without `gh` (or not logged in), it still validates everything, then prints links instead
+of opening anything: one GitHub issue form per result, already filled in, and, for a model MEDS-DEV does not
+have yet, the steps and the link to open its pull request by hand. Check the open submissions first: without
+`gh` it cannot tell which results were already submitted. Without `--yes`, it only prints what it would open. If GitHub does not let you label the
+issues (only maintainers may, through its API), the command asks a maintainer, in a comment, to add the
+`result-submission` label: the results are recorded once it is on. You can also open the issue form by hand
+and paste a result's JSON into it.
 
 If you successfully run the sequence of stages above on a new dataset not yet included in MEDS-DEV -- let us
 know and we'll happily help you add your dataset's information (but no sensitive data) and these results to
@@ -491,6 +531,7 @@ Commands run with the model's requirements installed, and can use these template
 | `{model_dir}`          | every step        | the model's directory in MEDS-DEV (for its scripts and configuration files)             |
 | `{demo}`               | every step        | whether this is a demo run (`True` or `False`)                                          |
 | `{predicates_path}`    | every step        | the dataset's predicates file, from the `predicates_path` argument (e.g., to featurize) |
+| `{model_config}`       | every step        | the `model_config` argument (a file of the model's own settings), or an empty string    |
 | `{step_dir}`           | every step        | this step's output directory                                                            |
 | `{<step>_dir}`         | every later step  | the output directory of an earlier step, e.g. `{pretrain_dir}`                          |
 | `{labels_dir}`         | task-scoped steps | the task's labels                                                                       |
@@ -504,6 +545,29 @@ they already finished), and nothing else has to be declared. `{task_criteria_pat
 `meds-dev-model` for more information. The existing models are examples: `random_predictor`
 (`predict_only`), `meds_tab/large` and `genhpf` (`supervised`), `cehrbert` (`finetune`), and `everyquery`
 (`zero_shot_direct`), and `curiosity/small` (`zero_shot_materialized`).
+
+#### Opening the pull request with `meds-dev-submit`
+
+`meds-dev-submit` can open the pull request for you: give it the model's folder (with `model.yaml`,
+`README.md` and `requirements.txt`) as `--model-dir`, or register the model in your checkout of MEDS-DEV first
+(a model made with [`meds-algorithm`](https://github.com/McDermottHealthAI/meds-algorithm) is registered with
+`meds-algorithm-add-to-meds-dev`). With results, they wait for the model; without, only the pull request is
+opened, so the model can be reviewed before you run it at scale:
+
+```bash
+meds-dev-submit --model-dir path/to/my_model --yes              # only the pull request (named after the folder)
+meds-dev-submit --model-dir path/to/x --model my/model --yes    # ... under another MEDS-DEV name
+meds-dev-submit $RESULTS_DIR --model-dir path/to/my_model       # with results: checks everything; prints the plan
+meds-dev-submit $RESULTS_DIR --model-dir path/to/my_model --yes # forks MEDS-DEV and opens the pull request
+```
+
+It checks the folder (the required files, `model.yaml` against its profile, and no file over 1 MB: weights
+belong on PyPI or the Hugging Face Hub, not here), forks MEDS-DEV to your account, pushes a branch
+`add-model/<name>` that adds the folder under `src/MEDS_DEV/models/<name>/`, and opens a pull request against
+`dev` that lists the results waiting for it. If an open pull request already adds the model, it is reused.
+Results are submitted once the model is merged, as the workflow that records them rejects unknown models: run
+the same command again then. A model's code (and any weights it downloads) must be public, so others can
+reproduce its results.
 
 #### Migrating a `model.yaml` with a `commands` block
 

@@ -425,6 +425,53 @@ def temp_env(
         yield build_temp_dir, env
 
 
+def _run_streaming(cmd, **kwargs) -> subprocess.CompletedProcess:
+    """Run `cmd` like `subprocess.run(cmd, capture_output=True, **kwargs)`, but also pass each line of its
+    stdout and stderr on to this process's own stdout and stderr as it is written.
+
+    The returned `CompletedProcess` holds the whole output, as with `capture_output=True`, so a failure still
+    reports it. Passing it on as it comes makes a long step's progress (e.g., a model's training loss per
+    epoch) visible in this process's log while the step runs; with `capture_output=True` alone it only
+    appeared if the step failed.
+
+    Examples:
+        >>> out = _run_streaming(
+        ...     ["bash", "-c", "echo out1; echo err1 >&2; echo out2; exit 3"], shell=False
+        ... )
+        out1
+        out2
+        >>> out.returncode, out.stdout, out.stderr
+        (3, b'out1\\nout2\\n', b'err1\\n')
+    """
+    import threading
+
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **kwargs)
+    captured = {"stdout": [], "stderr": []}
+
+    def pump(name: str, pipe, sink):
+        for line in iter(pipe.readline, b""):
+            captured[name].append(line)
+            try:
+                sink.write(line.decode(errors="replace"))
+                sink.flush()
+            except (OSError, ValueError):  # a closed or broken sink must not stop the step
+                pass
+        pipe.close()
+
+    threads = [
+        threading.Thread(target=pump, args=("stdout", proc.stdout, sys.stdout), daemon=True),
+        threading.Thread(target=pump, args=("stderr", proc.stderr, sys.stderr), daemon=True),
+    ]
+    for t in threads:
+        t.start()
+    returncode = proc.wait()
+    for t in threads:
+        t.join()
+    return subprocess.CompletedProcess(
+        cmd, returncode, stdout=b"".join(captured["stdout"]), stderr=b"".join(captured["stderr"])
+    )
+
+
 def run_in_env(
     cmd: str,
     output_dir: Path | str,
@@ -450,7 +497,7 @@ def run_in_env(
     if env is None:
         env = os.environ.copy()
 
-    runner_kwargs = {"env": env, "capture_output": True}
+    runner_kwargs = {"env": env}
 
     if run_as_script:
         script_file = output_dir / "cmd.sh"
@@ -494,7 +541,7 @@ def run_in_env(
     if cwd is not None:
         runner_kwargs["cwd"] = cwd
 
-    command_out = subprocess.run(cmd, **runner_kwargs)
+    command_out = _run_streaming(cmd, **runner_kwargs)
 
     command_errored = command_out.returncode != 0
     if command_errored:

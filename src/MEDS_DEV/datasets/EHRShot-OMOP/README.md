@@ -9,7 +9,7 @@ same patients. (Its `cdm_source` table says `v5.3.1`, and `visit_occurrence` and
 names, so convert it as 5.3.)
 
 `EHRShot-OMOP` is that OMOP release (Redivis dataset `53gc-8rhx41kgt`, version v3.2) converted to MEDS with
-[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.7.0, with standard OMOP concepts (the default) and
+[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.8.0, with standard OMOP concepts (the default) and
 `midnight_is_unknown_time=auto`. Its subjects are the OMOP `person` table, more than 99.8% of EHRSHOT's patients.
 
 ## Access Requirements
@@ -20,7 +20,7 @@ subject protection and HIPAA.[3] The tables are distributed through [Redivis](ht
 
 ## Building the dataset
 
-The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
+The build is pinned to **OMOP_MEDS 0.8.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
 **EHRSHOT v3.2** and **`midnight_is_unknown_time=auto`**, with OMOP_MEDS' other defaults (`billing_leak_guard` on).
 The predicates need it: OMOP_MEDS 0.6.0 emits no ICU (`visit_detail`) events, and its codes and times differ (see
 [Changes from OMOP_MEDS 0.6.0](#changes-from-omop_meds-060)).
@@ -45,10 +45,17 @@ The predicates need it: OMOP_MEDS 0.6.0 emits no ICU (`visit_detail`) events, an
     ```
 
     ```bash
-    pip install 'OMOP_MEDS[redivis]==0.7.0'
-    export REDIVIS_API_TOKEN=...
-    meds-extract-download spec=ehrshot_download.yaml output_dir=$OMOP_DIR
+    pip install 'OMOP_MEDS[redivis]==0.8.0'
+    read -rs REDIVIS_API_TOKEN && export REDIVIS_API_TOKEN # paste the token; kept out of the shell history
+    meds-extract-download spec=./ehrshot_download.yaml output_dir=$OMOP_DIR
     ```
+
+    `spec=` takes a registered pipeline name, so a spec file needs an explicit path (`./ehrshot_download.yaml` or an absolute
+    one).
+
+    Or let step 2 download them: when `raw_input_dir` holds no `person` table and `REDIVIS_API_TOKEN` is set,
+    `meds-dev-dataset` writes this spec to its build directory and runs `meds-extract-download` into
+    `raw_input_dir` before converting. The token is read from the environment only.
 
 2. Convert the tables. `meds-dev-dataset` installs the pinned OMOP_MEDS (`requirements.txt`) and runs the
     conversion:
@@ -57,7 +64,10 @@ The predicates need it: OMOP_MEDS 0.6.0 emits no ICU (`visit_detail`) events, an
     meds-dev-dataset dataset=EHRShot-OMOP output_dir=$MEDS_DIR raw_input_dir=$OMOP_DIR
     ```
 
-    This is the same as running, with OMOP_MEDS 0.7.0 installed:
+    With `REDIVIS_API_TOKEN` exported and an empty (or new) `$OMOP_DIR`, the same command downloads the tables
+    first.
+
+    This is the same as running, with OMOP_MEDS 0.8.0 installed:
 
     ```bash
     OMOP_VERSION=5.3 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
@@ -75,7 +85,7 @@ billing and problem-list diagnoses, billing procedures, medication orders, patie
 times are date-only, while lab results, medication administrations and `visit_detail` segments are timed. The
 decisions are recorded in `metadata/dataset.json` (`omop_meds.midnight_decisions`).
 
-- Events at 00:00:00 drop from 16.1% to 1.9%; 15.6% of the events are now at 23:59:59.
+- Events at 00:00:00 drop from 16.1% (OMOP_MEDS 0.6.0) to 1.5%; 15.6% of the events are now at 23:59:59.
 - `false`, the OMOP_MEDS default, reproduces 0.6.0's times (and `meds_etl`'s), but leaks a date-only event into
     predictions made earlier the same day. EHRSHOT's own MEDS release moves these times to 23:59 as well.
 
@@ -84,29 +94,26 @@ official splits; to use those, replace `metadata/subject_splits.parquet` with th
 
 ## Supported Tasks
 
-`EHRShot-OMOP` supports 52 tasks:
+`EHRShot-OMOP` supports 24 tasks. A task lists this dataset when every split (`train`, `tuning`, `held_out`) of its
+ACES 0.8.2 cohort has at least 10 positive and 10 negative labels (the rule of #419):
 
 - the 15 EHRSHOT lab tasks, `abnormal_lab/{cbc,blood_chemistry}/<lab>/next_result_*` (thrombocytopenia,
     hyperkalemia, hypoglycemia, hyponatremia, anemia);
-- the 26 `disease_progression/*` tasks that `EHRShot` supports. All have both classes, though six have fewer than
-    11 positive labels;
-- 11 ICU tasks that use only ICU stays, not hospital stays: the 7
-    `mortality/fixed_horizon/*_after_first_24h_of_icu` tasks (which `EHRShot` also supports),
+- 2 `disease_progression` tasks:
+    `disease_progression/hypertension_to_{atrial_fibrillation,chronic_kidney_disease_stage_3}_1825d`;
+- 7 ICU tasks that use only ICU stays, not hospital stays:
+    `mortality/fixed_horizon/{28d,90d,365d}_after_first_24h_of_icu` (which `EHRShot` also supports),
     `length_of_stay/icu/{shorter_than_3d_after_24h,discharge_in_2h_to_24h_hourly}`,
-    `mortality/decompensation/icu_hourly_24h` and `readmission/icu/30d`. Each has at least 11 positive and 11
-    negative samples.
+    `mortality/decompensation/icu_hourly_24h` and `readmission/icu/30d`.
 
-`disease_progression/barrett_esophagus_to_esophageal_cancer_1825d` has no positive label.
+Fewer than 10 positives or negatives in a split, so not listed: the other 24 `disease_progression` tasks that
+`EHRShot` supports, and `mortality/fixed_horizon/{1d,2d,3d,7d}_after_first_24h_of_icu`.
 
 | ICU task (ACES 0.8.2)                                 | Positive rate |
 | ----------------------------------------------------- | ------------: |
 | `length_of_stay/icu/discharge_in_2h_to_24h_hourly`    |         28.8% |
 | `length_of_stay/icu/shorter_than_3d_after_24h`        |         56.4% |
 | `mortality/decompensation/icu_hourly_24h`             |          1.3% |
-| `mortality/fixed_horizon/1d_after_first_24h_of_icu`   |          1.2% |
-| `mortality/fixed_horizon/2d_after_first_24h_of_icu`   |          2.4% |
-| `mortality/fixed_horizon/3d_after_first_24h_of_icu`   |          4.0% |
-| `mortality/fixed_horizon/7d_after_first_24h_of_icu`   |          7.0% |
 | `mortality/fixed_horizon/28d_after_first_24h_of_icu`  |         12.5% |
 | `mortality/fixed_horizon/90d_after_first_24h_of_icu`  |         18.0% |
 | `mortality/fixed_horizon/365d_after_first_24h_of_icu` |         24.3% |
@@ -149,8 +156,8 @@ The other undefined tasks need diagnosis groups that the `EHRShot` predicates do
 ### Validation against the original EHRSHOT labels
 
 Labels were extracted with ACES 0.8.2, the version `meds-dev-task` uses, from the OMOP_MEDS 0.6.0 conversion and
-compared with EHRSHOT's released labels. OMOP_MEDS 0.7.0 gives the same lab-task sample and positive counts (the
-billing guard moves no measurements); the other comparisons have not been redone on it. Labels
+compared with EHRSHOT's released labels. OMOP_MEDS 0.7.0 and 0.8.0 give the same lab-task sample and positive
+counts (the billing guard moves no measurements); the other comparisons have not been redone on them. Labels
 were compared lab tasks by subject and prediction minute, discharge tasks by subject and discharge date, admission tasks by
 subject and admission date. "Reproduced" is the share of EHRSHOT's labels that ACES also extracts; "agreement" is the share of
 those with the same label.
@@ -176,7 +183,7 @@ and hypoglycemia labels are reproduced because some of the codes in EHRSHOT's co
 
 |                     | `EHRShot` (EHRSHOT MEDS release)                  | `EHRShot-OMOP` (this dataset)                                                                  |
 | ------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS 0.7.0 (MEDS 0.4.1)               |
+| Source              | EHRSHOT's MEDS release (FEMR-derived, MEDS 0.3.3) | EHRSHOT's OMOP CDM 5.3 tables, v3.2, converted with OMOP_MEDS 0.8.0 (MEDS 0.4.1)               |
 | Codes               | `LOINC/2951-2`, `SNOMED/59621000`, `Visit/IP`     | `LOINC//2951-2`, `SNOMED//59621000//start`, `Visit//IP//start`                                 |
 | Visit ends          | none                                              | `Visit//<type>//end` for every visit                                                           |
 | ICU                 | `CARE_SITE/<id>` events                           | `VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`                                          |
@@ -189,8 +196,24 @@ and hypoglycemia labels are reproduced because some of the codes in EHRSHOT's co
 | `codes.parquet`     | descriptions, no parent codes                     | one row per code, with descriptions and parent codes                                           |
 
 An event's OMOP table is the first part of its `source_block` (`<table>/<event>`, e.g.
-`condition_occurrence/condition_occurrence`); OMOP_MEDS 0.7.0 writes no `table_name` column, and leaves out the
+`condition_occurrence/condition_occurrence`); OMOP_MEDS 0.8.0 writes no `table_name` column, and leaves out the
 `record_type` and `provider_specialty` columns, which are off by default. No predicate here uses them.
+
+## Changes in OMOP_MEDS 0.8.0
+
+The build moved from OMOP_MEDS 0.7.0 to 0.8.0 (see
+[Upgrading to 0.8.0](https://rvandewater.github.io/OMOP_MEDS/reference/upgrading/#upgrading-to-080)). The subjects,
+the supported tasks, their positive rates and the visit and ICU figures above are the same (ACES 0.8.2, both builds):
+
+- **Billing copies without a visit** are dropped when a billing row with a visit has the same person, time and code:
+    3.7% fewer procedure and 0.6% fewer condition events. The diagnosis predicates lose 0.1–2.2% of their events and
+    match the same subjects. The 24 listed tasks keep their sample and positive counts, but the 2 `disease_progression`
+    tasks change 0.2% of their prediction times. 6 unlisted discharge-triggered tasks change by less than 0.4% of
+    their positives.
+- **Provider specialty**: a provider whose specialty concept is 0 no longer gets
+    `VISIT_SPECIALTY//None//No matching concept`, so there are 12% fewer visit events, and the events at 00:00:00
+    fall from 1.9% to 1.5%. No predicate uses them.
+- **`codes.parquet`** lists each code's ancestors in `parent_codes`.
 
 ## Changes from OMOP_MEDS 0.6.0
 
@@ -234,11 +257,33 @@ What this changes for the tasks (ACES 0.8.2, both conversions):
 - **Midnight times.** With `auto`, a date-only event is placed at 23:59:59, after every timed event of its day. A
     prediction made during the day no longer sees a diagnosis coded that day, but a prediction at 23:59:59 can sit
     next to events of the same second. Visit starts with an unknown time stay at 00:00.
+
 - **Hospital stays.** `hospital_admission` and `hospital_discharge` include same-day inpatient appointments (see
     above).
+
 - **Billing and discharge times.** With `billing_leak_guard` (on by default), a diagnosis billed for a visit
     counts from the visit's end. A disease-progression task triggered by such a diagnosis predicts at that end, not
     on the day the diagnosis was dated.
+
+- **Records after death.** Almost every decedent has some record more than 30 days after `MEDS_DEATH`: 660 of 680
+    (aggregates of the local OMOP_MEDS 0.8.0 build, counts below 10 withheld). Nearly all of these records are
+    administrative, not care:
+
+    - the observation period ends exactly 60 days after death for nearly every decedent. This is STARR's documented
+        rule, to allow for events such as final notes;
+    - drug exposure end dates (69% of these decedents);
+    - administrative encounters that start after death (63%). These are coded `Medicare Specialty//A0` (mostly
+        "History" and "Hx Scan" encounters) and `NUCC//251B00000X` (mostly "Orders Only", plus "Reconciled Outside
+        Data"), not as `Visit//...`;
+    - LOINC note-type codes and observations (50%).
+
+    Clinical records after death are rare. A lab result after death occurs for 2.8% of decedents, and fewer than 10
+    decedents have a clinical visit or an ICU stay starting after death. STARR takes deaths from Epic only; the Social
+    Security death file is only in the identified dataset. It shifts all of a patient's dates, death included, by one
+    random offset, so the shift does not move records past a death. Death dates are therefore as reliable as Epic's.
+    The practical risk is different: a diagnosis recorded in an Orders Only encounter after death (10–13% of
+    decedents in the two STARR datasets) can serve as a trigger or a label in diagnosis-based tasks.
+
 - **Provider specialty** (`VISIT_SPECIALTY//...`) is the visit provider's specialty, written at the visit start.
 
 ## Sources

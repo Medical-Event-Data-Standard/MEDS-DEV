@@ -44,6 +44,9 @@ Running several tasks with the same `output_dir` therefore pretrains the model o
     except that pretraining logs to no external service. EveryQuery's production configuration logs to
     Weights & Biases and refuses to start without a W&B entity, so the logger is turned off
     (`trainer.logger=false`). Pretraining needs a GPU at that scale.
+- A full run caps pretraining's labeling pool at 8 workers (`sampler.max_workers: 8`). EveryQuery otherwise sizes it
+    from `$SLURM_CPUS_PER_TASK` or, failing that, every core of the node: in a sandbox that clears the environment
+    that was 192 workers, which ran out of 256 GB on HIRID and MIMIC-IV.
 - A demo run (`demo=True`) uses [`demo_config.yaml`](demo_config.yaml): a small model trained for 5 epochs
     on CPU, with the code and subject filters lowered for demo-sized datasets. Its predictions only show
     that the pipeline runs.

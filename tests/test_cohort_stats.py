@@ -1,7 +1,7 @@
 """Tests of the cohort checks in result packaging and submission processing.
 
-Every cohort here is synthetic (made-up subject IDs and labels). The hosted example under ``cohort_stats/``
-comes from the open MIMIC-IV demo.
+Every cohort here is synthetic (made-up subject IDs and labels). The hosted examples under ``cohort_stats/``
+come from the open MIMIC-IV and eICU-CRD demos, so they are filed under the demos' names (``MIMIC-IV-demo``).
 """
 
 import json
@@ -13,6 +13,7 @@ import polars as pl
 import pytest
 
 from MEDS_DEV import DATASETS, TASKS
+from MEDS_DEV.datasets import DEMO_DATASETS
 from MEDS_DEV.results import Result
 from MEDS_DEV.results.__main__ import MAX_SIZE_KB
 from MEDS_DEV.results.cohort_stats import (
@@ -43,9 +44,9 @@ def test_hosted_stats_file_is_placed_by_its_content(fp: Path):
     of a task definition; it carries no other digest."""
     doc = json.loads(fp.read_text())
     dataset = fp.relative_to(REPO_DIR / "cohort_stats").parts[0]
-    assert dataset in DATASETS
+    assert dataset in DATASETS or dataset in DEMO_DATASETS
     assert doc["task"]["name"] in TASKS
-    assert dataset in TASKS[doc["task"]["name"]]["metadata"].supported_datasets
+    assert DEMO_DATASETS.get(dataset, dataset) in TASKS[doc["task"]["name"]]["metadata"].supported_datasets
     expected = hosted_stats_fp(
         REPO_DIR / "cohort_stats", dataset, doc["dataset"]["dataset_version"], doc["task"]["name"]
     )
@@ -151,7 +152,7 @@ def run_pack(tmp_path: Path, **kwargs) -> subprocess.CompletedProcess:
     cmd = [
         "meds-dev-pack-result",
         f"evaluation_fp={evaluation_fp}",
-        f"dataset={DATASET}",
+        f"dataset={kwargs.pop('dataset', DATASET)}",
         f"task={TASK}",
         f"model={MODEL}",
         f"result_fp={tmp_path / 'result.json'}",
@@ -228,9 +229,9 @@ def test_result_with_full_block_fits_the_size_limit(tmp_path):
     assert (tmp_path / "result.json").stat().st_size / 1024 < MAX_SIZE_KB
 
 
-def issue_body(block: dict) -> str:
+def issue_body(block: dict, dataset: str = DATASET) -> str:
     result = {
-        "dataset": DATASET,
+        "dataset": dataset,
         "task": TASK,
         "model": MODEL,
         "timestamp": "2025-01-01T00:00:00",
@@ -302,3 +303,83 @@ def test_submission_block_with_extra_content_is_rejected(tmp_path):
     }
     with pytest.raises(ValueError, match="unexpected keys"):
         process_submission(issue_body(block), output_dir=tmp_path / "7")
+
+
+DEMO = "MIMIC-IV-demo"
+
+
+def test_demo_names():
+    """``<dataset>-demo`` names the results of a dataset's demo build, for each dataset that has one."""
+    assert DEMO_DATASETS[DEMO] == "MIMIC-IV"
+    assert DEMO_DATASETS["eICU-demo"] == "eICU"
+    assert all(n not in DATASETS for n in DEMO_DATASETS)
+    assert {DEMO_DATASETS[n] for n in DEMO_DATASETS} == {
+        n for n, d in DATASETS.items() if "build_demo" in (d["commands"] or {})
+    }
+
+
+@pytest.mark.parametrize("dataset", [DEMO, "eICU-demo"])
+def test_result_of_a_demo_build_validates(dataset):
+    Result(dataset=dataset, task=TASK, model=MODEL, result={"auc": 0.5}, timestamp=datetime.now(tz=UTC))
+
+
+@pytest.mark.parametrize("dataset", ["MIMIC-IV-full", "made-up-demo", "INSPECT-demo"])
+def test_result_of_an_unknown_dataset_or_demo_is_rejected(dataset):
+    """``INSPECT`` is registered but has no demo build."""
+    with pytest.raises(ValueError, match="Unknown dataset"):
+        Result(dataset=dataset, task=TASK, model=MODEL, result={"auc": 0.5}, timestamp=datetime.now(tz=UTC))
+
+
+@pytest.fixture
+def demo_hosted_dir(tmp_path: Path, cohort: tuple[Path, Path]) -> Path:
+    """A cohort_stats directory that hosts the synthetic cohort under the demo's name only."""
+    from meds_summary_stats.cohort import extract_cohort_stats, write_cohort_stats
+
+    stats = extract_cohort_stats(*cohort, task_config=TASKS[TASK]["criteria_fp"], task_name=TASK)
+    root = tmp_path / "demo_cohort_stats"
+    write_cohort_stats(stats, hosted_stats_fp(root, DEMO, VERSION, TASK))
+    return root
+
+
+def test_demo_result_is_checked_against_the_demo_file(tmp_path, cohort, demo_hosted_dir):
+    """A demo build records the full dataset's name and release in its dataset.json, so only the result's
+    dataset name tells a demo cohort from a full one: the demo's file is found under the demo's name."""
+    block = cohort_block_for_result(DEMO, TASK, *cohort, cohort_stats_dir=demo_hosted_dir)
+    assert check_block(block, DEMO, TASK, demo_hosted_dir) is None
+
+    filtered = build_cohort(tmp_path / "filtered", n_subjects=360)
+    with pytest.raises(ValueError, match="does not match the hosted cohort stats"):
+        cohort_block_for_result(DEMO, TASK, *filtered, cohort_stats_dir=demo_hosted_dir)
+
+    flags: list[str] = []
+    n = process_submission(
+        issue_body(block, DEMO), output_dir=tmp_path / "7", cohort_stats_dir=demo_hosted_dir, flags=flags
+    )
+    assert (n, flags) == (1, [])
+
+
+def test_full_dataset_result_is_not_checked_against_the_demo_file(tmp_path, cohort, demo_hosted_dir, caplog):
+    """A full-dataset result of the same release is not compared with the demo's (much smaller) cohort; the
+    warning and the flag point at the demo's name in case the result is the demo's."""
+    with caplog.at_level("WARNING"):
+        block = cohort_block_for_result(DATASET, TASK, *cohort, cohort_stats_dir=demo_hosted_dir)
+    assert "the cohort was not checked" in caplog.text
+    assert f"if the result is from the demo build, name its dataset {DEMO}" in caplog.text
+
+    flag = check_block(block, DATASET, TASK, demo_hosted_dir)
+    assert flag.startswith(f"no cohort stats are hosted for {DATASET} {VERSION} {TASK}")
+    assert f"name its dataset {DEMO}" in flag
+
+
+def test_pack_result_cli_with_a_demo_name(tmp_path, cohort, demo_hosted_dir):
+    labels_dir, dataset_dir = cohort
+    out = run_pack(
+        tmp_path,
+        dataset=DEMO,
+        labels_dir=labels_dir,
+        dataset_dir=dataset_dir,
+        cohort_stats_dir=demo_hosted_dir,
+    )
+    assert out.returncode == 0, out.stderr
+    assert Result.from_json(tmp_path / "result.json").dataset == DEMO
+    subprocess.run(["meds-dev-validate-result", f"result_fp={tmp_path / 'result.json'}"], check=True)

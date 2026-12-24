@@ -14,6 +14,9 @@ body:
         dataset, task, and model names should match, but this is neither validated nor are those entered into
         the issue used for anything other than display purposes; only results in the attached file or JSON
         blob are used.
+
+        `meds-dev-submit` validates packed results and opens these issues for you (and, for a model MEDS-DEV
+        does not have yet, the pull request that adds it): see the README's "Adding your result to MEDS-DEV".
   - type: input
     id: dataset
     attributes:
@@ -35,6 +38,20 @@ body:
       description: "Enter the model name (e.g., 'meds_tab/large')"
     validations:
       required: true
+  # The options match `REASON_LABELS` in src/MEDS_DEV/results/submit.py. Display only, like the names above: a
+  # result records its reason in its own optional `submission` block (src/MEDS_DEV/results/submission.py).
+  - type: dropdown
+    id: reason
+    attributes:
+      label: "Submission reason"
+      description: "Why are you submitting this result?"
+      options:
+        - "New result"
+        - "Reproduction of an existing result"
+        - "Rerun on different hardware or software"
+        - "Correction of an earlier result"
+    validations:
+      required: false
   - type: textarea
     id: result
     attributes:

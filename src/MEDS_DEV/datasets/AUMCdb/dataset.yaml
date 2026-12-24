@@ -4,7 +4,7 @@ metadata:
     (Amsterdam UMC). It holds the health records of adult patients admitted to the intensive care and
     high-dependency units between 2003 and 2016, related to tens of thousands of admissions, with
     demographics, vital signs, laboratory tests and nearly 5 million medication records. MEDS-DEV builds it
-    with AUMCdb-MEDS 0.3.0, which converts AmsterdamUMCdb 1.0.2 from the DANS Data Station to MEDS with
+    with AUMCdb-MEDS 0.4.0, which converts AmsterdamUMCdb 1.0.2 from the DANS Data Station to MEDS with
     MEDS-Extract (`meds-extract-run spec=AUMCdb`). It maps the admissions, numeric, list and free-text item,
     procedure order, process and drug tables, and there is no demo build.
   links:
@@ -16,6 +16,11 @@ metadata:
       github_username: "prockenschaub"
     - name: "Robin P. van de Water"
       github_username: "rvandewater"
+  access_policy: public_with_approval
+  access_details: >-
+    Requires completing a recognised human-subjects research course (e.g. the CITI Data or Specimens Only
+    Research course, or the NFU BROK course) and signing the combined AmsterdamUMCdb Access and End User License
+    form; the data are then downloaded from the DANS Data Station.
 commands:
   build_full: >-
     meds-extract-run spec=AUMCdb

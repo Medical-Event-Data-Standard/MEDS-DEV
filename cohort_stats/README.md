@@ -21,7 +21,10 @@ They serve two purposes:
 cohort_stats/<dataset>/<dataset_version>/<task>.json
 ```
 
-- `<dataset>` is the MEDS-DEV dataset name (`MIMIC-IV`).
+- `<dataset>` is the MEDS-DEV dataset name (`MIMIC-IV`), or for a demo build its demo name (`MIMIC-IV-demo`),
+    the name its results are recorded under. A demo build writes the full dataset's name and release into its
+    `dataset.json` (the MIMIC-IV demo records `MIMIC-IV` and `2.2`, a release the full dataset also had), so
+    only this name keeps a demo cohort from being compared with a full one, or the reverse.
 - `<dataset_version>` is the `dataset_version` in the dataset's `metadata/dataset.json`, with every character
     other than letters, digits, `.`, `_` and `-` replaced by `_` (`2.2:0.4.0` becomes `2.2_0.4.0`). A new
     dataset version adds files next to the old ones.
@@ -41,30 +44,56 @@ cohort_stats/<dataset>/<dataset_version>/<task>.json
     nothing, because it can be copied into a submission.
 
 The rules `meds_summary_stats` applies to one file do not stop two files over almost the same subjects from
-being subtracted to describe the few that differ: two tasks whose cohorts differ by a handful of subjects, two
-versions of a task, or a cohort that leaves out only a few of its dataset's subjects. The files do not record
-their subjects, so this is checked where the data is, before the files come here. Whoever extracts the files
-for a dataset version extracts every task at once and runs:
+being subtracted to describe the few that differ: two versions of a task, or a cohort that leaves out only a
+few of its dataset's subjects. The files do not record their subjects, so this is checked where the data is,
+before the files come here. Whoever extracts the files for a dataset version extracts every task at once and
+runs:
 
 ```bash
 check_MEDS_cohort_release mortality/in_icu/first_24h=$LABELS/mortality/in_icu/first_24h ... \
 	--meds-dir $DATASET_DIR --ledger $SECURE/release-ledger --record
 ```
 
-It fails when two of the cohorts, a cohort and its dataset, or a cohort and one released before differ by 1
-to 19 subjects. Hold back one cohort of each flagged pair. The ledger holds subject IDs: it stays with the
-data and is never committed here. The rules are in
+It flags two of the cohorts, a cohort and its dataset, or a cohort and one released before, that differ by 1
+to 19 subjects. Two kinds of flag hold a cohort back:
+
+- **a cohort and its dataset**: the cohort leaves out only a few of the dataset's subjects;
+- **a cohort and an earlier release of the same task**: for example the cohort of a changed task definition,
+    or of a new dataset version.
+
+A flag between two **different tasks** does not hold either back: both files may be committed. Subtracting
+the files of such a pair can still describe the few subjects that differ, through the suppressed and rounded
+cells of both files; MEDS-DEV accepts that, so that every task of a dataset can have its file.
+
+`check_MEDS_cohort_release --record` does not record a batch that has any flag, so a batch whose only flags are
+between different tasks needs a tool that applies the rule above, such as smstl's
+`release_pairs = "same_task"`. The ledger holds subject IDs: it stays with the data and is never committed
+here. The protections of a single file are described in
 ["Publishing" in `docs/cohort-stats.md`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats/blob/main/docs/cohort-stats.md#publishing-what-may-leave-the-secure-side)
 of `meds_summary_stats`.
 
 The files so far come from open-access demo datasets and are examples of the format:
 
-- `MIMIC-IV/2.2_0.4.0/mortality/in_icu/first_24h.json`, from the
+- `MIMIC-IV-demo/2.2_0.4.0/mortality/in_icu/first_24h.json`, from the
     [MIMIC-IV demo](https://physionet.org/content/mimic-iv-demo/2.2/) (100 patients). With 55 subjects in
     the cohort, nearly every cell is suppressed.
-- `eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`, from the
+- `eICU-demo/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`, from the
     [eICU-CRD demo](https://physionet.org/content/eicu-crd-demo/2.0.1/). With about 1,900 subjects, most of
     the file is reported; see the next section.
+- The same two tasks from the demo builds of MIMIC-IV-MEDS 0.5.1 and eICU-MEDS 0.5.0:
+    `MIMIC-IV-demo/2.2_0.5.1/mortality/in_icu/first_24h.json` and
+    `eICU-demo/2.0.1_0.5.0/mortality/in_hospital/first_24h_of_icu.json`. Their counts are those of the 0.4.0
+    files.
+
+Full datasets, every task each supports, extracted and checked as one release batch:
+
+- `EHRShot-OMOP/v3.2/`: the 24 tasks [EHRSHOT](https://som-shahlab.github.io/ehrshot-website/) (OMOP MEDS ETL
+    `0.7.0`, dataset version `v3.2`) supports, extracted at MEDS-DEV commit `a182f06`. The files of the 28 tasks
+    unlisted for fewer than 10 positives or negatives in a split were removed.
+- `INSPECT-OMOP/v1.2/`: 133 tasks of [INSPECT](https://som-shahlab.github.io/inspect-website/) (OMOP MEDS ETL
+    `0.7.1` with rvandewater/OMOP_MEDS#142 applied, dataset version `v1.2`), extracted at MEDS-DEV commit
+    `de5bcb0`: every task that lists INSPECT-OMOP and has at least 10 positive and 10 negative labels in each
+    split (#675 unlists the others).
 
 ## Example: a larger cohort, with and without the protections
 
@@ -72,7 +101,7 @@ The files so far come from open-access demo datasets and are examples of the for
 the default thresholds (the hosted file), and once with the floors and the rounding turned off
 (`--min-cell-size 1 --min-outcome-cell-size 0 --min-numeric-cell-size 1 --min-cohort-size 1 --round-counts 1`).
 The first output is the hosted file,
-[`eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`](eICU/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json).
+[`eICU-demo/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json`](eICU-demo/2.0.1_0.4.0/mortality/in_hospital/first_24h_of_icu.json).
 The second is kept with `meds_summary_stats`, as
 [`docs/cohort-examples/eicu_demo/unprotected.json`](https://github.com/Medical-Event-Data-Standard/meds_summary_stats/blob/main/docs/cohort-examples/eicu_demo/unprotected.json),
 next to a copy of the first. Each records the thresholds it was extracted with in its `config` block. The
@@ -140,7 +169,9 @@ extract_MEDS_cohort_stats $LABELS_DIR $DATASET_DIR -o stats.json \
 	--task-config src/MEDS_DEV/tasks/$TASK.yaml --task-name $TASK
 ```
 
-Then move `stats.json` to the path above. The extractor prints only the output path, never data.
+Then move `stats.json` to the path above: under `MIMIC-IV-demo/` if `$DATASET_DIR` is a demo build
+(`meds-dev-task` itself takes the registered name, `MIMIC-IV`). The extractor prints only the output path,
+never data.
 
 ## Freshness check
 
@@ -168,7 +199,9 @@ meds-dev-pack-result evaluation_fp=$EVALUATION_DIR/results.json result_fp=result
 This extracts the stats of your cohort, compares them with the hosted file for your dataset version under the
 default policy of `compare_MEDS_cohort_stats` (counts fail at 1%, prevalence at 1 point, a different task
 definition always fails), and stops if they do not match. If no file is hosted for your dataset version, the
-result is packaged with a warning. `cohort_stats_dir=...` points to this folder when MEDS-DEV is installed
+result is packaged with a warning. For a demo build, pass its demo name (`dataset=MIMIC-IV-demo`): that is the
+name its result is recorded under and the folder its stats are hosted in. If you pass the other name, the
+warning says so. `cohort_stats_dir=...` points to this folder when MEDS-DEV is installed
 from PyPI and not run from a checkout; `dataset_version=...` supplies a version that `dataset.json` lacks.
 
 The result then carries a compact block: the rounded headline `counts`, the `held_out` cell of
@@ -178,6 +211,13 @@ When the result is submitted, `meds-dev-process-submission --cohort_stats_dir co
 block with the hosted file of the same dataset version. A mismatch rejects the submission. A block with no
 hosted file to compare with is recorded and flagged for the maintainers. A result without a block is recorded
 as before.
+
+## On the website
+
+`meds-dev-collate-entities` lists the hosted files of each task in `_web/entities/tasks.json` (`data.cohort_stats`:
+dataset, dataset version, path, headline counts and freshness), regenerated whenever a file here changes. The
+[leaderboard website](https://github.com/McDermottHealthAI/MEDS-DEV) shows each task's cohorts on its task page,
+read from this folder, and compares the cohort block of each result with the file of its dataset version.
 
 ## What this does and does not show
 

@@ -41,11 +41,12 @@ The predicates the tasks use are defined anyway, so ED-specific tasks can be add
 
 ## MEDS Transformation
 
-[`MC-MED-MEDS`](https://github.com/rvandewater/MC_MED_MEDS) 0.3.0 is a pure-config
+[`MC-MED-MEDS`](https://github.com/rvandewater/MC_MED_MEDS) 0.4.0 is a pure-config
 [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) pipeline, registered as `spec=MC-MED` for
 `meds-extract-run`. Its spec ends with suMEDS's enrichment stage, which adds the official ICD-10-CM and
 ICD-9-CM titles and parents to `metadata/codes.parquet`, so the build no longer goes through suMEDS'
-`suMEDS-extract`. Every predicate code has events in a full 0.3.0 build. MC-MED has no public demo, so only
+`suMEDS-extract`. Every predicate code has events in a full 0.3.0 build; 0.4.0 only adds descriptions of chief-complaint
+codes to `metadata/codes.parquet`, so the codes are the same. MC-MED has no public demo, so only
 `build_full` is provided.[3] Notable properties of the conversion:
 
 - **Dates are shifted** per patient into 2150–2350 by the dataset authors, keeping the season, so only

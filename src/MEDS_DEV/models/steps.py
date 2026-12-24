@@ -70,7 +70,9 @@ PREDICT_DIR_NAME = "predict"
 #: itself holds MEDS-DEV's own files (`cmd.sh`, `.done`), so they never mix with the step's artifacts.
 STEP_OUTPUT_SUBDIR = "output"
 
-COMMON_VARIABLES = frozenset({"dataset_dir", "model_dir", "demo", "predicates_path", "step_dir"})
+COMMON_VARIABLES = frozenset(
+    {"dataset_dir", "model_dir", "demo", "predicates_path", "model_config", "step_dir"}
+)
 TASK_VARIABLES = frozenset({"labels_dir", "task_criteria_path"})
 PREDICT_VARIABLES = frozenset({"split"})
 
@@ -389,6 +391,7 @@ def plan_steps(
     predicates_path: Path | str | None = None,
     shared_root: Path | str | None = None,
     step_dirs: Mapping[str, Path | str] | None = None,
+    model_config: Path | str | None = None,
 ) -> list[PlannedStep]:
     """Lays out the selected steps on disk and formats their commands.
 
@@ -428,6 +431,19 @@ def plan_steps(
          ('predict_supervised', False, '/runs/D/t1/predict.tuning')]
         >>> plan[1].command
         'fit /old/pre /l /runs/D/t1/train_supervised/output'
+
+    `{model_config}` is the `model_config` file given for this run, or an empty string, so a model can fall back to
+    its own configuration:
+        >>> configured = parse_step_graph({"profile": "supervised", "steps": {
+        ...     "train_supervised": "fit cfg={model_config} {labels_dir} {step_dir}",
+        ...     "predict_supervised": "pred {train_supervised_dir} {task_criteria_path} {step_dir}",
+        ... }})
+        >>> kw = dict(output_dir="/runs", dataset_name="D", dataset_dir="/data", model_dir="/m",
+        ...           tasks=[TaskInputs("t1", "/l", "/c.yaml")])
+        >>> plan_steps(configured, configured.steps, **kw)[0].command
+        'fit cfg= /l /runs/D/t1/train_supervised/output'
+        >>> plan_steps(configured, configured.steps, model_config="/cfg/run.yaml", **kw)[0].command
+        'fit cfg=/cfg/run.yaml /l /runs/D/t1/train_supervised/output'
 
     Missing inputs fail before anything runs:
         >>> plan_steps(graph, graph.steps, output_dir="/runs", dataset_name="D", dataset_dir="/data",
@@ -482,6 +498,7 @@ def plan_steps(
         "dataset_dir": str(dataset_dir),
         "model_dir": str(model_dir),
         "demo": demo,
+        "model_config": str(model_config) if model_config else "",
     }
     if predicates_path:
         base_variables["predicates_path"] = str(predicates_path)
