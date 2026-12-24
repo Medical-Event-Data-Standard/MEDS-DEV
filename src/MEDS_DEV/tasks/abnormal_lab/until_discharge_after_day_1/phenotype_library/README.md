@@ -4,6 +4,10 @@
 
 **Pending.** CDSL meets the listing rule for ALT and AST, and its predicates are included, but CDSL is named in a `# Pending` comment and is not in `supported_datasets` until MEDS-DEV#698 (pin CDSL-MEDS 0.4.0) is merged. The pinned CDSL-MEDS 0.2.0 places the stay-level summaries `MECHANICAL_VENTILATION` and `INPATIENT_DIAGNOSIS` at the hospital admission, so any prediction made during the stay sees them (CDSL-E001); 0.3.0 moved them to the discharge. The tasks were screened on CDSL-MEDS 0.4.0, the version of that pin.
 
+## OHDSI review status
+
+None of these 2 cohorts has been accepted in OHDSI's peer review. OHDSI's peer review is voluntary, and the library records a status per cohort (`status` in [`inst/Cohorts.csv`](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/Cohorts.csv)). Tasks by the status of their cohort: 2 `pending peer review`. The table in section "Tasks" gives it per task. The status is about OHDSI's full cohort definition, not about the task: a task has its own windows and code lists and applies few or none of the cohort's other rules, so an accepted cohort does not make the task a reviewed one.
+
 ## Why the end of a day
 
 CDSL places the hospital admission and discharge at 00:00 of their date, and lab results at their request date: a time of day exists only for emergency-department requests, on the day before the admission date and on the admission date itself. From the day after the admission date on, a result sits at 00:00 of its date (CDSL-T004). With a prediction time at hour 24 (00:00 of day 1), every result dated day 1 sits exactly at the prediction time, where ACES counts it as an input, although none of them was known at 00:00. At the end of day 1 (`t + 1d23h59m59s`), the results of days 0 and 1 are inputs and every result dated day 2 or later is strictly after the prediction time.
@@ -42,9 +46,9 @@ All other datasets: the hour-24 tasks (`until_discharge_after_24h/phenotype_libr
 
 ## Tasks
 
-| Task                                      | Cohort                                                                                                               | CDSL    |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------- |
-| `alt_elevated`                            | [702](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/702.json) | pending |
-| `aspartate_aminotransferase_above_40_u_l` | [703](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/703.json) | pending |
+| Task                                      | Cohort                                                                                                               | OHDSI status        | CDSL    |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------- | ------- |
+| `alt_elevated`                            | [702](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/702.json) | pending peer review | pending |
+| `aspartate_aminotransferase_above_40_u_l` | [703](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/703.json) | pending peer review | pending |
 
 Cells: `listed` (at least 10 positive and 10 negative rows in every split, circe2aces screen at k=10 with ACES 0.8.2 semantics; confirmed with ACES itself), `listed (patients undetermined)` (the rows rule is met but whether every split has at least 10 positive subjects is k-suppressed), `pending` (meets the rule; predicates included, dataset not yet in `supported_datasets`), `below rule`, `no codes`, `-` not defined for this family.

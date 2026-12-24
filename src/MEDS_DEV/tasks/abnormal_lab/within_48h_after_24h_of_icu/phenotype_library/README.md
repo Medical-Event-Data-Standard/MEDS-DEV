@@ -2,6 +2,10 @@
 
 3 tasks from [OHDSI PhenotypeLibrary](https://github.com/OHDSI/PhenotypeLibrary) lab cohorts: the first abnormal result of the lab recorded after hour 24 of the first ICU admission and at or before hour 72, predicted at hour 24, for patients still in that ICU stay and alive at hour 72. They are the fixed-window version of [`until_discharge_after_24h/phenotype_library`](../../until_discharge_after_24h/phenotype_library/README.md) (same cohorts, codes and thresholds) for a dataset whose stay end cannot define a label. The code lists were reviewed by LLM reviewers (a first pass and an adversarial pass), and the framing by an independent LLM reviewer, with no human review: treat every list as a reviewed draft, not as a validated phenotype.
 
+## OHDSI review status
+
+None of these 3 cohorts has been accepted in OHDSI's peer review. OHDSI's peer review is voluntary, and the library records a status per cohort (`status` in [`inst/Cohorts.csv`](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/Cohorts.csv)). Tasks by the status of their cohort: 3 `pending peer review`. The table in section "Tasks" gives it per task. The status is about OHDSI's full cohort definition, not about the task: a task has its own windows and code lists and applies few or none of the cohort's other rules, so an accepted cohort does not make the task a reviewed one.
+
 ## Why a fixed window
 
 eICU-MEDS dates every hospital discharge on 31 December of the discharge year and places the stay before it (eICU-L001, eICU_MEDS#62), so the calendar date of the prediction time gives the remaining hospital stay. A label that runs to the discharge is then predicted by the date alone (eicu_full_0.5.0, k = 10: AUROC 0.71-0.76 for ALT, AST and INR from the days to 31 December, equal to the remaining stay's; added to the last result at hour 24 it raises a logistic model's AUROC by 0.08-0.15). The fixed window reduces this leak; it does not remove it: the date still gives the remaining hospital stay, which within the kept rows still relates to the label a little. See the table below. Do not use absolute-time or calendar features on eICU, and report a remaining-stay baseline next to any model.
@@ -43,10 +47,10 @@ All other datasets: the to-discharge tasks in `until_discharge_after_24h/phenoty
 
 ## Tasks
 
-| Task                                      | Cohort                                                                                                               | eICU     |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------- |
-| `alt_elevated`                            | [702](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/702.json) | listed † |
-| `aspartate_aminotransferase_above_40_u_l` | [703](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/703.json) | listed † |
-| `inr_elevated`                            | [708](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/708.json) | listed † |
+| Task                                      | Cohort                                                                                                               | OHDSI status        | eICU     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------- | -------- |
+| `alt_elevated`                            | [702](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/702.json) | pending peer review | listed † |
+| `aspartate_aminotransferase_above_40_u_l` | [703](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/703.json) | pending peer review | listed † |
+| `inr_elevated`                            | [708](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/708.json) | pending peer review | listed † |
 
 Cells: `listed` (at least 10 positive and 10 negative rows in every split, circe2aces screen at k=10 with ACES 0.8.2 semantics; confirmed with ACES itself), `listed (patients undetermined)` (the rows rule is met but whether every split has at least 10 positive subjects is k-suppressed), `below rule`, `no codes`, `-` not defined for this family.
