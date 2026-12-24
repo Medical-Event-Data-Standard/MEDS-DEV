@@ -111,7 +111,7 @@ for path in task_files.glob("**/*.yaml"):
         "collection": None,
     }
 
-# The tasks that templates stand for (see `templates.py`); rows without a supported dataset are left out.
+# The tasks that templates stand for (see `templates.py`); rows with a status are left out.
 COLLECTIONS = find_collections(task_files)
 check_collisions(task_files, COLLECTIONS)
 for collection in COLLECTIONS.values():

@@ -9,7 +9,8 @@ metadata:
     negative. The disease is one of those for which Shmatko et al. (2025), Learning the natural history of human disease
     with generative transformers (Delphi), report how well its rate is predicted. The source states no horizon and does
     not predict at a discharge: the 1-year window and the index event are choices of MEDS-DEV. ICD-9-CM codes come from
-    the CMS 2018 General Equivalence Mapping, SNOMED codes from the OMOP vocabulary.
+    the CMS 2018 General Equivalence Mapping, SNOMED codes from the OMOP vocabulary. An ICD-9-CM code that maps to this
+    and to another category counts as an earlier record, never as the outcome.
   links:
     - https://doi.org/10.1038/s41586-025-09529-3
     - https://github.com/gerstung-lab/Delphi/blob/main/supplementary/delphi_auc.csv
@@ -22,20 +23,25 @@ metadata:
       icd10cm: "{{ icd10cm }}"
       icd9cm: "{{ icd9cm }}"
       snomed: "{{ snomed }}"
+    # Earlier records. An ICD-9-CM code that maps to several ICD-10-CM categories does not show which disease was
+    # recorded: it never counts as the outcome, but it does count as history.
+    "icd10_{{ key }}_history":
+      icd10cm: "{{ icd10cm }}"
+      icd9cm: "{{ icd9cm_history }}"
+      snomed: "{{ snomed }}"
 predicates:
   hospital_discharge: ???
   "icd10_{{ key }}": ???
+  "icd10_{{ key }}_history": ???
   death:
     code:
       regex: MEDS_DEATH.*
-  # A dataset may redefine these three: the index event, deaths it records only after the discharge, and an outcome
-  # history that differs from the label (or() needs two members).
+  # A dataset may redefine these two: the index event, and deaths it records only after the discharge (or() needs two
+  # members).
   index_discharge:
     expr: or(hospital_discharge, hospital_discharge)
   died_by_discharge:
     expr: or(death, death)
-  "icd10_{{ key }}_history":
-    expr: "or(icd10_{{ key }}, icd10_{{ key }})"
 trigger: index_discharge
 windows:
   input:

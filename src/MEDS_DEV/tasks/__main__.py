@@ -7,7 +7,7 @@ from omegaconf import DictConfig
 from .. import DATASETS
 from ..utils import run_in_env
 from . import CFG_YAML, COLLECTIONS, TASKS
-from .templates import materialize, predicates_for_task
+from .templates import STATUSES, materialize, predicates_for_task
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +21,7 @@ def main(cfg: DictConfig):
         predicate_codes = TASKS[cfg.task]["metadata"] and TASKS[cfg.task]["metadata"].predicate_codes
     elif unlisted:
         logger.warning(
-            f"Task {cfg.task} is tracked but not listed on any dataset ({unlisted['status']}); check that "
+            f"Task {cfg.task} is tracked but not a listed task ({STATUSES[unlisted['status']]}). Check that "
             "the labels have enough positives and negatives in every split."
         )
         config = COLLECTIONS[folder].expand(unlisted)

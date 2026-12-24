@@ -15,8 +15,9 @@ per disease, and the task of `B27` is `new_diagnosis/after_discharge/delphi_1y/b
     only if all its ICD-10-CM targets lie in the category), SNOMED through the OMOP vocabulary. `A97`, `K07` and `K10`
     are not in ICD-10-CM and use the ICD-10-CM categories of the same diseases. No human reviewed the code lists.
 - A patient who dies, is treated elsewhere or whose record ends in the window is labelled negative.
-- An ICD-9-CM code whose targets span several categories is in no list, so a disease may count as new when an
-    earlier record of it used such a code.
+- An ICD-9-CM code whose targets span several categories does not show which of the diseases was recorded. It
+    never counts as the outcome, but it does count as an earlier record of each of them (`icd9cm_history`). So "new"
+    is strict, and on ICD-9-CM data an outcome recorded only with such a code is missed.
 
 ## Which diseases are here
 
@@ -26,16 +27,22 @@ new diseases after a discharge; and categories without a counterpart of their ow
 endpoints for symptoms (`R`), injuries (`S`, `T`), external causes (`V` to `Y`) or contacts with health services
 (`Z`).
 
-A disease is a task only if at least two datasets have 10 or more positives and 10 or more negatives in every split.
-The others stay in the table with a status and no dataset: `ONE_DATASET`, `TOO_FEW` (every dataset has too few
+A disease is a task only if at least two datasets have 10 or more positives and 10 or more negatives in every split,
+and if its category is a condition and not a remainder. Remainder categories that meet the rule have the status `VAGUE`
+and keep their datasets: "Other ...", "Unspecified ...", "... in diseases classified elsewhere", "Postprocedural ..."
+and the like, by their WHO name. Their labels follow coding habits more than one disease. The line
+`activate: [VAGUE]` in `table.yml` turns all of them into tasks. The others stay in the table with a status and no
+dataset: `ONE_DATASET`, `TOO_FEW` (every dataset has too few
 positives) or `NO_DATA` (no code of the disease in the released code list of any dataset checked, which leaves out
 codes with few patients). They are not registered, tested or published, but
 `meds-dev-task` runs them on request, with your own predicates file. To add a dataset, add its code rules to its
 `predicates.yaml`, count the labels of every row on it, and update the table.
 
-Checked: MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MOVER, MIMIC-III-CareVue, ALOTT and INSPIRE. INSPIRE is never
-listed: all its patients had surgery, and its diagnoses often name the reason for the index operation, coded at the
-follow-up visit, which has to be checked per disease. Not checked: datasets with one stay per patient, without
+Checked: MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MOVER, MIMIC-III-CareVue, ALOTT, INSPIRE and HCB-WDD. Two of
+them are never listed. INSPIRE: all its patients had surgery, and its diagnoses often name the reason for the index
+operation, coded at the follow-up visit, which has to be checked per disease. HCB-WDD: it has about one diagnosis per
+episode and the admissions of a single year, so earlier disease is mostly unrecorded and the window is never fully
+observed. Not checked: datasets with one stay per patient, without
 diagnosis codes, or without a usable history (MC-MED).
 
 ## Dataset notes

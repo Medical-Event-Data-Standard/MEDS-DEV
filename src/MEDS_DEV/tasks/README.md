@@ -44,9 +44,10 @@ instead of one file per task. The folder then holds two files (see
 
 Each row stands for the task `<folder>/<key>`. It is registered, extracted and submitted like a task with its own
 file, whose content is the template with the row's values. A placeholder without a column, a column that the template
-does not use, a repeated key or a key that is also a task file is an error. A row with a `status` instead of
-`supported_datasets` (`TOO_FEW`, `ONE_DATASET` or `NO_DATA`) is kept in the table but is not a task;
-`meds-dev-task` still runs it by name, for example on local data. `meds-dev-expand-task-templates --output_dir DIR`
+does not use, a repeated key or a key that is also a task file is an error. A row with a `status` is kept in the table but
+is not a task; `meds-dev-task` still runs it by name, for example on local data. `TOO_FEW`, `ONE_DATASET` and
+`NO_DATA` say why no dataset is listed. `VAGUE` marks a category that has enough data but is not one condition: the
+row keeps its `supported_datasets`, and the line `activate: [VAGUE]` in the table turns all such rows into tasks. `meds-dev-expand-task-templates --output_dir DIR`
 writes the tasks as ordinary files.
 
 The integration tests run one task per template and dataset, and the website and the task count show a template once.

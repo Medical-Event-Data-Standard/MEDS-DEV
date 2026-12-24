@@ -226,3 +226,9 @@ def test_expand_cli(tmp_path: Path) -> None:
     subprocess.run(["meds-dev-expand-task-templates", "--output_dir", str(tmp_path)], check=True)
     written = {fp.relative_to(tmp_path).with_suffix("").as_posix() for fp in tmp_path.rglob("*.yaml")}
     assert written == {t for t, entry in TASKS.items() if entry["collection"]}
+
+
+def test_delphi_history_covers_the_outcome() -> None:
+    """The wider ICD-9-CM list of the history predicate holds every code of the outcome."""
+    for row in COLLECTIONS["new_diagnosis/after_discharge/delphi_1y"].rows:
+        assert all(code.startswith(tuple(row["icd9cm_history"])) for code in row["icd9cm"]), row["key"]

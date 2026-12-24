@@ -10,8 +10,10 @@ Each row stands for the task ``<folder>/<key>``, which is registered in ``TASKS`
 end in ``.yml`` so that tools that look for task files (``**/*.yaml``) do not take them for tasks.
 
 Three columns are reserved. ``key`` names the task. ``supported_datasets`` lists the datasets it runs on.
-``status`` marks a row that is kept but is not a task: it has no supported dataset, so it is not registered,
-tested or published. To activate one, give it datasets and remove its status.
+``status`` marks a row that is kept but is not a task: it is not registered, tested or published. With a
+status of the listing rule (``TOO_FEW``, ``ONE_DATASET``, ``NO_DATA``) a row has no supported dataset; to
+activate it, give it datasets and remove its status. ``VAGUE`` rows keep their datasets, and one line of the
+table (``activate: [VAGUE]``) turns all of them into tasks.
 
 A task may also state the standard codes of its predicates (``metadata.predicate_codes``); each dataset's
 ``predicates.yaml`` says once how it writes the codes of a vocabulary (``metadata.code_rules``, which ACES
@@ -40,7 +42,10 @@ STATUSES = {
     "TOO_FEW": "fewer than 10 positives or negatives in a split on every dataset checked",
     "ONE_DATASET": "meets the listing rule on one dataset only",
     "NO_DATA": "no code of this row in the released code list of any dataset checked",
+    "VAGUE": "meets the listing rule, but the category is a remainder and not one condition",
 }
+# Statuses that say nothing about the data: the rows keep their datasets, and a table can activate them.
+SWITCHABLE = ("VAGUE",)
 
 _PLACEHOLDER = re.compile(r"\{\{\s*([a-z0-9_]+)\s*\}\}")
 _KEY = re.compile(r"[a-z0-9][a-z0-9_]*")
@@ -136,20 +141,23 @@ def fill(node: Any, row: dict[str, Any], used: set[str] | None = None) -> Any:
 class Collection:
     """A template and its table.
 
-    ``rows`` are complete (defaults filled in) and in table order.
+    ``rows`` are complete (defaults filled in) and in table order. ``activate`` names the switchable statuses
+    whose rows are tasks.
     """
 
     name: str
     template: dict[str, Any]
     rows: list[dict[str, Any]]
+    activate: tuple[str, ...] = ()
 
     @property
     def active(self) -> list[dict[str, Any]]:
-        return [r for r in self.rows if not r.get("status")]
+        return [r for r in self.rows if not r.get("status") or r["status"] in self.activate]
 
     @property
     def unlisted(self) -> dict[str, dict[str, Any]]:
-        return {r["key"]: r for r in self.rows if r.get("status")}
+        active = {r["key"] for r in self.active}
+        return {r["key"]: r for r in self.rows if r["key"] not in active}
 
     def expand(self, row: dict[str, Any]) -> dict[str, Any]:
         """The task configuration a row stands for."""
@@ -180,6 +188,13 @@ def load_collection(folder: Path, name: str) -> Collection:
         {'c/m81': {'trigger': 'm81'}}
         >>> list(c.tasks(unlisted=True))
         ['c/m81', 'c/a20']
+        >>> table = {"rows": [{"key": "m79", "status": "VAGUE", "supported_datasets": ["MIMIC-IV"]}]}
+        >>> list(load(table).tasks()), list(load({"activate": ["VAGUE"], **table}).tasks())
+        ([], ['c/m79'])
+        >>> load({"activate": ["TOO_FEW"], **table})
+        Traceback (most recent call last):
+            ...
+        ValueError: c/table.yml: `activate` may only list VAGUE
         >>> load({"rows": [{"key": "a", "supported_datasets": ["X"]}, {"key": "a", "status": "NO_DATA"}]})
         Traceback (most recent call last):
             ...
@@ -199,14 +214,17 @@ def load_collection(folder: Path, name: str) -> Collection:
         >>> load([])
         Traceback (most recent call last):
             ...
-        ValueError: c/table.yml must hold `rows` and optionally `defaults`
+        ValueError: c/table.yml must hold `rows` and optionally `defaults` and `activate`
     """
     template, table = _load(folder / TEMPLATE_FN), _load(folder / TABLE_FN)
     where = f"{name}/{TABLE_FN}"
     if not isinstance(template, dict):
         raise ValueError(f"{name}/{TEMPLATE_FN} must hold a task configuration")
-    if not isinstance(table, dict) or "rows" not in table or set(table) - {"rows", "defaults"}:
-        raise ValueError(f"{where} must hold `rows` and optionally `defaults`")
+    if not isinstance(table, dict) or "rows" not in table or set(table) - {"rows", "defaults", "activate"}:
+        raise ValueError(f"{where} must hold `rows` and optionally `defaults` and `activate`")
+    activate = tuple(table.get("activate") or ())
+    if set(activate) - set(SWITCHABLE):
+        raise ValueError(f"{where}: `activate` may only list {', '.join(SWITCHABLE)}")
     rows, seen = [], set()
     for raw in table["rows"]:
         row = {**(table.get("defaults") or {}), **raw}
@@ -219,12 +237,12 @@ def load_collection(folder: Path, name: str) -> Collection:
         if status is not None and status not in STATUSES:
             raise ValueError(f"{where}: {key}: unknown status {status!r}")
         row.setdefault("supported_datasets", [])
-        if bool(row["supported_datasets"]) == bool(status):
-            raise ValueError(
-                f"{where}: {key}: a row has either supported_datasets or a status ({', '.join(STATUSES)})"
-            )
+        no_data = status is not None and status not in SWITCHABLE
+        if bool(row["supported_datasets"]) == no_data:
+            listing = ", ".join(s for s in STATUSES if s not in SWITCHABLE)
+            raise ValueError(f"{where}: {key}: a row has either supported_datasets or a status ({listing})")
         rows.append(row)
-    return Collection(name, template, rows)
+    return Collection(name, template, rows, activate)
 
 
 def find_collections(tasks_dir: Path) -> dict[str, Collection]:
@@ -457,7 +475,7 @@ def main() -> None:
     parser.add_argument("--output_dir", type=Path, required=True)
     parser.add_argument("--tasks_dir", type=Path, default=Path(__file__).parent)
     parser.add_argument("--collection", help="Only this folder (default: every collection).")
-    parser.add_argument("--unlisted", action="store_true", help="Also the rows without a supported dataset.")
+    parser.add_argument("--unlisted", action="store_true", help="Also the rows that are not tasks.")
     args = parser.parse_args()
     n = 0
     for c in find_collections(args.tasks_dir).values():
