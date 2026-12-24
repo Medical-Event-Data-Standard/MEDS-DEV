@@ -69,14 +69,17 @@ HCB-WDD has no demo, so the integration tests do not exercise these pairs.
 
 ## MEDS Transformation
 
-[`HCB-WDD-MEDS`](https://github.com/rvandewater/HCB_WDD_MEDS) 0.1.0 is a configuration-only
+[`HCB-WDD-MEDS`](https://github.com/rvandewater/HCB_WDD_MEDS) 0.2.0 is a configuration-only
 [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) pipeline, registered as `spec=HCB-WDD` for
 `meds-extract-run`. There is no public demo, so only `build_full` is provided.[2] Notable properties:
 
 - **Deaths have a date only.** `MEDS_DEATH` is at the hospital discharge for a death on the discharge date and at 23:59:59
     of its date otherwise. For 45 patients events follow the death, as the source dates it before the discharge.
 - **Diagnoses are stamped at the hospital discharge**, also those present on admission.
-- **No birth.** Age is a band at admission. All patients are adults, so the tasks' adult filter is not needed.
+- **`MEDS_BIRTH` is an estimate.** The release only has an age band per admission. The birth is the first admission minus
+    the middle of a 10-year band (`60-69` gives 65 years), or minus 90.5 years for `90+`. The 1,959 patients with a wider
+    or suppressed band have none. All patients are adults, so the tasks' adult filter excludes no one either way. The
+    birth is the first event of a record, decades before the first admission.
 - **`ICU_ADMISSION`** is the end of a ward stay that led to an unplanned ICU transfer. ICU care before the first ward
     stay is not visible.
 - **Labs** are `LAB//<local item>`, with the unit in `metadata/codes.parquet`. Hemoglobin of the blood count is in
