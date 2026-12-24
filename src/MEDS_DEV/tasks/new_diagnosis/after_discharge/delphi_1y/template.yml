@@ -1,0 +1,62 @@
+# The task each row of table.yml stands for. `{{ column }}` is replaced by the row's value; see tasks/README.md.
+metadata:
+  display_name: "New diagnosis within 1 year of discharge: {{ name }} ({{ code }})"
+  description: >-
+    First diagnosis of ICD-10 category {{ code }} ({{ name }}) more than 1 day and at most 365 days after a hospital
+    discharge, predicted at discharge. Excluded: discharges with an earlier record of the category (including the
+    discharging stay), with one in the first day after discharge, or with a death recorded at or before the discharge. No
+    follow-up is required: a patient who dies, is treated elsewhere or whose record ends in the window is labelled
+    negative. The disease is one of those for which Shmatko et al. (2025), Learning the natural history of human disease
+    with generative transformers (Delphi), report how well its rate is predicted. The source states no horizon and does
+    not predict at a discharge: the 1-year window and the index event are choices of MEDS-DEV. ICD-9-CM codes come from
+    the CMS 2018 General Equivalence Mapping, SNOMED codes from the OMOP vocabulary.
+  links:
+    - https://doi.org/10.1038/s41586-025-09529-3
+    - https://github.com/gerstung-lab/Delphi/blob/main/supplementary/delphi_auc.csv
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: "{{ supported_datasets }}"
+  predicate_codes:
+    "icd10_{{ key }}":
+      icd10cm: "{{ icd10cm }}"
+      icd9cm: "{{ icd9cm }}"
+      snomed: "{{ snomed }}"
+predicates:
+  hospital_discharge: ???
+  "icd10_{{ key }}": ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # A dataset may redefine these three: the index event, deaths it records only after the discharge, and an outcome
+  # history that differs from the label (or() needs two members).
+  index_discharge:
+    expr: or(hospital_discharge, hospital_discharge)
+  died_by_discharge:
+    expr: or(death, death)
+  "icd10_{{ key }}_history":
+    expr: "or(icd10_{{ key }}, icd10_{{ key }})"
+trigger: index_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      "icd10_{{ key }}_history": (None, 0)
+      died_by_discharge: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      "icd10_{{ key }}": (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: "icd10_{{ key }}"

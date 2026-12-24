@@ -1,0 +1,744 @@
+# One line per disease; see README.md in this folder, and tasks/README.md for the format. A row with a status is not a task:
+# TOO_FEW (no dataset has enough positives), ONE_DATASET (only one has), NO_DATA (no code in the released code list of any
+# dataset checked). Codes are prefixes in ICD-10-CM and ICD-9-CM and single concepts in SNOMED.
+# prettier-ignore
+rows:
+  - {key: a00, code: A00, name: Cholera, icd10cm: [A00], icd9cm: ["001"], snomed: [], status: NO_DATA}
+  - {key: a01, code: A01, name: "Typhoid and paratyphoid fevers", icd10cm: [A01], icd9cm: ["002"], snomed: [], status: NO_DATA}
+  - {key: a02, code: A02, name: "Other salmonella infections", icd10cm: [A02], icd9cm: ["003"], snomed: [], status: ONE_DATASET}
+  - {key: a03, code: A03, name: Shigellosis, icd10cm: [A03], icd9cm: ["004"], snomed: [], status: NO_DATA}
+  - {key: a04, code: A04, name: "Other bacterial intestinal infections", icd10cm: [A04], icd9cm: ["008.0", "008.1", "008.2", "008.3", "008.4", "008.5"], snomed: ["186431008", "423590009", "75375008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: a05, code: A05, name: "Other bacterial foodborne intoxications", icd10cm: [A05], icd9cm: ["005"], snomed: [], status: ONE_DATASET}
+  - {key: a06, code: A06, name: Amoebiasis, icd10cm: [A06], icd9cm: ["006"], snomed: [], status: NO_DATA}
+  - {key: a07, code: A07, name: "Other protozoal intestinal diseases", icd10cm: [A07], icd9cm: ["007", "136.5"], snomed: [], status: NO_DATA}
+  - {key: a08, code: A08, name: "Viral and other specified intestinal infections", icd10cm: [A08], icd9cm: ["008.6", "008.8"], snomed: ["19213003", "266071000", "78420004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: a09, code: A09, name: "Diarrhoea and gastro-enteritis of presumed infectious origin", icd10cm: [A09], icd9cm: ["009"], snomed: ["715852004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: a15, code: A15, name: "Respiratory tuberculosis, bacteriologically and histologically confirmed", icd10cm: [A15], icd9cm: ["010", "011", "012"], snomed: ["154283005"], status: ONE_DATASET}
+  - {key: a17, code: A17, name: "Tuberculosis of nervous system", icd10cm: [A17], icd9cm: ["013"], snomed: [], status: NO_DATA}
+  - {key: a18, code: A18, name: "Tuberculosis of other organs", icd10cm: [A18], icd9cm: ["014", "015", "016", "017", "371.05"], snomed: [], status: TOO_FEW}
+  - {key: a19, code: A19, name: "Miliary tuberculosis", icd10cm: [A19], icd9cm: ["018"], snomed: [], status: NO_DATA}
+  - {key: a20, code: A20, name: Plague, icd10cm: [A20], icd9cm: ["020"], snomed: [], status: NO_DATA}
+  - {key: a23, code: A23, name: Brucellosis, icd10cm: [A23], icd9cm: ["023"], snomed: [], status: NO_DATA}
+  - {key: a27, code: A27, name: Leptospirosis, icd10cm: [A27], icd9cm: ["100"], snomed: [], status: NO_DATA}
+  - {key: a28, code: A28, name: "Other zoonotic bacterial diseases, not elsewhere classified", icd10cm: [A28], icd9cm: ["027.2", "027.8", "027.9", "078.3"], snomed: [], status: NO_DATA}
+  - {key: a31, code: A31, name: "Infection due to other mycobacteria", icd10cm: [A31], icd9cm: ["031"], snomed: ["88415009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: a32, code: A32, name: Listeriosis, icd10cm: [A32], icd9cm: ["027.0"], snomed: [], status: NO_DATA}
+  - {key: a35, code: A35, name: "Other tetanus", icd10cm: [A35], icd9cm: ["037"], snomed: [], status: NO_DATA}
+  - {key: a36, code: A36, name: Diphtheria, icd10cm: [A36], icd9cm: ["032"], snomed: [], status: TOO_FEW}
+  - {key: a37, code: A37, name: "Whooping cough", icd10cm: [A37], icd9cm: ["033", "484.3"], snomed: [], status: NO_DATA}
+  - {key: a38, code: A38, name: "Scarlet fever", icd10cm: [A38], icd9cm: ["034.1"], snomed: [], status: NO_DATA}
+  - {key: a39, code: A39, name: "Meningococcal infection", icd10cm: [A39], icd9cm: ["036"], snomed: [], status: NO_DATA}
+  - {key: a42, code: A42, name: Actinomycosis, icd10cm: [A42], icd9cm: ["039.1", "039.2", "039.3"], snomed: [], status: TOO_FEW}
+  - {key: a46, code: A46, name: Erysipelas, icd10cm: [A46], icd9cm: ["035"], snomed: [], status: TOO_FEW}
+  - {key: a48, code: A48, name: "Other bacterial diseases, not elsewhere classified", icd10cm: [A48], icd9cm: ["040.0", "040.1", "040.3", "040.4", "040.82", "040.89", "482.84"], snomed: [], status: ONE_DATASET}
+  - {key: a49, code: A49, name: "Bacterial infection of unspecified site", icd10cm: [A49], icd9cm: [], snomed: [], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: a51, code: A51, name: "Early syphilis", icd10cm: [A51], icd9cm: ["091", "092"], snomed: [], status: NO_DATA}
+  - {key: a52, code: A52, name: "Late syphilis", icd10cm: [A52], icd9cm: ["093", "094", "095", "096", "097.0"], snomed: [], status: ONE_DATASET}
+  - {key: a53, code: A53, name: "Other and unspecified syphilis", icd10cm: [A53], icd9cm: ["097.1", "097.9"], snomed: [], status: TOO_FEW}
+  - {key: a54, code: A54, name: "Gonococcal infection", icd10cm: [A54], icd9cm: ["098"], snomed: [], status: NO_DATA}
+  - {key: a56, code: A56, name: "Other sexually transmitted chlamydial diseases", icd10cm: [A56], icd9cm: ["099.5"], snomed: [], status: NO_DATA}
+  - {key: a59, code: A59, name: Trichomoniasis, icd10cm: [A59], icd9cm: ["131"], snomed: [], status: NO_DATA}
+  - {key: a60, code: A60, name: "Anogenital herpesviral [herpes simplex] infections", icd10cm: [A60], icd9cm: ["054.1"], snomed: ["33839006"], status: ONE_DATASET}
+  - {key: a63, code: A63, name: "Other predominantly sexually transmitted diseases, not elsewhere classified", icd10cm: [A63], icd9cm: ["078.11", "099.8"], snomed: ["240542006"], status: TOO_FEW}
+  - {key: a66, code: A66, name: Yaws, icd10cm: [A66], icd9cm: ["102"], snomed: [], status: NO_DATA}
+  - {key: a69, code: A69, name: "Other spirochaetal infections", icd10cm: [A69], icd9cm: ["088.81", "101", "104.8", "104.9", "528.1"], snomed: [], status: TOO_FEW}
+  - {key: a70, code: A70, name: "Chlamydia psittaci infection", icd10cm: [A70], icd9cm: ["073.7", "073.8", "073.9"], snomed: [], status: NO_DATA}
+  - {key: a71, code: A71, name: Trachoma, icd10cm: [A71], icd9cm: ["076"], snomed: [], status: NO_DATA}
+  - {key: a74, code: A74, name: "Other diseases caused by chlamydiae", icd10cm: [A74], icd9cm: ["077.0", "077.98", "078.88", "079.88", "079.98"], snomed: [], status: TOO_FEW}
+  - {key: a80, code: A80, name: "Acute poliomyelitis", icd10cm: [A80], icd9cm: ["045"], snomed: [], status: NO_DATA}
+  - {key: a81, code: A81, name: "Atypical virus infections of central nervous system", icd10cm: [A81], icd9cm: ["046"], snomed: [], status: TOO_FEW}
+  - {key: a82, code: A82, name: Rabies, icd10cm: [A82], icd9cm: ["071"], snomed: [], status: NO_DATA}
+  - {key: a83, code: A83, name: "Mosquito-borne viral encephalitis", icd10cm: [A83], icd9cm: ["062"], snomed: [], status: TOO_FEW}
+  - {key: a85, code: A85, name: "Other viral encephalitis, not elsewhere classified", icd10cm: [A85], icd9cm: ["064"], snomed: [], status: NO_DATA}
+  - {key: a86, code: A86, name: "Unspecified viral encephalitis", icd10cm: [A86], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: a88, code: A88, name: "Other viral infections of central nervous system, not elsewhere classified", icd10cm: [A88], icd9cm: ["048", "078.81"], snomed: [], status: TOO_FEW}
+  - {key: a89, code: A89, name: "Unspecified viral infection of central nervous system", icd10cm: [A89], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: a92, code: A92, name: "Other mosquito-borne viral fevers", icd10cm: [A92], icd9cm: ["066.2", "066.4"], snomed: [], status: NO_DATA}
+  - {key: a95, code: A95, name: "Yellow fever", icd10cm: [A95], icd9cm: ["060"], snomed: [], status: NO_DATA}
+  - {key: a97, code: A97, name: Dengue, icd10cm: [A90, A91], icd9cm: ["061"], snomed: [], status: NO_DATA}
+  - {key: b01, code: B01, name: "Varicella [chickenpox]", icd10cm: [B01], icd9cm: ["052"], snomed: [], status: TOO_FEW}
+  - {key: b02, code: B02, name: "Zoster [herpes zoster]", icd10cm: [B02], icd9cm: ["053"], snomed: ["282741006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b05, code: B05, name: Measles, icd10cm: [B05], icd9cm: ["055"], snomed: [], status: NO_DATA}
+  - {key: b06, code: B06, name: "Rubella [german measles]", icd10cm: [B06], icd9cm: ["056"], snomed: [], status: NO_DATA}
+  - {key: b07, code: B07, name: "Viral warts", icd10cm: [B07], icd9cm: ["078.10", "078.12", "078.19"], snomed: ["57019003", "63440008"], status: ONE_DATASET}
+  - {key: b08, code: B08, name: "Other viral infections characterised by skin and mucous membrane lesions, not elsewhere classified", icd10cm: [B08], icd9cm: ["051", "057.0", "058.1", "059.00", "059.09", "059.1", "059.2", "059.8", "059.9", "074.0", "074.3", "078.0", "078.4"], snomed: [], status: NO_DATA}
+  - {key: b09, code: B09, name: "Unspecified viral infection characterised by skin and mucous membrane lesions", icd10cm: [B09], icd9cm: ["057.9"], snomed: [], status: TOO_FEW}
+  - {key: b15, code: B15, name: "Acute hepatitis a", icd10cm: [B15], icd9cm: ["070.0", "070.1"], snomed: [], status: TOO_FEW}
+  - {key: b16, code: B16, name: "Acute hepatitis b", icd10cm: [B16], icd9cm: ["070.21", "070.31"], snomed: [], status: TOO_FEW}
+  - {key: b17, code: B17, name: "Other acute viral hepatitis", icd10cm: [B17], icd9cm: ["070.41", "070.42", "070.43", "070.49", "070.51", "070.52", "070.53"], snomed: ["57412004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b18, code: B18, name: "Chronic viral hepatitis", icd10cm: [B18], icd9cm: ["070.22", "070.23", "070.32", "070.33", "070.44", "070.54"], snomed: ["128302006", "186639003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b19, code: B19, name: "Unspecified viral hepatitis", icd10cm: [B19], icd9cm: ["070.6", "070.7", "070.9"], snomed: ["111891008", "50711007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b25, code: B25, name: "Cytomegaloviral disease", icd10cm: [B25], icd9cm: ["078.5", "484.1"], snomed: ["28944009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: b26, code: B26, name: Mumps, icd10cm: [B26], icd9cm: ["072"], snomed: [], status: NO_DATA}
+  - {key: b27, code: B27, name: "Infectious mononucleosis", icd10cm: [B27], icd9cm: ["075"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b30, code: B30, name: "Viral conjunctivitis", icd10cm: [B30], icd9cm: ["077.1", "077.2", "077.3", "077.4", "077.8", "077.99"], snomed: [], status: TOO_FEW}
+  - {key: b33, code: B33, name: "Other viral diseases, not elsewhere classified", icd10cm: [B33], icd9cm: ["074.1", "074.2", "078.2", "079.81"], snomed: [], status: TOO_FEW}
+  - {key: b34, code: B34, name: "Viral infection of unspecified site", icd10cm: [B34], icd9cm: ["074.8", "079.83", "790.8"], snomed: ["186747009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b35, code: B35, name: Dermatophytosis, icd10cm: [B35], icd9cm: ["110"], snomed: ["399029005", "399172001", "402134005", "47382004", "6020002", "84849002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b36, code: B36, name: "Other superficial mycoses", icd10cm: [B36], icd9cm: ["111"], snomed: ["56454009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b37, code: B37, name: Candidiasis, icd10cm: [B37], icd9cm: ["112"], snomed: ["111904009", "128598002", "20639004", "240706001", "70572005", "78048006", "79740000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: b44, code: B44, name: Aspergillosis, icd10cm: [B44], icd9cm: ["117.3", "484.6", "518.6"], snomed: ["65553006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b47, code: B47, name: Mycetoma, icd10cm: [B47], icd9cm: ["039.4", "117.4"], snomed: [], status: NO_DATA}
+  - {key: b48, code: B48, name: "Other mycoses, not elsewhere classified", icd10cm: [B48], icd9cm: ["116.2", "117.0", "117.6", "117.8", "118"], snomed: ["3218000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: b49, code: B49, name: "Unspecified mycosis", icd10cm: [B49], icd9cm: [], snomed: [], status: ONE_DATASET}
+  - {key: b50, code: B50, name: "Plasmodium falciparum malaria", icd10cm: [B50], icd9cm: ["084.0", "084.8"], snomed: [], status: NO_DATA}
+  - {key: b51, code: B51, name: "Plasmodium vivax malaria", icd10cm: [B51], icd9cm: ["084.1"], snomed: [], status: NO_DATA}
+  - {key: b54, code: B54, name: "Unspecified malaria", icd10cm: [B54], icd9cm: ["084.6"], snomed: [], status: NO_DATA}
+  - {key: b58, code: B58, name: Toxoplasmosis, icd10cm: [B58], icd9cm: ["130"], snomed: [], status: NO_DATA}
+  - {key: b59, code: B59, name: Pneumocystosis, icd10cm: [B59], icd9cm: ["136.3"], snomed: [], status: ONE_DATASET}
+  - {key: b65, code: B65, name: "Schistosomiasis [bilharziasis]", icd10cm: [B65], icd9cm: ["120"], snomed: [], status: NO_DATA}
+  - {key: b67, code: B67, name: Echinococcosis, icd10cm: [B67], icd9cm: ["122"], snomed: [], status: NO_DATA}
+  - {key: b68, code: B68, name: Taeniasis, icd10cm: [B68], icd9cm: ["123.0", "123.2", "123.3"], snomed: [], status: NO_DATA}
+  - {key: b76, code: B76, name: "Hookworm diseases", icd10cm: [B76], icd9cm: ["126"], snomed: [], status: NO_DATA}
+  - {key: b77, code: B77, name: Ascariasis, icd10cm: [B77], icd9cm: ["127.0"], snomed: [], status: NO_DATA}
+  - {key: b80, code: B80, name: Enterobiasis, icd10cm: [B80], icd9cm: ["127.4"], snomed: [], status: NO_DATA}
+  - {key: b81, code: B81, name: "Other intestinal helminthiases, not elsewhere classified", icd10cm: [B81], icd9cm: ["127.1", "127.5", "127.6", "127.7", "127.8"], snomed: [], status: NO_DATA}
+  - {key: b82, code: B82, name: "Unspecified intestinal parasitism", icd10cm: [B82], icd9cm: ["127.9", "129"], snomed: [], status: NO_DATA}
+  - {key: b83, code: B83, name: "Other helminthiases", icd10cm: [B83], icd9cm: ["128"], snomed: [], status: TOO_FEW}
+  - {key: b85, code: B85, name: "Pediculosis and phthiriasis", icd10cm: [B85], icd9cm: ["132"], snomed: [], status: NO_DATA}
+  - {key: b86, code: B86, name: Scabies, icd10cm: [B86], icd9cm: ["133.0"], snomed: [], status: TOO_FEW}
+  - {key: b87, code: B87, name: Myiasis, icd10cm: [B87], icd9cm: ["134.0"], snomed: [], status: NO_DATA}
+  - {key: b88, code: B88, name: "Other infestations", icd10cm: [B88], icd9cm: ["133.8", "133.9", "134.1", "134.8", "134.9"], snomed: [], status: TOO_FEW}
+  - {key: b90, code: B90, name: "Sequelae of tuberculosis", icd10cm: [B90], icd9cm: ["137"], snomed: [], status: TOO_FEW}
+  - {key: b91, code: B91, name: "Sequelae of poliomyelitis", icd10cm: [B91], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: b94, code: B94, name: "Sequelae of other and unspecified infectious and parasitic diseases", icd10cm: [B94], icd9cm: ["139"], snomed: [], status: ONE_DATASET}
+  - {key: b95, code: B95, name: "Streptococcus and staphylococcus as the cause of diseases classified to other chapters", icd10cm: [B95], icd9cm: ["041.0", "041.1", "041.2"], snomed: ["406574007", "426933007", "56038003", "85769006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: b96, code: B96, name: "Other bacterial agents as the cause of diseases classified to other chapters", icd10cm: [B96], icd9cm: ["041.3", "041.4", "041.5", "041.6", "041.7", "041.82", "041.83", "041.84", "041.85", "041.86", "041.89", "041.9"], snomed: ["186435004", "6185008", "63398001", "71057007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: b97, code: B97, name: "Viral agents as the cause of diseases classified to other chapters", icd10cm: [B97], icd9cm: ["079.0", "079.1", "079.2", "079.3", "079.4", "079.50", "079.51", "079.52", "079.53", "079.6", "079.82", "079.99"], snomed: ["240532009", "41546002", "55735004"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: b99, code: B99, name: "Other and unspecified infectious diseases", icd10cm: [B99], icd9cm: [], snomed: ["269406001", "40733004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: c00, code: C00, name: "Malignant neoplasm of lip", icd10cm: [C00], icd9cm: ["140"], snomed: [], status: NO_DATA}
+  - {key: c01, code: C01, name: "Malignant neoplasm of base of tongue", icd10cm: [C01], icd9cm: ["141.0"], snomed: ["93687001"], status: TOO_FEW}
+  - {key: c02, code: C02, name: "Malignant neoplasm of other and unspecified parts of tongue", icd10cm: [C02], icd9cm: ["141.1", "141.2", "141.3", "141.4", "141.5", "141.6", "141.8", "141.9"], snomed: ["94101009"], status: TOO_FEW}
+  - {key: c03, code: C03, name: "Malignant neoplasm of gum", icd10cm: [C03], icd9cm: ["143"], snomed: [], status: NO_DATA}
+  - {key: c04, code: C04, name: "Malignant neoplasm of floor of mouth", icd10cm: [C04], icd9cm: ["144"], snomed: [], status: NO_DATA}
+  - {key: c05, code: C05, name: "Malignant neoplasm of palate", icd10cm: [C05], icd9cm: ["145.2", "145.3", "145.4", "145.5"], snomed: [], status: TOO_FEW}
+  - {key: c06, code: C06, name: "Malignant neoplasm of other and unspecified parts of mouth", icd10cm: [C06], icd9cm: ["145.0", "145.1", "145.6", "145.8", "145.9"], snomed: ["372001002"], status: TOO_FEW}
+  - {key: c07, code: C07, name: "Malignant neoplasm of parotid gland", icd10cm: [C07], icd9cm: ["142.0"], snomed: ["372004005"], status: TOO_FEW}
+  - {key: c08, code: C08, name: "Malignant neoplasm of other and unspecified major salivary glands", icd10cm: [C08], icd9cm: ["142.1", "142.2", "142.8", "142.9"], snomed: [], status: TOO_FEW}
+  - {key: c09, code: C09, name: "Malignant neoplasm of tonsil", icd10cm: [C09], icd9cm: ["146.0", "146.1", "146.2"], snomed: [], status: TOO_FEW}
+  - {key: c11, code: C11, name: "Malignant neoplasm of nasopharynx", icd10cm: [C11], icd9cm: ["147"], snomed: [], status: TOO_FEW}
+  - {key: c12, code: C12, name: "Malignant neoplasm of pyriform sinus", icd10cm: [C12], icd9cm: ["148.1"], snomed: [], status: NO_DATA}
+  - {key: c13, code: C13, name: "Malignant neoplasm of hypopharynx", icd10cm: [C13], icd9cm: ["148.0", "148.2", "148.3", "148.8", "148.9"], snomed: [], status: TOO_FEW}
+  - {key: c14, code: C14, name: "Malignant neoplasm of other and ill-defined sites in the lip, oral cavity and pharynx", icd10cm: [C14], icd9cm: ["149"], snomed: [], status: TOO_FEW}
+  - {key: c17, code: C17, name: "Malignant neoplasm of small intestine", icd10cm: [C17], icd9cm: ["152"], snomed: ["93775003"], status: ONE_DATASET}
+  - {key: c21, code: C21, name: "Malignant neoplasm of anus and anal canal", icd10cm: [C21], icd9cm: ["154.2", "154.3", "154.8"], snomed: [], status: ONE_DATASET}
+  - {key: c23, code: C23, name: "Malignant neoplasm of gallbladder", icd10cm: [C23], icd9cm: ["156.0"], snomed: [], status: ONE_DATASET}
+  - {key: c24, code: C24, name: "Malignant neoplasm of other and unspecified parts of biliary tract", icd10cm: [C24], icd9cm: ["156.1", "156.2", "156.8", "156.9"], snomed: ["371967001", "371970002", "446189008"], status: ONE_DATASET}
+  - {key: c26, code: C26, name: "Malignant neoplasm of other and ill-defined digestive organs", icd10cm: [C26], icd9cm: ["159"], snomed: [], status: TOO_FEW}
+  - {key: c30, code: C30, name: "Malignant neoplasm of nasal cavity and middle ear", icd10cm: [C30], icd9cm: ["160.0", "160.1"], snomed: [], status: TOO_FEW}
+  - {key: c32, code: C32, name: "Malignant neoplasm of larynx", icd10cm: [C32], icd9cm: ["161"], snomed: [], status: TOO_FEW}
+  - {key: c37, code: C37, name: "Malignant neoplasm of thymus", icd10cm: [C37], icd9cm: ["164.0"], snomed: [], status: TOO_FEW}
+  - {key: c40, code: C40, name: "Malignant neoplasm of bone and articular cartilage of limbs", icd10cm: [C40], icd9cm: ["170.4", "170.5", "170.7", "170.8"], snomed: [], status: ONE_DATASET}
+  - {key: c41, code: C41, name: "Malignant neoplasm of bone and articular cartilage of other and unspecified sites", icd10cm: [C41], icd9cm: ["170.0", "170.1", "170.2", "170.3", "170.6", "170.9"], snomed: [], status: ONE_DATASET}
+  - {key: c45, code: C45, name: Mesothelioma, icd10cm: [C45], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: c46, code: C46, name: "Kaposi's sarcoma", icd10cm: [C46], icd9cm: ["176"], snomed: [], status: TOO_FEW}
+  - {key: c48, code: C48, name: "Malignant neoplasm of retroperitoneum and peritoneum", icd10cm: [C48], icd9cm: ["158"], snomed: ["94092006"], status: ONE_DATASET}
+  - {key: c49, code: C49, name: "Malignant neoplasm of other connective and soft tissue", icd10cm: [C49], icd9cm: ["171.0", "171.2", "171.3", "171.4", "171.5", "171.6", "171.7", "171.9"], snomed: ["372010005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: c51, code: C51, name: "Malignant neoplasm of vulva", icd10cm: [C51], icd9cm: ["184.1", "184.2", "184.3", "184.4"], snomed: [], status: TOO_FEW}
+  - {key: c52, code: C52, name: "Malignant neoplasm of vagina", icd10cm: [C52], icd9cm: ["184.0"], snomed: [], status: TOO_FEW}
+  - {key: c55, code: C55, name: "Malignant neoplasm of uterus, part unspecified", icd10cm: [C55], icd9cm: ["179"], snomed: ["10708511000119108"], status: TOO_FEW}
+  - {key: c57, code: C57, name: "Malignant neoplasm of other and unspecified female genital organs", icd10cm: [C57], icd9cm: ["183.2", "183.3", "183.4", "183.5", "183.8", "183.9", "184.8", "184.9"], snomed: [], status: TOO_FEW}
+  - {key: c60, code: C60, name: "Malignant neoplasm of penis", icd10cm: [C60], icd9cm: ["187.1", "187.2", "187.3", "187.4"], snomed: [], status: NO_DATA}
+  - {key: c62, code: C62, name: "Malignant neoplasm of testis", icd10cm: [C62], icd9cm: ["186"], snomed: [], status: TOO_FEW}
+  - {key: c63, code: C63, name: "Malignant neoplasm of other and unspecified male genital organs", icd10cm: [C63], icd9cm: ["187.5", "187.6", "187.7", "187.9"], snomed: [], status: NO_DATA}
+  - {key: c65, code: C65, name: "Malignant neoplasm of renal pelvis", icd10cm: [C65], icd9cm: ["189.1"], snomed: ["93985007"], status: TOO_FEW}
+  - {key: c66, code: C66, name: "Malignant neoplasm of ureter", icd10cm: [C66], icd9cm: ["189.2"], snomed: [], status: TOO_FEW}
+  - {key: c68, code: C68, name: "Malignant neoplasm of other and unspecified urinary organs", icd10cm: [C68], icd9cm: ["189.3", "189.4", "189.8", "189.9"], snomed: ["94125001"], status: TOO_FEW}
+  - {key: c69, code: C69, name: "Malignant neoplasm of eye and adnexa", icd10cm: [C69], icd9cm: ["190"], snomed: [], status: TOO_FEW}
+  - {key: c70, code: C70, name: "Malignant neoplasm of meninges", icd10cm: [C70], icd9cm: ["192.1", "192.3"], snomed: [], status: TOO_FEW}
+  - {key: c72, code: C72, name: "Malignant neoplasm of spinal cord, cranial nerves and other parts of central nervous system", icd10cm: [C72], icd9cm: ["192.0", "192.2", "192.8", "192.9"], snomed: [], status: TOO_FEW}
+  - {key: c74, code: C74, name: "Malignant neoplasm of adrenal gland", icd10cm: [C74], icd9cm: ["194.0"], snomed: [], status: TOO_FEW}
+  - {key: c75, code: C75, name: "Malignant neoplasm of other endocrine glands and related structures", icd10cm: [C75], icd9cm: ["194.1", "194.3", "194.4", "194.5", "194.6", "194.8", "194.9"], snomed: [], status: TOO_FEW}
+  - {key: c76, code: C76, name: "Malignant neoplasm of other and ill-defined sites", icd10cm: [C76], icd9cm: ["195"], snomed: ["255056009", "93953009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: c80, code: C80, name: "Malignant neoplasm without specification of site", icd10cm: [C80], icd9cm: ["199"], snomed: ["188189001", "363346000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, ALOTT]}
+  - {key: c88, code: C88, name: "Malignant immunoproliferative diseases", icd10cm: [C88], icd9cm: ["273.3"], snomed: [], status: TOO_FEW}
+  - {key: c96, code: C96, name: "Other and unspecified malignant neoplasms of lymphoid, haematopoietic and related tissue", icd10cm: [C96], icd9cm: ["202.3", "202.5", "202.6", "202.9"], snomed: [], status: TOO_FEW}
+  - {key: d00, code: D00, name: "Carcinoma in situ of oral cavity, oesophagus and stomach", icd10cm: [D00], icd9cm: ["230.0", "230.1", "230.2"], snomed: [], status: NO_DATA}
+  - {key: d01, code: D01, name: "Carcinoma in situ of other and unspecified digestive organs", icd10cm: [D01], icd9cm: ["230.3", "230.4", "230.5", "230.6", "230.7", "230.8", "230.9"], snomed: [], status: TOO_FEW}
+  - {key: d02, code: D02, name: "Carcinoma in situ of middle ear and respiratory system", icd10cm: [D02], icd9cm: ["231"], snomed: [], status: NO_DATA}
+  - {key: d03, code: D03, name: "Melanoma in situ", icd10cm: [D03], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: d04, code: D04, name: "Carcinoma in situ of skin", icd10cm: [D04], icd9cm: ["232"], snomed: ["189291009"], status: TOO_FEW}
+  - {key: d05, code: D05, name: "Carcinoma in situ of breast", icd10cm: [D05], icd9cm: ["233.0"], snomed: ["1079811000119104", "189336000"], status: TOO_FEW}
+  - {key: d06, code: D06, name: "Carcinoma in situ of cervix uteri", icd10cm: [D06], icd9cm: ["233.1"], snomed: [], status: TOO_FEW}
+  - {key: d07, code: D07, name: "Carcinoma in situ of other and unspecified genital organs", icd10cm: [D07], icd9cm: ["233.2", "233.3", "233.4", "233.5", "233.6"], snomed: [], status: TOO_FEW}
+  - {key: d09, code: D09, name: "Carcinoma in situ of other and unspecified sites", icd10cm: [D09], icd9cm: ["233.7", "233.9", "234"], snomed: ["109355002"], status: TOO_FEW}
+  - {key: d11, code: D11, name: "Benign neoplasm of major salivary glands", icd10cm: [D11], icd9cm: ["210.2"], snomed: [], status: TOO_FEW}
+  - {key: d32, code: D32, name: "Benign neoplasm of meninges", icd10cm: [D32], icd9cm: ["225.2", "225.4"], snomed: ["109913001", "92051001"], status: ONE_DATASET}
+  - {key: d33, code: D33, name: "Benign neoplasm of brain and other parts of central nervous system", icd10cm: [D33], icd9cm: ["225.0", "225.1", "225.3", "225.8", "225.9"], snomed: ["92030004", "92071005"], status: TOO_FEW}
+  - {key: d35, code: D35, name: "Benign neoplasm of other and unspecified endocrine glands", icd10cm: [D35], icd9cm: ["227"], snomed: ["271479005", "91967007", "92296004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: d37, code: D37, name: "Neoplasm of uncertain or unknown behaviour of oral cavity and digestive organs", icd10cm: [D37], icd9cm: ["235.0", "235.1", "235.2", "235.3", "235.5"], snomed: ["271482000", "448908007"], status: ONE_DATASET}
+  - {key: d38, code: D38, name: "Neoplasm of uncertain or unknown behaviour of middle ear and respiratory and intrathoracic organs", icd10cm: [D38], icd9cm: ["235.6", "235.7", "235.8", "235.9"], snomed: ["95026005"], status: ONE_DATASET}
+  - {key: d39, code: D39, name: "Neoplasm of uncertain or unknown behaviour of female genital organs", icd10cm: [D39], icd9cm: ["236.0", "236.1", "236.2", "236.3"], snomed: [], status: TOO_FEW}
+  - {key: d40, code: D40, name: "Neoplasm of uncertain or unknown behaviour of male genital organs", icd10cm: [D40], icd9cm: ["236.4", "236.5", "236.6"], snomed: [], status: NO_DATA}
+  - {key: d41, code: D41, name: "Neoplasm of uncertain or unknown behaviour of urinary organs", icd10cm: [D41], icd9cm: ["236.7", "236.9"], snomed: [], status: TOO_FEW}
+  - {key: d42, code: D42, name: "Neoplasm of uncertain or unknown behaviour of meninges", icd10cm: [D42], icd9cm: ["237.6"], snomed: [], status: TOO_FEW}
+  - {key: d43, code: D43, name: "Neoplasm of uncertain or unknown behaviour of brain and central nervous system", icd10cm: [D43], icd9cm: ["237.5", "237.9"], snomed: [], status: ONE_DATASET}
+  - {key: d44, code: D44, name: "Neoplasm of uncertain or unknown behaviour of endocrine glands", icd10cm: [D44], icd9cm: ["237.0", "237.1", "237.2", "237.3", "237.4"], snomed: [], status: TOO_FEW}
+  - {key: d45, code: D45, name: "Polycythaemia vera", icd10cm: [D45], icd9cm: ["207.1", "238.4"], snomed: [], status: TOO_FEW}
+  - {key: d47, code: D47, name: "Other neoplasms of uncertain or unknown behaviour of lymphoid, haematopoietic and related tissue", icd10cm: [D47], icd9cm: ["238.5", "238.6", "238.71", "238.76", "238.77", "273.1"], snomed: ["109983007", "109994006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: d48, code: D48, name: "Neoplasm of uncertain or unknown behaviour of other and unspecified sites", icd10cm: [D48], icd9cm: ["235.4", "238.0", "238.1", "238.2", "238.3", "238.8", "238.9", "727.02"], snomed: ["94805002", "95087004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: d52, code: D52, name: "Folate deficiency anaemia", icd10cm: [D52], icd9cm: ["281.2"], snomed: [], status: ONE_DATASET}
+  - {key: d53, code: D53, name: "Other nutritional anaemias", icd10cm: [D53], icd9cm: ["281.3", "281.4", "281.8", "281.9"], snomed: ["66612000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: d55, code: D55, name: "Anaemia due to enzyme disorders", icd10cm: [D55], icd9cm: ["282.2", "282.3"], snomed: [], status: ONE_DATASET}
+  - {key: d56, code: D56, name: Thalassaemia, icd10cm: [D56], icd9cm: ["282.40", "282.43", "282.44", "282.45", "282.46", "282.47", "282.49"], snomed: ["19442009"], status: ONE_DATASET}
+  - {key: d57, code: D57, name: "Sickle-cell disorders", icd10cm: [D57], icd9cm: ["282.41", "282.42", "282.5", "282.6", "289.52"], snomed: [], status: ONE_DATASET}
+  - {key: d58, code: D58, name: "Other hereditary haemolytic anaemias", icd10cm: [D58], icd9cm: ["282.0", "282.1", "282.8", "282.9"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: d60, code: D60, name: "Acquired pure red cell aplasia [erythroblastopenia]", icd10cm: [D60], icd9cm: ["284.81"], snomed: [], status: NO_DATA}
+  - {key: d62, code: D62, name: "Acute posthaemorrhagic anaemia", icd10cm: [D62], icd9cm: ["285.1"], snomed: ["267530009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: d63, code: D63, name: "Anaemia in chronic diseases classified elsewhere", icd10cm: [D63], icd9cm: ["285.2"], snomed: ["191265009", "234347009", "707323002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: d64, code: D64, name: "Other anaemias", icd10cm: [D64], icd9cm: ["285.0", "285.3", "285.8", "285.9"], snomed: ["267513007", "271737000", "767657005"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: d66, code: D66, name: "Hereditary factor viii deficiency", icd10cm: [D66], icd9cm: ["286.0"], snomed: [], status: TOO_FEW}
+  - {key: d67, code: D67, name: "Hereditary factor ix deficiency", icd10cm: [D67], icd9cm: ["286.1"], snomed: [], status: NO_DATA}
+  - {key: d68, code: D68, name: "Other coagulation defects", icd10cm: [D68], icd9cm: ["286.2", "286.3", "286.4", "286.5", "286.7", "286.9", "289.81", "289.82"], snomed: ["191287000", "25904003", "439698008", "64779008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: d71, code: D71, name: "Functional disorders of polymorphonuclear neutrophils", icd10cm: [D71], icd9cm: ["288.1"], snomed: [], status: TOO_FEW}
+  - {key: d72, code: D72, name: "Other disorders of white blood cells", icd10cm: [D72], icd9cm: ["288.2", "288.3", "288.5", "288.6", "288.8", "288.9"], snomed: ["111583006", "19636003", "386789004", "442113000", "47986005", "48813009", "54097007", "67023009", "84828003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: d73, code: D73, name: "Diseases of spleen", icd10cm: [D73], icd9cm: ["289.4", "289.50", "289.51", "289.53", "289.59"], snomed: ["22996003", "51244008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: d74, code: D74, name: Methaemoglobinaemia, icd10cm: [D74], icd9cm: ["289.7"], snomed: [], status: TOO_FEW}
+  - {key: d75, code: D75, name: "Other diseases of blood and blood-forming organs", icd10cm: [D75], icd9cm: ["289.0", "289.6", "289.83", "289.84", "289.9"], snomed: ["414027002", "44865000", "52967002", "73397007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: d76, code: D76, name: "Certain diseases involving lymphoreticular tissue and reticulohistiocytic system", icd10cm: [D76], icd9cm: ["288.4"], snomed: [], status: TOO_FEW}
+  - {key: d80, code: D80, name: "Immunodeficiency with predominantly antibody defects", icd10cm: [D80], icd9cm: ["279.00", "279.01", "279.02", "279.03", "279.04", "279.05", "279.09"], snomed: ["119250001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: d81, code: D81, name: "Combined immunodeficiencies", icd10cm: [D81], icd9cm: ["279.13", "279.2"], snomed: [], status: NO_DATA}
+  - {key: d82, code: D82, name: "Immunodeficiency associated with other major defects", icd10cm: [D82], icd9cm: ["279.11", "279.12"], snomed: [], status: NO_DATA}
+  - {key: d83, code: D83, name: "Common variable immunodeficiency", icd10cm: [D83], icd9cm: ["279.06"], snomed: [], status: ONE_DATASET}
+  - {key: d84, code: D84, name: "Other immunodeficiencies", icd10cm: [D84], icd9cm: ["277.6", "279.10", "279.19", "279.3"], snomed: ["234645009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: d89, code: D89, name: "Other disorders involving the immune mechanism, not elsewhere classified", icd10cm: [D89], icd9cm: ["273.0", "273.2", "279.4", "279.5", "279.9"], snomed: ["234646005", "402355000", "402356004", "414029004", "85828009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: e01, code: E01, name: "Iodine-deficiency-related thyroid disorders and allied conditions", icd10cm: [E01], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: e02, code: E02, name: "Subclinical iodine-deficiency hypothyroidism", icd10cm: [E02], icd9cm: [], snomed: [], status: ONE_DATASET}
+  - {key: e04, code: E04, name: "Other non-toxic goitre", icd10cm: [E04], icd9cm: ["240.0", "241", "246.2"], snomed: ["190237002", "267369002", "36241006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e07, code: E07, name: "Other disorders of thyroid", icd10cm: [E07], icd9cm: ["246.0", "246.1", "246.3", "246.9", "790.94"], snomed: ["14304000", "3716002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e13, code: E13, name: "Other specified diabetes mellitus", icd10cm: [E13], icd9cm: [], snomed: ["73211009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: e15, code: E15, name: "Nondiabetic hypoglycaemic coma", icd10cm: [E15], icd9cm: ["251.0"], snomed: [], status: NO_DATA}
+  - {key: e16, code: E16, name: "Other disorders of pancreatic internal secretion", icd10cm: [E16], icd9cm: ["251.1", "251.2", "251.4", "251.5", "251.8", "251.9"], snomed: ["302866003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: e20, code: E20, name: Hypoparathyroidism, icd10cm: [E20], icd9cm: ["252.1"], snomed: [], status: TOO_FEW}
+  - {key: e21, code: E21, name: "Hyperparathyroidism and other disorders of parathyroid gland", icd10cm: [E21], icd9cm: ["252.0", "252.8", "252.9"], snomed: ["36348003", "66999008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e22, code: E22, name: "Hyperfunction of pituitary gland", icd10cm: [E22], icd9cm: ["253.0", "253.1", "253.6"], snomed: ["10649000", "55004003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e23, code: E23, name: "Hypofunction and other disorders of pituitary gland", icd10cm: [E23], icd9cm: ["253.2", "253.3", "253.4", "253.5", "253.8", "253.9", "628.1"], snomed: ["399244003", "72442006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e25, code: E25, name: "Adrenogenital disorders", icd10cm: [E25], icd9cm: ["255.2"], snomed: [], status: NO_DATA}
+  - {key: e26, code: E26, name: Hyperaldosteronism, icd10cm: [E26], icd9cm: ["255.1"], snomed: [], status: TOO_FEW}
+  - {key: e27, code: E27, name: "Other disorders of adrenal gland", icd10cm: [E27], icd9cm: ["255.3", "255.4", "255.5", "255.6", "255.8", "255.9"], snomed: ["30171000", "386584007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: e28, code: E28, name: "Ovarian dysfunction", icd10cm: [E28], icd9cm: ["256.0", "256.3", "256.4", "256.8", "256.9"], snomed: ["237055002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e29, code: E29, name: "Testicular dysfunction", icd10cm: [E29], icd9cm: ["257.0", "257.2", "257.8", "257.9"], snomed: ["111551000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e30, code: E30, name: "Disorders of puberty, not elsewhere classified", icd10cm: [E30], icd9cm: ["259.0", "259.1"], snomed: [], status: NO_DATA}
+  - {key: e31, code: E31, name: "Polyglandular dysfunction", icd10cm: [E31], icd9cm: ["258"], snomed: [], status: NO_DATA}
+  - {key: e32, code: E32, name: "Diseases of thymus", icd10cm: [E32], icd9cm: ["254"], snomed: [], status: TOO_FEW}
+  - {key: e34, code: E34, name: "Other endocrine disorders", icd10cm: [E34], icd9cm: ["259.2", "259.3", "259.4", "259.5", "259.8", "259.9"], snomed: ["362969004"], status: TOO_FEW}
+  - {key: e41, code: E41, name: "Nutritional marasmus", icd10cm: [E41], icd9cm: [], snomed: ["29740003"], status: TOO_FEW}
+  - {key: e43, code: E43, name: "Unspecified severe protein-energy malnutrition", icd10cm: [E43], icd9cm: ["262"], snomed: ["360549009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: e46, code: E46, name: "Unspecified protein-energy malnutrition", icd10cm: [E46], icd9cm: ["263.8", "263.9"], snomed: ["238107002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, MIMIC-III-CareVue]}
+  - {key: e51, code: E51, name: "Thiamine deficiency", icd10cm: [E51], icd9cm: ["265.0", "265.1"], snomed: ["399357009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e53, code: E53, name: "Deficiency of other b group vitamins", icd10cm: [E53], icd9cm: ["266"], snomed: ["47903000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: e55, code: E55, name: "Vitamin d deficiency", icd10cm: [E55], icd9cm: ["268.0", "268.9"], snomed: ["34713006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: e56, code: E56, name: "Other vitamin deficiencies", icd10cm: [E56], icd9cm: ["269.0", "269.1", "269.2"], snomed: ["85670002"], status: ONE_DATASET}
+  - {key: e58, code: E58, name: "Dietary calcium deficiency", icd10cm: [E58], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: e60, code: E60, name: "Dietary zinc deficiency", icd10cm: [E60], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: e61, code: E61, name: "Deficiency of other nutrient elements", icd10cm: [E61], icd9cm: [], snomed: ["35240004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e63, code: E63, name: "Other nutritional deficiencies", icd10cm: [E63], icd9cm: ["269.8", "269.9"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e65, code: E65, name: "Localised adiposity", icd10cm: [E65], icd9cm: ["278.1"], snomed: ["270486005"], status: TOO_FEW}
+  - {key: e70, code: E70, name: "Disorders of aromatic amino-acid metabolism", icd10cm: [E70], icd9cm: ["270.1", "270.2", "270.5"], snomed: [], status: NO_DATA}
+  - {key: e71, code: E71, name: "Disorders of branched-chain amino-acid metabolism and fatty-acid metabolism", icd10cm: [E71], icd9cm: ["270.3", "277.81", "277.82", "277.83", "277.84", "277.85", "277.86"], snomed: [], status: NO_DATA}
+  - {key: e72, code: E72, name: "Other disorders of amino-acid metabolism", icd10cm: [E72], icd9cm: ["270.0", "270.4", "270.6", "270.7", "270.8", "270.9"], snomed: ["36444000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e73, code: E73, name: "Lactose intolerance", icd10cm: [E73], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: e74, code: E74, name: "Other disorders of carbohydrate metabolism", icd10cm: [E74], icd9cm: ["271.0", "271.1", "271.2", "271.3", "271.4", "271.9"], snomed: [], status: ONE_DATASET}
+  - {key: e75, code: E75, name: "Disorders of sphingolipid metabolism and other lipid storage disorders", icd10cm: [E75], icd9cm: ["330.0", "330.1"], snomed: [], status: NO_DATA}
+  - {key: e77, code: E77, name: "Disorders of glycoprotein metabolism", icd10cm: [E77], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: e79, code: E79, name: "Disorders of purine and pyrimidine metabolism", icd10cm: [E79], icd9cm: ["277.2"], snomed: ["190920002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: e80, code: E80, name: "Disorders of porphyrin and bilirubin metabolism", icd10cm: [E80], icd9cm: ["277.1", "277.4"], snomed: ["190932003", "80006005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: e83, code: E83, name: "Disorders of mineral metabolism", icd10cm: [E83], icd9cm: ["275.0", "275.1", "275.2", "275.3", "275.40", "275.41", "275.42", "275.5", "275.8", "275.9"], snomed: ["190855004", "30913008", "399187006", "45744005", "5291005", "60853003", "66931009", "71638002", "87049008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: e84, code: E84, name: "Cystic fibrosis", icd10cm: [E84], icd9cm: ["277.0"], snomed: ["190905008", "81423003", "86555001"], status: TOO_FEW}
+  - {key: e86, code: E86, name: "Volume depletion", icd10cm: [E86], icd9cm: ["276.5"], snomed: ["816082000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: e87, code: E87, name: "Other disorders of fluid, electrolyte and acid-base balance", icd10cm: [E87], icd9cm: ["276.0", "276.1", "276.2", "276.3", "276.4", "276.6", "276.7", "276.8", "276.9"], snomed: ["14140009", "21420006", "21639008", "267446004", "267447008", "43339004", "51387008", "76220009", "76314005"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MOVER, MIMIC-III-CareVue]}
+  - {key: e88, code: E88, name: "Other metabolic disorders", icd10cm: [E88], icd9cm: ["272.6", "273.4", "273.8", "273.9", "277.7", "277.88", "277.9"], snomed: ["237602007", "277605001", "75934005"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: e89, code: E89, name: "Postprocedural endocrine and metabolic disorders, not elsewhere classified", icd10cm: [E89], icd9cm: ["244.0", "244.1", "251.3", "256.2", "257.1"], snomed: ["27059002", "721286008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: f04, code: F04, name: "Organic amnesic syndrome, not induced by alcohol and other psychoactive substances", icd10cm: [F04], icd9cm: ["294.0"], snomed: [], status: TOO_FEW}
+  - {key: f06, code: F06, name: "Other mental disorders due to brain damage and dysfunction and to physical disease", icd10cm: [F06], icd9cm: ["293.81", "293.82", "293.83", "293.84", "293.9", "294.8", "294.9"], snomed: ["111479008", "17496003", "386805003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: f07, code: F07, name: "Personality and behavioural disorders due to brain disease, damage and dysfunction", icd10cm: [F07], icd9cm: ["310.0", "310.1", "310.2", "310.89"], snomed: ["40425004"], status: TOO_FEW}
+  - {key: f09, code: F09, name: "Unspecified organic or symptomatic mental disorder", icd10cm: [F09], icd9cm: ["310.9"], snomed: [], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: f12, code: F12, name: "Mental and behavioural disorders due to use of cannabinoids", icd10cm: [F12], icd9cm: ["304.3", "305.2"], snomed: ["37344009", "77355000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: f15, code: F15, name: "Mental and behavioural disorders due to use of other stimulants, including caffeine", icd10cm: [F15], icd9cm: ["292.2", "304.4", "305.7"], snomed: ["441527004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: f16, code: F16, name: "Mental and behavioural disorders due to use of hallucinogens", icd10cm: [F16], icd9cm: ["304.5", "305.3"], snomed: [], status: ONE_DATASET}
+  - {key: f19, code: F19, name: "Mental and behavioural disorders due to multiple drug use and use of other psychoactive substances", icd10cm: [F19], icd9cm: ["292.0", "292.1", "292.81", "292.82", "292.83", "292.84", "292.9", "304.6", "304.7", "304.8", "304.9", "305.8"], snomed: ["91388009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: f21, code: F21, name: "Schizotypal disorder", icd10cm: [F21], icd9cm: ["301.22"], snomed: [], status: TOO_FEW}
+  - {key: f22, code: F22, name: "Persistent delusional disorders", icd10cm: [F22], icd9cm: ["297.0", "297.1", "297.2", "297.8"], snomed: ["48500005"], status: ONE_DATASET}
+  - {key: f23, code: F23, name: "Acute and transient psychotic disorders", icd10cm: [F23], icd9cm: ["297.9", "298.3", "298.4", "298.8"], snomed: [], status: ONE_DATASET}
+  - {key: f28, code: F28, name: "Other nonorganic psychotic disorders", icd10cm: [F28], icd9cm: ["298.1"], snomed: ["69322001"], status: TOO_FEW}
+  - {key: f29, code: F29, name: "Unspecified nonorganic psychosis", icd10cm: [F29], icd9cm: ["298.9"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: f30, code: F30, name: "Manic episode", icd10cm: [F30], icd9cm: ["296.0", "296.1", "296.81"], snomed: [], status: ONE_DATASET}
+  - {key: f34, code: F34, name: "Persistent mood [affective] disorders", icd10cm: [F34], icd9cm: ["296.99", "300.4", "301.10", "301.12", "301.13"], snomed: ["46206005", "78667006", "94921000119107"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: f39, code: F39, name: "Unspecified mood [affective] disorder", icd10cm: [F39], icd9cm: ["296.90"], snomed: [], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: f40, code: F40, name: "Phobic anxiety disorders", icd10cm: [F40], icd9cm: ["300.2"], snomed: ["19887002", "386810004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: f41, code: F41, name: "Other anxiety disorders", icd10cm: [F41], icd9cm: ["300.0"], snomed: ["197480006", "21897009", "56576003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: f43, code: F43, name: "Reaction to severe stress, and adjustment disorders", icd10cm: [F43], icd9cm: ["308.0", "308.1", "308.2", "308.3", "308.4", "309.0", "309.1", "309.24", "309.28", "309.3", "309.4", "309.8", "309.9"], snomed: ["17226007", "47372000", "47505003", "57194009", "67195008", "782501005"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: f44, code: F44, name: "Dissociative [conversion] disorders", icd10cm: [F44], icd9cm: ["298.2", "300.10", "300.11", "300.12", "300.13", "300.14", "300.15"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: f45, code: F45, name: "Somatoform disorders", icd10cm: [F45], icd9cm: ["300.7", "300.81", "300.82", "306.0", "306.1", "306.2", "306.4", "306.50", "306.52", "306.53", "306.59", "306.6", "306.7", "306.9", "307.80", "307.89"], snomed: ["381000119107"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: f48, code: F48, name: "Other neurotic disorders", icd10cm: [F48], icd9cm: ["300.5", "300.6", "310.81", V40.2], snomed: ["111475002"], status: TOO_FEW}
+  - {key: f51, code: F51, name: "Nonorganic sleep disorders", icd10cm: [F51], icd9cm: ["307.4", "327.02", "327.15", "780.58"], snomed: ["270487001", "3972004", "425832009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: f52, code: F52, name: "Sexual dysfunction, not caused by organic disorder or disease", icd10cm: [F52], icd9cm: ["302.71", "302.72", "302.73", "302.74", "302.75", "302.76", "302.79", "306.51", V41.7], snomed: [], status: NO_DATA}
+  - {key: f53, code: F53, name: "Mental and behavioural disorders associated with the puerperium, not elsewhere classified", icd10cm: [F53], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: f54, code: F54, name: "Psychological and behavioural factors associated with disorders or diseases classified elsewhere", icd10cm: [F54], icd9cm: ["316"], snomed: [], status: ONE_DATASET}
+  - {key: f55, code: F55, name: "Abuse of non-dependence-producing substances", icd10cm: [F55], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: f63, code: F63, name: "Habit and impulse disorders", icd10cm: [F63], icd9cm: ["312.3"], snomed: [], status: TOO_FEW}
+  - {key: f64, code: F64, name: "Gender identity disorders", icd10cm: [F64], icd9cm: ["302.51", "302.52", "302.53", "302.6", "302.85"], snomed: [], status: ONE_DATASET}
+  - {key: f65, code: F65, name: Paraphilias, icd10cm: [F65], icd9cm: ["302.1", "302.2", "302.3", "302.4", "302.81", "302.82", "302.83", "302.84", "302.9"], snomed: [], status: NO_DATA}
+  - {key: f66, code: F66, name: "Psychological and behavioural disorders associated with sexual development and orientation", icd10cm: [F66], icd9cm: ["302.0"], snomed: [], status: NO_DATA}
+  - {key: f68, code: F68, name: "Other disorders of adult personality and behaviour", icd10cm: [F68], icd9cm: ["300.19", "301.51"], snomed: [], status: TOO_FEW}
+  - {key: f69, code: F69, name: "Unspecified disorder of adult personality and behaviour", icd10cm: [F69], icd9cm: [V40.39, V40.9], snomed: [], status: NO_DATA}
+  - {key: f70, code: F70, name: "Mild intellectual disability", icd10cm: [F70], icd9cm: ["317"], snomed: [], status: ONE_DATASET}
+  - {key: f71, code: F71, name: "Moderate intellectual disability", icd10cm: [F71], icd9cm: ["318.0"], snomed: [], status: TOO_FEW}
+  - {key: f79, code: F79, name: "Unspecified intellectual disability", icd10cm: [F79], icd9cm: ["319"], snomed: [], status: ONE_DATASET}
+  - {key: f80, code: F80, name: "Specific developmental disorders of speech and language", icd10cm: [F80], icd9cm: ["315.31", "315.34", "315.35", "315.39"], snomed: [], status: ONE_DATASET}
+  - {key: f81, code: F81, name: "Specific developmental disorders of scholastic skills", icd10cm: [F81], icd9cm: ["315.00", "315.02", "315.09", "315.1", "315.2", V40.0], snomed: [], status: ONE_DATASET}
+  - {key: f82, code: F82, name: "Specific developmental disorder of motor function", icd10cm: [F82], icd9cm: ["315.4", "315.5"], snomed: [], status: NO_DATA}
+  - {key: f91, code: F91, name: "Conduct disorders", icd10cm: [F91], icd9cm: ["312.0", "312.1", "312.2", "312.4", "312.8", "312.9", "313.81"], snomed: [], status: ONE_DATASET}
+  - {key: f95, code: F95, name: "Tic disorders", icd10cm: [F95], icd9cm: ["307.2"], snomed: [], status: TOO_FEW}
+  - {key: f98, code: F98, name: "Other behavioural and emotional disorders with onset usually occurring in childhood and adolescence", icd10cm: [F98], icd9cm: ["307.0", "307.3", "307.52", "307.53", "307.6", "307.7"], snomed: [], status: TOO_FEW}
+  - {key: f99, code: F99, name: "Mental disorder, not otherwise specified", icd10cm: [F99], icd9cm: [], snomed: ["74732009"], status: ONE_DATASET}
+  - {key: g00, code: G00, name: "Bacterial meningitis, not elsewhere classified", icd10cm: [G00], icd9cm: ["320.0", "320.1", "320.2", "320.3", "320.8"], snomed: [], status: TOO_FEW}
+  - {key: g01, code: G01, name: "Meningitis in bacterial diseases classified elsewhere", icd10cm: [G01], icd9cm: ["320.7"], snomed: [], status: TOO_FEW}
+  - {key: g02, code: G02, name: "Meningitis in other infectious and parasitic diseases classified elsewhere", icd10cm: [G02], icd9cm: ["321.1", "321.2", "321.3", "321.4", "321.8"], snomed: [], status: NO_DATA}
+  - {key: g03, code: G03, name: "Meningitis due to other and unspecified causes", icd10cm: [G03], icd9cm: ["322"], snomed: ["7180009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g05, code: G05, name: "Encephalitis, myelitis and encephalomyelitis in diseases classified elsewhere", icd10cm: [G05], icd9cm: ["323.0", "323.1", "323.2", "323.4", "323.63"], snomed: [], status: NO_DATA}
+  - {key: g06, code: G06, name: "Intracranial and intraspinal abscess and granuloma", icd10cm: [G06], icd9cm: ["324"], snomed: ["312429005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g08, code: G08, name: "Intracranial and intraspinal phlebitis and thrombophlebitis", icd10cm: [G08], icd9cm: ["325"], snomed: [], status: ONE_DATASET}
+  - {key: g09, code: G09, name: "Sequelae of inflammatory diseases of central nervous system", icd10cm: [G09], icd9cm: ["326"], snomed: [], status: TOO_FEW}
+  - {key: g10, code: G10, name: "Huntington's disease", icd10cm: [G10], icd9cm: ["333.4"], snomed: [], status: TOO_FEW}
+  - {key: g11, code: G11, name: "Hereditary ataxia", icd10cm: [G11], icd9cm: ["334.0", "334.1", "334.2", "334.3", "334.8", "334.9"], snomed: [], status: ONE_DATASET}
+  - {key: g12, code: G12, name: "Spinal muscular atrophy and related syndromes", icd10cm: [G12], icd9cm: ["335"], snomed: [], status: TOO_FEW}
+  - {key: g13, code: G13, name: "Systemic atrophies primarily affecting central nervous system in diseases classified elsewhere", icd10cm: [G13], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: g14, code: G14, name: "Postpolio syndrome", icd10cm: [G14], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: g21, code: G21, name: "Secondary parkinsonism", icd10cm: [G21], icd9cm: ["332.1", "333.92"], snomed: [], status: ONE_DATASET}
+  - {key: g23, code: G23, name: "Other degenerative diseases of basal ganglia", icd10cm: [G23], icd9cm: ["333.0"], snomed: [], status: TOO_FEW}
+  - {key: g24, code: G24, name: Dystonia, icd10cm: [G24], icd9cm: ["333.6", "333.72", "333.79", "333.81", "333.82", "333.83", "333.85", "333.89"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g25, code: G25, name: "Other extrapyramidal and movement disorders", icd10cm: [G25], icd9cm: ["333.1", "333.2", "333.3", "333.5", "333.84", "333.90", "333.91", "333.93", "333.94", "333.99"], snomed: ["17450006", "32914008", "60342002", "609558009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: g31, code: G31, name: "Other degenerative diseases of nervous system, not elsewhere classified", icd10cm: [G31], icd9cm: ["330.9", "331.1", "331.2", "331.6", "331.82", "331.83", "331.89", "331.9"], snomed: ["110352000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g32, code: G32, name: "Other degenerative disorders of nervous system in diseases classified elsewhere", icd10cm: [G32], icd9cm: ["334.4", "336.2"], snomed: [], status: NO_DATA}
+  - {key: g36, code: G36, name: "Other acute disseminated demyelination", icd10cm: [G36], icd9cm: ["341.0"], snomed: [], status: TOO_FEW}
+  - {key: g37, code: G37, name: "Other demyelinating diseases of central nervous system", icd10cm: [G37], icd9cm: ["341.1", "341.2", "341.8", "341.9"], snomed: [], status: TOO_FEW}
+  - {key: g44, code: G44, name: "Other headache syndromes", icd10cm: [G44], icd9cm: ["307.81", "339"], snomed: ["230461009", "230471006", "294091000119104", "398057008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g46, code: G46, name: "Vascular syndromes of brain in cerebrovascular diseases", icd10cm: [G46], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: g50, code: G50, name: "Disorders of trigeminal nerve", icd10cm: [G50], icd9cm: ["350"], snomed: ["31681005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g52, code: G52, name: "Disorders of other cranial nerves", icd10cm: [G52], icd9cm: ["352"], snomed: [], status: ONE_DATASET}
+  - {key: g53, code: G53, name: "Cranial nerve disorders in diseases classified elsewhere", icd10cm: [G53], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: g54, code: G54, name: "Nerve root and plexus disorders", icd10cm: [G54], icd9cm: ["353"], snomed: ["3548001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g55, code: G55, name: "Nerve root and plexus compressions in diseases classified elsewhere", icd10cm: [G55], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: g56, code: G56, name: "Mononeuropathies of upper limb", icd10cm: [G56], icd9cm: ["354.0", "354.1", "354.2", "354.3", "354.4", "354.8", "354.9"], snomed: ["367475009", "57406009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g57, code: G57, name: "Mononeuropathies of lower limb", icd10cm: [G57], icd9cm: ["355.0", "355.1", "355.2", "355.3", "355.4", "355.5", "355.6", "355.7", "355.8"], snomed: ["193148004", "367137004", "609592007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g58, code: G58, name: "Other mononeuropathies", icd10cm: [G58], icd9cm: ["354.5", "355.9"], snomed: ["128189008", "32595002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g59, code: G59, name: "Mononeuropathy in diseases classified elsewhere", icd10cm: [G59], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: g60, code: G60, name: "Hereditary and idiopathic neuropathy", icd10cm: [G60], icd9cm: ["356"], snomed: ["267601009", "386033004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g63, code: G63, name: "Polyneuropathy in diseases classified elsewhere", icd10cm: [G63], icd9cm: ["357.1", "357.3", "357.4"], snomed: ["193186008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g64, code: G64, name: "Other disorders of peripheral nervous system", icd10cm: [G64], icd9cm: [], snomed: ["42658009"], status: TOO_FEW}
+  - {key: g70, code: G70, name: "Myasthenia gravis and other myoneural disorders", icd10cm: [G70], icd9cm: ["358.0", "358.2", "358.30", "358.39", "358.8", "358.9"], snomed: [], status: TOO_FEW}
+  - {key: g71, code: G71, name: "Primary disorders of muscles", icd10cm: [G71], icd9cm: ["359.0", "359.1", "359.2"], snomed: [], status: TOO_FEW}
+  - {key: g72, code: G72, name: "Other myopathies", icd10cm: [G72], icd9cm: ["359.3", "359.4", "359.7", "359.8", "359.9"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g73, code: G73, name: "Disorders of myoneural junction and muscle in diseases classified elsewhere", icd10cm: [G73], icd9cm: ["358.1", "358.31", "359.5", "359.6"], snomed: [], status: NO_DATA}
+  - {key: g80, code: G80, name: "Infantile cerebral palsy", icd10cm: [G80], icd9cm: ["333.71", "343"], snomed: [], status: TOO_FEW}
+  - {key: g81, code: G81, name: Hemiplegia, icd10cm: [G81], icd9cm: ["342"], snomed: ["441717007", "442155009", "50582007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: g82, code: G82, name: "Paraplegia and tetraplegia", icd10cm: [G82], icd9cm: ["344.0", "344.1"], snomed: ["60389000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g83, code: G83, name: "Other paralytic syndromes", icd10cm: [G83], icd9cm: ["344.2", "344.3", "344.4", "344.5", "344.6", "344.8", "344.9"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g90, code: G90, name: "Disorders of autonomic nervous system", icd10cm: [G90], icd9cm: ["337.0", "337.2", "337.3", "337.9"], snomed: ["15241006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g91, code: G91, name: Hydrocephalus, icd10cm: [G91], icd9cm: ["331.3", "331.4", "331.5"], snomed: ["230745008", "230746009", "30753002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g92, code: G92, name: "Toxic encephalopathy", icd10cm: [G92], icd9cm: ["323.7", "349.82"], snomed: ["28394000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: g93, code: G93, name: "Other disorders of brain", icd10cm: [G93], icd9cm: ["330.2", "330.3", "331.81", "348.0", "348.1", "348.2", "348.30", "348.31", "348.4", "348.5", "348.8", "348.9"], snomed: ["2032001", "389098007", "46963008", "50122000", "68267002", "81308009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: g94, code: G94, name: "Other disorders of brain in diseases classified elsewhere", icd10cm: [G94], icd9cm: ["331.7"], snomed: [], status: TOO_FEW}
+  - {key: g95, code: G95, name: "Other diseases of spinal cord", icd10cm: [G95], icd9cm: ["336.0", "336.1", "336.8", "336.9"], snomed: ["48522003", "71286001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g96, code: G96, name: "Other disorders of central nervous system", icd10cm: [G96], icd9cm: ["349.2", "349.39", "349.81", "349.9", "388.61"], snomed: ["15758002", "230744007", "23853001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g97, code: G97, name: "Postprocedural disorders of nervous system, not elsewhere classified", icd10cm: [G97], icd9cm: ["349.0", "349.1", "349.31", "997.00", "997.01"], snomed: ["40287006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: g98, code: G98, name: "Other disorders of nervous system, not elsewhere classified", icd10cm: [G98], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: g99, code: G99, name: "Other disorders of nervous system in diseases classified elsewhere", icd10cm: [G99], icd9cm: ["336.3", "337.1"], snomed: ["192904000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h00, code: H00, name: "Hordeolum and chalazion", icd10cm: [H00], icd9cm: ["373.1", "373.2"], snomed: ["1482004"], status: ONE_DATASET}
+  - {key: h01, code: H01, name: "Other inflammation of eyelid", icd10cm: [H01], icd9cm: ["373.0", "373.3", "373.4", "373.5", "373.6", "373.8", "373.9"], snomed: ["336311000119103", "341921000119102", "41446000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h02, code: H02, name: "Other disorders of eyelid", icd10cm: [H02], icd9cm: ["374"], snomed: ["11934000", "16237381000119100", "314510001", "331651000119104", "397549002", "402700001", "60113004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h04, code: H04, name: "Disorders of lachrymal system", icd10cm: [H04], icd9cm: ["375"], snomed: ["193982009", "46152009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: h05, code: H05, name: "Disorders of orbit", icd10cm: [H05], icd9cm: ["376"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h11, code: H11, name: "Other disorders of conjunctiva", icd10cm: [H11], icd9cm: ["372.4", "372.5", "372.6", "372.7", "372.8", "372.9"], snomed: ["21117005", "87614000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h15, code: H15, name: "Disorders of sclera", icd10cm: [H15], icd9cm: ["379.0", "379.1"], snomed: [], status: TOO_FEW}
+  - {key: h16, code: H16, name: Keratitis, icd10cm: [H16], icd9cm: ["360.14", "370"], snomed: [], status: ONE_DATASET}
+  - {key: h17, code: H17, name: "Corneal scars and opacities", icd10cm: [H17], icd9cm: ["371.00", "371.01", "371.02", "371.03", "371.04"], snomed: [], status: TOO_FEW}
+  - {key: h18, code: H18, name: "Other disorders of cornea", icd10cm: [H18], icd9cm: ["371.1", "371.2", "371.3", "371.4", "371.5", "371.6", "371.7", "371.8", "371.9"], snomed: [], status: TOO_FEW}
+  - {key: h20, code: H20, name: Iridocyclitis, icd10cm: [H20], icd9cm: ["364.0", "364.1", "364.21", "364.23", "364.24", "364.3"], snomed: ["77971008"], status: TOO_FEW}
+  - {key: h21, code: H21, name: "Other disorders of iris and ciliary body", icd10cm: [H21], icd9cm: ["364.4", "364.5", "364.6", "364.7", "364.8", "364.9"], snomed: [], status: TOO_FEW}
+  - {key: h22, code: H22, name: "Disorders of iris and ciliary body in diseases classified elsewhere", icd10cm: [H22], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: h25, code: H25, name: "Senile cataract", icd10cm: [H25], icd9cm: ["366.1"], snomed: ["11422002", "193589009", "39450006", "5318001", "78875003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h26, code: H26, name: "Other cataract", icd10cm: [H26], icd9cm: ["366.0", "366.2", "366.3", "366.45", "366.46", "366.5", "366.8", "366.9"], snomed: ["193570009", "766834007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h27, code: H27, name: "Other disorders of lens", icd10cm: [H27], icd9cm: ["379.3"], snomed: [], status: TOO_FEW}
+  - {key: h28, code: H28, name: "Cataract and other disorders of lens in diseases classified elsewhere", icd10cm: [H28], icd9cm: ["366.42", "366.43", "366.44"], snomed: [], status: NO_DATA}
+  - {key: h30, code: H30, name: "Chorioretinal inflammation", icd10cm: [H30], icd9cm: ["363.0", "363.1", "363.2"], snomed: [], status: ONE_DATASET}
+  - {key: h31, code: H31, name: "Other disorders of choroid", icd10cm: [H31], icd9cm: ["362.77", "363.3", "363.40", "363.41", "363.42", "363.5", "363.6", "363.7", "363.8", "363.9"], snomed: [], status: TOO_FEW}
+  - {key: h32, code: H32, name: "Chorioretinal disorders in diseases classified elsewhere", icd10cm: [H32], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: h33, code: H33, name: "Retinal detachments and breaks", icd10cm: [H33], icd9cm: ["361"], snomed: ["38599001"], status: ONE_DATASET}
+  - {key: h34, code: H34, name: "Retinal vascular occlusions", icd10cm: [H34], icd9cm: ["362.3"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h35, code: H35, name: "Other retinal disorders", icd10cm: [H35], icd9cm: ["362.1", "362.2", "362.4", "362.5", "362.6", "362.70", "362.73", "362.74", "362.75", "362.76", "362.8", "362.9", "363.43"], snomed: ["14046000", "264633009", "267718000", "28998008", "29555009", "3577000", "367649002", "414875008", "422338006", "6141006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h36, code: H36, name: "Retinal disorders in diseases classified elsewhere", icd10cm: [H36], icd9cm: ["362.71", "362.72"], snomed: [], status: TOO_FEW}
+  - {key: h42, code: H42, name: "Glaucoma in diseases classified elsewhere", icd10cm: [H42], icd9cm: ["365.44"], snomed: [], status: TOO_FEW}
+  - {key: h43, code: H43, name: "Disorders of vitreous body", icd10cm: [H43], icd9cm: ["379.2"], snomed: ["31341008", "422061002", "60189009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h44, code: H44, name: "Disorders of globe", icd10cm: [H44], icd9cm: ["360.0", "360.11", "360.12", "360.19", "360.2", "360.3", "360.4", "360.5", "360.6", "360.8", "360.9"], snomed: [], status: ONE_DATASET}
+  - {key: h46, code: H46, name: "Optic neuritis", icd10cm: [H46], icd9cm: ["377.3"], snomed: [], status: TOO_FEW}
+  - {key: h47, code: H47, name: "Other disorders of optic [2nd] nerve and visual pathways", icd10cm: [H47], icd9cm: ["377.0", "377.1", "377.2", "377.4", "377.5", "377.6", "377.7", "377.9"], snomed: ["1207009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h49, code: H49, name: "Paralytic strabismus", icd10cm: [H49], icd9cm: ["378.5"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h50, code: H50, name: "Other strabismus", icd10cm: [H50], icd9cm: ["378.0", "378.1", "378.2", "378.3", "378.4", "378.6", "378.7"], snomed: ["22066006"], status: ONE_DATASET}
+  - {key: h51, code: H51, name: "Other disorders of binocular movement", icd10cm: [H51], icd9cm: ["378.8", "378.9"], snomed: [], status: ONE_DATASET}
+  - {key: h52, code: H52, name: "Disorders of refraction and accommodation", icd10cm: [H52], icd9cm: ["367"], snomed: ["3289004", "38101003", "41256004", "57190000", "68905002", "82649003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h53, code: H53, name: "Visual disturbances", icd10cm: [H53], icd9cm: ["368.0", "368.10", "368.11", "368.12", "368.13", "368.14", "368.15", "368.2", "368.3", "368.4", "368.5", "368.6", "368.8", "368.9"], snomed: ["12184005", "24982008", "34063005", "397541004", "63102001", "7751009", "78455002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: h55, code: H55, name: "Nystagmus and other irregular eye movements", icd10cm: [H55], icd9cm: ["379.5"], snomed: ["563001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h57, code: H57, name: "Other disorders of eye and adnexa", icd10cm: [H57], icd9cm: ["379.4", "379.8", "379.9", V41.1], snomed: ["371409005", "41652007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h59, code: H59, name: "Postprocedural disorders of eye and adnexa, not elsewhere classified", icd10cm: [H59], icd9cm: ["379.6", "998.82"], snomed: [], status: TOO_FEW}
+  - {key: h60, code: H60, name: "Otitis externa", icd10cm: [H60], icd9cm: ["380.10", "380.12", "380.14", "380.16", "380.2"], snomed: ["3135009", "86981007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h61, code: H61, name: "Other disorders of external ear", icd10cm: [H61], icd9cm: ["380.0", "380.11", "380.3", "380.4", "380.5", "380.8", "380.9"], snomed: ["18070006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h62, code: H62, name: "Disorders of external ear in diseases classified elsewhere", icd10cm: [H62], icd9cm: ["380.13", "380.15"], snomed: [], status: TOO_FEW}
+  - {key: h68, code: H68, name: "Eustachian salpingitis and obstruction", icd10cm: [H68], icd9cm: ["381.5", "381.6"], snomed: [], status: NO_DATA}
+  - {key: h69, code: H69, name: "Other disorders of eustachian tube", icd10cm: [H69], icd9cm: ["381.7", "381.8", "381.9"], snomed: ["56713002", "69494008"], status: TOO_FEW}
+  - {key: h70, code: H70, name: "Mastoiditis and related conditions", icd10cm: [H70], icd9cm: ["383.0", "383.1", "383.2", "383.8", "383.9"], snomed: [], status: TOO_FEW}
+  - {key: h71, code: H71, name: "Cholesteatoma of middle ear", icd10cm: [H71], icd9cm: ["385.30", "385.31", "385.33", "385.35"], snomed: [], status: TOO_FEW}
+  - {key: h72, code: H72, name: "Perforation of tympanic membrane", icd10cm: [H72], icd9cm: ["384.2"], snomed: ["60442001"], status: TOO_FEW}
+  - {key: h73, code: H73, name: "Other disorders of tympanic membrane", icd10cm: [H73], icd9cm: ["384.0", "384.1", "384.8", "384.9"], snomed: [], status: TOO_FEW}
+  - {key: h74, code: H74, name: "Other disorders of middle ear and mastoid", icd10cm: [H74], icd9cm: ["385.0", "385.1", "385.2", "385.8", "385.9"], snomed: [], status: TOO_FEW}
+  - {key: h80, code: H80, name: Otosclerosis, icd10cm: [H80], icd9cm: ["387"], snomed: [], status: TOO_FEW}
+  - {key: h83, code: H83, name: "Other diseases of inner ear", icd10cm: [H83], icd9cm: ["386.3", "386.4", "386.5", "388.10", "388.12"], snomed: [], status: ONE_DATASET}
+  - {key: h90, code: H90, name: "Conductive and sensorineural hearing loss", icd10cm: [H90], icd9cm: ["389.0", "389.1", "389.2"], snomed: ["194424005", "194429000", "428887009", "44057004", "60700002", "77507001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: h91, code: H91, name: "Other hearing loss", icd10cm: [H91], icd9cm: ["388.01", "388.11", "388.2", "389.7", "389.8", "389.9"], snomed: ["15188001", "473423001", "473424007", "49526009", "79471008", "95820000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: h92, code: H92, name: "Otalgia and effusion of ear", icd10cm: [H92], icd9cm: ["388.60", "388.69", "388.7"], snomed: ["162359003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: h93, code: H93, name: "Other disorders of ear, not elsewhere classified", icd10cm: [H93], icd9cm: ["388.00", "388.02", "388.3", "388.4", "388.5", "388.8", "388.9", V41.3], snomed: ["25906001", "4831000119102", "60862001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: h94, code: H94, name: "Other disorders of ear in diseases classified elsewhere", icd10cm: [H94], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: h95, code: H95, name: "Postprocedural disorders of ear and mastoid process, not elsewhere classified", icd10cm: [H95], icd9cm: ["383.3"], snomed: [], status: NO_DATA}
+  - {key: i00, code: I00, name: "Rheumatic fever without mention of heart involvement", icd10cm: [I00], icd9cm: ["390"], snomed: [], status: TOO_FEW}
+  - {key: i01, code: I01, name: "Rheumatic fever with heart involvement", icd10cm: [I01], icd9cm: ["391"], snomed: [], status: NO_DATA}
+  - {key: i05, code: I05, name: "Rheumatic mitral valve diseases", icd10cm: [I05], icd9cm: ["394"], snomed: ["83898004", "86466006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: i06, code: I06, name: "Rheumatic aortic valve diseases", icd10cm: [I06], icd9cm: ["395"], snomed: ["72011007"], status: TOO_FEW}
+  - {key: i07, code: I07, name: "Rheumatic tricuspid valve diseases", icd10cm: [I07], icd9cm: ["397.0"], snomed: ["20721001", "67696008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i08, code: I08, name: "Multiple valve diseases", icd10cm: [I08], icd9cm: ["396"], snomed: ["16063004", "16440002", "195002007", "195004008", "195005009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i09, code: I09, name: "Other rheumatic heart diseases", icd10cm: [I09], icd9cm: ["393", "397.1", "397.9", "398"], snomed: [], status: ONE_DATASET}
+  - {key: i11, code: I11, name: "Hypertensive heart disease", icd10cm: [I11], icd9cm: ["402"], snomed: ["46113002", "60899001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i12, code: I12, name: "Hypertensive renal disease", icd10cm: [I12], icd9cm: ["403"], snomed: ["104931000119100", "129161000119100"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: i13, code: I13, name: "Hypertensive heart and renal disease", icd10cm: [I13], icd9cm: ["404"], snomed: ["194779001", "8501000119104"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i15, code: I15, name: "Secondary hypertension", icd10cm: [I15], icd9cm: ["405"], snomed: ["123799005", "28119000", "31992008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i28, code: I28, name: "Other diseases of pulmonary vessels", icd10cm: [I28], icd9cm: ["417"], snomed: ["39785005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i30, code: I30, name: "Acute pericarditis", icd10cm: [I30], icd9cm: ["420.9"], snomed: ["15555002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i31, code: I31, name: "Other diseases of pericardium", icd10cm: [I31], icd9cm: ["423"], snomed: ["194970009", "35304003", "55855009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i34, code: I34, name: "Nonrheumatic mitral valve disorders", icd10cm: [I34], icd9cm: ["424.0"], snomed: ["409712001", "703320000", "708121009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: i35, code: I35, name: "Nonrheumatic aortic valve disorders", icd10cm: [I35], icd9cm: ["424.1"], snomed: ["194983005", "194987006", "274097009", "315615007", "8722008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: i36, code: I36, name: "Nonrheumatic tricuspid valve disorders", icd10cm: [I36], icd9cm: ["424.2"], snomed: ["194989009", "194990000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i37, code: I37, name: "Pulmonary valve disorders", icd10cm: [I37], icd9cm: ["424.3"], snomed: ["194995005", "76267008"], status: TOO_FEW}
+  - {key: i38, code: I38, name: "Endocarditis, valve unspecified", icd10cm: [I38], icd9cm: ["424.90", "424.99"], snomed: ["89736004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i40, code: I40, name: "Acute myocarditis", icd10cm: [I40], icd9cm: ["422.9"], snomed: [], status: TOO_FEW}
+  - {key: i42, code: I42, name: Cardiomyopathy, icd10cm: [I42], icd9cm: ["425.0", "425.1", "425.2", "425.3", "425.4", "425.5", "425.9"], snomed: ["233873004", "399020009", "45227007", "85898001", "89461002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i43, code: I43, name: "Cardiomyopathy in diseases classified elsewhere", icd10cm: [I43], icd9cm: ["425.7", "425.8"], snomed: ["195029002"], status: ONE_DATASET}
+  - {key: i44, code: I44, name: "Atrioventricular and left bundle-branch block", icd10cm: [I44], icd9cm: ["426.0", "426.1", "426.2", "426.3"], snomed: ["195042002", "233917008", "270492004", "27885002", "37760005", "4973001", "62026008", "63467002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i45, code: I45, name: "Other conduction disorders", icd10cm: [I45], icd9cm: ["426.4", "426.51", "426.52", "426.53", "426.54", "426.6", "426.7", "426.8", "426.9"], snomed: ["44808001", "4554005", "59118001", "74021003", "9651007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i47, code: I47, name: "Paroxysmal tachycardia", icd10cm: [I47], icd9cm: ["427.0", "427.1", "427.2"], snomed: ["25569003", "6456007", "66657009", "67198005"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i49, code: I49, name: "Other cardiac arrhythmias", icd10cm: [I49], icd9cm: ["427.4", "427.6", "427.9"], snomed: ["251167004", "251175005", "287057009", "29717002", "36083008", "63593006", "698247007", "71908006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i51, code: I51, name: "Complications and ill-defined descriptions of heart disease", icd10cm: [I51], icd9cm: ["429.0", "429.1", "429.3", "429.5", "429.6", "429.71", "429.8", "429.9"], snomed: ["11851006", "441541008", "56265001", "8186001", "91335003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i65, code: I65, name: "Occlusion and stenosis of precerebral arteries, not resulting in cerebral infarction", icd10cm: [I65], icd9cm: ["433.00", "433.10", "433.20", "433.30", "433.80", "433.90"], snomed: [], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: i66, code: I66, name: "Occlusion and stenosis of cerebral arteries, not resulting in cerebral infarction", icd10cm: [I66], icd9cm: ["434.00", "434.10", "434.90"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i67, code: I67, name: "Other cerebrovascular diseases", icd10cm: [I67], icd9cm: ["436", "437.0", "437.1", "437.2", "437.3", "437.4", "437.5", "437.6", "437.8", "437.9"], snomed: ["287731003", "55382008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: i68, code: I68, name: "Cerebrovascular disorders in diseases classified elsewhere", icd10cm: [I68], icd9cm: [], snomed: [], status: ONE_DATASET}
+  - {key: i69, code: I69, name: "Sequelae of cerebrovascular disease", icd10cm: [I69], icd9cm: ["438"], snomed: ["195239002", "195243003", "361000119103", "441630004"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: i72, code: I72, name: "Other aneurysm", icd10cm: [I72], icd9cm: ["442"], snomed: ["13290008", "20981007", "233981004", "432119003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i73, code: I73, name: "Other peripheral vascular diseases", icd10cm: [I73], icd9cm: ["443.0", "443.1", "443.82", "443.89", "443.9"], snomed: ["195295006", "266261006", "400047006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MOVER]}
+  - {key: i74, code: I74, name: "Arterial embolism and thrombosis", icd10cm: [I74], icd9cm: ["444"], snomed: ["1010730002", "266262004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i77, code: I77, name: "Other disorders of arteries and arterioles", icd10cm: [I77], icd9cm: ["443.2", "447"], snomed: ["11011871000119101", "142111000119108", "233985008", "26660001", "359557001", "473449006", "52089001", "68109007", "710864009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i78, code: I78, name: "Diseases of capillaries", icd10cm: [I78], icd9cm: ["448"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i79, code: I79, name: "Disorders of arteries, arterioles and capillaries in diseases classified elsewhere", icd10cm: [I79], icd9cm: ["443.81"], snomed: ["439470001"], status: ONE_DATASET}
+  - {key: i83, code: I83, name: "Varicose veins of lower extremities", icd10cm: [I83], icd9cm: ["454"], snomed: ["304026004", "72866009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i86, code: I86, name: "Varicose veins of other sites", icd10cm: [I86], icd9cm: ["456.3", "456.4", "456.5", "456.6", "456.8"], snomed: ["128060009", "91109007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i87, code: I87, name: "Other disorders of veins", icd10cm: [I87], icd9cm: ["459.1", "459.2", "459.3", "459.81"], snomed: ["111293003", "14540002", "20696009", "90507008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: i88, code: I88, name: "Nonspecific lymphadenitis", icd10cm: [I88], icd9cm: ["289.1", "289.2", "289.3"], snomed: ["19471005"], status: TOO_FEW}
+  - {key: i89, code: I89, name: "Other non-infective disorders of lymphatic vessels and lymph nodes", icd10cm: [I89], icd9cm: ["457.1", "457.2", "457.8", "457.9"], snomed: ["105983000", "234097001"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: i95, code: I95, name: Hypotension, icd10cm: [I95], icd9cm: ["458"], snomed: ["195506001", "234171009", "28651003", "408668005", "45007003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: i97, code: I97, name: "Postprocedural disorders of circulatory system, not elsewhere classified", icd10cm: [I97], icd9cm: ["429.4", "457.0", "997.02", "997.1", "997.91"], snomed: ["233816003", "28104001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: i99, code: I99, name: "Other and unspecified disorders of circulatory system", icd10cm: [I99], icd9cm: ["459.89"], snomed: ["49601007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: j00, code: J00, name: "Acute nasopharyngitis [common cold]", icd10cm: [J00], icd9cm: ["460"], snomed: ["82272006"], status: ONE_DATASET}
+  - {key: j01, code: J01, name: "Acute sinusitis", icd10cm: [J01], icd9cm: ["461"], snomed: ["15805002", "232391008", "68272006", "91038008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j02, code: J02, name: "Acute pharyngitis", icd10cm: [J02], icd9cm: ["462"], snomed: ["363746003", "43878008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j03, code: J03, name: "Acute tonsillitis", icd10cm: [J03], icd9cm: ["463"], snomed: [], status: TOO_FEW}
+  - {key: j05, code: J05, name: "Acute obstructive laryngitis [croup] and epiglottitis", icd10cm: [J05], icd9cm: ["464.01", "464.21", "464.3", "464.4"], snomed: [], status: TOO_FEW}
+  - {key: j06, code: J06, name: "Acute upper respiratory infections of multiple and unspecified sites", icd10cm: [J06], icd9cm: ["465"], snomed: ["54398005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: j09, code: J09, name: "Influenza due to certain identified influenza virus", icd10cm: [J09], icd9cm: ["488.0", "488.19", "488.8"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j10, code: J10, name: "Influenza due to identified influenza virus", icd10cm: [J10], icd9cm: ["488.11", "488.12"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j11, code: J11, name: "Influenza, virus not identified", icd10cm: [J11], icd9cm: ["487.8"], snomed: ["10685111000119102"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j12, code: J12, name: "Viral pneumonia, not elsewhere classified", icd10cm: [J12], icd9cm: ["480"], snomed: ["75570004", "882784691000119100"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: j13, code: J13, name: "Pneumonia due to streptococcus pneumoniae", icd10cm: [J13], icd9cm: [], snomed: [], status: ONE_DATASET}
+  - {key: j14, code: J14, name: "Pneumonia due to haemophilus influenzae", icd10cm: [J14], icd9cm: ["482.2"], snomed: [], status: TOO_FEW}
+  - {key: j15, code: J15, name: "Bacterial pneumonia, not elsewhere classified", icd10cm: [J15], icd9cm: ["482.0", "482.1", "482.3", "482.4", "482.81", "482.82", "482.83", "482.89", "482.9", "483.0"], snomed: ["124691000119101", "128711000119106", "41381004", "430395005", "53084003", "64479007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: j16, code: J16, name: "Pneumonia due to other infectious organisms, not elsewhere classified", icd10cm: [J16], icd9cm: ["483.1", "483.8"], snomed: [], status: ONE_DATASET}
+  - {key: j17, code: J17, name: "Pneumonia in diseases classified elsewhere", icd10cm: [J17], icd9cm: ["484.7", "484.8", "517.1"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j21, code: J21, name: "Acute bronchiolitis", icd10cm: [J21], icd9cm: ["466.1"], snomed: ["5505005"], status: ONE_DATASET}
+  - {key: j22, code: J22, name: "Unspecified acute lower respiratory infection", icd10cm: [J22], icd9cm: [], snomed: [], status: ONE_DATASET}
+  - {key: j31, code: J31, name: "Chronic rhinitis, nasopharyngitis and pharyngitis", icd10cm: [J31], icd9cm: ["472"], snomed: ["86094006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j32, code: J32, name: "Chronic sinusitis", icd10cm: [J32], icd9cm: ["473"], snomed: ["35923002", "38961000", "40055000", "60130002", "73237007", "88850006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: j34, code: J34, name: "Other disorders of nose and nasal sinuses", icd10cm: [J34], icd9cm: ["470", "478.0", "478.1"], snomed: ["126660000", "17467004", "232340005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: j35, code: J35, name: "Chronic diseases of tonsils and adenoids", icd10cm: [J35], icd9cm: ["474"], snomed: ["46689006"], status: TOO_FEW}
+  - {key: j36, code: J36, name: "Peritonsillar abscess", icd10cm: [J36], icd9cm: ["475"], snomed: [], status: TOO_FEW}
+  - {key: j37, code: J37, name: "Chronic laryngitis and laryngotracheitis", icd10cm: [J37], icd9cm: ["476"], snomed: [], status: TOO_FEW}
+  - {key: j38, code: J38, name: "Diseases of vocal cords and larynx, not elsewhere classified", icd10cm: [J38], icd9cm: ["478.3", "478.4", "478.5", "478.6", "478.7"], snomed: ["302912005", "51599000", "57781000", "60600009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j39, code: J39, name: "Other diseases of upper respiratory tract", icd10cm: [J39], icd9cm: ["478.2", "478.8", "478.9"], snomed: ["201060008", "75860007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: j40, code: J40, name: "Bronchitis, not specified as acute or chronic", icd10cm: [J40], icd9cm: ["490"], snomed: ["32398004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j41, code: J41, name: "Simple and mucopurulent chronic bronchitis", icd10cm: [J41], icd9cm: ["491.0", "491.1", "491.8"], snomed: [], status: TOO_FEW}
+  - {key: j42, code: J42, name: "Unspecified chronic bronchitis", icd10cm: [J42], icd9cm: ["491.9"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j43, code: J43, name: Emphysema, icd10cm: [J43], icd9cm: ["492"], snomed: ["68328006", "87433001"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: j47, code: J47, name: Bronchiectasis, icd10cm: [J47], icd9cm: ["494"], snomed: ["12295008", "445378003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: j60, code: J60, name: "Coalworker's pneumoconiosis", icd10cm: [J60], icd9cm: ["500"], snomed: [], status: NO_DATA}
+  - {key: j61, code: J61, name: "Pneumoconiosis due to asbestos and other mineral fibres", icd10cm: [J61], icd9cm: ["501"], snomed: [], status: TOO_FEW}
+  - {key: j62, code: J62, name: "Pneumoconiosis due to dust containing silica", icd10cm: [J62], icd9cm: ["502"], snomed: [], status: NO_DATA}
+  - {key: j63, code: J63, name: "Pneumoconiosis due to other inorganic dusts", icd10cm: [J63], icd9cm: ["503"], snomed: [], status: NO_DATA}
+  - {key: j64, code: J64, name: "Unspecified pneumoconiosis", icd10cm: [J64], icd9cm: ["505"], snomed: [], status: NO_DATA}
+  - {key: j66, code: J66, name: "Airway disease due to specific organic dust", icd10cm: [J66], icd9cm: ["504"], snomed: [], status: NO_DATA}
+  - {key: j67, code: J67, name: "Hypersensitivity pneumonitis due to organic dust", icd10cm: [J67], icd9cm: ["495"], snomed: ["37471005"], status: TOO_FEW}
+  - {key: j68, code: J68, name: "Respiratory conditions due to inhalation of chemicals, gases, fumes and vapours", icd10cm: [J68], icd9cm: ["506"], snomed: [], status: TOO_FEW}
+  - {key: j69, code: J69, name: "Pneumonitis due to solids and liquids", icd10cm: [J69], icd9cm: ["507"], snomed: ["415126001"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: j70, code: J70, name: "Respiratory conditions due to other external agents", icd10cm: [J70], icd9cm: ["508"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j82, code: J82, name: "Pulmonary eosinophilia, not elsewhere classified", icd10cm: [J82], icd9cm: ["518.3"], snomed: ["367542003"], status: ONE_DATASET}
+  - {key: j85, code: J85, name: "Abscess of lung and mediastinum", icd10cm: [J85], icd9cm: ["513"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j86, code: J86, name: Pyothorax, icd10cm: [J86], icd9cm: ["510", "530.84"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j91, code: J91, name: "Pleural effusion in conditions classified elsewhere", icd10cm: [J91], icd9cm: ["511.81", "511.9"], snomed: ["60046008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: j92, code: J92, name: "Pleural plaque", icd10cm: [J92], icd9cm: [], snomed: ["233658003"], status: TOO_FEW}
+  - {key: j93, code: J93, name: Pneumothorax, icd10cm: [J93], icd9cm: ["512.0", "512.8"], snomed: ["36118008", "471283005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j94, code: J94, name: "Other pleural conditions", icd10cm: [J94], icd9cm: [], snomed: ["31892009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: j95, code: J95, name: "Postprocedural respiratory disorders, not elsewhere classified", icd10cm: [J95], icd9cm: ["512.1", "512.2", "518.52", "518.7", "519.0", "997.3", V46.14], snomed: ["309775007", "429271009", "871586006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: j96, code: J96, name: "Respiratory failure, not elsewhere classified", icd10cm: [J96], icd9cm: ["518.81", "518.83", "518.84"], snomed: ["10672271000119100", "10676831000119101", "39871006", "409622000", "426896000", "428173007", "65710008", "67905004", "709110009", "709111008", "7361000175106"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue, ALOTT]}
+  - {key: j98, code: J98, name: "Other respiratory disorders", icd10cm: [J98], icd9cm: ["518.0", "518.1", "518.2", "518.89", "519.11", "519.2", "519.3", "519.4", "519.8", "519.9"], snomed: ["16838000", "19829001", "41427001", "46621007", "48475001", "49483002", "77690003", "98641000119100"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: j99, code: J99, name: "Respiratory disorders in diseases classified elsewhere", icd10cm: [J99], icd9cm: ["517.3", "517.8"], snomed: [], status: ONE_DATASET}
+  - {key: k00, code: K00, name: "Disorders of tooth development and eruption", icd10cm: [K00], icd9cm: ["520.0", "520.1", "520.2", "520.3", "520.4", "520.5", "520.7", "520.8", "520.9"], snomed: [], status: TOO_FEW}
+  - {key: k01, code: K01, name: "Embedded and impacted teeth", icd10cm: [K01], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: k02, code: K02, name: "Dental caries", icd10cm: [K02], icd9cm: ["521.00", "521.01", "521.02", "521.03", "521.04", "521.06", "521.07", "521.08", "521.09"], snomed: ["80967001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k03, code: K03, name: "Other diseases of hard tissues of teeth", icd10cm: [K03], icd9cm: ["521.05", "521.1", "521.2", "521.3", "521.4", "521.5", "521.6", "521.7", "521.8", "521.9", "523.6"], snomed: [], status: TOO_FEW}
+  - {key: k04, code: K04, name: "Diseases of pulp and periapical tissues", icd10cm: [K04], icd9cm: ["522"], snomed: ["196341005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k05, code: K05, name: "Gingivitis and periodontal diseases", icd10cm: [K05], icd9cm: ["523.0", "523.1", "523.3", "523.4", "523.5", "523.9"], snomed: ["2556008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k06, code: K06, name: "Other disorders of gingiva and edentulous alveolar ridge", icd10cm: [K06], icd9cm: ["523.2"], snomed: [], status: ONE_DATASET}
+  - {key: k07, code: K07, name: "Dentofacial anomalies [including malocclusion]", icd10cm: [M26], icd9cm: ["524"], snomed: [], status: ONE_DATASET}
+  - {key: k08, code: K08, name: "Other disorders of teeth and supporting structures", icd10cm: [K08], icd9cm: ["525.0", "525.1", "525.2", "525.3", "525.4", "525.5", "525.6", "525.9"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k09, code: K09, name: "Cysts of oral region, not elsewhere classified", icd10cm: [K09], icd9cm: ["526.0", "526.1", "528.4"], snomed: [], status: TOO_FEW}
+  - {key: k10, code: K10, name: "Other diseases of jaws", icd10cm: [M27], icd9cm: ["525.7", "526.2", "526.3", "526.4", "526.5", "526.6", "526.8", "526.9"], snomed: [], status: ONE_DATASET}
+  - {key: k11, code: K11, name: "Diseases of salivary glands", icd10cm: [K11], icd9cm: ["527.0", "527.1", "527.2", "527.3", "527.4", "527.5", "527.6", "527.8", "527.9"], snomed: ["10890000", "42982001", "78948009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k12, code: K12, name: "Stomatitis and related lesions", icd10cm: [K12], icd9cm: ["528.0", "528.2", "528.3"], snomed: ["200645004", "450005", "61170000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k13, code: K13, name: "Other diseases of lip and oral mucosa", icd10cm: [K13], icd9cm: ["528.5", "528.6", "528.7", "528.8", "528.9"], snomed: ["1089981000119106", "41188003", "90678009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k14, code: K14, name: "Diseases of tongue", icd10cm: [K14], icd9cm: ["529"], snomed: ["30731004", "69244009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k22, code: K22, name: "Other diseases of oesophagus", icd10cm: [K22], icd9cm: ["530.0", "530.2", "530.3", "530.4", "530.5", "530.6", "530.7", "530.82", "530.83", "530.85", "530.89", "530.9"], snomed: ["302914006", "30811009", "37657006", "405247003", "45564002", "79962008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: k23, code: K23, name: "Disorders of oesophagus in diseases classified elsewhere", icd10cm: [K23], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: k25, code: K25, name: "Gastric ulcer", icd10cm: [K25], icd9cm: ["531.00", "531.10", "531.20", "531.30", "531.40", "531.50", "531.60", "531.70", "531.90"], snomed: ["57246001", "59913009", "73481001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k26, code: K26, name: "Duodenal ulcer", icd10cm: [K26], icd9cm: ["532.00", "532.10", "532.20", "532.30", "532.40", "532.50", "532.60", "532.70", "532.90"], snomed: ["51868009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k27, code: K27, name: "Peptic ulcer, site unspecified", icd10cm: [K27], icd9cm: ["533"], snomed: ["13200003", "38365000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k28, code: K28, name: "Gastrojejunal ulcer", icd10cm: [K28], icd9cm: ["534"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k30, code: K30, name: Dyspepsia, icd10cm: [K30], icd9cm: ["536.8"], snomed: ["3696007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k31, code: K31, name: "Other diseases of stomach and duodenum", icd10cm: [K31], icd9cm: ["536.0", "536.1", "536.3", "536.9", "537"], snomed: ["119291004", "128052008", "235675006", "266438007", "37372002", "78809005", "95532008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k36, code: K36, name: "Other appendicitis", icd10cm: [K36], icd9cm: ["542"], snomed: [], status: TOO_FEW}
+  - {key: k37, code: K37, name: "Unspecified appendicitis", icd10cm: [K37], icd9cm: ["541"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k38, code: K38, name: "Other diseases of appendix", icd10cm: [K38], icd9cm: ["543"], snomed: ["18526009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k40, code: K40, name: "Inguinal hernia", icd10cm: [K40], icd9cm: ["550"], snomed: ["1171000119108", "396232000", "85502002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k41, code: K41, name: "Femoral hernia", icd10cm: [K41], icd9cm: ["551.0", "552.0", "553.0"], snomed: [], status: TOO_FEW}
+  - {key: k42, code: K42, name: "Umbilical hernia", icd10cm: [K42], icd9cm: ["551.1", "552.1", "553.1"], snomed: ["196859000", "396347007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k43, code: K43, name: "Ventral hernia", icd10cm: [K43], icd9cm: ["551.2", "552.2", "553.20", "553.21"], snomed: ["236037000", "414396006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k44, code: K44, name: "Diaphragmatic hernia", icd10cm: [K44], icd9cm: ["551.3", "552.3", "553.3"], snomed: ["39839004"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k45, code: K45, name: "Other abdominal hernia", icd10cm: [K45], icd9cm: ["551.8", "552.8", "553.8"], snomed: ["52515009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k46, code: K46, name: "Unspecified abdominal hernia", icd10cm: [K46], icd9cm: ["551.9", "552.9", "553.9"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k52, code: K52, name: "Other non-infective gastro-enteritis and colitis", icd10cm: [K52], icd9cm: ["535.7", "558"], snomed: [], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, ALOTT]}
+  - {key: k55, code: K55, name: "Vascular disorders of intestine", icd10cm: [K55], icd9cm: ["557", "569.84", "569.85"], snomed: ["111354009", "128321003", "22323009", "91489000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k58, code: K58, name: "Irritable bowel syndrome", icd10cm: [K58], icd9cm: ["564.1"], snomed: ["10743008", "197125005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k59, code: K59, name: "Other functional intestinal disorders", icd10cm: [K59], icd9cm: ["564.0", "564.5", "564.6", "564.7", "564.8", "564.9"], snomed: ["14760008", "21782001", "35298007", "425671009", "81120009", "82934008", "85920003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k60, code: K60, name: "Fissure and fistula of anal and rectal regions", icd10cm: [K60], icd9cm: ["565"], snomed: ["30037006", "786878009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k61, code: K61, name: "Abscess of anal and rectal regions", icd10cm: [K61], icd9cm: ["566"], snomed: ["75236001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k62, code: K62, name: "Other diseases of anus and rectum", icd10cm: [K62], icd9cm: ["569.0", "569.1", "569.2", "569.3", "569.4"], snomed: ["197210001", "266464001", "39772007", "426867001", "442405009", "57773001"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k63, code: K63, name: "Other diseases of intestine", icd10cm: [K63], icd9cm: ["569.5", "569.81", "569.82", "569.83", "569.86", "569.89", "569.9"], snomed: ["24557004", "38851006", "56905009", "68496003", "85919009", "85942002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k65, code: K65, name: Peritonitis, icd10cm: [K65], icd9cm: ["567.1", "567.2", "567.8", "567.9"], snomed: ["11836002", "48661000", "52890006", "73962000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: k66, code: K66, name: "Other disorders of peritoneum", icd10cm: [K66], icd9cm: ["568.0", "568.81", "568.9"], snomed: ["25817001", "45626005", "66579008", "70190001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k71, code: K71, name: "Toxic liver disease", icd10cm: [K71], icd9cm: [], snomed: ["197354009", "87248009"], status: ONE_DATASET}
+  - {key: k72, code: K72, name: "Hepatic failure, not elsewhere classified", icd10cm: [K72], icd9cm: ["572.2", "572.8"], snomed: ["235886005", "59927004"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k73, code: K73, name: "Chronic hepatitis, not elsewhere classified", icd10cm: [K73], icd9cm: ["571.40", "571.41", "571.49"], snomed: ["76783007"], status: ONE_DATASET}
+  - {key: k75, code: K75, name: "Other inflammatory liver diseases", icd10cm: [K75], icd9cm: ["571.42", "572.0", "572.1"], snomed: ["128241005", "27916005", "442685003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: k77, code: K77, name: "Liver disorders in diseases classified elsewhere", icd10cm: [K77], icd9cm: ["573.1", "573.2"], snomed: [], status: TOO_FEW}
+  - {key: k81, code: K81, name: Cholecystitis, icd10cm: [K81], icd9cm: ["575.0", "575.1"], snomed: ["20824003", "65275009", "76581006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: k82, code: K82, name: "Other diseases of gallbladder", icd10cm: [K82], icd9cm: ["575.2", "575.3", "575.4", "575.5", "575.6", "575.8", "575.9"], snomed: ["39621005", "61565001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k83, code: K83, name: "Other diseases of biliary tract", icd10cm: [K83], icd9cm: ["576.1", "576.2", "576.3", "576.4", "576.5", "576.8", "576.9"], snomed: ["105997008", "30144000", "82403002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k86, code: K86, name: "Other diseases of pancreas", icd10cm: [K86], icd9cm: ["577.1", "577.2", "577.8", "577.9"], snomed: ["111374002", "197464001", "235494005", "31258000", "3855007", "47367009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: k91, code: K91, name: "Postprocedural disorders of digestive system, not elsewhere classified", icd10cm: [K91], icd9cm: ["564.2", "564.3", "564.4", "569.7", "576.0", "579.3", "997.4"], snomed: ["24813008", "266480006", "363132006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: k92, code: K92, name: "Other diseases of digestive system", icd10cm: [K92], icd9cm: ["538", "578"], snomed: ["2901004", "53619000", "74474003", "8765009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MOVER, MIMIC-III-CareVue, ALOTT]}
+  - {key: l00, code: L00, name: "Staphylococcal scalded skin syndrome", icd10cm: [L00], icd9cm: ["695.81"], snomed: [], status: NO_DATA}
+  - {key: l01, code: L01, name: Impetigo, icd10cm: [L01], icd9cm: ["684"], snomed: ["48277006"], status: TOO_FEW}
+  - {key: l02, code: L02, name: "Cutaneous abscess, furuncle and carbuncle", icd10cm: [L02], icd9cm: ["680"], snomed: ["31928004", "80437003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: l03, code: L03, name: Cellulitis, icd10cm: [L03], icd9cm: ["681", "682.1", "682.2", "682.3", "682.4", "682.5", "682.6", "682.7", "682.8", "682.9"], snomed: ["10633351000119109", "10633391000119104", "10633951000119108", "128045006", "27561001", "59883002", "70637004"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: l04, code: L04, name: "Acute lymphadenitis", icd10cm: [L04], icd9cm: ["683"], snomed: [], status: TOO_FEW}
+  - {key: l05, code: L05, name: "Pilonidal cyst", icd10cm: [L05], icd9cm: ["685"], snomed: [], status: TOO_FEW}
+  - {key: l08, code: L08, name: "Other local infections of skin and subcutaneous tissue", icd10cm: [L08], icd9cm: ["039.0", "686.00", "686.09", "686.9"], snomed: ["430348006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: l10, code: L10, name: Pemphigus, icd10cm: [L10], icd9cm: ["694.4"], snomed: [], status: NO_DATA}
+  - {key: l11, code: L11, name: "Other acantholytic disorders", icd10cm: [L11], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: l12, code: L12, name: Pemphigoid, icd10cm: [L12], icd9cm: ["694.2", "694.5", "694.6"], snomed: [], status: TOO_FEW}
+  - {key: l13, code: L13, name: "Other bullous disorders", icd10cm: [L13], icd9cm: ["694.0", "694.1", "694.8", "694.9"], snomed: [], status: NO_DATA}
+  - {key: l22, code: L22, name: "Diaper [napkin] dermatitis", icd10cm: [L22], icd9cm: ["691.0"], snomed: [], status: TOO_FEW}
+  - {key: l23, code: L23, name: "Allergic contact dermatitis", icd10cm: [L23], icd9cm: ["692.84"], snomed: [], status: TOO_FEW}
+  - {key: l24, code: L24, name: "Irritant contact dermatitis", icd10cm: [L24], icd9cm: ["692.0", "692.1", "692.2"], snomed: ["110979008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l25, code: L25, name: "Unspecified contact dermatitis", icd10cm: [L25], icd9cm: ["692.3", "692.4", "692.5", "692.6", "692.81", "692.89", "692.9"], snomed: ["40275004"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: l26, code: L26, name: "Exfoliative dermatitis", icd10cm: [L26], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: l27, code: L27, name: "Dermatitis due to substances taken internally", icd10cm: [L27], icd9cm: ["693"], snomed: ["200892002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l28, code: L28, name: "Lichen simplex chronicus and prurigo", icd10cm: [L28], icd9cm: ["698.2", "698.3"], snomed: ["53891004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l29, code: L29, name: Pruritus, icd10cm: [L29], icd9cm: ["698.0", "698.1", "698.8", "698.9"], snomed: ["64144002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: l30, code: L30, name: "Other dermatitis", icd10cm: [L30], icd9cm: ["690.8", "696.5", "705.81"], snomed: ["58759008", "703938007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: l41, code: L41, name: Parapsoriasis, icd10cm: [L41], icd9cm: ["696.2"], snomed: [], status: NO_DATA}
+  - {key: l42, code: L42, name: "Pityriasis rosea", icd10cm: [L42], icd9cm: ["696.3"], snomed: [], status: NO_DATA}
+  - {key: l43, code: L43, name: "Lichen planus", icd10cm: [L43], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: l44, code: L44, name: "Other papulosquamous disorders", icd10cm: [L44], icd9cm: ["696.4", "696.8", "697.1", "697.8", "697.9"], snomed: [], status: NO_DATA}
+  - {key: l52, code: L52, name: "Erythema nodosum", icd10cm: [L52], icd9cm: ["695.2"], snomed: [], status: TOO_FEW}
+  - {key: l53, code: L53, name: "Other erythematous conditions", icd10cm: [L53], icd9cm: ["695.0", "695.9"], snomed: ["444827008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: l55, code: L55, name: Sunburn, icd10cm: [L55], icd9cm: ["692.71", "692.76", "692.77"], snomed: [], status: NO_DATA}
+  - {key: l56, code: L56, name: "Other acute skin changes due to ultraviolet radiation", icd10cm: [L56], icd9cm: ["692.72", "692.75", "692.79"], snomed: [], status: TOO_FEW}
+  - {key: l57, code: L57, name: "Skin changes due to chronic exposure to nonionising radiation", icd10cm: [L57], icd9cm: ["692.70", "692.73", "692.74", "702.0"], snomed: ["200861004", "201101007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: l58, code: L58, name: Radiodermatitis, icd10cm: [L58], icd9cm: ["692.82"], snomed: [], status: TOO_FEW}
+  - {key: l59, code: L59, name: "Other disorders of skin and subcutaneous tissue related to radiation", icd10cm: [L59], icd9cm: ["909.2"], snomed: ["49084001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l60, code: L60, name: "Nail disorders", icd10cm: [L60], icd9cm: ["703"], snomed: ["17790008", "400097005", "75789001", "87065009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l63, code: L63, name: "Alopecia areata", icd10cm: [L63], icd9cm: ["704.01"], snomed: [], status: TOO_FEW}
+  - {key: l64, code: L64, name: "Androgenic alopecia", icd10cm: [L64], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: l65, code: L65, name: "Other nonscarring hair loss", icd10cm: [L65], icd9cm: ["704.00", "704.02"], snomed: ["238725004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l66, code: L66, name: "Cicatricial alopecia [scarring hair loss]", icd10cm: [L66], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: l67, code: L67, name: "Hair colour and hair shaft abnormalities", icd10cm: [L67], icd9cm: ["704.2", "704.3"], snomed: ["56317004"], status: TOO_FEW}
+  - {key: l68, code: L68, name: Hypertrichosis, icd10cm: [L68], icd9cm: ["704.1"], snomed: [], status: TOO_FEW}
+  - {key: l70, code: L70, name: Acne, icd10cm: [L70], icd9cm: ["706.0", "706.1"], snomed: ["11381005", "88616000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l71, code: L71, name: Rosacea, icd10cm: [L71], icd9cm: ["695.3"], snomed: ["398909004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l72, code: L72, name: "Follicular cysts of skin and subcutaneous tissue", icd10cm: [L72], icd9cm: ["704.4", "706.2"], snomed: ["201294000", "419603000", "419893006", "767543001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l73, code: L73, name: "Other follicular disorders", icd10cm: [L73], icd9cm: ["704.9", "705.83", "706.9"], snomed: ["238741003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: l74, code: L74, name: "Eccrine sweat disorders", icd10cm: [L74], icd9cm: ["705.0", "705.1", "705.2"], snomed: [], status: ONE_DATASET}
+  - {key: l75, code: L75, name: "Apocrine sweat disorders", icd10cm: [L75], icd9cm: ["705.82"], snomed: [], status: NO_DATA}
+  - {key: l80, code: L80, name: Vitiligo, icd10cm: [L80], icd9cm: ["709.01"], snomed: ["56727007"], status: TOO_FEW}
+  - {key: l81, code: L81, name: "Other disorders of pigmentation", icd10cm: [L81], icd9cm: ["709.00", "709.09"], snomed: ["238699007", "414032001", "49765009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: l82, code: L82, name: "Seborrhoeic keratosis", icd10cm: [L82], icd9cm: ["702.1"], snomed: ["398838000", "442348004"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: l83, code: L83, name: "Acanthosis nigricans", icd10cm: [L83], icd9cm: ["701.2"], snomed: [], status: TOO_FEW}
+  - {key: l84, code: L84, name: "Corns and callosities", icd10cm: [L84], icd9cm: ["700"], snomed: ["201040000"], status: TOO_FEW}
+  - {key: l85, code: L85, name: "Other epidermal thickening", icd10cm: [L85], icd9cm: ["706.8"], snomed: ["89105000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l88, code: L88, name: "Pyoderma gangrenosum", icd10cm: [L88], icd9cm: ["686.01"], snomed: [], status: ONE_DATASET}
+  - {key: l89, code: L89, name: "Decubitus ulcer", icd10cm: [L89], icd9cm: ["707.0"], snomed: ["225561003", "225562005", "225563000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, MIMIC-III-CareVue]}
+  - {key: l90, code: L90, name: "Atrophic disorders of skin", icd10cm: [L90], icd9cm: ["701.3", "709.2"], snomed: ["201307004", "400190005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: l91, code: L91, name: "Hypertrophic disorders of skin", icd10cm: [L91], icd9cm: ["701.4"], snomed: ["19843006"], status: ONE_DATASET}
+  - {key: l92, code: L92, name: "Granulomatous disorders of skin and subcutaneous tissue", icd10cm: [L92], icd9cm: ["701.5", "709.4"], snomed: ["238673000"], status: ONE_DATASET}
+  - {key: l93, code: L93, name: "Lupus erythematosus", icd10cm: [L93], icd9cm: ["695.4"], snomed: ["200938002"], status: ONE_DATASET}
+  - {key: l94, code: L94, name: "Other localised connective tissue disorders", icd10cm: [L94], icd9cm: ["136.0"], snomed: ["201048007"], status: TOO_FEW}
+  - {key: l95, code: L95, name: "Vasculitis limited to skin, not elsewhere classified", icd10cm: [L95], icd9cm: ["709.1"], snomed: [], status: TOO_FEW}
+  - {key: l97, code: L97, name: "Ulcer of lower limb, not elsewhere classified", icd10cm: [L97], icd9cm: ["707.1"], snomed: ["10641391000119104", "429445008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: l98, code: L98, name: "Other disorders of skin and subcutaneous tissue, not elsewhere classified", icd10cm: [L98], icd9cm: ["686.1", "698.4", "702.8", "707.8", "707.9", "709.9"], snomed: ["19429009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: l99, code: L99, name: "Other disorders of skin and subcutaneous tissue in diseases classified elsewhere", icd10cm: [L99], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: m00, code: M00, name: "Pyogenic arthritis", icd10cm: [M00], icd9cm: ["711.0"], snomed: ["239777004", "372939007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m01, code: M01, name: "Direct infections of joint in infectious and parasitic diseases classified elsewhere", icd10cm: [M01], icd9cm: ["711.4", "711.5", "711.6", "711.7", "711.8", "711.9"], snomed: [], status: NO_DATA}
+  - {key: m02, code: M02, name: "Reactive arthropathies", icd10cm: [M02], icd9cm: ["099.3", "711.1", "711.3", "713.1", "713.7"], snomed: [], status: TOO_FEW}
+  - {key: m07, code: M07, name: "Psoriatic and enteropathic arthropathies", icd10cm: [M07], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: m08, code: M08, name: "Juvenile arthritis", icd10cm: [M08], icd9cm: ["714.3"], snomed: [], status: TOO_FEW}
+  - {key: m11, code: M11, name: "Other crystal arthropathies", icd10cm: [M11], icd9cm: ["712"], snomed: ["442942009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m12, code: M12, name: "Other specific arthropathies", icd10cm: [M12], icd9cm: ["713.3", "713.4", "714.4", "716.0", "716.1", "716.4", "716.8", "716.9", "719.2", "719.3"], snomed: ["399269003", "90860001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m13, code: M13, name: "Other arthritis", icd10cm: [M13], icd9cm: ["716.2", "716.3", "716.5", "716.6"], snomed: ["417373000"], status: ONE_DATASET}
+  - {key: m14, code: M14, name: "Arthropathies in other diseases classified elsewhere", icd10cm: [M14], icd9cm: ["713.0", "713.5", "713.8"], snomed: [], status: ONE_DATASET}
+  - {key: m20, code: M20, name: "Acquired deformities of fingers and toes", icd10cm: [M20], icd9cm: ["735", "736.1", "736.2"], snomed: ["122481008", "65358001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m21, code: M21, name: "Other acquired deformities of limbs", icd10cm: [M21], icd9cm: ["734", "736.0", "736.3", "736.4", "736.5", "736.6", "736.7", "736.8", "736.9"], snomed: ["17230005", "300261000119100", "415692008", "45636002", "52012001", "53226007", "6077001", "64925008", "88562000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m22, code: M22, name: "Disorders of patella", icd10cm: [M22], icd9cm: ["717.7"], snomed: ["128136007", "36071006"], status: TOO_FEW}
+  - {key: m23, code: M23, name: "Internal derangement of knee", icd10cm: [M23], icd9cm: ["717.0", "717.1", "717.2", "717.3", "717.4", "717.5", "717.6", "717.8", "717.9", "718.86"], snomed: ["111222003", "5313005", "63643000", "77860008"], status: ONE_DATASET}
+  - {key: m24, code: M24, name: "Other specific joint derangements", icd10cm: [M24], icd9cm: ["718.0", "718.1", "718.2", "718.30", "718.31", "718.32", "718.33", "718.34", "718.35", "718.36", "718.37", "718.4", "718.5", "718.6", "718.7", "718.80", "718.81", "718.82", "718.83", "718.84", "718.85", "718.87", "718.88", "718.89", "718.9", "728.4"], snomed: ["202133001", "239739005", "398993007", "428861009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m25, code: M25, name: "Other joint disorders, not elsewhere classified", icd10cm: [M25], icd9cm: ["719.0", "719.1", "719.40", "719.41", "719.42", "719.43", "719.45", "719.46", "719.47", "719.48", "719.49", "719.5", "719.8", "719.9", "726.30", "726.91"], snomed: ["1003722009", "202373004", "202381003", "202383000", "202472008", "202480001", "202482009", "235231000119100", "249915009", "249918006", "267949000", "267954009", "35678005", "387637008", "40884005", "444003007", "468231000124100", "468261000124109", "4819006", "49218002", "57676002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: m30, code: M30, name: "Polyarteritis nodosa and related conditions", icd10cm: [M30], icd9cm: ["446.0", "446.1"], snomed: [], status: TOO_FEW}
+  - {key: m31, code: M31, name: "Other necrotising vasculopathies", icd10cm: [M31], icd9cm: ["446.2", "446.3", "446.4", "446.5", "446.6", "446.7"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m33, code: M33, name: Dermatopolymyositis, icd10cm: [M33], icd9cm: ["710.3", "710.4"], snomed: [], status: TOO_FEW}
+  - {key: m35, code: M35, name: "Other systemic involvement of connective tissue", icd10cm: [M35], icd9cm: ["136.1", "710.2", "710.5", "710.8", "710.9", "711.2", "725", "728.5"], snomed: ["276657008", "65323003", "81573002", "83901003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m36, code: M36, name: "Systemic disorders of connective tissue in diseases classified elsewhere", icd10cm: [M36], icd9cm: ["713.2"], snomed: [], status: NO_DATA}
+  - {key: m40, code: M40, name: "Kyphosis and lordosis", icd10cm: [M40], icd9cm: ["737.0", "737.10", "737.19", "737.20", "737.29", "737.41", "737.42"], snomed: ["268040001"], status: ONE_DATASET}
+  - {key: m41, code: M41, name: Scoliosis, icd10cm: [M41], icd9cm: ["737.30", "737.31", "737.32", "737.34", "737.39", "737.43"], snomed: ["203639008", "298382003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m42, code: M42, name: "Spinal osteochondrosis", icd10cm: [M42], icd9cm: ["732.0"], snomed: [], status: NO_DATA}
+  - {key: m43, code: M43, name: "Other deforming dorsopathies", icd10cm: [M43], icd9cm: ["718.38", "718.39", "723.5", "737.40", "737.8", "737.9", "738.4"], snomed: ["274152003", "307138004", "321171000119102", "70070008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m46, code: M46, name: "Other inflammatory spondylopathies", icd10cm: [M46], icd9cm: ["720.1", "720.2", "720.89", "720.9", "730.28", "730.98"], snomed: ["203241002", "371082009", "55146009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m47, code: M47, name: Spondylosis, icd10cm: [M47], icd9cm: ["721.0", "721.1", "721.2", "721.3", "721.4", "721.9"], snomed: ["1156963006", "1156966003", "239880009", "267970006", "267971005", "48210000", "67437007", "68859000", "8847002"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: m48, code: M48, name: "Other spondylopathies", icd10cm: [M48], icd9cm: ["721.5", "721.6", "721.7", "721.8", "723.0", "724.0"], snomed: ["18347007", "303081002", "308756007", "308758008", "370471003", "41341006", "699699005", "76107001", "83561009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: m49, code: M49, name: "Spondylopathies in diseases classified elsewhere", icd10cm: [M49], icd9cm: ["720.81"], snomed: ["128049000"], status: TOO_FEW}
+  - {key: m50, code: M50, name: "Cervical disk disorders", icd10cm: [M50], icd9cm: ["722.0", "722.4", "722.71", "722.91"], snomed: ["445332006", "69195002", "75467001", "85216006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m51, code: M51, name: "Other intervertebral disk disorders", icd10cm: [M51], icd9cm: ["722.1", "722.2", "722.3", "722.5", "722.6", "722.70", "722.72", "722.73"], snomed: ["20021007", "202708005", "26538006", "34139004", "36427004", "60937000", "68675004", "70218004", "73589001", "77547008"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: m53, code: M53, name: "Other dorsopathies, not elsewhere classified", icd10cm: [M53], icd9cm: ["723.2", "723.3", "723.8", "723.9", "724.7"], snomed: ["12820001", "410730009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m54, code: M54, name: Dorsalgia, icd10cm: [M54], icd9cm: ["723.1", "723.4", "723.6", "724.1", "724.2", "724.3", "724.4", "724.5", "724.8"], snomed: ["128196005", "161891005", "202794004", "23056005", "267981009", "279039007", "71760005", "72274001", "81680005"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, ALOTT]}
+  - {key: m60, code: M60, name: Myositis, icd10cm: [M60], icd9cm: ["040.81", "728.0", "728.81", "728.82"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m61, code: M61, name: "Calcification and ossification of muscle", icd10cm: [M61], icd9cm: ["728.1"], snomed: [], status: TOO_FEW}
+  - {key: m62, code: M62, name: "Other disorders of muscle", icd10cm: [M62], icd9cm: ["728.2", "728.3", "728.83", "728.84", "728.85", "728.87", "728.88", "728.89", "728.9"], snomed: ["203095000", "240131006", "26544005", "45352006", "88092000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: m65, code: M65, name: "Synovitis and tenosynovitis", icd10cm: [M65], icd9cm: ["727.00", "727.01", "727.03", "727.04", "727.05", "727.06", "727.09"], snomed: ["1539003", "202900007", "21794005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m66, code: M66, name: "Spontaneous rupture of synovium and tendon", icd10cm: [M66], icd9cm: ["727.50", "727.59", "727.60", "727.62", "727.63", "727.64", "727.65", "727.66", "727.67", "727.68", "727.69"], snomed: [], status: TOO_FEW}
+  - {key: m67, code: M67, name: "Other disorders of synovium and tendon", icd10cm: [M67], icd9cm: ["723.7", "727.41", "727.42", "727.43", "727.81", "727.83", "905.8"], snomed: ["118937003", "240008008", "268006001", "445008009", "928000"], supported_datasets: [INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: m70, code: M70, name: "Soft tissue disorders related to use, overuse and pressure", icd10cm: [M70], icd9cm: ["726.33", "726.39", "726.60", "726.65", "727.2", "729.91"], snomed: ["19660004", "373408007", "425940002", "7674000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: m71, code: M71, name: "Other bursopathies", icd10cm: [M71], icd9cm: ["727.3", "727.40", "727.49", "727.51"], snomed: ["55833001", "774130003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m72, code: M72, name: "Fibroblastic disorders", icd10cm: [M72], icd9cm: ["728.6", "728.7", "728.86", "729.4"], snomed: ["13370002", "203045001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m75, code: M75, name: "Shoulder lesions", icd10cm: [M75], icd9cm: ["726.0", "726.1", "726.2", "727.61"], snomed: ["118944007", "202856007", "239960007", "301971000119109", "303091000119107", "399114005", "424175006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m76, code: M76, name: "Enthesopathies of lower limb, excluding foot", icd10cm: [M76], icd9cm: ["726.61", "726.62", "726.63", "726.64", "726.69", "726.71", "726.72"], snomed: ["11654001", "312836001", "423849004"], status: ONE_DATASET}
+  - {key: m77, code: M77, name: "Other enthesopathies", icd10cm: [M77], icd9cm: ["726.31", "726.32", "726.73", "726.79", "726.8", "726.90"], snomed: ["10085004", "202855006", "23680005", "55260003"], status: ONE_DATASET}
+  - {key: m79, code: M79, name: "Other soft tissue disorders, not elsewhere classified", icd10cm: [M79], icd9cm: ["729.0", "729.3", "729.5", "729.6", "729.7", "729.81", "729.90", "729.92", "729.99"], snomed: ["10601006", "123541000119106", "16269008", "18876004", "203082005", "22125009", "285365001", "287045000", "287046004", "287047008", "287048003", "316751000119107", "316891000119107", "316911000119109", "400130008", "53057004", "68962001", "78514002", "90834002"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: m83, code: M83, name: "Adult osteomalacia", icd10cm: [M83], icd9cm: ["268.2"], snomed: [], status: NO_DATA}
+  - {key: m84, code: M84, name: "Disorders of continuity of bone", icd10cm: [M84], icd9cm: ["733.10", "733.11", "733.12", "733.14", "733.15", "733.16", "733.19", "733.93", "733.94", "733.96", "733.97", "733.98", "905.5", V54.2], snomed: ["268029009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m85, code: M85, name: "Other disorders of bone density and structure", icd10cm: [M85], icd9cm: ["733.2", "733.3", "733.5"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m86, code: M86, name: Osteomyelitis, icd10cm: [M86], icd9cm: ["730.0", "730.1", "730.20", "730.21", "730.22", "730.23", "730.24", "730.25", "730.26", "730.27", "730.29", "730.3", "730.90", "730.91", "730.92", "730.93", "730.94", "730.95", "730.96", "730.97", "730.99"], snomed: ["203189004", "268017000", "28769004", "40970001", "409780002", "60168000"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MOVER]}
+  - {key: m87, code: M87, name: Osteonecrosis, icd10cm: [M87], icd9cm: ["733.4"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m88, code: M88, name: "Paget's disease of bone [osteitis deformans]", icd10cm: [M88], icd9cm: ["731.0"], snomed: [], status: TOO_FEW}
+  - {key: m89, code: M89, name: "Other disorders of bone", icd10cm: [M89], icd9cm: ["730.7", "731.2", "731.3", "733.7", "733.91", "738.11", "738.12"], snomed: ["76069003"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: m90, code: M90, name: "Osteopathies in diseases classified elsewhere", icd10cm: [M90], icd9cm: ["730.8", "731.1", "731.8"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m91, code: M91, name: "Juvenile osteochondrosis of hip and pelvis", icd10cm: [M91], icd9cm: ["732.1"], snomed: [], status: NO_DATA}
+  - {key: m92, code: M92, name: "Other juvenile osteochondrosis", icd10cm: [M92], icd9cm: ["732.3", "732.4", "732.5", "732.6"], snomed: [], status: NO_DATA}
+  - {key: m93, code: M93, name: "Other osteochondropathies", icd10cm: [M93], icd9cm: ["732.2", "732.7", "732.9"], snomed: [], status: NO_DATA}
+  - {key: m94, code: M94, name: "Other disorders of cartilage", icd10cm: [M94], icd9cm: ["733.6", "733.92"], snomed: ["30128009", "63198006", "82300000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m95, code: M95, name: "Other acquired deformities of musculoskeletal system and connective tissue", icd10cm: [M95], icd9cm: ["738.0", "738.10", "738.19", "738.2", "738.3", "738.6", "738.7", "738.8", "738.9"], snomed: ["111270009", "40668007"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m96, code: M96, name: "Postprocedural musculoskeletal disorders, not elsewhere classified", icd10cm: [M96], icd9cm: ["722.8", "737.11", "737.12", "737.21", "737.22", "737.33"], snomed: ["27151001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: m99, code: M99, name: "Biomechanical lesions, not elsewhere classified", icd10cm: [M99], icd9cm: ["738.5", "739"], snomed: [], status: ONE_DATASET}
+  - {key: n00, code: N00, name: "Acute nephritic syndrome", icd10cm: [N00], icd9cm: ["580.0", "580.89", "580.9"], snomed: [], status: ONE_DATASET}
+  - {key: n01, code: N01, name: "Rapidly progressive nephritic syndrome", icd10cm: [N01], icd9cm: ["580.4"], snomed: [], status: NO_DATA}
+  - {key: n02, code: N02, name: "Recurrent and persistent haematuria", icd10cm: [N02], icd9cm: ["581.1"], snomed: [], status: ONE_DATASET}
+  - {key: n03, code: N03, name: "Chronic nephritic syndrome", icd10cm: [N03], icd9cm: ["582.0", "582.1", "582.2", "582.4", "582.89", "582.9"], snomed: [], status: ONE_DATASET}
+  - {key: n05, code: N05, name: "Unspecified nephritic syndrome", icd10cm: [N05], icd9cm: ["583.0", "583.1", "583.2", "583.4", "583.89", "583.9"], snomed: ["7724006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n06, code: N06, name: "Isolated proteinuria with specified morphological lesion", icd10cm: [N06], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: n07, code: N07, name: "Hereditary nephropathy, not elsewhere classified", icd10cm: [N07], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: n08, code: N08, name: "Glomerular disorders in diseases classified elsewhere", icd10cm: [N08], icd9cm: ["580.81", "581.81", "582.81", "583.81"], snomed: [], status: ONE_DATASET}
+  - {key: n12, code: N12, name: "Tubulo-interstitial nephritis, not specified as acute or chronic", icd10cm: [N12], icd9cm: ["590.80"], snomed: [], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP]}
+  - {key: n13, code: N13, name: "Obstructive and reflux uropathy", icd10cm: [N13], icd9cm: ["591", "593.3", "593.4", "593.5", "593.7", "599.6"], snomed: ["20018005", "25341005", "43064006", "48631008", "69758005", "7163005", "736640009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, ALOTT]}
+  - {key: n14, code: N14, name: "Drug- and heavy-metal-induced tubulo-interstitial and tubular conditions", icd10cm: [N14], icd9cm: [], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n15, code: N15, name: "Other renal tubulo-interstitial diseases", icd10cm: [N15], icd9cm: ["590.2", "590.9"], snomed: ["428255004"], status: ONE_DATASET}
+  - {key: n16, code: N16, name: "Renal tubulo-interstitial disorders in diseases classified elsewhere", icd10cm: [N16], icd9cm: ["590.81"], snomed: [], status: NO_DATA}
+  - {key: n19, code: N19, name: "Unspecified renal failure", icd10cm: [N19], icd9cm: ["586"], snomed: ["42399005", "49220004", "698591006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: n21, code: N21, name: "Calculus of lower urinary tract", icd10cm: [N21], icd9cm: ["594"], snomed: ["70650003"], status: ONE_DATASET}
+  - {key: n23, code: N23, name: "Unspecified renal colic", icd10cm: [N23], icd9cm: ["788.0"], snomed: ["7093002"], status: TOO_FEW}
+  - {key: n25, code: N25, name: "Disorders resulting from impaired renal tubular function", icd10cm: [N25], icd9cm: ["588"], snomed: ["16726004", "19034001", "35455006"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: n26, code: N26, name: "Unspecified contracted kidney", icd10cm: [N26], icd9cm: ["587"], snomed: ["197659005", "32916005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n27, code: N27, name: "Small kidney of unknown cause", icd10cm: [N27], icd9cm: ["589"], snomed: [], status: NO_DATA}
+  - {key: n28, code: N28, name: "Other disorders of kidney and ureter, not elsewhere classified", icd10cm: [N28], icd9cm: ["590.3", "593.0", "593.1", "593.2", "593.8", "593.9"], snomed: ["105999006", "443820000", "735474009"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, ALOTT]}
+  - {key: n29, code: N29, name: "Other disorders of kidney and ureter in diseases classified elsewhere", icd10cm: [N29], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: n30, code: N30, name: Cystitis, icd10cm: [N30], icd9cm: ["595"], snomed: ["366941000119107", "38822007", "68226007"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP]}
+  - {key: n31, code: N31, name: "Neuromuscular dysfunction of bladder, not elsewhere classified", icd10cm: [N31], icd9cm: ["596.4", "596.52", "596.53", "596.54", "596.59"], snomed: ["398064005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n32, code: N32, name: "Other disorders of bladder", icd10cm: [N32], icd9cm: ["596.0", "596.1", "596.2", "596.3", "596.51", "596.6", "596.7", "596.89", "596.9"], snomed: ["399072004", "42643001", "786457000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n34, code: N34, name: "Urethritis and urethral syndrome", icd10cm: [N34], icd9cm: ["099.4", "597"], snomed: [], status: TOO_FEW}
+  - {key: n35, code: N35, name: "Urethral stricture", icd10cm: [N35], icd9cm: ["598.00", "598.1", "598.8", "598.9"], snomed: ["76618002"], status: ONE_DATASET}
+  - {key: n36, code: N36, name: "Other disorders of urethra", icd10cm: [N36], icd9cm: ["596.55", "599.1", "599.2", "599.3", "599.4", "599.5", "599.81", "599.82", "599.83", "599.84"], snomed: [], status: ONE_DATASET}
+  - {key: n37, code: N37, name: "Urethral disorders in diseases classified elsewhere", icd10cm: [N37], icd9cm: ["598.01"], snomed: [], status: NO_DATA}
+  - {key: n39, code: N39, name: "Other disorders of urinary system", icd10cm: [N39], icd9cm: ["599.0", "599.89", "625.6", "788.31", "788.32", "788.33", "788.34", "788.35", "788.36", "788.37", "788.38", "788.39"], snomed: ["165232002", "413343005", "49698005", "60241006", "68566005", "8009008", "87557004"], supported_datasets: [MIMIC-IV, NWICU, INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue]}
+  - {key: n42, code: N42, name: "Other disorders of prostate", icd10cm: [N42], icd9cm: ["600.3", "602"], snomed: ["30281009", "433234005"], status: TOO_FEW}
+  - {key: n43, code: N43, name: "Hydrocele and spermatocele", icd10cm: [N43], icd9cm: ["603", "608.1"], snomed: ["70660007"], status: ONE_DATASET}
+  - {key: n44, code: N44, name: "Torsion of testis", icd10cm: [N44], icd9cm: ["608.2"], snomed: [], status: TOO_FEW}
+  - {key: n45, code: N45, name: "Orchitis and epididymitis", icd10cm: [N45], icd9cm: ["604.0", "604.90", "604.99"], snomed: [], status: ONE_DATASET}
+  - {key: n46, code: N46, name: "Male infertility", icd10cm: [N46], icd9cm: ["606"], snomed: ["2904007"], status: TOO_FEW}
+  - {key: n47, code: N47, name: "Redundant prepuce, phimosis and paraphimosis", icd10cm: [N47], icd9cm: ["605"], snomed: [], status: ONE_DATASET}
+  - {key: n48, code: N48, name: "Other disorders of penis", icd10cm: [N48], icd9cm: ["607.0", "607.2", "607.3", "607.81", "607.83", "607.85", "607.89", "607.9"], snomed: ["33958003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n49, code: N49, name: "Inflammatory disorders of male genital organs, not elsewhere classified", icd10cm: [N49], icd9cm: ["608.0", "608.4"], snomed: [], status: ONE_DATASET}
+  - {key: n50, code: N50, name: "Other disorders of male genital organs", icd10cm: [N50], icd9cm: ["607.82", "608.3", "608.83", "608.84", "608.85", "608.86"], snomed: ["64557000"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n51, code: N51, name: "Disorders of male genital organs in diseases classified elsewhere", icd10cm: [N51], icd9cm: ["601.4", "604.91", "608.81"], snomed: [], status: NO_DATA}
+  - {key: n60, code: N60, name: "Benign mammary dysplasia", icd10cm: [N60], icd9cm: ["610"], snomed: ["266578003", "27431007", "57993004"], status: TOO_FEW}
+  - {key: n61, code: N61, name: "Inflammatory disorders of breast", icd10cm: [N61], icd9cm: ["611.0"], snomed: ["266579006"], status: ONE_DATASET}
+  - {key: n62, code: N62, name: "Hypertrophy of breast", icd10cm: [N62], icd9cm: ["611.1"], snomed: ["372281005"], status: ONE_DATASET}
+  - {key: n63, code: N63, name: "Unspecified lump in breast", icd10cm: [N63], icd9cm: ["611.72"], snomed: ["12240181000119103", "12240221000119106", "457191000124103", "457231000124108", "89164003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n64, code: N64, name: "Other disorders of breast", icd10cm: [N64], icd9cm: ["611.2", "611.3", "611.4", "611.5", "611.6", "611.71", "611.79", "611.8", "611.9"], snomed: ["198116001", "53430007", "79604008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n70, code: N70, name: "Salpingitis and oophoritis", icd10cm: [N70], icd9cm: ["614.0", "614.1", "614.2"], snomed: [], status: ONE_DATASET}
+  - {key: n71, code: N71, name: "Inflammatory disease of uterus, except cervix", icd10cm: [N71], icd9cm: ["615"], snomed: [], status: TOO_FEW}
+  - {key: n72, code: N72, name: "Inflammatory disease of cervix uteri", icd10cm: [N72], icd9cm: ["616.0"], snomed: ["198199009", "37610005"], status: TOO_FEW}
+  - {key: n73, code: N73, name: "Other female pelvic inflammatory diseases", icd10cm: [N73], icd9cm: ["614.3", "614.4", "614.5", "614.6", "614.7", "614.8", "614.9", "616.9"], snomed: ["198130006", "62394006"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n74, code: N74, name: "Female pelvic inflammatory disorders in diseases classified elsewhere", icd10cm: [N74], icd9cm: [], snomed: [], status: NO_DATA}
+  - {key: n75, code: N75, name: "Diseases of bartholin's gland", icd10cm: [N75], icd9cm: ["616.2", "616.3"], snomed: [], status: TOO_FEW}
+  - {key: n76, code: N76, name: "Other inflammation of vagina and vulva", icd10cm: [N76], icd9cm: ["616.10", "616.4", "616.50", "616.81"], snomed: ["24520005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n77, code: N77, name: "Vulvovaginal ulceration and inflammation in diseases classified elsewhere", icd10cm: [N77], icd9cm: ["616.11", "616.51"], snomed: [], status: NO_DATA}
+  - {key: n81, code: N81, name: "Female genital prolapse", icd10cm: [N81], icd9cm: ["618.0", "618.1", "618.2", "618.3", "618.4", "618.6", "618.7", "618.8", "618.9"], snomed: ["18973006", "252005008", "423633003", "447072005", "73998008"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n82, code: N82, name: "Fistulae involving female genital tract", icd10cm: [N82], icd9cm: ["619"], snomed: [], status: ONE_DATASET}
+  - {key: n83, code: N83, name: "Noninflammatory disorders of ovary, fallopian tube and broad ligament", icd10cm: [N83], icd9cm: ["620.0", "620.1", "620.2", "620.3", "620.4", "620.5", "620.6", "620.7", "620.9"], snomed: ["2526004", "781067001", "79883001"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n84, code: N84, name: "Polyp of female genital tract", icd10cm: [N84], icd9cm: ["621.0", "622.7", "623.7", "624.6"], snomed: ["11314008", "65576009"], status: TOO_FEW}
+  - {key: n85, code: N85, name: "Other noninflammatory disorders of uterus, except cervix", icd10cm: [N85], icd9cm: ["621.1", "621.2", "621.3", "621.4", "621.5", "621.6", "621.7", "621.8", "621.9"], snomed: ["198328003", "22043005"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n86, code: N86, name: "Erosion and ectropion of cervix uteri", icd10cm: [N86], icd9cm: ["622.0"], snomed: [], status: TOO_FEW}
+  - {key: n87, code: N87, name: "Dysplasia of cervix uteri", icd10cm: [N87], icd9cm: ["622.1"], snomed: [], status: TOO_FEW}
+  - {key: n88, code: N88, name: "Other noninflammatory disorders of cervix uteri", icd10cm: [N88], icd9cm: ["622.2", "622.3", "622.4", "622.5", "622.6", "622.8", "622.9"], snomed: ["198336007"], status: TOO_FEW}
+  - {key: n89, code: N89, name: "Other noninflammatory disorders of vagina", icd10cm: [N89], icd9cm: ["623.0", "623.1", "623.3", "623.4", "623.5", "623.6", "623.8", "623.9"], snomed: ["22741003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n90, code: N90, name: "Other noninflammatory disorders of vulva and perineum", icd10cm: [N90], icd9cm: ["624.0", "624.1", "624.2", "624.3", "624.4", "624.5", "624.8", "624.9", "629.2"], snomed: ["198377006"], status: ONE_DATASET}
+  - {key: n91, code: N91, name: "Absent, scanty and rare menstruation", icd10cm: [N91], icd9cm: ["626.0", "626.1"], snomed: ["14302001", "276319003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n93, code: N93, name: "Other abnormal uterine and vaginal bleeding", icd10cm: [N93], icd9cm: ["626.7"], snomed: ["417941003"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n94, code: N94, name: "Pain and other conditions associated with female genital organs and menstrual cycle", icd10cm: [N94], icd9cm: ["625.0", "625.1", "625.2", "625.3", "625.5", "625.7", "625.8", "629.0", "629.1", "629.89", "629.9"], snomed: ["244938009", "266599000", "71315007"], status: ONE_DATASET}
+  - {key: n95, code: N95, name: "Menopausal and other perimenopausal disorders", icd10cm: [N95], icd9cm: ["627.1", "627.2", "627.3", "627.4", "627.8", "627.9"], snomed: ["123756000", "386804004", "52441000", "76742009"], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
+  - {key: n96, code: N96, name: "Recurrent pregnancy loss", icd10cm: [N96], icd9cm: ["629.81"], snomed: [], status: TOO_FEW}
+  - {key: n97, code: N97, name: "Female infertility", icd10cm: [N97], icd9cm: ["628.0", "628.2", "628.3", "628.4", "628.8", "628.9"], snomed: ["6738008"], status: TOO_FEW}
+  - {key: n98, code: N98, name: "Complications associated with artificial fertilisation", icd10cm: [N98], icd9cm: [], snomed: [], status: TOO_FEW}
+  - {key: n99, code: N99, name: "Postprocedural disorders of genito-urinary system, not elsewhere classified", icd10cm: [N99], icd9cm: ["596.81", "596.82", "596.83", "598.2", "618.5", "997.5"], snomed: [], supported_datasets: [MIMIC-IV, INSPECT-OMOP]}
