@@ -21,7 +21,7 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 
 ## Supported Tasks
 
-35 tasks, each meeting MEDS-DEV's rule of at least 10 positive and 10 negative labels in every split
+31 tasks, each meeting MEDS-DEV's rule of at least 10 positive and 10 negative labels in every split
 (`train`, `tuning`, `held_out`) on a full ALOTT-MEDS 0.3.0 build of the 1.0.0 release, extracted with ACES
 0.8.2:
 
@@ -36,8 +36,8 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
     `in_hospital/first_72h_of_icu`, `in_icu/first_24h`;
 - `new_diagnosis`: `after_admission/pulmonary_embolism_90d`,
     `after_discharge_30d_blackout/venous_thromboembolism_365d`;
-- `readmission`: `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `hospital_or_death/30d`,
-    `icu/30d`, `icu/same_hospital_stay`.
+- `readmission`: `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `icu/30d`,
+    `icu/same_hospital_stay`.
 
 Caveats:
 
@@ -46,7 +46,8 @@ Caveats:
 - The release has no birth date or age, so the tasks' adult filters exclude no one.
 - Only deaths in hospital are recorded (see [Deaths](#deaths)). Mortality labels therefore mean "died
     before the end of this ALOTT stay", which is what the `in_hospital` and `in_icu` tasks ask; ALOTT is
-    not listed for any task whose label needs a death after discharge.
+    not listed for any task whose label needs a death after discharge, including
+    `readmission/hospital_or_death/30d`.
 - Follow-up ends with the patient's last ALOTT telemetry admission, so the `new_diagnosis` and
     `readmission` labels only see later stays at the two ALOTT hospitals in 2018-2020.
 - The release covers September 2018 to November 2020 (about 27 months), so ALOTT is not listed for tasks
