@@ -35,8 +35,6 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
     `in_hospital/first_12h_of_icu`, `in_hospital/first_24h_of_icu`, `in_hospital/first_48h_of_icu`,
     `in_hospital/first_72h_of_icu`, `in_icu/first_24h`;
 - `new_diagnosis`: `after_admission/pulmonary_embolism_90d`,
-    `after_discharge_30d_blackout/chronic_kidney_disease_1095d`,
-    `after_discharge_30d_blackout/heart_failure_1095d`, `after_discharge_30d_blackout/lung_cancer_2190d`,
     `after_discharge_30d_blackout/venous_thromboembolism_365d`;
 - `readmission`: `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `hospital_or_death/30d`,
     `icu/30d`, `icu/same_hospital_stay`.
@@ -51,6 +49,8 @@ Caveats:
     not listed for any task whose label needs a death after discharge.
 - Follow-up ends with the patient's last ALOTT telemetry admission, so the `new_diagnosis` and
     `readmission` labels only see later stays at the two ALOTT hospitals in 2018-2020.
+- The release covers September 2018 to November 2020 (about 27 months), so ALOTT is not listed for tasks
+    that look further ahead, such as the 3-year and 6-year `new_diagnosis` tasks.
 
 Not supported: `abnormal_lab/vital/hypotension/first_24h`, because the EMR flowsheet has no blood pressure.
 
