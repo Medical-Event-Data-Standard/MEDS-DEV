@@ -1,10 +1,10 @@
-"""Choose EveryQuery's shard size from the dataset's shard sizes, and write the configuration every step reads.
+"""Pick EveryQuery's shard size from the dataset's shard sizes; write the configuration every step reads.
 
 EveryQuery's preprocessing (MEDS-Transforms stages) and pretraining's labelling hold one whole input shard in
-memory, so memory grows with the number of measurements in the largest shard, not with the dataset. Datasets are
-sharded by their ETL, and some ETLs write few, very large shards: on ALOTT (4 shards of up to 21M measurements)
-preprocessing reached the 256 GB limit and aborted, while the same data re-sharded to 2,000 subjects per shard
-finished at 169 GB.
+memory, so memory grows with the number of measurements in the largest shard, not with the dataset.
+Datasets are sharded by their ETL, and some ETLs write few, very large shards: on ALOTT (4 shards of up to
+21M measurements) preprocessing reached the 256 GB limit and aborted, while the same data re-sharded to
+2,000 subjects per shard finished at 169 GB.
 
 So when the largest shard holds more than ``max_measurements_per_shard`` measurements, the configuration gains
 ``do_reshard: true`` and ``n_subjects_per_shard`` chosen so that a shard of average subjects holds about that
