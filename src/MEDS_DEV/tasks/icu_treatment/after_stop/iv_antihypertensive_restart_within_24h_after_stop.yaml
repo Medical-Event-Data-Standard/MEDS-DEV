@@ -1,0 +1,118 @@
+metadata:
+  description:
+    "Blood pressure infusion needed again: the start of a continuous infusion of nicardipine, clevidipine, ketanserin,
+    labetalol or nitroprusside 2 to 24 hours after all of them were stopped, in adults in intensive care. The
+    prediction is made 2 hours after the stop, if none was started in between. One row per stop, so a patient can have
+    several. A change of the rate is written as an end and a start at the same time and does not count as a stop;
+    neither does an end while another of these drugs is still running. Nitroglycerin, esmolol and diltiazem are left
+    out, because they are mostly given for the heart. Leaving the ICU before the horizon counts as no restart, and so
+    does a death without a restart. The label is a treatment decision. Defined by the MEDS-DEV contributors; not taken
+    from a publication. Closest paper found: Alshaya et al. (2022), Systolic blood pressure variability when
+    transitioning from intravenous to enteral antihypertensive agents in patients with hemorrhagic strokes. It
+    compares ways to switch in one disease and measures blood pressure; here the population is any ICU patient and the
+    outcome is a restart."
+  links:
+    - https://doi.org/10.3389/fneur.2022.866557
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  calcium_blocker_or_vasodilator_infusion_running_or_new_rate: ???
+  calcium_blocker_or_vasodilator_infusion_or_rate_ended: ???
+  calcium_blocker_or_vasodilator_start_or_birth:
+    expr: or(calcium_blocker_or_vasodilator_infusion_running_or_new_rate, birth)
+  calcium_blocker_or_vasodilator_end_or_icu_admission:
+    expr: or(calcium_blocker_or_vasodilator_infusion_or_rate_ended, icu_admission)
+  nitroprusside_infusion_running_or_new_rate: ???
+  nitroprusside_infusion_or_rate_ended: ???
+  nitroprusside_start_or_birth:
+    expr: or(nitroprusside_infusion_running_or_new_rate, birth)
+  nitroprusside_end_or_icu_admission:
+    expr: or(nitroprusside_infusion_or_rate_ended, icu_admission)
+  labetalol_infusion_running_or_new_rate: ???
+  labetalol_infusion_or_rate_ended: ???
+  labetalol_start_or_birth:
+    expr: or(labetalol_infusion_running_or_new_rate, birth)
+  labetalol_end_or_icu_admission:
+    expr: or(labetalol_infusion_or_rate_ended, icu_admission)
+  any_iv_antihypertensive_start:
+    expr: or(calcium_blocker_or_vasodilator_infusion_running_or_new_rate, nitroprusside_infusion_running_or_new_rate, labetalol_infusion_running_or_new_rate)
+  any_iv_antihypertensive_end:
+    expr: or(calcium_blocker_or_vasodilator_infusion_or_rate_ended, nitroprusside_infusion_or_rate_ended, labetalol_infusion_or_rate_ended)
+trigger: any_iv_antihypertensive_end
+windows:
+  input:
+    start: null
+    end: trigger + 2h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap_no_start:
+    start: trigger
+    end: start + 2h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      any_iv_antihypertensive_start: (None, 0)
+      icu_discharge: (None, 0)
+  gap_no_end:
+    start: trigger
+    end: start + 2h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      any_iv_antihypertensive_end: (None, 0)
+  this_icu_stay:
+    start: end <- icu_admission
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  calcium_blocker_or_vasodilator_off:
+    start: end <- calcium_blocker_or_vasodilator_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      calcium_blocker_or_vasodilator_end_or_icu_admission: (1, None)
+  nitroprusside_off:
+    start: end <- nitroprusside_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      nitroprusside_end_or_icu_admission: (1, None)
+  labetalol_off:
+    start: end <- labetalol_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      labetalol_end_or_icu_admission: (1, None)
+  target:
+    start: input.end
+    end: start + 22h
+    start_inclusive: false
+    end_inclusive: true
+    label: any_iv_antihypertensive_start

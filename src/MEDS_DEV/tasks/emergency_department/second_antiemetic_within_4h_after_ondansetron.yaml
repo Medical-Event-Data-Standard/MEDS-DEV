@@ -1,0 +1,66 @@
+metadata:
+  description:
+    "A second drug against nausea: a dose of metoclopramide, prochlorperazine, promethazine, droperidol or haloperidol
+    20 minutes to 4 hours after the first ondansetron of an emergency department visit, predicted 20 minutes after it.
+    Adults without one of these drugs earlier in the visit. Visits for headache or migraine are left out, because the
+    same drugs treat them. Haloperidol and droperidol are also given for agitation. Leaving the department before the
+    horizon counts as no event, and so does a death without a second drug. The label is a treatment decision. Defined
+    by the MEDS-DEV contributors; not taken from a publication. Closest paper found: Patka et al. (2011), Randomized
+    controlled trial of ondansetron vs. prochlorperazine in adults in the emergency department. It compares two drugs
+    in a small trial; here the question is which patients get a second drug."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3088366/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MC-MED
+predicates:
+  ed_arrival: ???
+  ed_departure: ???
+  ondansetron_dose: ???
+  other_antiemetic_dose: ???
+  headache_complaint: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: ondansetron_dose
+windows:
+  input:
+    start: null
+    end: trigger + 20m
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  visit_before:
+    start: end <- ed_arrival
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      ondansetron_dose: (None, 0)
+  visit_so_far:
+    start: end <- ed_arrival
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      ed_departure: (None, 0)
+      other_antiemetic_dose: (None, 0)
+      headache_complaint: (None, 0)
+  first_20_minutes:
+    start: trigger
+    end: start + 20m
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      ed_departure: (None, 0)
+      other_antiemetic_dose: (None, 0)
+  target:
+    start: input.end
+    end: start + 220m
+    start_inclusive: false
+    end_inclusive: true
+    label: other_antiemetic_dose

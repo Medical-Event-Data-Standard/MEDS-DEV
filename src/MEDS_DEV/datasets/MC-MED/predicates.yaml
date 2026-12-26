@@ -1241,3 +1241,26 @@ predicates:
       }
   steatotic_liver_disease_history:
     expr: or(steatotic_liver_disease, steatotic_liver_disease_pmh)
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # ed_arrival: Dataset codes: public item dictionaries and the datasets' code metadata
+  ed_arrival:
+    code:
+      regex: ^ED_ARRIVAL//
+  # ed_departure: Dataset codes: public item dictionaries and the datasets' code metadata
+  ed_departure:
+    code: ED_DEPARTURE
+  # headache_complaint: dataset codes: public item dictionaries and the datasets' code metadata
+  headache_complaint:
+    code:
+      regex: ^TRIAGE//CHIEF_COMPLAINT//.*(?:HEADACHE|MIGRAINE)
+  # ondansetron_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  ondansetron_dose:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//(?:23155-548-31|68462-157-13|65862-391-10|0078-0676-15|51079-524-20)$
+  # other_antiemetic_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  other_antiemetic_dose:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//(?:76045-101-20|0904-1070-61|51079-886-20|70860-778-41|51079-542-20|51079-541-20|0517-9702-01|67457-426-00|63323-474-01|10135-495-10|0591-2161-39)$
+  # END generated: own tasks
