@@ -1,0 +1,55 @@
+# Compute-optimal Curiosity: on each dataset, an isoFLOP study of this family (head size 64, two or more layers,
+# context 8,192, cosine schedule over the run's FLOP budget, stage 1 only), then the run at the compute-optimal size
+# for budget = min(1e18 FLOPs, the budget past which the dataset's loss stops improving). Sampling: package defaults
+# (100 futures of up to 4,000 tokens), SGLang with Triton attention, seeded futures. vocabulary_size and
+# train_windows are left empty: pretrain reads them from the data.
+#
+# INTERIM: the shape, learning rate and budget below are this dataset's study result, set per commit until a scale
+# step picks them from the data (McDermottHealthAI/meds-algorithm#37).
+# MIMIC-IV: w512 L8 (34M non-embedding parameters), 1e18 FLOPs (the cap; ~1.3 epochs), final tuning loss 0.828.
+additional_predicates_file: null
+batch_size: 8
+budget_evaluations: 3
+capacity: 1.0
+checkpoint_dir: null
+context_length: 8192
+device: auto
+downsample_hours: 6.0
+dropout: 0.0
+early_stopping_patience: 2
+extended_context_length: 16384
+extension_epochs: 1.5
+extension_warmup_epochs: 0.007
+fallback_probability: 0.5
+final_lr_ratio: 0.1
+follow_up_days: 365.0
+generation_backend: sglang
+generation_batch_size: null
+gradient_clip: 1.0
+head_dim: 64
+hierarchy_file: null
+horizon_days: 365.0
+learning_rate: 0.0006994292594198895
+max_attempts: 5
+max_epochs: 20
+max_new_tokens: 4000
+min_bucket_observations: 500
+min_code_count: 10
+min_code_share: 1.0e-06
+mlp_ratio: 4
+n_samples: 100
+num_layers: 8
+race_column: race
+reference_heads: 8
+schedule: cosine
+sequences_per_step: 8
+sglang_attention_backend: triton
+sglang_deterministic: true
+sglang_mem_fraction_static: null
+size: small
+temperature: 1.0
+train_flops_budget: 1.0e+18
+train_windows: null
+vocabulary_size: null
+warmup_fraction: 0.01
+weight_decay: 0.1
