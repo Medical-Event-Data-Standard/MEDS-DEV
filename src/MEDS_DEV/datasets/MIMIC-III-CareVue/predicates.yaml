@@ -1,5 +1,10 @@
 # Codes as written by MIMIC-III-MEDS (spec MIMIC-III-CareVue), which spells them as
 # MIMIC-IV-MEDS does where the two datasets record the same thing.
+metadata:
+  # How this dataset writes the codes of a vocabulary, for tasks that list the codes of their predicates
+  # (`metadata.predicate_codes`, see tasks/README.md). ACES ignores this block.
+  code_rules:
+    icd9cm: { regex: "^DIAGNOSIS//ICD//9CM//({codes})", dots: false }
 predicates:
   hospital_admission:
     code: { regex: "^HOSPITAL_ADMISSION//.*" }
@@ -244,3 +249,8 @@ predicates:
   # Diagnosis groups no ICD-9-CM entry defines yet, from the ICD-9-CM chapters.
   hyperlipidemia:
     code: { regex: "^DIAGNOSIS//ICD//9CM//272[0-4]" }
+  # For the after-discharge task templates: in-hospital deaths whose MEDS_DEATH falls after the discharge.
+  died_by_discharge:
+    expr: "or(death, hospital_discharge_dead)"
+  hospital_discharge_dead:
+    code: "HOSPITAL_DISCHARGE//DEAD/EXPIRED"

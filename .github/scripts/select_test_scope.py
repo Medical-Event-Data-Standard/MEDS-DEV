@@ -54,6 +54,7 @@ CORE_PATTERNS = [
     r"^src/MEDS_DEV/datasets/__main__\.py$",
     r"^src/MEDS_DEV/tasks/__init__\.py$",
     r"^src/MEDS_DEV/tasks/__main__\.py$",
+    r"^src/MEDS_DEV/tasks/templates\.py$",
     r"^src/MEDS_DEV/models/__init__\.py$",
     r"^src/MEDS_DEV/models/__main__\.py$",
     r"^tests/conftest\.py$",
@@ -68,6 +69,8 @@ CORE_PATTERNS = [
 # Component-scoped patterns
 DATASET_PATTERN = re.compile(r"^src/MEDS_DEV/datasets/([^/]+)/")
 TASK_PATTERN = re.compile(r"^src/MEDS_DEV/tasks/(.+)\.yaml$")
+# A task template or its table: the lane gets the folder's name, for which tests/conftest.py runs a sample.
+COLLECTION_PATTERN = re.compile(r"^src/MEDS_DEV/tasks/(.+)/(?:template|table)\.yml$")
 MODEL_PATTERN = re.compile(r"^src/MEDS_DEV/models/(.+?)/[^/]+$")
 
 # Test file patterns that map to specific lanes
@@ -113,7 +116,7 @@ def classify_changes(changed_files: list[str]) -> dict:
             continue
 
         # Check task-scoped — resolve to logical task name (slash-separated, no .yaml)
-        m = TASK_PATTERN.match(filepath)
+        m = TASK_PATTERN.match(filepath) or COLLECTION_PATTERN.match(filepath)
         if m:
             changed_tasks.add(m.group(1))
             continue

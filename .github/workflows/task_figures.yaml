@@ -57,9 +57,11 @@ jobs:
             echo "Download the \`task-figures\` artifact of this run for the SVG figures of every task."
             echo
           } >> "$GITHUB_STEP_SUMMARY"
-          git diff --name-only --diff-filter=AMR "$BASE_SHA"...HEAD -- src/MEDS_DEV/tasks/ | grep '\.yaml$' |
+          git diff --name-only --diff-filter=AMR "$BASE_SHA"...HEAD -- src/MEDS_DEV/tasks/ | grep -E '\.yaml$|/(template|table)\.yml$' |
             while read -r fp; do
               name="${fp#src/MEDS_DEV/tasks/}"
+              # A template or its table: the figure of the folder's first task, under the folder's name.
+              case "$name" in */template.yml | */table.yml) name="${name%/*}" ;; esac
               name="${name%.yaml}"
               {
                 echo "### \`${name}\`"

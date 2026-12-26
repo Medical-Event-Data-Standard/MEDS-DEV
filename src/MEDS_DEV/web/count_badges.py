@@ -15,8 +15,9 @@ uses the shields.io [endpoint schema](https://shields.io/badges/endpoint-badge):
 
 The counts use the same globs as the ``DATASETS``, ``TASKS`` and ``MODELS`` registries: a dataset is a
 directory holding a ``dataset.yaml``, a model is a directory holding a ``model.yaml`` (so each size of a
-model, such as ``meds_tab/large``, counts once), and a task is a ``.yaml`` file under ``tasks/``. Category
-directories that only hold a ``README.md`` are not counted.
+model, such as ``meds_tab/large``, counts once), and a task is a ``.yaml`` file under ``tasks/``. The tasks
+of a template (``MEDS_DEV.tasks.templates``) count as one, so that a long table does not swamp the number.
+Category directories that only hold a ``README.md`` are not counted.
 """
 
 import argparse
@@ -24,6 +25,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from ..tasks.templates import find_collections
 from .collate_entities import DATASETS_REL_PATH, MODELS_REL_PATH, TASKS_REL_PATH
 
 BADGE_COLOR = "blue"
@@ -71,7 +73,8 @@ def count_entities(repo_dir: Path) -> dict[str, int]:
     """
     return {
         "datasets": len(list((repo_dir / DATASETS_REL_PATH).rglob("*/dataset.yaml"))),
-        "tasks": len(list((repo_dir / TASKS_REL_PATH).glob("**/*.yaml"))),
+        "tasks": len(list((repo_dir / TASKS_REL_PATH).glob("**/*.yaml")))
+        + sum(bool(c.active) for c in find_collections(repo_dir / TASKS_REL_PATH).values()),
         "models": len(list((repo_dir / MODELS_REL_PATH).rglob("*/model.yaml"))),
     }
 

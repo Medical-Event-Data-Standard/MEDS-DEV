@@ -6,17 +6,30 @@ from omegaconf import DictConfig
 
 from .. import DATASETS
 from ..utils import run_in_env
-from . import CFG_YAML, TASKS
+from . import CFG_YAML, COLLECTIONS, TASKS
+from .templates import STATUSES, materialize, predicates_for_task
 
 logger = logging.getLogger(__name__)
 
 
 @hydra.main(version_base=None, config_path=str(CFG_YAML.parent), config_name=CFG_YAML.stem)
 def main(cfg: DictConfig):
-    if cfg.task not in TASKS:
+    folder, _, key = cfg.task.rpartition("/")
+    unlisted = COLLECTIONS[folder].unlisted.get(key) if folder in COLLECTIONS else None
+    if cfg.task in TASKS:
+        task_config_path = TASKS[cfg.task]["criteria_fp"]
+        predicate_codes = TASKS[cfg.task]["metadata"] and TASKS[cfg.task]["metadata"].predicate_codes
+    elif unlisted:
+        logger.warning(
+            f"Task {cfg.task} is tracked but not a listed task ({STATUSES[unlisted['status']]}). Check that "
+            "the labels have enough positives and negatives in every split."
+        )
+        config = COLLECTIONS[folder].expand(unlisted)
+        task_config_path = materialize({cfg.task: config})[cfg.task]
+        predicate_codes = config["metadata"].get("predicate_codes")
+    else:
         raise ValueError(f"Task {cfg.task} not currently configured. Configured tasks: {TASKS.keys()}")
 
-    task_config_path = TASKS[cfg.task]["criteria_fp"]
     if cfg.get("dataset_predicates_path", None):
         logger.info(f"Using provided (local) predicates path: {cfg.dataset_predicates_path}")
         dataset_predicates_path = Path(cfg.dataset_predicates_path)
@@ -26,6 +39,12 @@ def main(cfg: DictConfig):
                 f"Dataset {cfg.dataset} not currently configured! Available datasets: {DATASETS.keys()}"
             )
         dataset_predicates_path = DATASETS[cfg.dataset]["predicates"]
+    dataset_predicates_path = predicates_for_task(
+        predicate_codes,
+        dataset_predicates_path,
+        Path(cfg.output_dir) / ".predicates.yaml",
+        fallback_fp=DATASETS.get(cfg.dataset, {}).get("predicates"),
+    )
 
     logger.info(f"Running task {cfg.task} on dataset {cfg.dataset}")
 
