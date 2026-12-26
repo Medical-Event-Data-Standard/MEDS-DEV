@@ -4,9 +4,14 @@ These tests verify that all datasets, tasks, and models load correctly and have 
 building any datasets, creating venvs, or running any heavy integration steps.
 """
 
+import re
 from pathlib import Path
 
+from aces.config import PlainPredicateConfig
+from omegaconf import OmegaConf
+
 from MEDS_DEV import DATASETS, MODELS, TASKS
+from MEDS_DEV.datasets import SUBGROUP_NAMES_YAML
 
 
 def test_datasets_registry_populated():
@@ -55,6 +60,50 @@ def test_all_datasets_have_predicates():
         predicates = dataset.get("predicates")
         assert predicates is not None, f"Dataset {name} missing predicates file"
         assert predicates.exists(), f"Dataset {name} predicates file does not exist: {predicates}"
+
+
+def _subgroups(path) -> dict:
+    return OmegaConf.to_container(OmegaConf.load(path), resolve=True)
+
+
+def test_subgroups_use_shared_names():
+    """A group must mean the same in every dataset, so its attribute and name come from one list."""
+    names = _subgroups(SUBGROUP_NAMES_YAML)
+    paths = {name: dataset["subgroups"] for name, dataset in DATASETS.items() if dataset["subgroups"]}
+    assert paths, "No dataset has a subgroups file"
+
+    for dataset, path in paths.items():
+        for attribute, groups in _subgroups(path).items():
+            assert attribute in names, f"{dataset}: unknown attribute {attribute}"
+            unknown = set(groups) - set(names[attribute])
+            assert not unknown, (
+                f"{dataset}: {attribute} has groups that are not in the shared list: {unknown}"
+            )
+
+
+def test_subgroups_matchers_valid_and_disjoint():
+    """Every group is a plain ACES code matcher, and no code is in two groups of one attribute."""
+    for dataset, spec in DATASETS.items():
+        for attribute, groups in (_subgroups(spec["subgroups"]) if spec["subgroups"] else {}).items():
+            exact, patterns = {}, {}
+            for group, matcher in groups.items():
+                where = f"{dataset}: {attribute}/{group}"
+                assert set(matcher) == {"code"}, f"{where} must have the key 'code' and no other"
+                PlainPredicateConfig(code=matcher["code"]).MEDS_eval_expr()
+
+                code = matcher["code"]
+                if isinstance(code, dict) and "regex" in code:
+                    patterns[group] = code["regex"]
+                    continue
+                for value in [code] if isinstance(code, str) else code["any"]:
+                    assert value not in exact, f"{where} repeats {value}, which is in {exact.get(value)}"
+                    exact[value] = group
+
+            for group, pattern in patterns.items():
+                overlap = {c for c, g in exact.items() if g != group and re.search(pattern, c)}
+                assert not overlap, (
+                    f"{dataset}: {attribute}/{group} also matches codes of other groups: {overlap}"
+                )
 
 
 def test_all_tasks_have_criteria():

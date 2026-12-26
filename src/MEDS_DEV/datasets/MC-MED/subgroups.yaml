@@ -1,0 +1,29 @@
+# Patient groups for reporting model results per group. See ../README.md. ACES does not read this file.
+sex:
+  female: { code: "GENDER//F" }
+  male: { code: "GENDER//M" }
+  unknown: { code: "GENDER//U" }
+race:
+  white: { code: "RACE//White" }
+  black: { code: "RACE//Black or African American" }
+  asian: { code: "RACE//Asian" }
+  american_indian_alaska_native:
+    { code: "RACE//American Indian or Alaska Native" }
+  native_hawaiian_pacific_islander:
+    { code: "RACE//Native Hawaiian or Other Pacific Islander" }
+  other: { code: "RACE//Other" }
+  unknown:
+    code:
+      any:
+        - "RACE//Declines to State"
+        - "RACE//UNK"
+        - "RACE//Unknown"
+ethnicity:
+  hispanic: { code: "ETHNICITY//Hispanic/Latino" }
+  non_hispanic: { code: "ETHNICITY//Non-Hispanic/Non-Latino" }
+  unknown:
+    code:
+      any:
+        - "ETHNICITY//Declines to State"
+        - "ETHNICITY//UNK"
+        - "ETHNICITY//Unknown"
