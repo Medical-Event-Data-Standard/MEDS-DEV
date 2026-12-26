@@ -105,6 +105,8 @@ code in the FoMoH concept-set exports. A task lists a dataset only if each of it
 one code that the dataset's aggregate code summary (suMEDS, codes from at least 20 subjects) releases. That is
 evidence the codes are used there, not that the cohort is large enough (see "Cohort sizes"). MC-MED also maps each
 new outcome's history to its past-medical-history codes, as the other `new_diagnosis` tasks do.
+Since MC-MED-MEDS 0.5.0 these codes come after a patient's last encounter, so they no longer exclude anyone at a
+discharge.
 
 ## Cohort sizes
 
@@ -114,15 +116,15 @@ at all. As for the existing `new_diagnosis` tasks (for example `acute_myocardial
 also has fewer than 20 held-out positives on MC-MED and INSPIRE), a dataset is listed when its codes support the task,
 not only when its cohort is large enough to evaluate on.
 
-| Task                             | MIMIC-IV samples | positives (prevalence) | held-out positives | MC-MED                                  | INSPIRE                                 |
-| -------------------------------- | ---------------: | ---------------------: | -----------------: | --------------------------------------- | --------------------------------------- |
-| `acute_myocardial_infarction_1y` |           53,729 |           3,792 (7.1%) |                426 | 651 subjects; held-out positives < 20   | 707 subjects; held-out positives < 20   |
-| `hypertension_1y`                |           28,401 |           2,100 (7.4%) |                244 | 586 subjects; held-out positives < 20   | 1,068 subjects; held-out positives < 20 |
-| `ischemic_stroke_1y`             |           81,295 |           1,275 (1.6%) |                153 | 513 subjects; held-out positives < 20   | not supported                           |
-| `osteoporosis_1y`                |           66,829 |             873 (1.3%) |                 83 | not supported                           | 850 subjects; held-out positives < 20   |
-| `schizophrenia_1y`               |           50,653 |             283 (0.6%) |                 28 | 211 subjects; held-out positives < 20   | not supported                           |
-| `steatotic_liver_disease_1y`     |           93,954 |           1,129 (1.2%) |                132 | 311 subjects; held-out positives < 20   | not supported                           |
-| `type_2_diabetes_1y`             |          118,274 |           2,593 (2.2%) |                248 | 8,552 subjects; held-out positives < 20 | 6,542 subjects; held-out positives < 20 |
+| Task                             | MIMIC-IV samples | positives (prevalence) | held-out positives | MC-MED                               | INSPIRE                                 |
+| -------------------------------- | ---------------: | ---------------------: | -----------------: | ------------------------------------ | --------------------------------------- |
+| `acute_myocardial_infarction_1y` |           53,729 |           3,792 (7.1%) |                426 | < 20 subjects                        | 707 subjects; held-out positives < 20   |
+| `hypertension_1y`                |           28,401 |           2,100 (7.4%) |                244 | < 20 subjects                        | 1,068 subjects; held-out positives < 20 |
+| `ischemic_stroke_1y`             |           81,295 |           1,275 (1.6%) |                153 | < 20 subjects                        | not supported                           |
+| `osteoporosis_1y`                |           66,829 |             873 (1.3%) |                 83 | not supported                        | 850 subjects; held-out positives < 20   |
+| `schizophrenia_1y`               |           50,653 |             283 (0.6%) |                 28 | < 20 subjects                        | not supported                           |
+| `steatotic_liver_disease_1y`     |           93,954 |           1,129 (1.2%) |                132 | < 20 subjects                        | not supported                           |
+| `type_2_diabetes_1y`             |          118,274 |           2,593 (2.2%) |                248 | 46 subjects; held-out positives < 20 | 6,542 subjects; held-out positives < 20 |
 
 The FoMoH paper ([Jeanselme et al. 2025](https://arxiv.org/abs/2505.16941), v4, Figure 1) reports the prevalence of
 positive cases for each task. It evaluates only AMI, ischemic stroke and MASLD on MIMIC-IV, and the rest only on CUMC,

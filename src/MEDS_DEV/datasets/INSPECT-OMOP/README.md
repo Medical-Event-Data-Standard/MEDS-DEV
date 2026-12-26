@@ -9,7 +9,7 @@ patients with 23,248 CT pulmonary angiography (CTPA) studies performed to diagno
 `cdm_source` table says `v5.3.1`.
 
 `INSPECT-OMOP` is the same OMOP tables (Redivis `shahlab/inspect_ehr`, version v1.2) converted to MEDS with
-[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.7.0, with `prefer_source=true` and
+[OMOP_MEDS](https://github.com/rvandewater/OMOP_MEDS) 0.8.0, with `prefer_source=true` and
 `midnight_is_unknown_time=auto`. Its subjects are the OMOP `person` table, more than 99.9% of INSPECT's patients.
 Unlike `INSPECT`, it has an end event for every visit and ICU stay, so the tasks that predict at or after a hospital or ICU discharge can be extracted.
 
@@ -21,7 +21,7 @@ Stanford's Redivis platform.
 
 ## Building the dataset
 
-The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
+The build is pinned to **OMOP_MEDS 0.8.0** (`requirements.txt`; MEDS-Extract 0.9, MEDS 0.4.1), **OMOP CDM 5.3**,
 **INSPECT v1.2**, **`prefer_source=true`** and **`midnight_is_unknown_time=auto`**, with OMOP_MEDS' other defaults
 (`billing_leak_guard` on). The predicates and the figures below match this build only:
 
@@ -51,7 +51,7 @@ The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9
     ```
 
     ```bash
-    pip install 'OMOP_MEDS[redivis]==0.7.0'
+    pip install 'OMOP_MEDS[redivis]==0.8.0'
     read -rs REDIVIS_API_TOKEN && export REDIVIS_API_TOKEN # paste the token; kept out of the shell history
     meds-extract-download spec=./inspect_download.yaml output_dir=$OMOP_DIR
     ```
@@ -73,7 +73,7 @@ The build is pinned to **OMOP_MEDS 0.7.0** (`requirements.txt`; MEDS-Extract 0.9
     With `REDIVIS_API_TOKEN` exported and an empty (or new) `$OMOP_DIR`, the same command downloads the tables
     first.
 
-    This is the same as running, with OMOP_MEDS 0.7.0 installed:
+    This is the same as running, with OMOP_MEDS 0.8.0 installed:
 
     ```bash
     OMOP_VERSION=5.3 meds-extract-run spec=OMOP input_dir=$OMOP_DIR output_dir=$MEDS_DIR do_download=false \
@@ -92,7 +92,7 @@ billing and problem-list diagnoses, billing procedures (including the CTPA code 
 visit times are date-only, while lab results, medication administrations and `visit_detail` segments are timed. The
 decisions are recorded in `metadata/dataset.json` (`omop_meds.midnight_decisions`).
 
-- Events at 00:00:00 drop from 17.6% to 1.9%; 17.1% of the events are now at 23:59:59.
+- Events at 00:00:00 drop from 17.6% (OMOP_MEDS 0.6.0) to 1.5%; 17.1% of the events are now at 23:59:59.
 - `false`, the OMOP_MEDS default, reproduces `meds_etl`'s times and so `INSPECT`'s task counts, but leaks a date-only
     event into predictions made earlier the same day.
 
@@ -187,7 +187,7 @@ counts as on `INSPECT`.
 
 |                     | `INSPECT` (`meds_etl` conversion)                         | `INSPECT-OMOP` (this dataset)                                              |
 | ------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Conversion          | `meds_etl.omop` 0.3.9.dev11, source concepts, MEDS 0.3.3  | OMOP_MEDS 0.7.0, `prefer_source=true`, MEDS 0.4.1                          |
+| Conversion          | `meds_etl.omop` 0.3.9.dev11, source concepts, MEDS 0.3.3  | OMOP_MEDS 0.8.0, `prefer_source=true`, MEDS 0.4.1                          |
 | Codes               | `LOINC/2951-2`, `ICD10CM/I27.2`, `STANFORD_VISIT/<visit>` | `LOINC//2951-2`, `ICD10CM//I27.2//start`, `STANFORD_VISIT//<visit>//start` |
 | Visit ends          | none (only an `end` column, which ACES can't use)         | `STANFORD_VISIT//<visit>//end` for every visit                             |
 | ICU stays           | `visit_detail` starts, `Visit/OMOP4822460`                | `VISIT_DETAIL//Visit//OMOP4822460//start` and `//end`                      |
@@ -213,6 +213,23 @@ counts as on `INSPECT`.
 - **Event counts** are lower than in `INSPECT` for some codes, because MEDS-Extract drops exact duplicate events:
     by 0.1–0.5% for the lab predicates, and by 24% for CPT 71275, which is often billed twice for one study. The
     subjects with CPT 71275 are the same (80% of all subjects), but its subject-days differ (see Caveats).
+
+## Changes in OMOP_MEDS 0.8.0
+
+The build moved from OMOP_MEDS 0.7.0 to 0.8.0 (see
+[Upgrading to 0.8.0](https://rvandewater.github.io/OMOP_MEDS/reference/upgrading/#upgrading-to-080)). The subjects,
+the supported tasks and the stay, ICU and CTPA figures above are the same (ACES 0.8.2, both builds):
+
+- **Billing copies without a visit** are dropped when a billing row with a visit has the same person, time and code:
+    2.9% fewer procedure and 0.4% fewer condition events. CPT 71275 loses 0.3% of its events, so the 7 CTPA tasks
+    have 0.06% fewer samples, at the same positive rates. The diagnosis predicates lose up to 2.4% of their events
+    and match the same subjects. 19 listed `disease_progression` tasks keep their sample and positive counts but
+    change up to 1% of their prediction times, and two other listed tasks change by less than 0.5% of their
+    positives.
+- **Provider specialty**: a provider whose specialty concept is 0 no longer gets
+    `VISIT_SPECIALTY//None//No matching concept`, so there are 11% fewer visit events, and the events at 00:00:00
+    fall from 1.9% to 1.5%. No predicate uses them.
+- **`codes.parquet`** lists each code's ancestors in `parent_codes`.
 
 ## Changes from OMOP_MEDS 0.6.0
 
@@ -264,7 +281,7 @@ for the tasks (ACES 0.8.2, both conversions):
 ## Caveats
 
 - **CTPA prediction times.** The CTPA tasks trigger on the billing code CPT 71275, which is recorded by date only.
-    OMOP_MEDS 0.7.0's `billing_leak_guard` (on by default) times a billing record at the end of the visit it is
+    OMOP_MEDS' `billing_leak_guard` (on by default) times a billing record at the end of the visit it is
     billed to, so the prediction comes at the end of the emergency visit or hospital stay of the CTPA (32% of the
     samples are at a hospital discharge), or at 23:59:59 of the CTPA day for a date-only visit end. It therefore sees
     the scan's own results and the diagnoses of that visit. On `INSPECT` (`meds_etl`, midnights kept) the trigger is
@@ -273,15 +290,38 @@ for the tasks (ACES 0.8.2, both conversions):
     from its cohort file, which is not part of the EHR release, so the trigger has not been matched against
     INSPECT's studies. Building with `"overrides=['++stage_cfg.billing_leak_guard=false']"` keeps the code on the
     CTPA day (at 23:59:59). The tasks skip the first day after the CTPA.
+
 - **Date-only deaths.** INSPECT's deaths have dates but no times and are placed at 23:59:59, after any other event of
     that day (see above). Patients who die in hospital are therefore kept as samples of discharge-triggered tasks such
     as readmission, where they are negatives, and are counted as discharged in the length-of-stay tasks. 44% of the
     deaths fall on a discharge date. Short-horizon mortality labels (`1d_after_first_24h_of_icu`, ICU
     decompensation) are only as precise as a date.
+
 - **Midnight times.** With `auto`, a date-only event is placed at 23:59:59, after every timed event of its day. A
     prediction made during the day no longer sees a diagnosis coded that day, but a prediction at 23:59:59 (the CTPA
     tasks) sees the whole day, and a diagnosis coded on a discharge day counts as made after the discharge. Visit
     starts with an unknown time stay at 00:00.
+
+- **Records after death.** Almost every decedent has some record more than 30 days after `MEDS_DEATH`: 3,082 of
+    3,148 (aggregates of the local OMOP_MEDS 0.8.0 build, counts below 10 withheld). Nearly all of these records are
+    administrative, not care:
+
+    - the observation period ends exactly 60 days after death for nearly every decedent. This is STARR's documented
+        rule, to allow for events such as final notes;
+    - drug exposure end dates (79% of these decedents);
+    - administrative encounters that start after death (58%): "History", "Orders Only", "Refill" and "Reconciled
+        Outside Data". Of the records after death, 92% of the observations are in History encounters, 81% of the
+        diagnoses in Orders Only encounters and 61% of the drug starts in Refill encounters;
+    - LOINC note-type codes and observations (37%). 44% of the notes after death have no visit at all.
+
+    Clinical records after death are rare. A lab result after death occurs for 1.2% of decedents, a clinical visit
+    starting after death for 17 decedents, and a CTPA or an ICU stay after death for fewer than 10. STARR takes deaths
+    from Epic only; the Social Security death file is only in the identified dataset. It shifts all of a patient's
+    dates, death included, by one random offset, so the shift does not move records past a death. Death dates are
+    therefore as reliable as Epic's. The practical risk is different: a diagnosis recorded in an Orders Only
+    encounter after death (10–13% of decedents in the two STARR datasets) can serve as a trigger or a label in
+    diagnosis-based tasks.
+
 - **Provider specialty** (`VISIT_SPECIALTY//...`) is the visit provider's specialty, written at the visit start.
 
 ## Sources

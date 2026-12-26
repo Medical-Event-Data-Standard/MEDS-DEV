@@ -1,8 +1,7 @@
-# Predicates for CDSL, built with CDSL-MEDS 0.2.0 (these codes are unchanged since 0.0.1).
-# Reasoning: README.md.
-# Supported: mortality/in_icu/first_24h and the six blood abnormal_lab tasks. Not supported:
-# abnormal_lab/vital/hypotension (vitals have systolic/diastolic only, no MAP). Labs are already in the
-# tasks' units.
+# Predicates for CDSL, built with CDSL-MEDS 0.4.0. The stay, age and lab codes are unchanged since 0.0.1;
+# the ICD codes use the layout of 0.2.0. Reasoning and the supported tasks: README.md.
+# Not supported: abnormal_lab/vital/hypotension (vitals have systolic/diastolic only, no MAP). Labs are
+# already in the tasks' units.
 
 predicates:
   # One hospital stay per subject. Hospital admission and discharge are recorded to the day (at midnight);
@@ -15,13 +14,14 @@ predicates:
     code: ICU_ADMISSION
   icu_discharge:
     code: ICU_DISCHARGE
-  # No MEDS_DEATH: death is only a discharge destination, so it is timed at the (midnight) hospital discharge.
-  # For most ICU deaths that is before the ICU discharge, so the in-ICU target window still sees it.
-  death:
-    code: HOSPITAL_DISCHARGE//Death
-  # No MEDS_BIRTH: CDSL records the age in whole years at admission, timed at the hospital admission. The
-  # abnormal_lab tasks exclude children by requiring no `birth` in the 18 years up to the admission, so
-  # `birth` matches an age below 18 at that admission, which excludes exactly those subjects.
+  # `death` is the tasks' own MEDS_DEATH: since CDSL-MEDS 0.3.0 it is written at the (midnight) hospital
+  # discharge of every stay discharged to `Death`, the only death record CDSL has. For most ICU deaths that
+  # is before the ICU discharge, so the in-ICU target window still sees it.
+  #
+  # CDSL records the age in whole years at admission (AGE_AT_ADMISSION, timed at the hospital admission).
+  # The abnormal_lab tasks exclude children by requiring no `birth` in the 18 years up to the admission, so
+  # `birth` matches an age below 18 at that admission, which excludes exactly those subjects. The MEDS_BIRTH
+  # of CDSL-MEDS 0.4.0 is only a pseudo date (admission minus the age in years), so it is not used here.
   birth:
     code: AGE_AT_ADMISSION
     value_min: null

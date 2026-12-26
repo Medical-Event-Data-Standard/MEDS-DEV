@@ -137,8 +137,10 @@ Defined in `pyproject.toml` under `[project.scripts]`:
 - `meds-dev-evaluation` → `MEDS_DEV.evaluation.__main__:main`
 - `meds-dev-pack-result` → `MEDS_DEV.results.__main__:pack_result`
 - `meds-dev-validate-result` → `MEDS_DEV.results.__main__:validate_result`
+- `meds-dev-submit` → `MEDS_DEV.results.submit:main` (argparse, not Hydra: validates packed results, opens
+    the result-submission issues and, for a model not in MEDS-DEV yet, its pull request, through `gh`)
 
-All entry points use **Hydra** for configuration. Configs live in `src/MEDS_DEV/configs/` as
+The benchmark entry points use **Hydra** for configuration. Configs live in `src/MEDS_DEV/configs/` as
 YAML files prefixed with `_`. Arguments are passed as Hydra overrides (dot-list syntax).
 
 ### Virtual Environment Isolation

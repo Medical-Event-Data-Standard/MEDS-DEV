@@ -107,6 +107,9 @@ class Result:
             when the model was run on a test subset (see :mod:`MEDS_DEV.evaluation.subset`): ``selection``
             (``balanced`` or ``stratified``), ``seed``, ``n_samples``, ``n_positive``, ``of_n_samples`` and
             ``of_n_positive``. Left out of the JSON file for a result on the whole held-out split.
+        submission: Optional ``reason`` (``new``, ``reproduction``, ``hardware`` or ``correction``) and
+            public ``notes`` on why the result was submitted (see :mod:`MEDS_DEV.results.submission`); written
+            by ``meds-dev-submit``. Left out of the JSON file when it is not set.
 
     Examples:
         >>> result = Result(
@@ -372,6 +375,7 @@ class Result:
     compute: dict[str, Any] | None = None
     status: dict[str, Any] | None = None
     evaluation_subset: dict[str, Any] | None = None
+    submission: dict[str, Any] | None = None
 
     def __post_init__(self):
         if not isinstance(self.timestamp, datetime.datetime):
@@ -414,6 +418,11 @@ class Result:
 
             validate_subset_block(self.evaluation_subset)
 
+        if self.submission is not None:
+            from .submission import validate_submission_block
+
+            validate_submission_block(self.submission)
+
         if self.version == __version__:
             if self.dataset not in DATASETS and self.dataset not in DEMO_DATASETS:
                 raise ValueError(
@@ -434,6 +443,22 @@ class Result:
                 "Assuming this is a historical result and not validating dataset, task, and model names."
             )
 
+    def to_dict(self) -> dict[str, Any]:
+        """The result as the plain dict written to its JSON file: an ISO timestamp, and no unset blocks.
+
+        Examples:
+            >>> Result(dataset="d", task="t", model="m", timestamp=datetime.datetime(2021, 9, 1, 12, 0),
+            ...        result={"auroc": float("nan")}, version="v").to_dict()
+            {'dataset': 'd', 'task': 't', 'model': 'm', 'timestamp': '2021-09-01T12:00:00',
+             'result': {'auroc': None}, 'version': 'v'}
+        """
+        as_dict = dataclasses.asdict(self)
+        as_dict["timestamp"] = self.timestamp.isoformat()
+        for optional in ("cohort_stats", "compute", "status", "evaluation_subset", "submission"):
+            if as_dict[optional] is None:
+                del as_dict[optional]
+        return as_dict
+
     def to_json(self, fp: Path | str, do_overwrite: bool = False):
         """Write the result to a JSON file."""
 
@@ -449,11 +474,7 @@ class Result:
         else:
             fp.parent.mkdir(parents=True, exist_ok=True)
 
-        as_dict = dataclasses.asdict(self)
-        as_dict["timestamp"] = self.timestamp.isoformat()
-        for optional in ("cohort_stats", "compute", "status", "evaluation_subset"):
-            if as_dict[optional] is None:
-                del as_dict[optional]
+        as_dict = self.to_dict()
 
         try:
             fp.write_text(json.dumps(as_dict, allow_nan=False))

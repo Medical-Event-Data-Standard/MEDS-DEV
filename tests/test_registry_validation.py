@@ -4,6 +4,8 @@ These tests verify that all datasets, tasks, and models load correctly and have 
 building any datasets, creating venvs, or running any heavy integration steps.
 """
 
+from pathlib import Path
+
 from MEDS_DEV import DATASETS, MODELS, TASKS
 
 
@@ -25,6 +27,18 @@ def test_all_datasets_have_metadata():
         assert dataset["metadata"] is not None, f"Dataset {name} has None metadata"
         assert dataset["metadata"].description, f"Dataset {name} missing description"
         assert dataset["metadata"].contacts, f"Dataset {name} missing contacts"
+
+
+def test_all_datasets_state_their_access_policy():
+    """Every dataset.yaml must set `access_policy` itself: without it, the metadata silently defaults to
+    `private_single_use`, and the website shows no access level."""
+    from importlib.resources import files
+
+    import yaml
+
+    for path in sorted(Path(str(files("MEDS_DEV.datasets"))).rglob("*/dataset.yaml")):
+        metadata = yaml.safe_load(path.read_text()).get("metadata") or {}
+        assert "access_policy" in metadata, f"{path.parent.name}/dataset.yaml has no metadata.access_policy"
 
 
 def test_all_datasets_have_commands():

@@ -28,7 +28,9 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 `meds-extract-run`, transforms the credentialed PhysioNet release into MEDS. Since 1.0.0 the ETL renamed
 diagnoses (`ICD//<edition>//<code>`) and prescription ends (`END` instead of `STOP`), as listed under
 "Breaking changes" in its README; the predicates use neither, and every predicate code has events in a full
-1.2.0 build. The MEDS-DEV recipe intentionally exposes only the full-data pipeline because NWICU does not
+1.2.0 build. Lab results that are not a plain number (for example `<` or `>` a limit) carry the placeholder value
+`9999999`, so a predicate for high lab values needs `value_max: 9999999` with `value_max_inclusive: False`
+([NWICU_MEDS#25](https://github.com/rvandewater/NWICU_MEDS/issues/25)). The MEDS-DEV recipe intentionally exposes only the full-data pipeline because NWICU does not
 provide a public demo dataset.[2]
 
 ## Sources
