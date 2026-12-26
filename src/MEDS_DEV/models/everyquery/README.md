@@ -47,6 +47,15 @@ Running several tasks with the same `output_dir` therefore pretrains the model o
 - A full run caps pretraining's labeling pool at 8 workers (`sampler.max_workers: 8`). EveryQuery otherwise sizes it
     from `$SLURM_CPUS_PER_TASK` or, failing that, every core of the node: in a sandbox that clears the environment
     that was 192 workers, which ran out of 256 GB on HIRID and MIMIC-IV.
+- Datasets with very large shards are re-sharded. EveryQuery's preprocessing and pretraining's labeling hold one
+    whole input shard in memory, and shard sizes are set by each dataset's ETL. Before preprocessing,
+    [`shard_plan.py`](shard_plan.py) reads the shards' row counts and subject IDs. It adds `do_reshard: true` and
+    an `n_subjects_per_shard` to the configuration when the largest shard holds more than 9,000,000 measurements;
+    `n_subjects_per_shard` is chosen so that a shard of average subjects holds about that many. All three steps
+    read the configuration it writes (`config.yaml` in the preprocessing output). On ALOTT, whose 4 shards hold up
+    to 21M measurements, preprocessing reached 256 GB and aborted without re-sharding. Of the datasets on the
+    cluster this was checked on, ALOTT, INSPECT-OMOP, MC-MED and HIRID are re-sharded, and the others run with
+    the configuration unchanged.
 - A demo run (`demo=True`) uses [`demo_config.yaml`](demo_config.yaml): a small model trained for 5 epochs
     on CPU, with the code and subject filters lowered for demo-sized datasets. Its predictions only show
     that the pipeline runs.
@@ -54,6 +63,9 @@ Running several tasks with the same `output_dir` therefore pretrains the model o
     preprocessing is memory-hungry with several threads: on the eICU demo (54 MB of data) it peaks at about
     15 GB with two or more threads, and at about 5 GB with one. A full run does not set this limit, so plan
     its memory accordingly, or set `POLARS_MAX_THREADS` yourself.
+- Prediction (from 0.1.4) reads only the index's subjects to find which rows have history at the prediction time,
+    on polars' streaming engine. Up to 0.1.3 every task's prediction grouped every subject's events of every split
+    in memory: about 27 GB per task on MIMIC-IV, whatever the task.
 
 ## Known limitations
 
