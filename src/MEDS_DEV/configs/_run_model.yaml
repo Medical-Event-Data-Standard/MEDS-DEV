@@ -36,6 +36,9 @@ predicates_path: null # optional path to a predicates file, for models that need
 # optional configuration file for the model's own settings (e.g., one run of a scaling study), given to its steps as
 # {model_config}; models that use it fall back to their registered configuration when it is not set.
 model_config: null
+# seed for the model's own randomness (e.g., initialization, data order, sampling), given to its steps as
+# {model_seed}; models that do not use it are unaffected. Repeat a run with other seeds to measure its variance.
+model_seed: 0
 
 model_initialization_dir: null # output_dir of an earlier run whose shared (dataset-scoped) steps to reuse
 step_dirs: {} # existing outputs to use for these steps instead of running them, e.g. +step_dirs.pretrain=/path
@@ -116,6 +119,10 @@ hydra:
       scaling study, with its own size and training budget). Its steps receive it as "{model_config}" (an empty
       string when it is not set); only models whose model.yaml uses it are affected, and they fall back to their
       registered configuration without it. Use a separate output_dir per configuration: finished steps are reused.
+
+      "model_seed" (default 0) is given to the model's steps as "{model_seed}", for the model's own randomness
+      (e.g., weight initialization, data order, sampling); only models whose model.yaml uses it are affected.
+      Use a separate output_dir per seed: finished steps are reused.
 
       "overwrite" chooses which step directories are cleared before the steps run: "none" (the default),
       "task" (this run's task-scoped steps; shared dataset-scoped steps are kept) or "all" (every step this
