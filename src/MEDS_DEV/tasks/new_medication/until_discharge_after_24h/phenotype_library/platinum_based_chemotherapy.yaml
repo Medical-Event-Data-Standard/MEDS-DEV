@@ -6,13 +6,14 @@ metadata:
     PhenotypeLibrary cohort 1217 (OMOP vocabulary v5.0 29-AUG-26; NDC, ATC, RxNorm, RxNorm Extension), less 8 codes
     removed by the review. Not applied from the cohort: none besides the cohort's era and exit logic. Only
     administrations label (on INSPECT-OMOP, any drug record); orders, prescriptions and home medications count as
-    history only. At least one administration of any drug must be recorded in the first 24 hours of the stay
-    (`drug_documented`), so that the stay is covered by the dataset's administration record. 'First recorded' covers
-    the whole record: an admission with an earlier record of the outcome, at an earlier stay or in the first 24
-    hours of this one, is excluded. Every admission is a row (the ICU admission on the ICU databases AUMCdb, HiRID
-    and SICdb). Also excluded: stays that end, or deaths, in the first 24 hours, and stays without a recorded end.
-    Records dated after the discharge never count. The label runs to the end of the stay, so the remaining length of
-    stay alone predicts it well. Provenance, review state and dataset notes:
+    history only. Combination products that hold a drug of the group next to another active ingredient count as an
+    earlier record, never as the outcome. At least one administration of any drug must be recorded in the first 24
+    hours of the stay (`drug_documented`), so that the stay is covered by the dataset's administration record.
+    'First recorded' covers the whole record: an admission with an earlier record of the outcome, at an earlier stay
+    or in the first 24 hours of this one, is excluded. Every admission is a row (the ICU admission on the ICU
+    databases AUMCdb, HiRID and SICdb). Also excluded: stays that end, or deaths, in the first 24 hours, and stays
+    without a recorded end. Records dated after the discharge never count. The label runs to the end of the stay, so
+    the remaining length of stay alone predicts it well. Provenance, review state and dataset notes:
     new_medication/until_discharge_after_24h/phenotype_library/README.md."
   links:
     - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1217.json
