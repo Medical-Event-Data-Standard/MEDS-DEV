@@ -1,0 +1,27 @@
+metadata:
+  description: >-
+    BRATECA (Brazilian Tertiary Care Dataset) holds the admissions of adult patients with a prescription at 10
+    hospitals in two Brazilian states over nine months of 2020-2021: 72,085 admissions of 52,995 patients in
+    release 1.0, with laboratory results, prescriptions and prescription items, and the pharmacists' interventions
+    flagged by NoHarm.ai's decision support. MEDS-DEV builds it with BRATECA-MEDS 0.1.0, which converts release 1.0
+    from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=BRATECA`). A subject is a patient within a
+    hospital network; dates are shifted per patient. Codes keep the hospitals' Portuguese names: there are no
+    diagnoses, procedures, vital signs or ICU stays, and deaths are recorded only as an in-hospital discharge
+    motive. Free text is not extracted, and there is no demo build.
+  links:
+    - https://github.com/rvandewater/BRATECA_MEDS
+    - https://physionet.org/content/brateca/1.0/
+    - https://doi.org/10.13026/cmab-j041
+  contacts:
+    - name: "Robin P. van de Water"
+      github_username: "rvandewater"
+  access_policy: public_with_approval
+  access_details: >-
+    Credentialed access on PhysioNet: a credentialed PhysioNet account, completion of the required CITI training,
+    and the signed data use agreement of the project (PhysioNet Credentialed Health Data License 1.5.0). Release
+    1.1 changed the access of later requests to contributor review.
+commands:
+  build_full: >-
+    meds-extract-run spec=BRATECA
+    download_dest_dir="{raw_input_dir}"
+    output_dir="{output_dir}"
