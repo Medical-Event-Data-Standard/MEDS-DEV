@@ -472,6 +472,12 @@ information about the model: a `metadata` key (see the existing models for examp
 the `steps` needed to train the model from scratch on a MEDS dataset and predict with it. Note you can also
 specify a `refs.bib` file here, like with a dataset.
 
+A `model.yaml` has exactly one profile. A model that supports several approaches (e.g. trained from scratch,
+fine-tuned, probed, zero-shot) uses the layout `src/MEDS_DEV/models/<name>/<profile>/`: one subfolder per
+profile, named after it, each with its own `model.yaml`, `requirements.txt` and `README.md`, and a `README.md` in
+`<name>/` comparing them. Each subfolder is a model in its own right, named by its path (e.g. `my_model/finetune`
+and `my_model/probe`), benchmarked and ranked separately.
+
 #### `model.yaml`
 
 A `model.yaml` names the model's `profile` and gives one shell command per step of that profile:
