@@ -21,39 +21,39 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 
 ## Supported Tasks
 
-31 tasks, each meeting MEDS-DEV's rule of at least 10 positive and 10 negative labels in every split
-(`train`, `tuning`, `held_out`) on a full ALOTT-MEDS 0.3.0 build of the 1.0.0 release, extracted with ACES
-0.8.2:
+ALOTT is listed for 36 tasks. On the full 1.0.0 release, built with ALOTT-MEDS 0.3.0 and extracted with
+ACES 0.8.2, every split of each has at least 10 positive and 10 negative labels:
 
-- `abnormal_lab`: elevated creatinine, hyponatremia, anemia, leukocytosis and thrombocytopenia (each
-    `first_24h` and `until_discharge_after_24h`), and `blood_chemistry/metabolic_acidosis/first_24h`;
-- `icu_transfer`: `in_hospital/first_24h`, `next_24h/first_24h`;
-- `length_of_stay`: `hospital/discharge_within_7d_after_48h`, `hospital/shorter_than_48h_after_24h`,
-    `hospital/shorter_than_7d_after_24h`, `icu/discharge_in_2h_to_24h_hourly`,
-    `icu/shorter_than_3d_after_24h`;
-- `mortality` (since ALOTT-MEDS 0.3.0): `in_hospital/first_24h`, `in_hospital/first_48h`,
-    `in_hospital/first_12h_of_icu`, `in_hospital/first_24h_of_icu`, `in_hospital/first_48h_of_icu`,
-    `in_hospital/first_72h_of_icu`, `in_icu/first_24h`;
-- `new_diagnosis`: `after_admission/pulmonary_embolism_90d`,
-    `after_discharge_30d_blackout/venous_thromboembolism_365d`;
-- `readmission`: `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `icu/30d`,
-    `icu/same_hospital_stay`.
+- **abnormal_lab** (11): `blood_chemistry/elevated_creatinine/first_24h`, `blood_chemistry/elevated_creatinine/until_discharge_after_24h`, `blood_chemistry/hyponatremia/first_24h`, `blood_chemistry/hyponatremia/until_discharge_after_24h`, `blood_chemistry/metabolic_acidosis/first_24h`, `cbc/anemia/first_24h`, `cbc/anemia/until_discharge_after_24h`, `cbc/leukocytosis/first_24h`, `cbc/leukocytosis/until_discharge_after_24h`, `cbc/thrombocytopenia/first_24h`, `cbc/thrombocytopenia/until_discharge_after_24h`
+- **icu_transfer** (2): `in_hospital/first_24h`, `next_24h/first_24h`
+- **length_of_stay** (5): `hospital/discharge_within_7d_after_48h`, `hospital/shorter_than_48h_after_24h`, `hospital/shorter_than_7d_after_24h`, `icu/discharge_in_2h_to_24h_hourly`, `icu/shorter_than_3d_after_24h`
+- **mortality** (12): `decompensation/icu_hourly_24h`, `in_hospital/first_12h_of_icu`, `in_hospital/first_24h`, `in_hospital/first_24h_of_icu`, `in_hospital/first_48h`, `in_hospital/first_48h_of_icu`, `in_hospital/first_72h_of_icu`, `in_icu/first_24h`, `in_icu/first_24h_gap_2h`, `in_icu/first_24h_gap_4h`, `in_icu/first_24h_gap_6h`, `in_icu/first_24h_gap_8h`
+- **new_diagnosis** (2): `after_admission/pulmonary_embolism_90d`, `after_discharge_30d_blackout/venous_thromboembolism_365d`
+- **readmission** (4): `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `icu/30d`, `icu/same_hospital_stay`
 
-Caveats:
+Four caveats apply:
 
-- Labs carry only a result *date* and are placed at 23:59:59, so 24 h windows over labs act as calendar
-    days: the input window holds the labs of the admission day and the target window those of the next day.
-- The release has no birth date or age, so the tasks' adult filters exclude no one.
-- Only deaths in hospital are recorded (see [Deaths](#deaths)). Mortality labels therefore mean "died
-    before the end of this ALOTT stay", which is what the `in_hospital` and `in_icu` tasks ask; ALOTT is
-    not listed for any task whose label needs a death after discharge, including
-    `readmission/hospital_or_death/30d`.
-- Follow-up ends with the patient's last ALOTT telemetry admission, so the `new_diagnosis` and
+- **Labs carry only a result date**, placed at 23:59:59, so the abnormal-lab tasks' 24 h windows act as
+    calendar days: the input window holds the labs of the admission day and the target window those of the
+    next day.
+- **There is no birth date or age**, so the tasks' adult filter excludes no one.
+- **Deaths are in-hospital only** (since ALOTT-MEDS 0.3.0; see [Deaths](#deaths)). The death time is the recorded
+    discharge time, which can be a few hours early, as charting often goes on after it. A death in the ICU
+    falls on its `ICU_DISCHARGE`, as the last ICU stay ends at the hospital discharge in nearly every deceased
+    encounter that has one.
+- **Follow-up ends with the patient's last ALOTT telemetry admission**, so the `new_diagnosis` and
     `readmission` labels only see later stays at the two ALOTT hospitals in 2018-2020.
-- The release covers September 2018 to November 2020 (about 27 months), so ALOTT is not listed for tasks
-    that look further ahead, such as the 3-year and 6-year `new_diagnosis` tasks.
 
-Not supported: `abnormal_lab/vital/hypotension/first_24h`, because the EMR flowsheet has no blood pressure.
+Not supported:
+
+- `mortality/post_discharge/32d` and the `mortality/fixed_horizon` tasks: the release records no deaths
+    outside the hospital, so a death after discharge would be read as survival.
+- `readmission/hospital_or_death/30d`: the same reason; deaths within 30 days of a discharge are not recorded.
+- Tasks that look 3 years or more ahead, such as the 3-year and 6-year `new_diagnosis` tasks: the release covers
+    September 2018 to November 2020, about 27 months.
+- `mortality/next_24h/first_24h`: fewer than 10 positives in the tuning and held-out splits.
+- `mortality/in_hospital/after_first_surgery`: no surgery predicates.
+- `abnormal_lab/vital/hypotension/first_24h`: the EMR flowsheet has no blood pressure.
 
 ALOTT has no demo, so the integration tests do not exercise these pairs.
 
@@ -66,14 +66,18 @@ release into MEDS and, as a last step, enriches `metadata/codes.parquet` with su
 of scope. There is no public demo, so only `build_full` is provided.[2] Since 0.0.1 the ETL renamed
 medication and order codes (`MEDICATION//START//<drug>//<dose unit>`, order ends `END` instead of `STOP`)
 and diagnoses (`ICD//<edition>//<code>`), as listed under "Breaking changes" in its README. The predicates
-below use none of these codes, and every predicate code has events in a full 0.3.0 build. Notable
+below use none of these codes, and every predicate code has events in a full 0.3.0 build. 0.3.0 adds
+in-hospital deaths as `MEDS_DEATH` and changes no other event. Notable
 properties of the conversion:
 
 - **Dates are shifted** by a random offset of up to 180 days in either direction per patient; the time of
     day is kept.
 - **Admissions** are `HOSPITAL_ADMISSION//<type>//<source>` and `HOSPITAL_DISCHARGE//<destination>`. ICU
     stays are `ICU_ADMISSION` and `ICU_DISCHARGE`; the release does not say which unit.
-- **No birth.** There is no `MEDS_BIRTH` event. Deaths: see below.
+- **No birth; in-hospital deaths only.** There is no `MEDS_BIRTH` event. The release records no death time,
+    and no discharge destination says died; `MEDS_DEATH` sits at the discharge of each encounter with an
+    Epic "DISCHARGE DECEASED PATIENT" order, whatever its status (681 subjects), so the tasks' default
+    `death` predicate applies.
 - **Labs** are `LAB//RESULT//<panel>//<component>`, timed at the end of the result date. The code carries
     no unit; the values are in US units (mg/dL, mmol/L, g/dL, K/uL). A chemistry panel reports each analyte
     under one of two component names, `BKR <ANALYTE>` or the plain name, and total CO2 as `CARBON DIOXIDE`
