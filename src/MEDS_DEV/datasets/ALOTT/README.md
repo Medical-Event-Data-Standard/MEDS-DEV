@@ -21,15 +21,15 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 
 ## Supported Tasks
 
-ALOTT is listed for 40 tasks. On the full 1.0.0 release, built with ALOTT-MEDS 0.3.0 and extracted with
+ALOTT is listed for 36 tasks. On the full 1.0.0 release, built with ALOTT-MEDS 0.3.0 and extracted with
 ACES 0.8.2, every split of each has at least 10 positive and 10 negative labels:
 
 - **abnormal_lab** (11): `blood_chemistry/elevated_creatinine/first_24h`, `blood_chemistry/elevated_creatinine/until_discharge_after_24h`, `blood_chemistry/hyponatremia/first_24h`, `blood_chemistry/hyponatremia/until_discharge_after_24h`, `blood_chemistry/metabolic_acidosis/first_24h`, `cbc/anemia/first_24h`, `cbc/anemia/until_discharge_after_24h`, `cbc/leukocytosis/first_24h`, `cbc/leukocytosis/until_discharge_after_24h`, `cbc/thrombocytopenia/first_24h`, `cbc/thrombocytopenia/until_discharge_after_24h`
 - **icu_transfer** (2): `in_hospital/first_24h`, `next_24h/first_24h`
 - **length_of_stay** (5): `hospital/discharge_within_7d_after_48h`, `hospital/shorter_than_48h_after_24h`, `hospital/shorter_than_7d_after_24h`, `icu/discharge_in_2h_to_24h_hourly`, `icu/shorter_than_3d_after_24h`
 - **mortality** (12): `decompensation/icu_hourly_24h`, `in_hospital/first_12h_of_icu`, `in_hospital/first_24h`, `in_hospital/first_24h_of_icu`, `in_hospital/first_48h`, `in_hospital/first_48h_of_icu`, `in_hospital/first_72h_of_icu`, `in_icu/first_24h`, `in_icu/first_24h_gap_2h`, `in_icu/first_24h_gap_4h`, `in_icu/first_24h_gap_6h`, `in_icu/first_24h_gap_8h`
-- **new_diagnosis** (5): `after_admission/pulmonary_embolism_90d`, `after_discharge_30d_blackout/chronic_kidney_disease_1095d`, `after_discharge_30d_blackout/heart_failure_1095d`, `after_discharge_30d_blackout/lung_cancer_2190d`, `after_discharge_30d_blackout/venous_thromboembolism_365d`
-- **readmission** (5): `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `hospital_or_death/30d`, `icu/30d`, `icu/same_hospital_stay`
+- **new_diagnosis** (2): `after_admission/pulmonary_embolism_90d`, `after_discharge_30d_blackout/venous_thromboembolism_365d`
+- **readmission** (4): `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `icu/30d`, `icu/same_hospital_stay`
 
 Four caveats apply:
 
@@ -48,6 +48,9 @@ Not supported:
 
 - `mortality/post_discharge/32d` and the `mortality/fixed_horizon` tasks: the release records no deaths
     outside the hospital, so a death after discharge would be read as survival.
+- `readmission/hospital_or_death/30d`: the same reason; deaths within 30 days of a discharge are not recorded.
+- Tasks that look 3 years or more ahead, such as the 3-year and 6-year `new_diagnosis` tasks: the release covers
+    September 2018 to November 2020, about 27 months.
 - `mortality/next_24h/first_24h`: fewer than 10 positives in the tuning and held-out splits.
 - `mortality/in_hospital/after_first_surgery`: no surgery predicates.
 - `abnormal_lab/vital/hypotension/first_24h`: the EMR flowsheet has no blood pressure.

@@ -23,7 +23,7 @@ access before running it.
 
 ## Supported Tasks
 
-33 tasks, each with at least 10 positive and 10 negative labels in every split (`train`, `tuning`, `held_out`) on
+32 tasks, each with at least 10 positive and 10 negative labels in every split (`train`, `tuning`, `held_out`) on
 a full BRATECA-MEDS 0.1.0 build of release 1.0, extracted with ACES 0.8.2:
 
 - `abnormal_lab`: `first_24h` and `until_discharge_after_24h` of elevated creatinine, hyponatremia, anemia,
@@ -32,7 +32,7 @@ a full BRATECA-MEDS 0.1.0 build of release 1.0, extracted with ACES 0.8.2:
 - `length_of_stay`: `hospital/discharge_within_7d_after_48h`, `hospital/shorter_than_48h_after_24h`,
     `hospital/shorter_than_7d_after_24h`;
 - `mortality`: `in_hospital/first_24h`, `in_hospital/first_48h`, `next_24h/first_24h`;
-- `readmission`: `hospital/30d`, `hospital_or_death/30d`.
+- `readmission`: `hospital/30d`.
 
 Not supported, because the release does not record what they need:
 
@@ -42,7 +42,7 @@ Not supported, because the release does not record what they need:
 - diagnoses and procedures (`new_diagnosis`, `disease_progression`, the readmission tasks after a
     diagnosis-defined stay, the CTPA cohort);
 - surgery and vital signs (`postoperative_complication`, `abnormal_lab/vital`);
-- deaths after discharge (`mortality/post_discharge/32d`).
+- deaths after discharge (`mortality/post_discharge/32d`, `readmission/hospital_or_death/30d`).
 
 There is no bicarbonate result among the laboratory exams.
 
