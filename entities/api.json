@@ -1934,6 +1934,11 @@
                     "annotation": "dict[str, Any] | None",
                     "description": "Optional counts of the subset of the held-out split the metrics were computed on,\nwhen the model was run on a test subset (see :mod:`MEDS_DEV.evaluation.subset`): ``selection``\n(``balanced`` or ``stratified``), ``seed``, ``n_samples``, ``n_positive``, ``of_n_samples`` and\n``of_n_positive``. Left out of the JSON file for a result on the whole held-out split.",
                     "name": "evaluation_subset"
+                  },
+                  {
+                    "annotation": "dict[str, Any] | None",
+                    "description": "Optional ``reason`` (``new``, ``reproduction``, ``hardware`` or ``correction``) and\npublic ``notes`` on why the result was submitted (see :mod:`MEDS_DEV.results.submission`); written\nby ``meds-dev-submit``. Left out of the JSON file when it is not set.",
+                    "name": "submission"
                   }
                 ],
                 "kind": "parameters"
@@ -2061,15 +2066,15 @@
               }
             ]
           },
-          "endlineno": 513,
+          "endlineno": 534,
           "kind": "class",
           "lineno": 86,
           "members": [
             {
               "docstring": null,
-              "endlineno": 364,
+              "endlineno": 367,
               "kind": "attribute",
-              "lineno": 364,
+              "lineno": 367,
               "members": [],
               "name": "dataset",
               "path": "MEDS_DEV.results.Result.dataset",
@@ -2077,9 +2082,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 365,
+              "endlineno": 368,
               "kind": "attribute",
-              "lineno": 365,
+              "lineno": 368,
               "members": [],
               "name": "task",
               "path": "MEDS_DEV.results.Result.task",
@@ -2087,9 +2092,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 366,
+              "endlineno": 369,
               "kind": "attribute",
-              "lineno": 366,
+              "lineno": 369,
               "members": [],
               "name": "model",
               "path": "MEDS_DEV.results.Result.model",
@@ -2097,9 +2102,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 367,
+              "endlineno": 370,
               "kind": "attribute",
-              "lineno": 367,
+              "lineno": 370,
               "members": [],
               "name": "timestamp",
               "path": "MEDS_DEV.results.Result.timestamp",
@@ -2107,9 +2112,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 368,
+              "endlineno": 371,
               "kind": "attribute",
-              "lineno": 368,
+              "lineno": 371,
               "members": [],
               "name": "result",
               "path": "MEDS_DEV.results.Result.result",
@@ -2117,9 +2122,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 370,
+              "endlineno": 373,
               "kind": "attribute",
-              "lineno": 370,
+              "lineno": 373,
               "members": [],
               "name": "version",
               "path": "MEDS_DEV.results.Result.version",
@@ -2127,9 +2132,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 371,
+              "endlineno": 374,
               "kind": "attribute",
-              "lineno": 371,
+              "lineno": 374,
               "members": [],
               "name": "cohort_stats",
               "path": "MEDS_DEV.results.Result.cohort_stats",
@@ -2137,9 +2142,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 372,
+              "endlineno": 375,
               "kind": "attribute",
-              "lineno": 372,
+              "lineno": 375,
               "members": [],
               "name": "compute",
               "path": "MEDS_DEV.results.Result.compute",
@@ -2147,9 +2152,9 @@
             },
             {
               "docstring": null,
-              "endlineno": 373,
+              "endlineno": 376,
               "kind": "attribute",
-              "lineno": 373,
+              "lineno": 376,
               "members": [],
               "name": "status",
               "path": "MEDS_DEV.results.Result.status",
@@ -2157,13 +2162,49 @@
             },
             {
               "docstring": null,
-              "endlineno": 374,
+              "endlineno": 377,
               "kind": "attribute",
-              "lineno": 374,
+              "lineno": 377,
               "members": [],
               "name": "evaluation_subset",
               "path": "MEDS_DEV.results.Result.evaluation_subset",
               "signature": "evaluation_subset: dict[str, Any] | None = None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 378,
+              "kind": "attribute",
+              "lineno": 378,
+              "members": [],
+              "name": "submission",
+              "path": "MEDS_DEV.results.Result.submission",
+              "signature": "submission: dict[str, Any] | None = None"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "The result as the plain dict written to its JSON file: an ISO timestamp, and no unset blocks."
+                  },
+                  {
+                    "items": [
+                      {
+                        "kind": "code",
+                        "text": ">>> Result(dataset=\"d\", task=\"t\", model=\"m\", timestamp=datetime.datetime(2021, 9, 1, 12, 0),\n...        result={\"auroc\": float(\"nan\")}, version=\"v\").to_dict()\n{'dataset': 'd', 'task': 't', 'model': 'm', 'timestamp': '2021-09-01T12:00:00',\n 'result': {'auroc': None}, 'version': 'v'}"
+                      }
+                    ],
+                    "kind": "examples"
+                  }
+                ]
+              },
+              "endlineno": 460,
+              "kind": "function",
+              "lineno": 446,
+              "members": [],
+              "name": "to_dict",
+              "path": "MEDS_DEV.results.Result.to_dict",
+              "signature": "to_dict() -> dict[str, Any]"
             },
             {
               "docstring": {
@@ -2174,9 +2215,9 @@
                   }
                 ]
               },
-              "endlineno": 461,
+              "endlineno": 482,
               "kind": "function",
-              "lineno": 437,
+              "lineno": 462,
               "members": [],
               "name": "to_json",
               "path": "MEDS_DEV.results.Result.to_json",
@@ -2212,9 +2253,9 @@
                   }
                 ]
               },
-              "endlineno": 494,
+              "endlineno": 515,
               "kind": "function",
-              "lineno": 463,
+              "lineno": 484,
               "members": [],
               "name": "from_dict",
               "path": "MEDS_DEV.results.Result.from_dict",
@@ -2229,9 +2270,9 @@
                   }
                 ]
               },
-              "endlineno": 513,
+              "endlineno": 534,
               "kind": "function",
-              "lineno": 496,
+              "lineno": 517,
               "members": [],
               "name": "from_json",
               "path": "MEDS_DEV.results.Result.from_json",
@@ -2240,13 +2281,13 @@
           ],
           "name": "Result",
           "path": "MEDS_DEV.results.Result",
-          "signature": "Result(dataset: str, task: str, model: str, timestamp: datetime.datetime, result: dict[str, Any], version: str = __version__, cohort_stats: dict[str, Any] | None = None, compute: dict[str, Any] | None = None, status: dict[str, Any] | None = None, evaluation_subset: dict[str, Any] | None = None)"
+          "signature": "Result(dataset: str, task: str, model: str, timestamp: datetime.datetime, result: dict[str, Any], version: str = __version__, cohort_stats: dict[str, Any] | None = None, compute: dict[str, Any] | None = None, status: dict[str, Any] | None = None, evaluation_subset: dict[str, Any] | None = None, submission: dict[str, Any] | None = None)"
         },
         {
           "docstring": null,
-          "endlineno": 516,
+          "endlineno": 537,
           "kind": "attribute",
-          "lineno": 516,
+          "lineno": 537,
           "members": [],
           "name": "PACK_YAML",
           "path": "MEDS_DEV.results.PACK_YAML",
@@ -2254,9 +2295,9 @@
         },
         {
           "docstring": null,
-          "endlineno": 517,
+          "endlineno": 538,
           "kind": "attribute",
-          "lineno": 517,
+          "lineno": 538,
           "members": [],
           "name": "VALIDATE_YAML",
           "path": "MEDS_DEV.results.VALIDATE_YAML",
@@ -2733,6 +2774,832 @@
         }
       ],
       "path": "MEDS_DEV.results.status"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Why a result was submitted: an optional ``submission`` block on a result.\n\nA result may carry ``{\"submission\": {\"reason\": ..., \"notes\": ...}}``, both keys optional:\n\n- ``reason``: one of :data:`REASONS`: ``new`` (a first result for this model, dataset and task),\n  ``reproduction`` (a rerun of an existing result, to check it), ``hardware`` (a rerun on different hardware\n  or software) or ``correction`` (it replaces an earlier result that was wrong);\n- ``notes``: free text for the readers of the leaderboard, such as the hardware it ran on or what changed, at\n  most :data:`MAX_NOTES_CHARS` characters. It is public: no paths, host names, patient data or secrets.\n\n``meds-dev-submit --reason ... --notes ...`` writes it; results without it are read as before."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/results/submission.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 17,
+          "kind": "attribute",
+          "lineno": 17,
+          "members": [],
+          "name": "REASONS",
+          "path": "MEDS_DEV.results.submission.REASONS",
+          "signature": "REASONS = ('new', 'reproduction', 'hardware', 'correction')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 19,
+          "kind": "attribute",
+          "lineno": 19,
+          "members": [],
+          "name": "MAX_NOTES_CHARS",
+          "path": "MEDS_DEV.results.submission.MAX_NOTES_CHARS",
+          "signature": "MAX_NOTES_CHARS = 280"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Checks a result's ``submission`` block. Returns nothing; raises ``ValueError`` if it is malformed."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> validate_submission_block({\"reason\": \"hardware\", \"notes\": \"Rerun on 1x H100 with bf16.\"})\n>>> validate_submission_block({})\n>>> validate_submission_block({\"reason\": \"rerun\"})\nTraceback (most recent call last):\n    ...\nValueError: submission.reason must be one of ('new', ...), got 'rerun'.\n>>> validate_submission_block({\"notes\": 3})\nTraceback (most recent call last):\n    ...\nValueError: submission.notes must be a string.\n>>> validate_submission_block({\"notes\": \"x\" * 281})\nTraceback (most recent call last):\n    ...\nValueError: submission.notes holds 281 characters; at most 280.\n>>> validate_submission_block({\"reason\": \"new\", \"author\": \"me\"})\nTraceback (most recent call last):\n    ...\nValueError: submission has unexpected keys ['author']; allowed: notes, reason.\n>>> validate_submission_block(\"new\")\nTraceback (most recent call last):\n    ...\nValueError: submission must be a mapping."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 61,
+          "kind": "function",
+          "lineno": 22,
+          "members": [],
+          "name": "validate_submission_block",
+          "path": "MEDS_DEV.results.submission.validate_submission_block",
+          "signature": "validate_submission_block(block: Any) -> None"
+        }
+      ],
+      "path": "MEDS_DEV.results.submission"
+    },
+    {
+      "docstring": {
+        "sections": [
+          {
+            "kind": "text",
+            "text": "Submit packed results to MEDS-DEV, and the model that made them when MEDS-DEV does not have it yet.\n\n``meds-dev-submit`` (:func:`main`) takes result files packed by ``meds-dev-pack-result`` and:\n\n1. validates each one as the submission workflow will (:class:`MEDS_DEV.results.Result`, the size limit of\n   ``meds-dev-validate-result``), and checks that its task supports its dataset;\n2. for each model, looks it up in MEDS-DEV (on GitHub, branch ``dev``). A model that is not there needs a pull\n   request first: an open one that adds it is reused; otherwise, given the model's folder (``--model-dir``, or\n   the folder of a model registered only in the local checkout), the command forks MEDS-DEV, pushes a branch\n   that adds the folder and opens the pull request. Results of such a model are submitted by running the\n   command again once the pull request is merged: the workflow that records results rejects unknown models;\n3. opens the result-submission issues that ``upload_benchmark_result.yaml`` records: the body has the\n   headings of the ``benchmark-result.yml`` issue form and the results in a fenced ``json`` block, which\n   :mod:`MEDS_DEV.web.process_submission` reads. By default the results of one model share an issue (a batch\n   of at most ``MAX_BATCH_SIZE``); ``--one-issue-per-result`` opens one each. Each result is identified by a\n   digest of its JSON, written in the issue, so a result that already has an issue is skipped (``--force``\n   submits it again).\n\n``--reason`` and ``--notes`` add a ``submission`` block to each result (see\n:mod:`MEDS_DEV.results.submission`) and are repeated in the issue's description.\n\nNothing is opened without ``--yes``: by default the command prints what it would do. It drives GitHub\nthrough the ``gh`` command line tool, logged in as the submitter. Without ``gh`` (or not logged in), it still\nvalidates everything, then prints links instead: one GitHub issue form per result, filled in, and the steps\nto open a model's pull request by hand (:func:`print_links`)."
+          }
+        ]
+      },
+      "file": "src/MEDS_DEV/results/submit.py",
+      "kind": "module",
+      "members": [
+        {
+          "docstring": null,
+          "endlineno": 53,
+          "kind": "attribute",
+          "lineno": 53,
+          "members": [],
+          "name": "UPSTREAM_REPO",
+          "path": "MEDS_DEV.results.submit.UPSTREAM_REPO",
+          "signature": "UPSTREAM_REPO = 'Medical-Event-Data-Standard/MEDS-DEV'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 54,
+          "kind": "attribute",
+          "lineno": 54,
+          "members": [],
+          "name": "BASE_BRANCH",
+          "path": "MEDS_DEV.results.submit.BASE_BRANCH",
+          "signature": "BASE_BRANCH = 'dev'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 55,
+          "kind": "attribute",
+          "lineno": 55,
+          "members": [],
+          "name": "RESULT_LABEL",
+          "path": "MEDS_DEV.results.submit.RESULT_LABEL",
+          "signature": "RESULT_LABEL = 'result-submission'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 56,
+          "kind": "attribute",
+          "lineno": 56,
+          "members": [],
+          "name": "TITLE_PREFIX",
+          "path": "MEDS_DEV.results.submit.TITLE_PREFIX",
+          "signature": "TITLE_PREFIX = '[Result Submission]'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 57,
+          "kind": "attribute",
+          "lineno": 57,
+          "members": [],
+          "name": "MODELS_PATH",
+          "path": "MEDS_DEV.results.submit.MODELS_PATH",
+          "signature": "MODELS_PATH = 'src/MEDS_DEV/models'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 59,
+          "kind": "attribute",
+          "lineno": 59,
+          "members": [],
+          "name": "MODEL_FILES",
+          "path": "MEDS_DEV.results.submit.MODEL_FILES",
+          "signature": "MODEL_FILES = ('model.yaml', 'README.md')"
+        },
+        {
+          "docstring": null,
+          "endlineno": 61,
+          "kind": "attribute",
+          "lineno": 61,
+          "members": [],
+          "name": "MAX_MODEL_FILE_BYTES",
+          "path": "MEDS_DEV.results.submit.MAX_MODEL_FILE_BYTES",
+          "signature": "MAX_MODEL_FILE_BYTES = 1000000"
+        },
+        {
+          "docstring": null,
+          "endlineno": 63,
+          "kind": "attribute",
+          "lineno": 63,
+          "members": [],
+          "name": "MAX_BODY_CHARS",
+          "path": "MEDS_DEV.results.submit.MAX_BODY_CHARS",
+          "signature": "MAX_BODY_CHARS = 60000"
+        },
+        {
+          "docstring": null,
+          "endlineno": 72,
+          "kind": "attribute",
+          "lineno": 67,
+          "members": [],
+          "name": "REASON_LABELS",
+          "path": "MEDS_DEV.results.submit.REASON_LABELS",
+          "signature": "REASON_LABELS = {'new': 'New result', 'reproduction': 'Reproduction of an existing result', 'hardware': 'Rerun on different hardware or software', 'correction': 'Correction of an earlier result'}"
+        },
+        {
+          "docstring": null,
+          "endlineno": 73,
+          "kind": "attribute",
+          "lineno": 73,
+          "members": [],
+          "name": "NO_RESPONSE",
+          "path": "MEDS_DEV.results.submit.NO_RESPONSE",
+          "signature": "NO_RESPONSE = '_No response_'"
+        },
+        {
+          "docstring": null,
+          "endlineno": 75,
+          "kind": "attribute",
+          "lineno": 75,
+          "members": [],
+          "name": "MAX_URL_CHARS",
+          "path": "MEDS_DEV.results.submit.MAX_URL_CHARS",
+          "signature": "MAX_URL_CHARS = 8000"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "A submission that cannot go ahead; the message says why and what to do."
+              }
+            ]
+          },
+          "endlineno": 79,
+          "kind": "class",
+          "lineno": 78,
+          "members": [],
+          "name": "SubmitError",
+          "path": "MEDS_DEV.results.submit.SubmitError",
+          "signature": "SubmitError"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Runs a command (``gh`` or ``git``) and returns its completed process; tests replace this function."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> run([sys.executable, \"-c\", \"print('hi')\"]).stdout\n'hi\\n'\n>>> run([sys.executable, \"-c\", \"import sys; sys.exit('no')\"])\nTraceback (most recent call last):\n    ...\nMEDS_DEV.results.submit.SubmitError: Command failed: ... -c ...: no\n>>> run([sys.executable, \"-c\", \"import sys; sys.exit(3)\"], check=False).returncode\n3"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 99,
+          "kind": "function",
+          "lineno": 82,
+          "members": [],
+          "name": "run",
+          "path": "MEDS_DEV.results.submit.run",
+          "signature": "run(cmd: Sequence[str], check: bool = True, cwd: Path | None = None) -> subprocess.CompletedProcess"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "One result to submit: its file, its validated result and the digest that identifies it."
+              }
+            ]
+          },
+          "endlineno": 112,
+          "kind": "class",
+          "lineno": 102,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 106,
+              "kind": "attribute",
+              "lineno": 106,
+              "members": [],
+              "name": "path",
+              "path": "MEDS_DEV.results.submit.Entry.path",
+              "signature": "path: Path"
+            },
+            {
+              "docstring": null,
+              "endlineno": 107,
+              "kind": "attribute",
+              "lineno": 107,
+              "members": [],
+              "name": "result",
+              "path": "MEDS_DEV.results.submit.Entry.result",
+              "signature": "result: Result"
+            },
+            {
+              "docstring": null,
+              "endlineno": 108,
+              "kind": "attribute",
+              "lineno": 108,
+              "members": [],
+              "name": "digest",
+              "path": "MEDS_DEV.results.submit.Entry.digest",
+              "signature": "digest: str"
+            },
+            {
+              "docstring": null,
+              "endlineno": 112,
+              "kind": "attribute",
+              "lineno": 111,
+              "members": [],
+              "name": "as_dict",
+              "path": "MEDS_DEV.results.submit.Entry.as_dict",
+              "signature": "as_dict: dict[str, Any]"
+            }
+          ],
+          "name": "Entry",
+          "path": "MEDS_DEV.results.submit.Entry",
+          "signature": "Entry(path: Path, result: Result, digest: str)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "A short digest of a result's JSON, without its ``submission`` block, to find its earlier issues."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> a = {\"dataset\": \"d\", \"task\": \"t\", \"model\": \"m\", \"result\": {\"auroc\": 0.7}}\n>>> result_digest(a)\n'meds-dev-...'\n>>> result_digest(a) == result_digest({**a, \"submission\": {\"reason\": \"new\"}})\nTrue\n>>> result_digest(a) == result_digest({**a, \"result\": {\"auroc\": 0.71}})\nFalse"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 129,
+          "kind": "function",
+          "lineno": 115,
+          "members": [],
+          "name": "result_digest",
+          "path": "MEDS_DEV.results.submit.result_digest",
+          "signature": "result_digest(as_dict: dict[str, Any]) -> str"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The result files among ``paths``: each file, and each ``*.json`` holding a result under each folder."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempfile.TemporaryDirectory() as d:\n...     d = Path(d)\n...     (d / \"a\" / \"b\").mkdir(parents=True)\n...     _ = (d / \"a\" / \"b\" / \"result.json\").write_text('{\"dataset\": \"x\", \"model\": \"m\", \"result\": {}}')\n...     _ = (d / \"a\" / \"results.json\").write_text('{\"auroc\": 0.5}')\n...     _ = (d / \"a\" / \"notes.txt\").write_text('')\n...     [p.relative_to(d).as_posix() for p in find_result_files([d / \"a\"])]\n['a/b/result.json']\n>>> find_result_files([Path(\"no/such/file.json\")])\nTraceback (most recent call last):\n    ...\nMEDS_DEV.results.submit.SubmitError: No such file or folder: no/such/file.json"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 163,
+          "kind": "function",
+          "lineno": 132,
+          "members": [],
+          "name": "find_result_files",
+          "path": "MEDS_DEV.results.submit.find_result_files",
+          "signature": "find_result_files(paths: Sequence[Path]) -> list[Path]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Checks a model folder before it is proposed to MEDS-DEV; raises :class:`SubmitError` if it is not\nready."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> with tempfile.TemporaryDirectory() as d:\n...     check_model_dir(Path(d), \"my_model\")\nTraceback (most recent call last):\n    ...\nMEDS_DEV.results.submit.SubmitError: The folder of model my_model lacks model.yaml, README.md.\n>>> check_model_dir(Path(\"no/such/folder\"), \"my_model\")\nTraceback (most recent call last):\n    ...\nMEDS_DEV.results.submit.SubmitError: The folder of model my_model does not exist: no/such/folder"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 205,
+          "kind": "function",
+          "lineno": 176,
+          "members": [],
+          "name": "check_model_dir",
+          "path": "MEDS_DEV.results.submit.check_model_dir",
+          "signature": "check_model_dir(model_dir: Path, model: str) -> None"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Registers a model that MEDS-DEV does not have yet, for as long as its results are checked.\n\nResults name their model, and :class:`Result` rejects a name that is not registered."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> with registered_model(\"random_predictor\", None):\n...     \"random_predictor\" in MODELS\nTrue\n>>> with registered_model(\"not_a_model\", None):\n...     \"not_a_model\" in MODELS\nFalse"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 229,
+          "kind": "function",
+          "lineno": 208,
+          "members": [],
+          "name": "registered_model",
+          "path": "MEDS_DEV.results.submit.registered_model",
+          "signature": "registered_model(model: str, model_dir: Path | None) -> Iterator[None]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Problems with a result's dataset and task names that :class:`Result` leaves to the workflow.\n\n:class:`Result` checks the names only for results packed by this very version of MEDS-DEV; the dataset\nmust also be one that the task supports."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import datetime\n>>> ts = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)\n>>> ok = Result(dataset=\"MIMIC-IV\", task=\"mortality/in_icu/first_24h\", model=\"random_predictor\",\n...             timestamp=ts, result={}, version=\"old\")\n>>> check_names(ok)\n[]\n>>> check_names(dataclasses.replace(ok, task=\"not/a/task\"))\n['unknown task not/a/task']\n>>> check_names(dataclasses.replace(ok, dataset=\"NOPE\"))\n['unknown dataset NOPE', 'task mortality/in_icu/first_24h does not support dataset NOPE']"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 261,
+          "kind": "function",
+          "lineno": 232,
+          "members": [],
+          "name": "check_names",
+          "path": "MEDS_DEV.results.submit.check_names",
+          "signature": "check_names(result: Result) -> list[str]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Reads and validates each result file; returns the entries and the problems found.\n\n``reason`` and ``notes`` are written into each result's ``submission`` block."
+              }
+            ]
+          },
+          "endlineno": 313,
+          "kind": "function",
+          "lineno": 264,
+          "members": [],
+          "name": "load_entries",
+          "path": "MEDS_DEV.results.submit.load_entries",
+          "signature": "load_entries(files: Sequence[Path], model_dirs: dict[str, Path], reason: str | None, notes: str | None) -> tuple[list[Entry], list[str]]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The title of an issue for one result, or for a batch of one model's results."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import datetime\n>>> ts = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)\n>>> def entry(dataset, task):\n...     r = Result(dataset=dataset, task=task, model=\"m\", timestamp=ts, result={}, version=\"old\")\n...     return Entry(Path(\"r.json\"), r, \"x\")\n>>> issue_title([entry(\"MIMIC-IV\", \"a/b\")])\n'[Result Submission] m on MIMIC-IV: a/b'\n>>> issue_title([entry(\"MIMIC-IV\", \"a/b\"), entry(\"eICU\", \"a/b\"), entry(\"eICU\", \"c\")])\n'[Result Submission] m: 3 results on MIMIC-IV, eICU'"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 334,
+          "kind": "function",
+          "lineno": 316,
+          "members": [],
+          "name": "issue_title",
+          "path": "MEDS_DEV.results.submit.issue_title",
+          "signature": "issue_title(batch: Sequence[Entry]) -> str"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "An issue body laid out as GitHub renders the ``benchmark-result.yml`` form.\n\nOne result is written as a JSON object, a batch as a list; the digests of the results end the body."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import datetime\n>>> ts = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)\n>>> r = Result(dataset=\"MIMIC-IV\", task=\"a/b\", model=\"m\", timestamp=ts, result={\"auroc\": 0.7},\n...            version=\"old\")\n>>> print(issue_body([Entry(Path(\"r.json\"), r, \"meds-dev-0123\")], \"new\", None))\n### Dataset Name\n\nMIMIC-IV\n\n### Task Name\n\na/b\n\n### Model Name\n\nm\n\n### Submission reason\n\nNew result\n\n### Result JSON\n\n```json\n{\n  \"dataset\": \"MIMIC-IV\",\n  \"task\": \"a/b\",\n  \"model\": \"m\",\n  \"timestamp\": \"2025-01-01T00:00:00+00:00\",\n  \"result\": {\n    \"auroc\": 0.7\n  },\n  \"version\": \"old\"\n}\n```\n\n### Description\n\n_No response_\n\nSubmitted with `meds-dev-submit` (MEDS-DEV ...). Result digests: `meds-dev-0123`."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 397,
+          "kind": "function",
+          "lineno": 337,
+          "members": [],
+          "name": "issue_body",
+          "path": "MEDS_DEV.results.submit.issue_body",
+          "signature": "issue_body(batch: Sequence[Entry], reason: str | None, notes: str | None) -> str"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Reads an issue body back as the submission workflow will (:mod:`MEDS_DEV.web.process_submission`)."
+              }
+            ]
+          },
+          "endlineno": 402,
+          "kind": "function",
+          "lineno": 400,
+          "members": [],
+          "name": "check_body",
+          "path": "MEDS_DEV.results.submit.check_body",
+          "signature": "check_body(body: str) -> None"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Splits one model's entries into issues: one each, or batches that fit an issue."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import datetime\n>>> ts = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)\n>>> es = [Entry(Path(\"r.json\"), Result(dataset=\"d\", task=f\"t{i}\", model=\"m\", timestamp=ts, result={},\n...                                    version=\"old\"), \"x\") for i in range(250)]\n>>> [len(b) for b in batch_entries(es, one_per_result=False)]\n[100, 100, 50]\n>>> len(batch_entries(es[:3], one_per_result=True))\n3"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 429,
+          "kind": "function",
+          "lineno": 405,
+          "members": [],
+          "name": "batch_entries",
+          "path": "MEDS_DEV.results.submit.batch_entries",
+          "signature": "batch_entries(entries: Sequence[Entry], one_per_result: bool) -> list[list[Entry]]"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "What ``meds-dev-submit`` asks of GitHub, through the ``gh`` command line tool."
+              }
+            ]
+          },
+          "endlineno": 564,
+          "kind": "class",
+          "lineno": 432,
+          "members": [
+            {
+              "docstring": null,
+              "endlineno": 436,
+              "kind": "attribute",
+              "lineno": 436,
+              "members": [],
+              "name": "repo",
+              "path": "MEDS_DEV.results.submit.GitHub.repo",
+              "signature": "repo = repo"
+            },
+            {
+              "docstring": null,
+              "endlineno": 437,
+              "kind": "attribute",
+              "lineno": 437,
+              "members": [],
+              "name": "base",
+              "path": "MEDS_DEV.results.submit.GitHub.base",
+              "signature": "base = base"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Why ``gh`` cannot be used (not installed, not logged in), or ``None`` if it can."
+                  }
+                ]
+              },
+              "endlineno": 445,
+              "kind": "function",
+              "lineno": 439,
+              "members": [],
+              "name": "unavailable",
+              "path": "MEDS_DEV.results.submit.GitHub.unavailable",
+              "signature": "unavailable() -> str | None"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Raises :class:`SubmitError` unless ``gh`` is installed and logged in."
+                  }
+                ]
+              },
+              "endlineno": 451,
+              "kind": "function",
+              "lineno": 447,
+              "members": [],
+              "name": "ensure_ready",
+              "path": "MEDS_DEV.results.submit.GitHub.ensure_ready",
+              "signature": "ensure_ready() -> None"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Whether the base branch has the model, read without ``gh`` from the public repository; ``None``\nwhen GitHub cannot be reached."
+                  }
+                ]
+              },
+              "endlineno": 463,
+              "kind": "function",
+              "lineno": 453,
+              "members": [],
+              "name": "public_has_model",
+              "path": "MEDS_DEV.results.submit.GitHub.public_has_model",
+              "signature": "public_has_model(model: str) -> bool | None"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Whether the base branch of the repository has the model."
+                  }
+                ]
+              },
+              "endlineno": 473,
+              "kind": "function",
+              "lineno": 465,
+              "members": [],
+              "name": "has_model",
+              "path": "MEDS_DEV.results.submit.GitHub.has_model",
+              "signature": "has_model(model: str) -> bool"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "The URL of an open pull request that adds files under the model's folder, if there is one."
+                  }
+                ]
+              },
+              "endlineno": 484,
+              "kind": "function",
+              "lineno": 475,
+              "members": [],
+              "name": "find_model_pr",
+              "path": "MEDS_DEV.results.submit.GitHub.find_model_pr",
+              "signature": "find_model_pr(model: str) -> str | None"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "The URL of an issue, open or closed, that names a result digest, if there is one."
+                  }
+                ]
+              },
+              "endlineno": 495,
+              "kind": "function",
+              "lineno": 486,
+              "members": [],
+              "name": "find_issue",
+              "path": "MEDS_DEV.results.submit.GitHub.find_issue",
+              "signature": "find_issue(digest: str) -> str | None"
+            },
+            {
+              "docstring": null,
+              "endlineno": 498,
+              "kind": "function",
+              "lineno": 497,
+              "members": [],
+              "name": "login",
+              "path": "MEDS_DEV.results.submit.GitHub.login",
+              "signature": "login() -> str"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Forks the repository, pushes a branch that adds the model's folder, and opens a pull request."
+                  }
+                ]
+              },
+              "endlineno": 538,
+              "kind": "function",
+              "lineno": 500,
+              "members": [],
+              "name": "open_model_pr",
+              "path": "MEDS_DEV.results.submit.GitHub.open_model_pr",
+              "signature": "open_model_pr(model: str, model_dir: Path, title: str, body: str) -> str"
+            },
+            {
+              "docstring": {
+                "sections": [
+                  {
+                    "kind": "text",
+                    "text": "Opens a result-submission issue; returns its URL and whether it has the label.\n\nGitHub drops the labels of an issue opened through its API by someone who cannot triage the\nrepository, and the workflow that records results starts only once the label is on the issue."
+                  }
+                ]
+              },
+              "endlineno": 564,
+              "kind": "function",
+              "lineno": 540,
+              "members": [],
+              "name": "open_issue",
+              "path": "MEDS_DEV.results.submit.GitHub.open_issue",
+              "signature": "open_issue(title: str, body: str) -> tuple[str, bool]"
+            }
+          ],
+          "name": "GitHub",
+          "path": "MEDS_DEV.results.submit.GitHub",
+          "signature": "GitHub(repo: str = UPSTREAM_REPO, base: str = BASE_BRANCH)"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "The description of a pull request that adds a model, listing the results that wait for it."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> print(model_pr_body(\"my_model\", []))\nAdds the model `my_model` to MEDS-DEV (opened by `meds-dev-submit`).\n..."
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 592,
+          "kind": "function",
+          "lineno": 567,
+          "members": [],
+          "name": "model_pr_body",
+          "path": "MEDS_DEV.results.submit.model_pr_body",
+          "signature": "model_pr_body(model: str, entries: Sequence[Entry]) -> str"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Validates the results under ``paths`` and submits them (see the module docstring); returns an exit\ncode.\n\nWith no ``paths``, only the pull request that adds the model in ``model_dir`` is opened (named ``model``,\nelse after the folder), so a model can be proposed before it has results. Without ``yes``, nothing is\nopened: the plan is printed."
+              }
+            ]
+          },
+          "endlineno": 737,
+          "kind": "function",
+          "lineno": 595,
+          "members": [],
+          "name": "submit",
+          "path": "MEDS_DEV.results.submit.submit",
+          "signature": "submit(paths: Sequence[Path], model_dir: Path | None = None, reason: str | None = None, notes: str | None = None, one_per_result: bool = False, force: bool = False, yes: bool = False, github: GitHub | None = None, out: Callable[[str], None] = print, model: str | None = None) -> int"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "A link to the ``benchmark-result.yml`` form with one result filled in (GitHub fills a form's fields\nfrom query parameters named by their ids), or ``None`` if it would be too long for a URL."
+              },
+              {
+                "items": [
+                  {
+                    "kind": "code",
+                    "text": ">>> import datetime\n>>> ts = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)\n>>> r = Result(dataset=\"MIMIC-IV\", task=\"a/b\", model=\"m\", timestamp=ts, result={}, version=\"old\")\n>>> url = prefilled_issue_url(\"o/r\", Entry(Path(\"r.json\"), r, \"meds-dev-0123\"), \"new\", \"1x A100\")\n>>> q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)\n>>> q[\"template\"], q[\"labels\"], q[\"reason\"]\n(['benchmark-result.yml'], ['result-submission'], ['New result'])\n>>> q[\"title\"]\n['[Result Submission] m on MIMIC-IV: a/b']\n>>> json.loads(q[\"result\"][0])[\"task\"]\n'a/b'\n>>> print(q[\"description\"][0])\n1x A100\n\nSubmitted with `meds-dev-submit` (MEDS-DEV ...). Result digests: `meds-dev-0123`.\n>>> big = Result(dataset=\"MIMIC-IV\", task=\"a/b\", model=\"m\", timestamp=ts, version=\"old\",\n...              result={f\"k{i}\": 0.5 for i in range(2000)})\n>>> prefilled_issue_url(\"o/r\", Entry(Path(\"r.json\"), big, \"x\"), None, None) is None\nTrue"
+                  }
+                ],
+                "kind": "examples"
+              }
+            ]
+          },
+          "endlineno": 782,
+          "kind": "function",
+          "lineno": 740,
+          "members": [],
+          "name": "prefilled_issue_url",
+          "path": "MEDS_DEV.results.submit.prefilled_issue_url",
+          "signature": "prefilled_issue_url(repo: str, entry: Entry, reason: str | None, notes: str | None) -> str | None"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "How to open the pull request that adds a model, by hand."
+              }
+            ]
+          },
+          "endlineno": 809,
+          "kind": "function",
+          "lineno": 785,
+          "members": [],
+          "name": "print_model_pr_steps",
+          "path": "MEDS_DEV.results.submit.print_model_pr_steps",
+          "signature": "print_model_pr_steps(model: str, folder: Path | None, entries: Sequence[Entry], github: GitHub, out: Callable[[str], None]) -> None"
+        },
+        {
+          "docstring": {
+            "sections": [
+              {
+                "kind": "text",
+                "text": "Without ``gh``: a filled-in issue form link per result of a model MEDS-DEV has, and the steps to open\nthe pull request of a model it does not have yet.\n\nEarlier submissions cannot be looked up this way."
+              }
+            ]
+          },
+          "endlineno": 854,
+          "kind": "function",
+          "lineno": 812,
+          "members": [],
+          "name": "print_links",
+          "path": "MEDS_DEV.results.submit.print_links",
+          "signature": "print_links(entries: Sequence[Entry], model_dirs: dict[str, Path], reason: str | None, notes: str | None, github: GitHub, out: Callable[[str], None]) -> None"
+        },
+        {
+          "docstring": null,
+          "endlineno": 943,
+          "kind": "function",
+          "lineno": 886,
+          "members": [],
+          "name": "main",
+          "path": "MEDS_DEV.results.submit.main",
+          "signature": "main(argv: Sequence[str] | None = None) -> None"
+        }
+      ],
+      "path": "MEDS_DEV.results.submit"
     },
     {
       "docstring": null,
