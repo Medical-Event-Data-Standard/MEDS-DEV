@@ -1,3 +1,8 @@
+metadata:
+  # How this dataset writes the codes of a vocabulary, for tasks that list the codes of their predicates
+  # (`metadata.predicate_codes`, see tasks/README.md). ACES ignores this block.
+  code_rules:
+    icd9cm: { regex: "^DIAGNOSIS//ICD//9CM//({codes})" }
 predicates:
   # Codes are those of MOVER-MEDS 0.1.0 (the default spec, `MOVER`: the EPIC EMR tables and the flowsheet
   # measurements), a MEDS-Extract spec of MOVER's EPIC release. The codes were chosen from privacy-masked code

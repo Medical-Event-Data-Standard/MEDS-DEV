@@ -133,6 +133,8 @@ Defined in `pyproject.toml` under `[project.scripts]`:
 
 - `meds-dev-dataset` → `MEDS_DEV.datasets.__main__:main`
 - `meds-dev-task` → `MEDS_DEV.tasks.__main__:main`
+- `meds-dev-expand-task-templates` → `MEDS_DEV.tasks.templates:main` (argparse: writes the tasks of the templates
+    as files)
 - `meds-dev-model` → `MEDS_DEV.models.__main__:main`
 - `meds-dev-evaluation` → `MEDS_DEV.evaluation.__main__:main`
 - `meds-dev-pack-result` → `MEDS_DEV.results.__main__:pack_result`
@@ -161,7 +163,10 @@ On import, `MEDS_DEV.__init__` populates three module-level dicts by scanning pa
 - `TASKS` — keyed by slash-separated path from `tasks/` dir (e.g., `"mortality/in_icu/first_24h"`)
 - `MODELS` — keyed by slash-separated path from `models/` dir (e.g., `"meds_tab/large"`)
 
-These are populated at import time via `importlib.resources.files()` + `rglob()`.
+These are populated at import time via `importlib.resources.files()` + `rglob()`. A task folder with a
+`template.yml` and a `table.yml` adds one task per row that has `supported_datasets`
+(`MEDS_DEV/tasks/templates.py`; the expanded files are in the user's cache). `TASKS[name]["collection"]` is
+that folder, or `None`; the integration tests run a sample of each collection.
 
 ### Test Fixtures (tests/conftest.py)
 
