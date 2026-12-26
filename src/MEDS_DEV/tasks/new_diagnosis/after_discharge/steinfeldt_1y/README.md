@@ -7,6 +7,9 @@ discharge, whether the disease is recorded for the first time more than 1 day an
 adds the endpoints that no other task covers, mostly groups that span several ICD-10 categories, such as metastatic
 cancer. The single categories are in [`delphi_1y`](../delphi_1y), whose template and rules are used here too.
 
+Please cite the 2025 version. An article of the same title from 2024 (doi:10.1038/s41467-024-48568-8) is marked as
+retracted by the journal.
+
 ## What differs from the source
 
 - The source predicts the time to the first record after recruitment to UK Biobank (2006 to 2010) and evaluates the
