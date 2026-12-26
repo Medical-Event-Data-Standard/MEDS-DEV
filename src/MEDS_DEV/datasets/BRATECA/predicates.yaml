@@ -1,0 +1,232 @@
+# Predicates for BRATECA, built with BRATECA-MEDS 0.1.0 from the 1.0 release. Reasoning and the supported tasks:
+# README.md. Not supported: tasks that need ICU stays, surgery, vital signs, diagnoses, procedures or deaths after
+# discharge, none of which the release records.
+
+predicates:
+  # Admission and discharge carry a time of day, except the discharges of hospital H10, which are dates and sit at
+  # 23:59:59 of that date. The discharge code carries the discharge motive as recorded (Portuguese).
+  hospital_admission:
+    code: HOSPITAL_ADMISSION
+  hospital_discharge:
+    code: { regex: "^HOSPITAL_DISCHARGE//.*" }
+  # `death` and `birth` are the tasks' own MEDS_DEATH and MEDS_BIRTH. MEDS_DEATH is written at the discharge of
+  # every stay whose discharge motive is a death (óbito); deaths after discharge are not recorded.
+
+  # Lab codes are `LAB//<exam name>//<unit as recorded>`, with `UNK` where no unit was recorded. The exam names are
+  # the hospitals' own (Portuguese); the `UNK` codes are included where their values have the distribution of the
+  # named unit's.
+
+  # Serum creatinine, mg/dL (`UNK`: same range; most `UNK` results repeat a `mg/dL` result at the same time).
+  # Urine creatinine (g/24h, g/L, mL) is left out.
+  creatinine:
+    code: { any: ["LAB//Creatinina//mg/dL", "LAB//Creatinina//UNK"] }
+  abnormally_high_creatinine:
+    code: { any: ["LAB//Creatinina//mg/dL", "LAB//Creatinina//UNK"] }
+    value_min: 1.3 # mg/dL
+    value_min_inclusive: False
+    value_max: null
+
+  # Sodium and potassium; mEq/L == mmol/L. 24-hour urine results are left out.
+  sodium:
+    code:
+      { any: ["LAB//Sódio//mEq/L", "LAB//Sódio//mmol/L", "LAB//Sódio//UNK"] }
+  abnormally_low_sodium:
+    code:
+      { any: ["LAB//Sódio//mEq/L", "LAB//Sódio//mmol/L", "LAB//Sódio//UNK"] }
+    value_min: null
+    value_max: 135 # mEq/L
+    value_max_inclusive: False
+  potassium:
+    code:
+      {
+        any:
+          [
+            "LAB//Potássio//mEq/L",
+            "LAB//Potássio//mmol/L",
+            "LAB//Potássio//UNK",
+          ],
+      }
+
+  # Glucose, mg/dL.
+  glucose:
+    code: LAB//Glicose//mg/dL
+
+  # Hemoglobin, g/dL (glycated hemoglobin, `Hemoglobina Glicada`, is a different exam).
+  hemoglobin:
+    code: LAB//Hemoglobina//g/dL
+  abnormally_low_hemoglobin:
+    code: LAB//Hemoglobina//g/dL
+    value_min: null
+    value_max: 13 # g/dL
+    value_max_inclusive: False
+
+  # White cells. `/µL`, `mm³` and `UNK` are counts per µL (median about 9,000); 11 K/uL is 11,000 /µL. The
+  # `Leucócitos (Hemograma)` results repeat the `Leucócitos//UNK` results one for one and are left out.
+  wbc:
+    code:
+      {
+        any:
+          [
+            "LAB//Leucócitos///µL",
+            "LAB//Leucócitos//mm³",
+            "LAB//Leucócitos//UNK",
+          ],
+      }
+  abnormally_high_wbc:
+    code:
+      {
+        any:
+          [
+            "LAB//Leucócitos///µL",
+            "LAB//Leucócitos//mm³",
+            "LAB//Leucócitos//UNK",
+          ],
+      }
+    value_min: 11000 # /µL (11 K/uL)
+    value_min_inclusive: False
+    value_max: null
+
+  # Platelets. `/µL` and `UNK` are counts per µL (median about 230,000); `mil/mm³` is thousands per µL (K/uL).
+  platelets_per_ul:
+    code: { any: ["LAB//Plaquetas///µL", "LAB//Plaquetas//UNK"] }
+  platelets_k_per_ul:
+    code: LAB//Plaquetas//mil/mm³
+  platelets:
+    expr: or(platelets_per_ul, platelets_k_per_ul)
+  abnormally_low_platelets_per_ul:
+    code: { any: ["LAB//Plaquetas///µL", "LAB//Plaquetas//UNK"] }
+    value_min: null
+    value_max: 150000 # /µL (150 K/uL)
+    value_max_inclusive: False
+  abnormally_low_platelets_k_per_ul:
+    code: LAB//Plaquetas//mil/mm³
+    value_min: null
+    value_max: 150 # K/uL
+    value_max_inclusive: False
+  abnormally_low_platelets:
+    expr: or(abnormally_low_platelets_per_ul, abnormally_low_platelets_k_per_ul)
+
+  # EHRSHOT's severity cut-offs for the next-result tasks (abnormal_lab/*/*/next_result_*), in BRATECA's units.
+  lab_hyperkalemia_mild_or_worse:
+    code:
+      {
+        any:
+          [
+            "LAB//Potássio//mEq/L",
+            "LAB//Potássio//mmol/L",
+            "LAB//Potássio//UNK",
+          ],
+      }
+    value_min: 5.5 # mmol/L
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_moderate_or_worse:
+    code:
+      {
+        any:
+          [
+            "LAB//Potássio//mEq/L",
+            "LAB//Potássio//mmol/L",
+            "LAB//Potássio//UNK",
+          ],
+      }
+    value_min: 6 # mmol/L
+    value_min_inclusive: False
+    value_max: null
+  lab_hyperkalemia_severe:
+    code:
+      {
+        any:
+          [
+            "LAB//Potássio//mEq/L",
+            "LAB//Potássio//mmol/L",
+            "LAB//Potássio//UNK",
+          ],
+      }
+    value_min: 7 # mmol/L
+    value_min_inclusive: False
+    value_max: null
+  lab_hypoglycemia_mild_or_worse:
+    code: LAB//Glicose//mg/dL
+    value_min: null
+    value_max: 70.2 # mg/dL (3.9 mmol/L)
+    value_max_inclusive: True
+  lab_hypoglycemia_moderate_or_worse:
+    code: LAB//Glicose//mg/dL
+    value_min: null
+    value_max: 63 # mg/dL (3.5 mmol/L)
+    value_max_inclusive: False
+  lab_hypoglycemia_severe:
+    code: LAB//Glicose//mg/dL
+    value_min: null
+    value_max: 54 # mg/dL (3 mmol/L)
+    value_max_inclusive: False
+  lab_hyponatremia_mild_or_worse:
+    code:
+      { any: ["LAB//Sódio//mEq/L", "LAB//Sódio//mmol/L", "LAB//Sódio//UNK"] }
+    value_min: null
+    value_max: 135 # mmol/L
+    value_max_inclusive: True
+  lab_hyponatremia_moderate_or_worse:
+    code:
+      { any: ["LAB//Sódio//mEq/L", "LAB//Sódio//mmol/L", "LAB//Sódio//UNK"] }
+    value_min: null
+    value_max: 130 # mmol/L
+    value_max_inclusive: False
+  lab_hyponatremia_severe:
+    code:
+      { any: ["LAB//Sódio//mEq/L", "LAB//Sódio//mmol/L", "LAB//Sódio//UNK"] }
+    value_min: null
+    value_max: 125 # mmol/L
+    value_max_inclusive: False
+  lab_anemia_mild_or_worse:
+    code: LAB//Hemoglobina//g/dL
+    value_min: null
+    value_max: 12 # g/dL
+    value_max_inclusive: False
+  lab_anemia_moderate_or_worse:
+    code: LAB//Hemoglobina//g/dL
+    value_min: null
+    value_max: 11 # g/dL
+    value_max_inclusive: False
+  lab_anemia_severe:
+    code: LAB//Hemoglobina//g/dL
+    value_min: null
+    value_max: 7 # g/dL
+    value_max_inclusive: False
+  lab_thrombocytopenia_mild_or_worse_per_ul:
+    code: { any: ["LAB//Plaquetas///µL", "LAB//Plaquetas//UNK"] }
+    value_min: null
+    value_max: 150000 # /µL
+    value_max_inclusive: False
+  lab_thrombocytopenia_mild_or_worse_k_per_ul:
+    code: LAB//Plaquetas//mil/mm³
+    value_min: null
+    value_max: 150 # K/uL
+    value_max_inclusive: False
+  lab_thrombocytopenia_mild_or_worse:
+    expr: or(lab_thrombocytopenia_mild_or_worse_per_ul, lab_thrombocytopenia_mild_or_worse_k_per_ul)
+  lab_thrombocytopenia_moderate_or_worse_per_ul:
+    code: { any: ["LAB//Plaquetas///µL", "LAB//Plaquetas//UNK"] }
+    value_min: null
+    value_max: 100000 # /µL
+    value_max_inclusive: False
+  lab_thrombocytopenia_moderate_or_worse_k_per_ul:
+    code: LAB//Plaquetas//mil/mm³
+    value_min: null
+    value_max: 100 # K/uL
+    value_max_inclusive: False
+  lab_thrombocytopenia_moderate_or_worse:
+    expr: or(lab_thrombocytopenia_moderate_or_worse_per_ul, lab_thrombocytopenia_moderate_or_worse_k_per_ul)
+  lab_thrombocytopenia_severe_per_ul:
+    code: { any: ["LAB//Plaquetas///µL", "LAB//Plaquetas//UNK"] }
+    value_min: null
+    value_max: 50000 # /µL
+    value_max_inclusive: False
+  lab_thrombocytopenia_severe_k_per_ul:
+    code: LAB//Plaquetas//mil/mm³
+    value_min: null
+    value_max: 50 # K/uL
+    value_max_inclusive: False
+  lab_thrombocytopenia_severe:
+    expr: or(lab_thrombocytopenia_severe_per_ul, lab_thrombocytopenia_severe_k_per_ul)

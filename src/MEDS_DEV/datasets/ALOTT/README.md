@@ -31,16 +31,18 @@ ACES 0.8.2, every split of each has at least 10 positive and 10 negative labels:
 - **new_diagnosis** (5): `after_admission/pulmonary_embolism_90d`, `after_discharge_30d_blackout/chronic_kidney_disease_1095d`, `after_discharge_30d_blackout/heart_failure_1095d`, `after_discharge_30d_blackout/lung_cancer_2190d`, `after_discharge_30d_blackout/venous_thromboembolism_365d`
 - **readmission** (5): `hospital/30d`, `hospital/30d_after_heart_failure_stay`, `hospital_or_death/30d`, `icu/30d`, `icu/same_hospital_stay`
 
-Three caveats apply:
+Four caveats apply:
 
 - **Labs carry only a result date**, placed at 23:59:59, so the abnormal-lab tasks' 24 h windows act as
     calendar days: the input window holds the labs of the admission day and the target window those of the
     next day.
 - **There is no birth date or age**, so the tasks' adult filter excludes no one.
-- **Deaths are in-hospital only** (since ALOTT-MEDS 0.3.0; see below). The death time is the recorded
+- **Deaths are in-hospital only** (since ALOTT-MEDS 0.3.0; see [Deaths](#deaths)). The death time is the recorded
     discharge time, which can be a few hours early, as charting often goes on after it. A death in the ICU
     falls on its `ICU_DISCHARGE`, as the last ICU stay ends at the hospital discharge in nearly every deceased
     encounter that has one.
+- **Follow-up ends with the patient's last ALOTT telemetry admission**, so the `new_diagnosis` and
+    `readmission` labels only see later stays at the two ALOTT hospitals in 2018-2020.
 
 Not supported:
 
@@ -78,6 +80,31 @@ properties of the conversion:
     under one of two component names, `BKR <ANALYTE>` or the plain name, and total CO2 as `CARBON DIOXIDE`
     or `CARBON DIOXIDE (CO2)`. The predicates list both names wherever a code occurs in at least 20
     subjects.
+
+### Deaths
+
+The release records no death time, and no discharge destination says died. The one death marker is the
+Epic order "DISCHARGE DECEASED PATIENT" (`ORDER//ORDERED//Discharge//10228843`). Since ALOTT-MEDS 0.3.0
+([ALOTT_MEDS#25](https://github.com/rvandewater/ALOTT_MEDS/issues/25),
+[#26](https://github.com/rvandewater/ALOTT_MEDS/pull/26)), every stay with that order, whatever its status,
+has a `MEDS_DEATH` at its `HOSPITAL_DISCHARGE` time, with the stay's `hadm_id`: 681 of the 29,771 stays
+(2.3%). All but fewer than 10 of them are the patient's last stay. The discharge keeps its recorded
+destination (mostly `UNK` or `Other`). Deaths after discharge, at home or elsewhere, are not recorded, and
+the recorded discharge time can be a few hours before charting stops (see the ETL README, "Deaths").
+
+## Changes in ALOTT-MEDS 0.3.0
+
+The only output change from 0.2.0 is the `MEDS_DEATH` above: one new code and 681 events. Every other code
+and its event count are the same as in 0.2.0. For the tasks this means:
+
+- The `mortality/in_hospital` and `mortality/in_icu` tasks have positive labels and are listed (prevalence
+    2.1-4.8%). On 0.2.0 every label was False.
+- Tasks that exclude a death at or before their prediction time now drop the stays that end in death,
+    which used to be negatives: `readmission/hospital/30d`, `readmission/hospital_or_death/30d`,
+    `readmission/icu/30d`, `readmission/hospital/30d_after_heart_failure_stay`, the four listed
+    `new_diagnosis/after_discharge_30d_blackout` tasks and, marginally,
+    `new_diagnosis/after_admission/pulmonary_embolism_90d`. The other 19 tasks listed before 0.3.0 have
+    the same sample and positive counts as on 0.2.0. No task crosses the listing rule.
 
 ## Sources
 
