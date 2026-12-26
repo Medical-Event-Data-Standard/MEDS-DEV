@@ -1,0 +1,68 @@
+metadata:
+  description:
+    "Portal hypertension or esophageal varices first recorded in this dataset more than 1 day and at most 365 days
+    after a hospital discharge, predicted at discharge. The outcome is a list of ICD-10-CM and ICD-9-CM diagnosis
+    codes that map into the entry concept set of OHDSI PhenotypeLibrary cohort 717 (OMOP vocabulary v5.0 27-FEB-26);
+    the cohort's inclusion rules and other restrictions are not applied: none besides the cohort's era and exit
+    logic. Every discharge is a row, so a patient can contribute several. Excluded: discharges with an earlier
+    record of the same codes (including the discharging stay), with one in the first day after discharge, or with a
+    death recorded at or before the discharge (on some datasets also a death disposition of the discharge itself).
+    On stay-based datasets (MIMIC-IV, NWICU, MIMIC-III-CareVue, MOVER, ALOTT) diagnosis codes are timed at the
+    discharge of the stay that carries them, so a positive is a later stay ending in the window; on the longitudinal
+    INSPECT-OMOP and EHRShot-OMOP records it is the first record anywhere in the health system, and on INSPIRE,
+    whose diagnoses are date-only 3-character KCD codes mostly recorded at outpatient visits, the first record at
+    the hospital. No follow-up is required: a patient who dies, is treated elsewhere or whose record ends in the
+    window is labelled negative. Provenance, review state and dataset notes:
+    new_diagnosis/after_discharge/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/717.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): NWICU, MOVER, EHRShot-OMOP, MIMIC-III-CareVue, ALOTT, INSPIRE, SICdb
+  # Unlisted (no diagnosis codes on this dataset, ICU admissions only): AUMCdb
+  # Unlisted (fewer than 10 positives or negatives in a split on the fixed build): MC-MED
+  # Unlisted (one hospital stay per subject, see README): CDSL, eICU, Zigong
+  # Unlisted (one ICU stay per subject, see README): HIRID
+  # Unlisted (no task meets the rule, see README): PICdb
+  supported_datasets:
+    - MIMIC-IV
+    - INSPECT-OMOP
+predicates:
+  hospital_discharge: ???
+  portal_hypertension_or_esophageal_varices: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_discharge:
+    expr: "or(hospital_discharge, hospital_discharge)"
+  died_by_discharge:
+    expr: "or(death, death)"
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  portal_hypertension_or_esophageal_varices_history:
+    expr: or(portal_hypertension_or_esophageal_varices, portal_hypertension_or_esophageal_varices)
+trigger: index_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      portal_hypertension_or_esophageal_varices_history: (None, 0)
+      died_by_discharge: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      portal_hypertension_or_esophageal_varices: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: portal_hypertension_or_esophageal_varices

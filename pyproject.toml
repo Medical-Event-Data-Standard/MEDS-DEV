@@ -32,7 +32,18 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
 ]
-dependencies = ["meds==0.4.1", "es-aces==0.8.2", "hydra-core", "meds-eval==0.1.1", "validators", "uv"]
+dependencies = [
+    "meds==0.4.1",
+    # DRAFT ONLY: on MIMIC-IV the PhenotypeLibrary medication tasks keep only discharges of stays with an eMAR
+    # administration, which uses the ACES `during` predicate proposed in justin13601/ACES#247 (with `within`, #246).
+    # Pinned to the integration branch of the fork that merges them (rvandewater/ACES `integration/circe-rules`,
+    # 9f3eaef). Replace with the ACES release that contains #246/#247 (es-aces==<release>) before this is merged.
+    "es-aces @ git+https://github.com/rvandewater/ACES.git@9f3eaefbc6c4133c016063e91ad1e73bc6c79447",
+    "hydra-core",
+    "meds-eval==0.1.1",
+    "validators",
+    "uv",
+]
 
 [project.optional-dependencies]
 # Tooling for the website's JSON manifests (``meds-dev-collate-api``); not needed to run benchmarks.
