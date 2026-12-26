@@ -62,6 +62,7 @@ Please ensure your model conforms to the MEDS-DEV API by checking the following:
 
 - [ ] I filled out the above template and committed it as a `README.md` file in a directory named after the dataset in `src/MEDS_DEV/datasets`.
 - [ ] I included the `predicates.yaml` file, defining all predictates required for the supported tasks.
+- [ ] If the dataset records sex, race or ethnicity, I included a `subgroups.yaml` file (see `src/MEDS_DEV/datasets/README.md`).
 - [ ] I verified all resource links are permanent and accessible to the public.
 - [ ] I included example usage code and API instructions (if applicable).
 - [ ] I documented any known limitations or biases in the dataset.

@@ -1,0 +1,65 @@
+# Patient groups for reporting model results per group. See ../README.md. ACES does not read this file.
+# The race field also holds ethnicity. Patients recorded as Hispanic are in `ethnicity: hispanic` and have no
+# known race. Patients in the race groups may be Hispanic too.
+sex:
+  female: { code: "GENDER//F" }
+  male: { code: "GENDER//M" }
+race:
+  white:
+    code:
+      any:
+        - "RACE//MIDDLE EASTERN"
+        - "RACE//PORTUGUESE"
+        - "RACE//WHITE"
+        - "RACE//WHITE - BRAZILIAN"
+        - "RACE//WHITE - EASTERN EUROPEAN"
+        - "RACE//WHITE - OTHER EUROPEAN"
+        - "RACE//WHITE - RUSSIAN"
+  black:
+    code:
+      any:
+        - "RACE//BLACK/AFRICAN"
+        - "RACE//BLACK/AFRICAN AMERICAN"
+        - "RACE//BLACK/CAPE VERDEAN"
+        - "RACE//BLACK/HAITIAN"
+  asian:
+    code:
+      any:
+        - "RACE//ASIAN"
+        - "RACE//ASIAN - ASIAN INDIAN"
+        - "RACE//ASIAN - CAMBODIAN"
+        - "RACE//ASIAN - CHINESE"
+        - "RACE//ASIAN - FILIPINO"
+        - "RACE//ASIAN - JAPANESE"
+        - "RACE//ASIAN - KOREAN"
+        - "RACE//ASIAN - OTHER"
+        - "RACE//ASIAN - VIETNAMESE"
+  american_indian_alaska_native: { code: "RACE//AMERICAN INDIAN/ALASKA NATIVE" }
+  native_hawaiian_pacific_islander:
+    { code: "RACE//NATIVE HAWAIIAN OR OTHER PACIFIC ISLANDER" }
+  multiple: { code: "RACE//MULTI RACE ETHNICITY" }
+  other:
+    code:
+      any:
+        - "RACE//CARIBBEAN ISLAND"
+        - "RACE//OTHER"
+  unknown:
+    code:
+      any:
+        - "RACE//PATIENT DECLINED TO ANSWER"
+        - "RACE//UNABLE TO OBTAIN"
+        - "RACE//UNKNOWN/NOT SPECIFIED"
+ethnicity:
+  hispanic:
+    code:
+      any:
+        - "RACE//HISPANIC OR LATINO"
+        - "RACE//HISPANIC/LATINO - CENTRAL AMERICAN (OTHER)"
+        - "RACE//HISPANIC/LATINO - COLOMBIAN"
+        - "RACE//HISPANIC/LATINO - CUBAN"
+        - "RACE//HISPANIC/LATINO - DOMINICAN"
+        - "RACE//HISPANIC/LATINO - GUATEMALAN"
+        - "RACE//HISPANIC/LATINO - MEXICAN"
+        - "RACE//HISPANIC/LATINO - PUERTO RICAN"
+        - "RACE//HISPANIC/LATINO - SALVADORAN"
+        - "RACE//SOUTH AMERICAN"

@@ -1,0 +1,41 @@
+# Patient groups for reporting model results per group. See ../README.md. ACES does not read this file.
+# Values with very few patients are left out.
+sex:
+  female: { code: "GENDER//F" }
+  male: { code: "GENDER//M" }
+race:
+  white:
+    code:
+      any:
+        - "RACE//MIDDLE EASTERN NORTHERN AFRICAN"
+        - "RACE//WHITE"
+  black:
+    code:
+      any:
+        - "RACE//AFRICAN AMERICAN/BLK"
+        - "RACE//AFRICAN OTHER"
+        - "RACE//SOMALI"
+  asian: { code: { regex: "^RACE//ASIAN" } }
+  american_indian_alaska_native: { code: "RACE//AMER INDIAN/ALASKAN" }
+  multiple: { code: "RACE//MORE THAN ONE RACE" }
+  other: { code: "RACE//OTHER" }
+  unknown:
+    code:
+      any:
+        - "RACE//PT NOT AVAILABLE"
+        - "RACE//REFUSED TO ANSWER"
+        - "RACE//UNKNOWN (TO PATIENT)"
+ethnicity:
+  hispanic:
+    code:
+      any:
+        - "ETHNICITY//LATINO/HISPANIC OTHER"
+        - "ETHNICITY//MEXICAN, MEXICAN-AMER, CHICANO"
+        - "ETHNICITY//PUERTO RICAN"
+  non_hispanic: { code: "ETHNICITY//NOT HISPANIC OR LATINO" }
+  unknown:
+    code:
+      any:
+        - "ETHNICITY//PATIENT NOT AVAILABLE"
+        - "ETHNICITY//REFUSED TO ANSWER"
+        - "ETHNICITY//UNKNOWN (TO PATIENT)"
