@@ -37,12 +37,13 @@ Zigong has no demo, so the integration tests do not exercise these pairs.
 
 ## MEDS Transformation
 
-[`Zigong-MEDS`](https://github.com/rvandewater/ZIGONG_MEDS) 0.5.0 is a pure-config
+[`Zigong-MEDS`](https://github.com/rvandewater/ZIGONG_MEDS) 0.7.0 is a pure-config
 [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) pipeline, registered as `spec=Zigong` for
 `meds-extract-run`. Since 0.3.0 the events have no `unit` column (a code's unit is in
 `metadata/codes.parquet`), lab units in codes are stripped of surrounding whitespace, and
 `inpatient_stay_id` is renamed `hadm_id`, as listed under "Breaking changes" in the ETL's README. The
-predicates below match on codes only, and every predicate code has events in a full 0.5.0 build. Zigong has
+predicates below match on codes only, and every predicate code has events in a full 0.5.0 build. 0.7.0 adds one `MEDS_BIRTH` per subject
+with an age and changes no existing code, value or time. Zigong has
 no public demo, so only `build_full` is provided.[3] Notable properties of the conversion:
 
 - **Dates are not real.** Every source time is an offset in hours from hospital admission, placed on a
@@ -57,8 +58,10 @@ no public demo, so only `build_full` is provided.[3] Notable properties of the c
 - **Death** is `MEDS_DEATH`, so the tasks' default `death` predicate applies. `Death_Date` has day precision
     and includes deaths at follow-up after discharge. The in-ICU mortality target ends at ICU discharge, so
     follow-up deaths do not count, but a death dated on the day of ICU discharge counts as an ICU death.
-- **Age, not birth.** There is no `MEDS_BIRTH`, only `AGE_AT_ADMISSION` in years. `birth` matches that event
-    for subjects younger than 18, so the abnormal-lab tasks' exclusion of children still applies.
+- **Age, not birth.** The release has no birth date, only `AGE_AT_ADMISSION` in years. `birth` matches that
+    event for subjects younger than 18, so the abnormal-lab tasks' exclusion of children still applies. Since
+    Zigong-MEDS 0.7.0 there is also a `MEDS_BIRTH` at admission minus the age, up to a year early; the
+    predicate does not use it.
 - **Labs** are `LAB//<panel>//<item>//<unit>` in SI units, so the creatinine (umol/L) and hemoglobin (g/L)
     thresholds are converted from the tasks' US units. Sodium is the serum electrolyte panel. Bicarbonate is
     serum total CO2 plus measured blood-gas bicarbonate. Blood-gas hemoglobin is left out, because two of its
