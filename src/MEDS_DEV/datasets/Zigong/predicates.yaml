@@ -1,14 +1,15 @@
-# Predicates for Zigong (Zigong-MEDS 0.5.0, MESSY spec; these codes are unchanged since 0.3.0).
+# Predicates for Zigong (Zigong-MEDS 0.7.0, MESSY spec; these codes are unchanged since 0.3.0).
 # Reasoning: README.md.
 # Can support: mortality/in_icu/first_24h (direct-ICU admissions only) and the six abnormal_lab blood tasks.
 # Not supported: abnormal_lab/vital/hypotension -- no MAP (the raw MAP column holds only unit strings).
 # Labs are SI units; thresholds are converted from the tasks' US units.
 
 predicates:
-  # There is no MEDS_BIRTH, only the age in years at admission (`AGE_AT_ADMISSION`, an event at hospital
-  # admission). The abnormal_lab tasks exclude children with a window from 18 years before admission up to
-  # and including admission that must not contain `birth`. Matching the admission-time age event of
-  # subjects younger than 18 as `birth` makes that window exclude exactly them.
+  # The age in years at admission is `AGE_AT_ADMISSION`, an event at hospital admission. Since 0.7.0 the ETL
+  # also writes a `MEDS_BIRTH` at admission minus that age, which can be up to a year early; matching on the
+  # age itself is exact, so `birth` keeps doing that. The abnormal_lab tasks exclude children with a window
+  # from 18 years before admission up to and including admission that must not contain `birth`. Matching the
+  # admission-time age event of subjects younger than 18 as `birth` makes that window exclude exactly them.
   birth:
     code: AGE_AT_ADMISSION
     value_min: null

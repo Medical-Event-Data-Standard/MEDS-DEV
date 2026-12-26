@@ -41,11 +41,11 @@ The predicates the tasks use are defined anyway, so ED-specific tasks can be add
 
 ## MEDS Transformation
 
-[`MC-MED-MEDS`](https://github.com/rvandewater/MC_MED_MEDS) 0.3.0 is a pure-config
+[`MC-MED-MEDS`](https://github.com/rvandewater/MC_MED_MEDS) 0.5.0 is a config-first
 [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) pipeline, registered as `spec=MC-MED` for
 `meds-extract-run`. Its spec ends with suMEDS's enrichment stage, which adds the official ICD-10-CM and
 ICD-9-CM titles and parents to `metadata/codes.parquet`, so the build no longer goes through suMEDS'
-`suMEDS-extract`. Every predicate code has events in a full 0.3.0 build. MC-MED has no public demo, so only
+`suMEDS-extract`. Every predicate code has events in a full 0.5.0 build. MC-MED has no public demo, so only
 `build_full` is provided.[3] Notable properties of the conversion:
 
 - **Dates are shifted** per patient into 2150–2350 by the dataset authors, keeping the season, so only
@@ -59,14 +59,21 @@ ICD-9-CM titles and parents to `metadata/codes.parquet`, so the build no longer 
     of 2.3 h before the patient leaves the ED. MC-MED has no discharge time, so `HOSPITAL_DISCHARGE//<disposition>` is
     reconstructed from the whole-day hospital length of stay, never earlier than ED departure. It is
     accurate to about a day.
-- **Birth and death.** There is no `MEDS_BIRTH`: MC-MED gives only an age perturbed by up to 2 years at each
-    visit, as an `AGE` event. `MEDS_DEATH` marks in-hospital deaths only (a discharge disposition of
+- **Birth and death.** `MEDS_BIRTH` is an estimate: MC-MED gives only an age perturbed by up to 2 years at each
+    visit, and the ETL averages the birth times these imply over the patient's visits. Up to MC-MED-MEDS 0.4.0
+    there was an `AGE` event per visit instead. `MEDS_DEATH` marks in-hospital deaths only (a discharge disposition of
     `Expired`), at the reconstructed discharge time, so a subject without one is not known to be alive.
 - **Labs** are `LAB//<component name>//<unit>`, from the ED visit only, with the parsed value as
     `numeric_value` and the raw result as `text_value`. Vital signs are `VITAL//<measure>//{Chart,Monitor}`;
     monitor values are means over the preceding minute.
-- **Diagnoses** are dotted ICD codes: `ED_DIAGNOSIS//ICD10CM//<code>` and `ED_DIAGNOSIS//ICD9CM//<code>`
-    for the visit, and `PMH//ICD10CM//<code>` and `PMH//ICD9CM//<code>` for past medical history.
+- **Diagnoses** are dotted ICD codes: `ED_DIAGNOSIS//ICD//10CM//<code>` and `ED_DIAGNOSIS//ICD//9CM//<code>`
+    for the visit, and `PMH//ICD//10CM//<code>` and `PMH//ICD//9CM//<code>` for past medical history.
+- **Past medical history and home medications come after the last encounter.** Each is one list per patient,
+    taken at the last visit, so the dates of its entries revealed whether a patient returns
+    ([#689](https://github.com/Medical-Event-Data-Standard/MEDS-DEV/issues/689)). Since MC-MED-MEDS 0.5.0 all
+    `PMH//…` and `HOME_MEDICATION//…` events are at 00:00 of the day after the patient's latest other event, with
+    the entry's own date as `text_value`. No prediction at an encounter sees them, so the "new diagnosis" tasks
+    exclude patients with an earlier ED diagnosis of the disease, but not those whose history alone lists it.
 
 ## Sources
 

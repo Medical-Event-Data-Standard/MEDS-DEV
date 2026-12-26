@@ -43,11 +43,14 @@ The integration tests and CI run every task and model on the demo build.
 
 ## MEDS Transformation
 
-[`MIMIC-IV-MEDS`](https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS) 0.4.0 registers the
+[`MIMIC-IV-MEDS`](https://github.com/Medical-Event-Data-Standard/MIMIC_IV_MEDS) 0.5.1 registers the
 `MIMIC-IV` spec for MEDS-Extract's `meds-extract-run`, which downloads the release (kept in
 `raw_input_dir`), builds the MEDS dataset and, as a last step, adds external-ontology parents to
 `metadata/codes.parquet` with suMEDS.[4] `build_demo` passes `dataset_key=demo`, which builds the open
-demo instead of the full release. Notable properties of the conversion:
+demo instead of the full release. 0.5.x changes no code the predicates use: it times `HCPCS//…` events at the
+admission's discharge instead of their date (kept as `chartdate`), restores the leading zeros of NDCs in
+`MEDICATION//…` codes on the demo, and takes mimic-code's concept maps from a newer commit that repairs three
+LOINC mappings. Notable properties of the conversion:
 
 - **Visits.** `HOSPITAL_ADMISSION//<admission type>//<admission location>` and
     `HOSPITAL_DISCHARGE//<discharge location>` mark hospital stays, `ICU_ADMISSION//<first care unit>` and
@@ -63,6 +66,11 @@ demo instead of the full release. Notable properties of the conversion:
     `anchor_age` of 91. A death is placed at the earliest in-hospital `deathtime`, or else at the date of
     death in `patients`, which also covers deaths up to one year after hospital or ED discharge from state
     records.
+- **Infusions and ICU procedures stop in recent stays.** About a tenth of the ICU stays, nearly all from 2020 to
+    2022, have no `inputevents` or `procedureevents` rows in v3.1, so no `INFUSION//…` and no `PROCEDURE//START//…`
+    or `PROCEDURE//END//…` events, while charted values and eMAR continue
+    ([mimic-code #2187](https://github.com/MIT-LCP/mimic-code/issues/2187)). A missing event there does not mean
+    that the treatment was not given.
 - **Dates are shifted** into 2100–2200 by one random offset per patient, which keeps the order and spacing
     of each patient's events.
 
