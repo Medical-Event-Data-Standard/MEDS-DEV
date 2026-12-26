@@ -6,9 +6,11 @@ metadata:
     over 15,000 hospital admissions, to support the prediction of emergency response team events. It holds
     telemetry waveforms such as electrocardiogram and blood oxygen at 60-240 Hz, and electronic medical record
     (EMR) data on admissions, demographics, diagnoses, history, orders, labs and medications. MEDS-DEV builds
-    it with ALOTT-MEDS 0.2.0, which converts ALOTT 1.0.0 from PhysioNet to MEDS with MEDS-Extract
+    it with ALOTT-MEDS 0.3.0, which converts ALOTT 1.0.0 from PhysioNet to MEDS with MEDS-Extract
     (`meds-extract-run spec=ALOTT`). It maps the EMR tables (admissions, demographics, allergies, flowsheets,
     ICU stays, bed moves, medications, labs and orders) but not the telemetry, and there is no demo build.
+    In-hospital deaths are `MEDS_DEATH` events at the discharge of the stay; deaths after discharge are not
+    recorded.
   links:
     - https://github.com/rvandewater/ALOTT_MEDS
     - https://physionet.org/content/alott/1.0.0/

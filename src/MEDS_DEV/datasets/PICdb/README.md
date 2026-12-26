@@ -50,10 +50,11 @@ PICdb has no demo, so the integration tests do not exercise these pairs.
 [`PICdb-MEDS`](https://github.com/rvandewater/PICdb_MEDS) is a pure-config
 [MEDS-Extract](https://github.com/mmcdermott/MEDS_extract) pipeline, registered as `spec=PICdb` for
 `meds-extract-run`. There is no public demo, so only `build_full` is provided.[3] MEDS-DEV uses PICdb-MEDS
-0.2.0, which describes every code in `metadata/codes.parquet` and enriches it with suMEDS. Since 0.0.3 the
+0.3.0, which describes every code in `metadata/codes.parquet` and enriches it with suMEDS. Since 0.0.3 the
 ETL renamed diagnoses (`DIAGNOSIS//ICD//10CN//<code>` and `ADMISSION_DIAGNOSIS//ICD//10CN//<code>`) and
 strips units in codes of surrounding whitespace, as listed under "Breaking changes" in its README; the
-predicates use neither, and every predicate code has events in a full 0.2.0 build. Notable properties of
+predicates use neither, and every predicate code has events in a full 0.2.0 build. 0.3.0 only adds descriptions of `MEDS_BIRTH` and
+`MEDS_DEATH` to `metadata/codes.parquet`; the codes are the same. Notable properties of
 the conversion:
 
 - **Dates are shifted** 50–100 years into the future per patient, so only time differences within one
