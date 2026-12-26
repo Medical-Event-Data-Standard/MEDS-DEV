@@ -36,7 +36,7 @@ metadata:
     are excluded. The source draws one discharge per patient at random after the first five visits; here
     every discharge is a row. A record that ends before the target window is over is labelled negative.
     Source literature: Zhang et al. (2026). A multimodal and temporal foundation model for virtual
-    patient representations at healthcare system scale.
+    patient representations at healthcare system scale.{{ sex_note }}
   links: "{{ links }}"
   contacts:
     - name: Robin van de Water
@@ -47,6 +47,7 @@ predicates:
   "{{ label }}": ???
   death: {code: {regex: MEDS_DEATH.*}}
   "{{ label }}_history": {expr: "or({{ label }}, {{ label }})"}
+patient_demographics: {"{{ sex }}": {code: {regex: "{{ sex_codes }}"}}}
 trigger: hospital_discharge
 windows:
   input:
@@ -71,6 +72,7 @@ windows:
 """
 _DESCRIPTION = re.compile(
     r"First diagnosis of (.+?) \((.*)\) within (\d+) days of .*? healthcare system scale\."
+    r"(?: Only (female|male) patients are included\.)?"
 )
 
 
@@ -87,19 +89,22 @@ def test_template_reproduces_an_existing_family() -> None:
     both as the same configuration on a dataset that supports it."""
     folder = TASKS_DIR / "new_diagnosis" / "after_discharge_30d_blackout"
     written = {fp.stem: _read(fp) for fp in sorted(folder.glob("*.yaml"))}
-    # One template has one structure. Left out: the 6 sex-specific cancers (a static predicate), and 5 tasks
-    # without a `_history` predicate, one of which is all_cause_mortality_365d.
+    # One template has one structure, except for keys that a row can leave out: the sex of the 6 sex-specific
+    # cancers. Left out: 5 tasks without a `_history` predicate, one of which is all_cause_mortality_365d.
     written = {
         key: config
         for key, config in written.items()
-        if "patient_demographics" not in config and any(p.endswith("_history") for p in config["predicates"])
+        if any(p.endswith("_history") for p in config["predicates"])
     }
     rows = []
     for key, config in written.items():
         metadata = config["metadata"]
-        name, codes, horizon = _DESCRIPTION.fullmatch(metadata["description"]).groups()
+        name, codes, horizon, sex = _DESCRIPTION.fullmatch(metadata["description"]).groups()
         rows.append(
             {
+                "sex": sex,
+                "sex_note": f" Only {sex} patients are included." if sex else "",
+                **({"sex_codes": config["patient_demographics"][sex]["code"]["regex"]} if sex else {}),
                 "key": key,
                 "name": name,
                 "codes": codes,
@@ -232,3 +237,12 @@ def test_delphi_history_covers_the_outcome() -> None:
     """The wider ICD-9-CM list of the history predicate holds every code of the outcome."""
     for row in COLLECTIONS["new_diagnosis/after_discharge/delphi_1y"].rows:
         assert all(code.startswith(tuple(row["icd9cm_history"])) for code in row["icd9cm"]), row["key"]
+
+
+def test_delphi_sex_restriction() -> None:
+    """The tasks on the genital organs are for one sex; diseases of both sexes are for all patients."""
+    tasks = COLLECTIONS["new_diagnosis/after_discharge/delphi_1y"].tasks(unlisted=True)
+    sexes = {name.rsplit("/", 1)[1]: list(t.get("patient_demographics", {})) for name, t in tasks.items()}
+    assert {sexes[key][0] for key in ("e28", "n73", "n81", "n95")} == {"female"}
+    assert {sexes[key][0] for key in ("e29", "n43", "n48", "n50")} == {"male"}
+    assert all(sexes[key] == [] for key in sexes if key[0] not in "cdefn")

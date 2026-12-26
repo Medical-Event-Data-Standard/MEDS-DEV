@@ -14,6 +14,8 @@ per disease, and the task of `B27` is `new_diagnosis/after_discharge/delphi_1y/b
     system of each dataset: ICD-10-CM as is, ICD-9-CM through the CMS 2018 General Equivalence Mapping (a code is used
     only if all its ICD-10-CM targets lie in the category), SNOMED through the OMOP vocabulary. `A97`, `K07` and `K10`
     are not in ICD-10-CM and use the ICD-10-CM categories of the same diseases. No human reviewed the code lists.
+- Diseases of the female or male genital organs are predicted only for patients recorded with that sex (`sex` in
+    `table.yml`). Otherwise a model could score well by telling women from men.
 - A patient who dies, is treated elsewhere or whose record ends in the window is labelled negative.
 - An ICD-9-CM code whose targets span several categories does not show which of the diseases was recorded. It
     never counts as the outcome, but it does count as an earlier record of each of them (`icd9cm_history`). So "new"
@@ -30,8 +32,11 @@ endpoints for symptoms (`R`), injuries (`S`, `T`), external causes (`V` to `Y`) 
 A disease is a task only if at least two datasets have 10 or more positives and 10 or more negatives in every split,
 and if its category is a condition and not a remainder. Remainder categories that meet the rule have the status `VAGUE`
 and keep their datasets: "Other ...", "Unspecified ...", "... in diseases classified elsewhere", "Postprocedural ..."
-and the like, by their WHO name. Their labels follow coding habits more than one disease. The line
-`activate: [VAGUE]` in `table.yml` turns all of them into tasks. The others stay in the table with a status and no
+and the like, by their WHO name. Their labels follow coding habits more than one disease. A category with such a name is
+still a task if it is in practice one recognisable condition or a coherent group, such as `D64` (anaemia), `I49`
+(cardiac arrhythmias), `K59` (mostly constipation) or `N39` (mostly urinary tract infection). Claude made this choice
+from the names and codes; no clinician reviewed it. The line `activate: [VAGUE]` in `table.yml` turns the remainder
+categories into tasks too. The others stay in the table with a status and no
 dataset: `ONE_DATASET`, `TOO_FEW` (every dataset has too few
 positives) or `NO_DATA` (no code of the disease in the released code list of any dataset checked, which leaves out
 codes with few patients). They are not registered, tested or published, but

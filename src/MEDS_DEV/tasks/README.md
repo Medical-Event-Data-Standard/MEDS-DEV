@@ -50,6 +50,17 @@ is not a task; `meds-dev-task` still runs it by name, for example on local data.
 row keeps its `supported_datasets`, and the line `activate: [VAGUE]` in the table turns all such rows into tasks. `meds-dev-expand-task-templates --output_dir DIR`
 writes the tasks as ordinary files.
 
+A part that only some tasks have, such as a restriction to one sex, goes under a key that is only a placeholder. Rows
+where that column is `null` leave the part out:
+
+```yaml
+patient_demographics:
+  '{{ sex }}':
+    code: {regex: '^(GENDER|SEX)//({{ sex_codes }})$'}
+```
+
+ACES keeps only the patients who have every predicate under `patient_demographics`; no window has to name it.
+
 The integration tests run one task per template and dataset, and the website and the task count show a template once.
 
 ### Codes instead of a predicate per dataset
