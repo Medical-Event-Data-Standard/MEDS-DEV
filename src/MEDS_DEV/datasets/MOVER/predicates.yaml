@@ -65,7 +65,8 @@ predicates:
     code: { any: ["LAB//2160-0//mg/dL", "LAB//38483-4//MG/DL"] }
     value_min: 1.3 # mg/dL
     value_min_inclusive: False
-    value_max: null
+    value_max: 9999999 # placeholder for a result that is not a plain number
+    value_max_inclusive: False
 
   # Serum/plasma sodium (2951-2) and blood sodium (2947-0, blood gas and point of care), mmol/L.
   sodium:
@@ -114,7 +115,8 @@ predicates:
     code: LAB//33256-9//THOUS/MCL
     value_min: 11 # K/uL
     value_min_inclusive: False
-    value_max: null
+    value_max: 9999999 # placeholder for a result that is not a plain number
+    value_max_inclusive: False
 
   # Platelet count in blood (26515-7), K/uL.
   platelets:
@@ -148,17 +150,20 @@ predicates:
     code: { any: ["LAB//2823-3//mmol/L", "LAB//6298-4//MMOL/L"] }
     value_min: 5.5
     value_min_inclusive: False
-    value_max: null
+    value_max: 9999999 # placeholder for a result that is not a plain number
+    value_max_inclusive: False
   lab_hyperkalemia_moderate_or_worse:
     code: { any: ["LAB//2823-3//mmol/L", "LAB//6298-4//MMOL/L"] }
     value_min: 6
     value_min_inclusive: False
-    value_max: null
+    value_max: 9999999 # placeholder for a result that is not a plain number
+    value_max_inclusive: False
   lab_hyperkalemia_severe:
     code: { any: ["LAB//2823-3//mmol/L", "LAB//6298-4//MMOL/L"] }
     value_min: 7
     value_min_inclusive: False
-    value_max: null
+    value_max: 9999999 # placeholder for a result that is not a plain number
+    value_max_inclusive: False
   lab_hypoglycemia_mild_or_worse:
     code:
       {

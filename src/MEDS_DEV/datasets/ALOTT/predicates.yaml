@@ -1,7 +1,8 @@
 # Predicates for ALOTT (ALOTT-MEDS, MESSY spec). Reasoning: README.md.
-# Not supported: abnormal_lab/vital/hypotension (no blood pressure in the EMR flowsheet). Since ALOTT-MEDS
-# 0.3.0, in-hospital deaths are MEDS_DEATH at the stay's discharge (the tasks' own `death` predicate); deaths
-# after discharge are not recorded.
+# Supported tasks and caveats: README.md. Deaths are in-hospital only (ALOTT-MEDS >= 0.3.0 writes MEDS_DEATH at
+# the discharge of an encounter with a DISCHARGE DECEASED PATIENT order), so the tasks' default `death` predicate
+# applies; post-discharge and fixed-horizon mortality are not supported. abnormal_lab/vital/hypotension is not
+# supported either (no blood pressure in the EMR flowsheet).
 # Labs carry only a result *date* and are placed at 23:59:59, so the tasks' 24 h windows act as calendar
 # days (input = admission day, target = next day). There is no birth date or age, so the age >= 18
 # window cannot exclude children. Codes are LAB//RESULT//<panel>//<component>; units are US (no unit in
@@ -17,7 +18,7 @@ predicates:
     code: { regex: "^HOSPITAL_ADMISSION//.*" }
   hospital_discharge:
     code: { regex: "^HOSPITAL_DISCHARGE//.*" }
-  # ICU stays (the release does not say which unit), for the ICU tasks and metabolic_acidosis's ICU stop.
+  # ICU stays, for the ICU tasks; metabolic_acidosis also stops at ICU discharge.
   icu_admission:
     code: ICU_ADMISSION
   icu_discharge:
