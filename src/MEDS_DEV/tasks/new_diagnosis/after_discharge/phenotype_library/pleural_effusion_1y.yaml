@@ -1,0 +1,74 @@
+metadata:
+  description:
+    "A coded diagnosis of pleural effusion (including malignant and chylous effusion) or, where the dataset releases
+    MS-DRG, an MS-DRG 186-188 record, first recorded in this dataset more than 1 day and at most 365 days after a
+    hospital discharge, predicted at discharge. The label is a coded-diagnosis list that approximates OHDSI
+    PhenotypeLibrary cohort 360 (the cohort has no inclusion rules; it counts recurrent episodes, the task only the
+    first record); the ICD-9-CM and ICD-10-CM codes are those that map into the cohort's entry concept set in OMOP
+    vocabulary v5.0 27-FEB-26, with the declared deviations. Every discharge is a row, so a patient can contribute
+    several. Excluded: discharges with an earlier record of the same codes (including the discharging stay), with a
+    record of the label codes in the first day after discharge, or with a death recorded at or before the discharge
+    (on some datasets also a death disposition of the discharge itself). On stay-based datasets (MIMIC-IV, NWICU,
+    MIMIC-III-CareVue, MOVER, ALOTT) diagnosis codes are timed at the discharge of the stay that carries them, so a
+    positive is a later stay ending in the window; on the longitudinal INSPECT-OMOP and EHRShot-OMOP records it is
+    the first record anywhere in the health system, and on INSPIRE, whose diagnoses are date-only 3-character KCD
+    codes mostly recorded at outpatient visits, the first record at the hospital. No follow-up is required: a
+    patient who dies, is treated elsewhere or whose record ends in the window is labelled negative. Provenance,
+    review state and dataset notes: new_diagnosis/after_discharge/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/360.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MOVER, SICdb
+  # Unlisted (no diagnosis codes on this dataset, ICU admissions only): AUMCdb
+  # Unlisted (one hospital stay per subject, see README): CDSL, eICU, Zigong
+  # Unlisted (one ICU stay per subject, see README): HIRID
+  # Unlisted (no task meets the rule, see README): PICdb
+  # Pending MC_MED_MEDS#29 (pin MC-MED-MEDS 0.6.0, MEDS-DEV#689): MC-MED
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+    - INSPECT-OMOP
+    - EHRShot-OMOP
+    - MIMIC-III-CareVue
+    - ALOTT
+    - INSPIRE
+predicates:
+  hospital_discharge: ???
+  pleural_effusion: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_discharge:
+    expr: "or(hospital_discharge, hospital_discharge)"
+  died_by_discharge:
+    expr: "or(death, death)"
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  pleural_effusion_history:
+    expr: or(pleural_effusion, pleural_effusion)
+trigger: index_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      pleural_effusion_history: (None, 0)
+      died_by_discharge: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      pleural_effusion: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: pleural_effusion
