@@ -1,0 +1,72 @@
+metadata:
+  description:
+    "Lactate clearance: a blood lactate below 2 mmol/L within 24 hours of the first value of 4 mmol/L or more in an
+    ICU stay. The prediction is made at that first value. A label of false means that no repeat value in these 24
+    hours was below 2 mmol/L; some of these patients left the ICU or died before the 24 hours were over, and their
+    last value can be an early one. At least one repeat lactate within the 24 hours is required, so patients who are
+    not measured again are not scored. PICdb holds children, a separate population; the other datasets hold adults,
+    and MIMIC-III also newborns. The first 28 days of life are left out, because values above 4 are common after
+    birth. Defined by the MEDS-DEV contributors; not taken from a publication. Closest paper found: Mamandipoor et al.
+    (2022), Prediction of blood lactate values in critically ill patients. It predicts the direction of the next
+    value, whenever it is drawn; here the start, the goal and the 24 hours are fixed. In children, Scott et al. (2016)
+    also call a lactate below 2 mmol/L normalization."
+  links:
+    - https://doi.org/10.1007/s10877-021-00739-4
+    - https://doi.org/10.1016/j.jpeds.2015.11.071
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - HIRID
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - PICdb
+    - SICdb
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  lactate_4_mmol_l_or_more: ???
+  lactate_below_2_mmol_l: ???
+  blood_lactate_result: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: lactate_4_mmol_l_or_more
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  earlier_in_icu:
+    start: end <- icu_admission
+    end: trigger
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      lactate_4_mmol_l_or_more: (None, 0)
+      icu_discharge: (None, 0)
+  not_newborn:
+    start: end - 28d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      blood_lactate_result: (1, None)
+    label: lactate_below_2_mmol_l

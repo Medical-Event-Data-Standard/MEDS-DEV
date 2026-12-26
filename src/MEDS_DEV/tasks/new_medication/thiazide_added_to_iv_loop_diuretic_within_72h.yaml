@@ -1,0 +1,84 @@
+metadata:
+  description:
+    "A second diuretic is added: the first given dose of metolazone or intravenous chlorothiazide within 72 hours,
+    predicted 24 hours after the first intravenous dose of a loop diuretic of the hospital stay (furosemide,
+    bumetanide, torsemide or ethacrynic acid). Adults without metolazone or chlorothiazide in the 30 days before the
+    prediction and without dialysis recorded before. The label is a treatment decision. Leaving hospital before the
+    horizon counts as no event, and so does a death without the drug. In MIMIC-IV the route is not recorded;
+    injectable products are told by their product code. ALOTT has no birth date, so no one is excluded by age there.
+    Defined by the MEDS-DEV contributors; not taken from a publication. Closest paper found: Mercier et al. (2023), A
+    machine learning model to predict diuretic resistance. It predicts a weak urine response in ICU patients; here the
+    outcome is the next step of treatment, in any inpatient on an intravenous loop diuretic."
+  links:
+    - https://doi.org/10.34067/kid.0005562022
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  iv_loop_diuretic_dose: ???
+  metolazone_or_chlorothiazide_dose: ???
+  dialysis_recorded: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: iv_loop_diuretic_dose
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      dialysis_recorded: (None, 0)
+  stay_before:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      iv_loop_diuretic_dose: (None, 0)
+  stay_so_far:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+  first_24h:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+  month_before:
+    start: end - 30d
+    end: input.end
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      metolazone_or_chlorothiazide_dose: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: input.end
+    end: start + 72h
+    start_inclusive: false
+    end_inclusive: true
+    label: metolazone_or_chlorothiazide_dose

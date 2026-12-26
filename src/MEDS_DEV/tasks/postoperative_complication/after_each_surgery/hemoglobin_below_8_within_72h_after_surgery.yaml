@@ -1,0 +1,74 @@
+metadata:
+  description:
+    "Low hemoglobin after surgery: a hemoglobin below 8 g/dL 12 to 72 hours after the patient left the operating room,
+    predicted at hour 12. Adults whose hemoglobin was not below 8 g/dL from the start of the operation until then.
+    Operations on the heart, the large vessels at the heart and the liver are left out, because large blood loss is
+    expected. At least one hemoglobin in the target window is required. Transfusions are not looked at, so a value
+    kept up by a transfusion is no event. Leaving hospital before the horizon counts as no event if a value was
+    recorded before. One row per operation, so a patient can have several. Defined by the MEDS-DEV contributors; not
+    taken from a publication. Closest paper found: Xiong et al. (2023), Clinical outcomes and prediction nomogram
+    model for postoperative hemoglobin < 80 g/L in patients following primary lumbar interbody fusion surgery. Same
+    threshold, for one operation and from data before surgery; here most operations are kept and the prediction is
+    made 12 hours after surgery."
+  links:
+    - https://doi.org/10.1186/s13018-023-03766-w
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPIRE
+    - MOVER
+predicates:
+  operating_room_entry: ???
+  operating_room_exit: ???
+  hospital_discharge: ???
+  blood_hemoglobin_below_8: ???
+  blood_hemoglobin_result: ???
+  heart_or_liver_operation: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: operating_room_exit
+windows:
+  input:
+    start: null
+    end: trigger + 12h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  this_operation:
+    start: end <- operating_room_entry
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      heart_or_liver_operation: (None, 0)
+      blood_hemoglobin_below_8: (None, 0)
+  first_12h:
+    start: trigger
+    end: start + 12h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      blood_hemoglobin_below_8: (None, 0)
+      hospital_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: input.end
+    end: start + 60h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      blood_hemoglobin_result: (1, None)
+    label: blood_hemoglobin_below_8
