@@ -233,16 +233,32 @@ def test_expand_cli(tmp_path: Path) -> None:
     assert written == {t for t, entry in TASKS.items() if entry["collection"]}
 
 
-def test_delphi_history_covers_the_outcome() -> None:
+@pytest.mark.parametrize("name", COLLECTIONS)
+def test_history_covers_the_outcome(name: str) -> None:
     """The wider ICD-9-CM list of the history predicate holds every code of the outcome."""
-    for row in COLLECTIONS["new_diagnosis/after_discharge/delphi_1y"].rows:
+    for row in COLLECTIONS[name].rows:
         assert all(code.startswith(tuple(row["icd9cm_history"])) for code in row["icd9cm"]), row["key"]
 
 
-def test_delphi_sex_restriction() -> None:
-    """The tasks on the genital organs are for one sex; diseases of both sexes are for all patients."""
-    tasks = COLLECTIONS["new_diagnosis/after_discharge/delphi_1y"].tasks(unlisted=True)
-    sexes = {name.rsplit("/", 1)[1]: list(t.get("patient_demographics", {})) for name, t in tasks.items()}
-    assert {sexes[key][0] for key in ("e28", "n73", "n81", "n95")} == {"female"}
-    assert {sexes[key][0] for key in ("e29", "n43", "n48", "n50")} == {"male"}
-    assert all(sexes[key] == [] for key in sexes if key[0] not in "cdefn")
+@pytest.mark.parametrize(
+    ("name", "female", "male", "one_sex"),
+    [
+        ("delphi_1y", {"e28", "n73", "n81", "n95"}, {"e29", "n43", "n48", "n50"}, r"[cdefn]\d\d"),
+        (
+            "steinfeldt_1y",
+            {"gynecological_cancer"},
+            {"acute_prostatitis"},
+            "gynecological_cancer|acute_prostatitis",
+        ),
+    ],
+)
+def test_sex_restriction(name: str, female: set[str], male: set[str], one_sex: str) -> None:
+    """The tasks on the genital organs are for one sex; diseases of both sexes are for all patients.
+
+    `one_sex` matches the only rows that may have a restriction.
+    """
+    tasks = COLLECTIONS[f"new_diagnosis/after_discharge/{name}"].tasks(unlisted=True)
+    sexes = {task.rsplit("/", 1)[1]: list(t.get("patient_demographics", {})) for task, t in tasks.items()}
+    assert {sexes[key][0] for key in female} == {"female"}
+    assert {sexes[key][0] for key in male} == {"male"}
+    assert all(sexes[key] == [] for key in sexes if not re.fullmatch(one_sex, key))
