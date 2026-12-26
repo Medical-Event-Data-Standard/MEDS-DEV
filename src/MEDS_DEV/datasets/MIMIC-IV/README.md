@@ -66,6 +66,11 @@ LOINC mappings. Notable properties of the conversion:
     `anchor_age` of 91. A death is placed at the earliest in-hospital `deathtime`, or else at the date of
     death in `patients`, which also covers deaths up to one year after hospital or ED discharge from state
     records.
+- **Infusions and ICU procedures stop in recent stays.** About a tenth of the ICU stays, nearly all from 2020 to
+    2022, have no `inputevents` or `procedureevents` rows in v3.1, so no `INFUSION//…` and no `PROCEDURE//START//…`
+    or `PROCEDURE//END//…` events, while charted values and eMAR continue
+    ([mimic-code #2187](https://github.com/MIT-LCP/mimic-code/issues/2187)). A missing event there does not mean
+    that the treatment was not given.
 - **Dates are shifted** into 2100–2200 by one random offset per patient, which keeps the order and spacing
     of each patient's events.
 
