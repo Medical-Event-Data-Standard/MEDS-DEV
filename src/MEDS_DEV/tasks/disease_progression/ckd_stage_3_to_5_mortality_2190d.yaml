@@ -1,0 +1,57 @@
+metadata:
+  description:
+    "Death after a first diagnosis of chronic kidney disease stage 3 to 5 (ICD-10 N18.3 to N18.5) in a patient without
+    kidney failure on record (end-stage renal disease, dialysis or kidney transplant), within 2190 days of that
+    diagnosis, predicted at the diagnosis. Patients who died in the first 30 days are excluded. A record that ends
+    before the target window is over is labelled negative. Differences from the source: The review states no
+    prediction time; the first diagnosis is a choice made here. The stage comes from diagnosis codes, not from eGFR
+    results. The 6 years are the mean follow-up of the original cohort (Landray et al. 2010), which the review lists
+    as the horizon. The 30 days are a choice made here, because a diagnosis is often dated at the discharge of the
+    stay in which the outcome occurred. Source literature: Echouffo-Tcheugui and Kengne (2012). Risk Models to Predict
+    Chronic Kidney Disease and Its Progression: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3502517/#pmed-1001344-t003
+    - https://doi.org/10.1053/j.ajkd.2010.07.016
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  ckd_stage_3_to_5: ???
+  kidney_failure_with_replacement_therapy: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: ckd_stage_3_to_5
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      ckd_stage_3_to_5: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      kidney_failure_with_replacement_therapy: (None, 0)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 2160d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

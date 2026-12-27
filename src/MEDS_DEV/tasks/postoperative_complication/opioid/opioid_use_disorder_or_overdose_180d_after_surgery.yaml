@@ -1,0 +1,44 @@
+metadata:
+  description:
+    "A diagnosis of opioid abuse, opioid dependence or an opioid overdose within 180 days after an operation,
+    predicted at the operation. Patients with such a diagnosis before are excluded. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The review does not state the prediction
+    time; the operation is a choice made here. Six months is taken as 180 days. The review attributes this model to
+    Fouladvand et al. (2023), but the numbers it reports are those of El Hajouji et al. (2023), PMC10449152. That
+    model keeps patients with an earlier opioid diagnosis, its strongest predictor; they are excluded here, so that
+    the task is about new diagnoses. It studies 19 kinds of operation in Medicaid members aged 15 to 64, uses data
+    from before surgery and leaves out people with a second operation; here any operation and any age. Source
+    literature: Ramírez Medina et al. (2025). A systematic review of machine learning applications in predicting
+    opioid associated adverse events."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11739375/#Sec11
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC10449152/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  operation_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  opioid_use_disorder_or_overdose: ???
+trigger: operation_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      opioid_use_disorder_or_overdose: (None, 0)
+  target:
+    start: trigger
+    end: start + 180d
+    start_inclusive: false
+    end_inclusive: true
+    label: opioid_use_disorder_or_overdose

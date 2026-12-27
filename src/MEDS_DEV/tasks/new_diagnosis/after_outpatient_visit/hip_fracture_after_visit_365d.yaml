@@ -1,0 +1,79 @@
+metadata:
+  description:
+    "A hip fracture, recorded during active treatment, within 365 days after an outpatient visit of a patient aged 45
+    or older, predicted at the end of the visit, with at least 365 days of earlier record. Patients with a hip
+    fracture in the 180 days before the visit or on the day after it are excluded. Patients with a diagnosis of
+    osteoporosis or an osteoporosis drug on record are excluded. Every visit is a row. A record that ends before the
+    target window is over is labelled negative. Differences from the source: Only codes for active treatment of a
+    fracture count, and patients with such a code in the 180 days before the visit are excluded, so that the treatment
+    of an old fracture is not taken for a new one (a choice made here). The review does not define the index date. The
+    original models predict once per person, most at a fixed date; an outpatient visit is a choice made here. The
+    source models use one time point per person. The source (Møller et al. 2025) asks for 90 days since an earlier
+    fracture and a matching surgery code within 7 days; here 180 days are used and no procedure is required (a choice
+    made here). Source literature: Hansen et al. (2026). Artificial Intelligence Approaches for Osteoporotic Fracture
+    Risk Prediction Using Administrative Health Data: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13303480/#Tab2
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12765684/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_end: ???
+  osteoporosis_m80_m81: ???
+  hip_fracture_active_treatment: ???
+  osteoporosis_treatment: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 16436d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  recent:
+    start: end - 180d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hip_fracture_active_treatment: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      osteoporosis_m80_m81: (None, 0)
+      osteoporosis_treatment: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hip_fracture_active_treatment: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: hip_fracture_active_treatment

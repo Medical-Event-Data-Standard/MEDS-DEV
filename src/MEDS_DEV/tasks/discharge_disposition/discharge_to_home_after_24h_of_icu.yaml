@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "Hospital discharge to home, with or without home health care, predicted 24 hours after ICU admission. The label
+    is the disposition of the hospital discharge that ends the stay; other dispositions and death are negatives.
+    Patients who die or leave hospital in the first 24 hours are excluded. Differences from the source: The source
+    predicts one of several discharge locations; here one location against all others. McDermott et al. keep home and
+    home health care as two locations; they are one here, as in Hur et al. (GenHPF). McDermott et al. leave a 12-hour
+    gap after the first 24 hours; there is none here. Source literature: McDermott et al. (2021). A comprehensive EHR
+    timeseries pre-training benchmark."
+  links:
+    - https://github.com/mmcdermott/comprehensive_MTL_EHR/blob/95bf1f6cea37299f6275df3a9066e19031173b3e/latent_patient_trajectories/representation_learner/extractors.py#L400-L442
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - CDSL
+    - MC-MED
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - eICU
+predicates:
+  icu_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  discharged_home: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      discharged_home: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: discharged_home

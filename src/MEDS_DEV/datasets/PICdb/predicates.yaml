@@ -137,3 +137,122 @@ predicates:
     value_max: 2
     value_max_inclusive: false
   # END generated: own tasks
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code: LAB//5223//mmol/L
+    value_min: 9.991
+    value_min_inclusive: false
+    value_max: 166.5
+    value_max_inclusive: false
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code: LAB//5223//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 166.5
+    value_max_inclusive: false
+  # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  icu_treatment_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # lab_anemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_anemia_severe:
+    code:
+      any:
+        - LAB//5099//g/L
+        - LAB//5257//g/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 70
+    value_max_inclusive: false
+  # lab_hyperkalemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyperkalemia_severe:
+    code: LAB//5226//mmol/L
+    value_min: 7
+    value_min_inclusive: false
+    value_max: 20
+    value_max_inclusive: false
+  # lab_hypoglycemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hypoglycemia_severe:
+    code: LAB//5223//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2.997
+    value_max_inclusive: false
+  # lab_hyponatremia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyponatremia_severe:
+    code: LAB//5230//mmol/L
+    value_min: 50
+    value_min_inclusive: false
+    value_max: 125
+    value_max_inclusive: false
+  # lab_neutropenia_severe: Threshold: Lemmon et al. (Methods). LOINC codes and dataset codes: Claude, from LOINC
+  # and the datasets' code metadata
+  lab_neutropenia_severe:
+    code: LAB//5094//×10^9/L
+    value_max: 0.5
+    value_max_inclusive: false
+  # lab_thrombocytopenia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_thrombocytopenia_severe:
+    code: LAB//5129//×10^9/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_2_or_more: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  lactate_2_or_more:
+    code: LAB//5227//mmol/L
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_4_or_more: EveryQuery (MIMIC-IV item 50813, >= 4.0 mmol/L); other datasets from their code metadata
+  # (blood lactate in mmol/L)
+  lactate_4_or_more:
+    code: LAB//5227//mmol/L
+    value_min: 4.0
+    value_min_inclusive: true
+  # lactate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lactate_measured:
+    code: LAB//5227//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # operation: Claude; Dataset codes: public item dictionaries and the datasets' code metadata
+  operation:
+    code:
+      regex: ^SURGERY//START//
+  # ph_below_7_30: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  ph_below_7_30:
+    code:
+      any:
+        - LAB//5237//UNK
+        - LAB//5238//UNK
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 7.3
+    value_max_inclusive: false
+  # ph_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  ph_measured:
+    code:
+      any:
+        - LAB//5237//UNK
+        - LAB//5238//UNK
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # END generated: literature tasks

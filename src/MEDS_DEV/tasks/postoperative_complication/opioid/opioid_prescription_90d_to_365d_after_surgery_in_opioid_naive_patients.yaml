@@ -1,0 +1,71 @@
+metadata:
+  description:
+    "Persistent opioid use: an opioid prescription 90 to 365 days after an operation, predicted at the operation, in
+    adults without an opioid prescription in the year before, whose record starts at least a year before the
+    operation. Prescriptions in the first 90 days are expected after surgery and do not count. A record that ends
+    before the target window is over is labelled negative. Differences from the source: The review lists several
+    definitions of persistent use (14 days to a year after surgery); this is its first example. Only some of the
+    reviewed cohorts are opioid-naive; the restriction, and its length of a year up to the day before the operation,
+    are choices made here, and so is the rule that the record starts a year before. The review does not state the
+    prediction time; the operation is a choice made here. Any operation under anaesthesia counts; most reviewed models
+    study one kind of operation. Source literature: Ramírez Medina et al. (2025). A systematic review of machine
+    learning applications in predicting opioid associated adverse events."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11739375/#Sec6
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  operation_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  opioid_prescription: ???
+trigger: operation_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  prior_record:
+    start: null
+    end: trigger - 364d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  year_before:
+    start: end - 364d
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      opioid_prescription: (None, 0)
+  gap:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+  target:
+    start: gap.end
+    end: start + 275d
+    start_inclusive: false
+    end_inclusive: true
+    label: opioid_prescription

@@ -1,0 +1,73 @@
+metadata:
+  description:
+    "Severe hyponatremia: a sodium result below 125 mmol/L at any time between hour 24 of a hospital admission and its
+    end, predicted at hour 24. Admissions with such a result in the first 24 hours, and admissions that end in the
+    first 24 hours, are excluded. An admission without any later measurement is a negative. Patients younger than 28
+    days at admission are excluded, as in the source. The other tasks of this folder use a milder threshold set per
+    dataset. Differences from the source: The source predicts at the end of the day of admission, not at hour 24. The
+    source draws one admission per patient at random; every eligible admission is used here. Burkhart et al. use a
+    lower threshold (120 mmol/L) and Solo et al. the lowest tenth of the training values. Guo et al. drop an admission
+    for an early result only when that result is also the most extreme one of the stay; here any such result in the
+    first 24 hours excludes the admission. Source literature: Guo et al. (2024). A multi-center study on the
+    adaptability of a shared foundation model for electronic health records. Lemmon et al. (2023). Self-supervised
+    machine learning using adult inpatient data produces effective models for pediatric clinical prediction tasks."
+  links:
+    - https://github.com/sungresearch/femr-on-sk/blob/a6eb93a39a965bd848ef7e030b80703e11bd2d08/scripts/label_sql.py#L577
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC10654865/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): AUMCdb, HIRID, INSPIRE
+  supported_datasets:
+    - BRATECA
+    - HCB-WDD
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - MOVER
+    - NWICU
+    - PICdb
+    - SICdb
+    - eICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  lab_hyponatremia_severe: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      lab_hyponatremia_severe: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: lab_hyponatremia_severe
+  age_28d:
+    start: end - 28d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)

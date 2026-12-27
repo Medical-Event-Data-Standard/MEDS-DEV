@@ -1,0 +1,52 @@
+metadata:
+  description:
+    "All-cause hospital readmission after a hospital stay with a diagnosis of stroke (ICD-10 I60, I61, I63), predicted
+    at discharge. The target window runs from day 1 to day 30 after discharge; discharges followed by an admission
+    within the first day are excluded. Any later admission counts, planned or not. A record that ends before the
+    target window is over is labelled negative. Differences from the source: Keyhani et al. (2014) report 30-day
+    readmission; whether planned admissions count is not stated in the abstract, and the review files it under
+    unplanned readmission. The diagnosis may be a secondary one; the source uses the principal diagnosis. Source
+    literature: Zhou et al. (2016). Utility of models to predict 28-day or 30-day unplanned hospital readmissions: an
+    updated systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4932323/
+    - https://doi.org/10.7326/M14-0361
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, HCB-WDD, INSPIRE, MC-MED, MIMIC-III-CareVue, MOVER, PICdb, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  stroke_i60_i61_i63: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      stroke_i60_i61_i63: (1, None)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_admission: (None, 0)
+  target:
+    start: gap.end
+    end: start + 29d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission

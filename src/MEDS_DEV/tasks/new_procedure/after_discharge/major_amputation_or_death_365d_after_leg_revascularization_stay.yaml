@@ -1,0 +1,58 @@
+metadata:
+  description:
+    "Amputation of a leg above the foot, or death, within 365 days after a hospital stay with revascularisation
+    (bypass, angioplasty or stent) of a leg with critical ischaemia (rest pain, ulcer or gangrene), predicted at
+    discharge. Stays in which a major amputation was already done are excluded. A record that ends before the target
+    window is over is labelled negative. Differences from the source: The review does not state the prediction time;
+    the papers start at the revascularisation. The diagnosis of critical ischaemia is coded at discharge, so the
+    prediction is made there and amputations in the stay are not predicted. Revascularisations of outpatients are not
+    included. Source literature: Beulens et al. (2021). Prognostic models for predicting the risk of foot ulcer or
+    amputation in people with type 2 diabetes: a systematic review and external validation study."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8075833/#Tab1
+    - https://pubmed.ncbi.nlm.nih.gov/26602223/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPECT-OMOP, MIMIC-III-CareVue
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  leg_bypass_operation: ???
+  major_lower_limb_amputation: ???
+  critical_limb_ischemia: ???
+  endovascular_leg_revascularization: ???
+  leg_revascularization:
+    expr: or(endovascular_leg_revascularization, leg_bypass_operation)
+  amputation_or_death:
+    expr: or(major_lower_limb_amputation, death)
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      critical_limb_ischemia: (1, None)
+      leg_revascularization: (1, None)
+      major_lower_limb_amputation: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: amputation_or_death

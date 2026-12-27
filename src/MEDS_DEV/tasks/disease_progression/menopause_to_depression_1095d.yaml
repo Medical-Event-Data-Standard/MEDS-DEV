@@ -1,0 +1,59 @@
+metadata:
+  description:
+    "First diagnosis of depression within 1095 days of the first record of menopause, predicted at that record, in
+    women with at least 365 days of earlier record. Patients with an earlier depression are excluded. A record that
+    ends before the target window is over is labelled negative. Differences from the source: The source lists the
+    problem without cohort definitions; both concepts are coded from their names. The 365 days of earlier record are
+    the setting of the other problems of the source. The source gives no exclusions; leaving out patients with earlier
+    depression and keeping only women are choices made here. In the source the time at risk starts the next day; here
+    events later on the same day count too. Menopause is seldom coded, and often late, so the first record is not its
+    onset. Source literature: Reps et al. (2025). PLPBenchmarks: Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/Full_list_of_Benchmark_Problems.csv#L17
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, MIMIC-III-CareVue, MIMIC-IV, MOVER, PICdb, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  depression_f32_f33: ???
+  menopause_record: ???
+patient_demographics:
+  female:
+    code:
+      regex: ^(?:GENDER|SEX)//(?:F|FEMALE|Female|female|Vrouw)$
+trigger: menopause_record
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      menopause_record: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      depression_f32_f33: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 1095d
+    start_inclusive: false
+    end_inclusive: true
+    label: depression_f32_f33

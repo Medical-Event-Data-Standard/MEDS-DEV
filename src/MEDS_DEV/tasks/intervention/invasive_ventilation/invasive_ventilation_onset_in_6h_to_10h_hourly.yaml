@@ -1,0 +1,75 @@
+metadata:
+  description:
+    "Onset of invasive mechanical ventilation: a first invasive mechanical ventilation of the ICU stay between 6 and
+    10 hours from now, predicted every hour of the ICU stay. Hours after the first invasive mechanical ventilation of
+    the stay, or within 6 hours before it, are excluded. The stay must be covered by the record of timed ICU
+    treatments up to the prediction time; this matters only on MIMIC-IV. One row per hour of the ICU stay, starting at
+    ICU admission and stopping at ICU discharge. Differences from the source: The source predicts four classes (start,
+    stop, stay on, stay off); here only the start is the label. The source also counts a restart after weaning; only
+    the first start of the ICU stay is used, because ACES cannot test whether the treatment is running at a time on
+    the grid. The source starts at hour 6 of the stay, needs 6 hours of data for each prediction, and keeps only the
+    first ICU stay of patients aged 15 or older. Stays need an infusion or ICU procedure row before the prediction
+    time, because some MIMIC-IV stays lack these rows and could only be negative (see the MIMIC-IV README). Source
+    literature: Wang et al. (2020). MIMIC-Extract: A Data Extraction, Preprocessing, and Representation Pipeline for
+    MIMIC-III."
+  links:
+    - https://github.com/MLforHealth/MIMIC_Extract/blob/master/notebooks/Baselines%20for%20Intervention%20Prediction%20-%20Mechanical%20Ventilation.ipynb
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - AUMCdb
+    - EHRShot-OMOP
+    - HIRID
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+    - Zigong
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  invasive_ventilation: ???
+  icu_treatment_record: ???
+trigger:
+  predicate: icu_admission
+  every: 1h
+  until: icu_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  stay_so_far:
+    start: end <- icu_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      invasive_ventilation: (None, 0)
+      icu_treatment_record: (1, None)
+  gap:
+    start: trigger
+    end: start + 6h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      invasive_ventilation: (None, 0)
+      icu_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 4h
+    start_inclusive: false
+    end_inclusive: true
+    label: invasive_ventilation

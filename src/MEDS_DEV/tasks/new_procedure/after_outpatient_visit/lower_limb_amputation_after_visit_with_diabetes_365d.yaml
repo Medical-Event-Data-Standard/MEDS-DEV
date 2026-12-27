@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "Amputation of any part of a leg within 365 days after an outpatient visit of an adult with diabetes, predicted at
+    the end of the visit. Every visit is a row. A record that ends before the target window is over is labelled
+    negative. Differences from the source: The review gives a horizon of 2 years. The paper of Tseng et al. takes risk
+    factors from 1997 and 1998 and amputations in the calendar year 1999, so the horizon is the following year. The
+    study baseline is replaced by an outpatient visit. The source models use one time point per person. Earlier
+    amputations are allowed, as in the source. Source literature: Beulens et al. (2021). Prognostic models for
+    predicting the risk of foot ulcer or amputation in people with type 2 diabetes: a systematic review and external
+    validation study."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8075833/#Tab1
+    - https://pubmed.ncbi.nlm.nih.gov/15626938/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_end: ???
+  any_diabetes: ???
+  lower_limb_amputation: ???
+trigger: outpatient_visit_end
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_diabetes: (1, None)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: lower_limb_amputation

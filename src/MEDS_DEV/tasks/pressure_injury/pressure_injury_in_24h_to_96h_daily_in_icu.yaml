@@ -1,0 +1,60 @@
+metadata:
+  description:
+    "A pressure injury of stage 2 or higher first charted 24 to 96 hours from now, predicted once per day of the ICU
+    stay, starting at ICU admission. Times with such an injury charted earlier in the stay or in the next 24 hours are
+    excluded. Differences from the source: The review gives only the lead time (24 to 96 hours) and no prediction
+    time; once a day is a choice made here. The source reads clinical notes and also finds the injury in notes and
+    codes; here only charted stages count. Stage 2 or higher follows another reviewed model (Cramer et al. 2019). The
+    source (Goodwin et al. 2020) counts injuries from 48 hours after hospital admission; here from 24 hours after ICU
+    admission. Source literature: Zhou et al. (2023). A systematic review of predictive models for hospital-acquired
+    pressure injury using machine learning."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC9912391/#nop21429-tbl-0001
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  pressure_injury_stage_2_or_more: ???
+trigger:
+  predicate: icu_admission
+  every: 24h
+  until: icu_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  stay_so_far:
+    start: end <- icu_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      pressure_injury_stage_2_or_more: (None, 0)
+  gap:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      pressure_injury_stage_2_or_more: (None, 0)
+      icu_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 72h
+    start_inclusive: false
+    end_inclusive: true
+    label: pressure_injury_stage_2_or_more

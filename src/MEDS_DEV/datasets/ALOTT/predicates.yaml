@@ -826,3 +826,583 @@ predicates:
         ^MEDICATION//MAR//(?:ENOXAPARIN SODIUM (?:30 MG/0[.]3ML|40 MG/0[.]4ML) SC SOLN|HEPARIN SODIUM \(PORCINE\)
         5000 UNIT/ML IJ SOLN)//Missed//
   # END generated: own tasks
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # abdominal_ultrasound: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  abdominal_ultrasound:
+    code:
+      any:
+        - ORDER//ORDERED//Imaging//10200790
+        - ORDER//ORDERED//Imaging//10229137
+        - ORDER//ORDERED//Imaging//10202375
+  # acute_dvt_or_pe: Claude (from "DVT and/or PE"): pulmonary embolism and acute deep vein thrombosis of the limbs
+  acute_dvt_or_pe:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I26|I80[.]1|I80[.]2|I82[.]4|I82[.]62))
+  # antibacterial_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); imipenem,
+  # sulopenem and quinupristin by name: ATC has them only in combination codes (J01DH51, J01DH56, J01DI55, J01FG02)
+  antibacterial_drug:
+    code:
+      regex:
+        '^(?:(?:MEDICATION//MAR//(?:A(?:M(?:OXICILLIN(?: (?:250 MG/5ML PO SUSR//Given//mg|500 MG PO CAPS//Given//mg)|-POT
+        CLAVULANATE (?:400-57 MG/5ML PO SUSR//Given//mL|500-125 MG PO TABS//Given//tablet|875-125 MG PO TABS//Given//tablet))|PICILLIN(?:
+        (?:CONTINUOUS INFUSION//New Bag//g|I(?:N 0[.]9% NACL IVPB (?:1G/100ML\(MINIBAG PLUS\)//New Bag//g|2G/100ML \(MINIBAG
+        PLUS\)//New Bag//g)|VPB 1[.]01 G - 2[.]99 G//New Bag//g))|-SULBACTAM IN 0[.]9% NACL IVPB (?:1[.]5GM/50ML \(MINIBAG
+        PLUS\)(?: IV ROOM DISPENSE//New Bag//g|//New Bag//g)|3GM/100ML \(MINIBAG PLUS\)(?: IV ROOM DISPENSE//New Bag//g|//(?:Given//g|New
+        Bag//g)))|/SULBACTAM (?:3 G IN NS ELASTOMERIC PUMP//Given//g|IN SALINE 3GM/100 ML IVPB PREMADE//New Bag//g)))|Z(?:ITHROMYCIN
+        (?:2(?:00 MG/5ML PO SUSR//Given//mg|50 MG PO TABS//Given//mg)|IVPB \(DOSES <=500MG\)//New Bag//mg)|TREONAM I(?:N
+        (?:0[.]9% SODIUM CHLORIDE 2 GM/100 ML(?: MINIBAG PLUS//New Bag//g|//(?:Given//g|New Bag//g))|STERILE WATER IVP
+        2 G/10 ML//Given//g)|VPB 2 GM/100ML//New Bag//g)))|BACITRACIN 50000 UNITS IM SOLR//Given//Units|C(?:E(?:F(?:AZOLIN
+        (?:2GM STERILE WATER 20 ML SYRINGE IVP \(PREMADE\)//Given//g|IN(?: 0[.]9% SODIUM CHLORIDE IVPB 3G //(?:Given//g|New
+        Bag//g)|FUSION//New Bag//g)|S(?:ODIUM(?: (?:1 G IJ SOLR//Given//g|I(?:N 0[.]9% SODIUM CHLORIDE 2G/100ML//(?:Given//g|New
+        Bag//g)|VP//Given//g))|-DEXTROSE (?:1-4 GM/50ML-% IV SOLN//(?:Given//g|New Bag//g)|2-4 GM/100ML-% IV SOLN//(?:Given//g|New
+        Bag//g)))|UBCONJUNCTIVAL 100 MG/0[.]5 ML \(OSU CMPD\)//Given//mL))|DINIR 300 MG PO CAPS//Given//mg|EPIME (?:HCL
+        2 GM/100ML IV SOLN//(?:Given//g|New Bag//g)|I(?:N (?:0[.]9% NACL IVPB (?:1G/100ML \(MINIBAG PLUS\)//New Bag//g|2G/100ML
+        \(MINIBAG PLUS\)//New Bag//g)|DEXTROSE 5% IVPB 2G/100ML \(MINIBAG PLUS\)(?: IV ROOM DISPENSE//New Bag//g|//New
+        Bag//g))|VPB - (?:1G ADDITIVE//New Bag//g|2G ADDITIVE//New Bag//g)))|OXITIN I(?:N 0[.]9% NACL IVPB 2G/100ML
+        \(MINIBAG PLUS\)//(?:Given//g|New Bag//g)|VPB 2 G//New Bag//g)|TRIAXONE (?:IN DEXTROSE 5% IVPB (?:1G/50ML \(MINIBAG
+        PLUS\)//New Bag//g|2G/50ML \(MINIBAG PLUS\)//New Bag//g)|SODIUM IN DEXTROSE (?:20 MG/ML IV SOLN//New Bag//g|40
+        MG/ML IV SOLN//New Bag//g))|UROXIME AXETIL 250 MG PO TABS//Given//mg)|PHALEXIN (?:250 MG(?: PO CAPS//Given//mg|/5ML
+        PO SUSR//Given//mg)|500 MG PO CAPS//Given//mg))|IPROFLOXACIN(?: (?:HCL (?:250 MG PO TABS//Given//mg|500 MG PO
+        TABS//Given//mg|750 MG PO TABS//Given//mg)|IN D5W 400 MG/200ML IV SOLN//(?:Given//mg|New Bag//mg))|-DEXAMETHASONE
+        0[.]3-0[.]1 % OT SUSP//Given//drop)|LINDAMYCIN (?:HCL 150 MG PO CAPS//Given//mg|PHOSPHATE (?:1 % EX SOLN//Given//Application|900
+        MG/6ML IJ SOLN//Given//mg|IN (?:D5W (?:600 MG/50ML IV SOLN//New Bag//mg|900 MG/50ML IV SOLN//(?:Given//mg|New
+        Bag//mg))|NACL (?:600-0[.]9 MG/50ML-% IV SOLN//New Bag//mg|900-0[.]9 MG/50ML-% IV SOLN//(?:Given//mg|New Bag//mg))))))|D(?:APTOMYCIN
+        (?:350 MG IV SOLR//Given//mg|500 MG IV SOLR//Given//mg)|OXYCYCLINE (?:I(?:N 0[.]9% NACL IVPB 100MG/100ML \(MINIBAG
+        PLUS\)//New Bag//mg|VPB 100 MG//New Bag//mg)|MONOHYDRATE (?:100 MG PO CAPS//Given//mg|25 MG/5ML PO SUSR//Given//mg)))|ER(?:TAPENEM
+        I(?:N NACL 0[.]9% (?:1GM/50ML IVPB \(MINIBAG PLUS\)(?: IV ROOM DISPENSE//New Bag//g|//(?:Given//g|New Bag//g))|IVP//Given//g)|VPB//New
+        Bag//g)|YTHROMYCIN BASE 250 MG PO CAP  DR//Given//mg)|FOSFOMYCIN TROMETHAMINE 3 G PO PACK//Given//g|GENTAMICIN
+        (?:IVPB (?:151 MG - 499 MG//New Bag//mg|<= 150 MG//New Bag//mg)|SULFATE 40 MG/ML IJ SOLN//Given//mg)|L(?:EVOFLOXACIN
+        (?:250 MG PO TABS//Given//mg|500 MG PO TABS//Given//mg|750 MG PO TABS//Given//mg|IN D5W (?:500 MG/100ML IV SOLN//New
+        Bag//mg|750 MG/150ML IV SOLN//New Bag//mg))|INEZOLID 600 MG(?: PO TABS//Given//mg|/300ML IV SOLN//New Bag//mg))|M(?:E(?:ROPENEM
+        IN NACL 0[.]9% IVPB (?:1000MG/100ML \(MINIBAG PLUS\)//New Bag//g|2000MG/100ML//New Bag//g|500MG/100ML \(MINIBAG
+        PLUS\)//New Bag//g)|TRONIDAZOLE (?:250 MG PO TABS//Given//mg|500 MG PO TABS//Given//mg|IN NACL 5-0[.]79 MG/ML-%
+        IV SOLN//(?:Given//mg|New Bag//mg)))|INOCYCLINE (?:HCL 100 MG PO CAPS//Given//mg|IVPB//New Bag//mg)|OXIFLOXACIN
+        HCL 0[.]5 % OP SOLN//Given//drop)|N(?:AFCILLIN I(?:NFUSION//New Bag//g|VPB//New Bag//g)|EOMYCIN(?: SULFATE 500
+        MG PO TABS//Given//mg|-POLYMYXIN-DEXAMETH 3[.]5-10000-0[.]1 OP SUSP//Given//drop)|ITROFURANTOIN MONOHYD MACRO
+        100 MG PO CAPS//Given//mg)|OXACILLIN I(?:NFUSION//New Bag//g|VPB//New Bag//g)|P(?:ENICILLIN G POTASSIUM I(?:N(?:
+        100 ML IVPB//New Bag//Million Units|FUSION//New Bag//Million Units)|VPB//New Bag//Million Units)|IPERACILLIN-TAZOBACTAM
+        I(?:N DEX 4-0[.]5 GM/100ML (?:IV SOLN//(?:Given//g|New Bag//g)|PREMADE//New Bag//g)|VPB 4[.]5 G//New Bag//g)|OLYMYXIN
+        B-TRIMETHOPRIM 10000-0[.]1 UNIT/ML-% OP SOLN//Given//drop)|S(?:ILVER SULFADIAZINE 1 % EX CREA//Given//Application|ULFAMETHOXAZOLE-TRIMETHOPRIM
+        (?:200-40 MG/5ML PO SUSP//Given//mg|400-80 MG PO TABS//Given//tablet|800-160 MG PO TABS//Given//tablet))|T(?:OBRAMYCIN
+        (?:300 MG/4ML IN NEBU//Given//mg|I(?:N 100 ML IVPB//New Bag//mg|VPB (?:500 MG - 1250 MG//New Bag//mg|< 500 MG//New
+        Bag//mg)))|RIMETHOPRIM-SULFAMETHOXAZOLE IVPB IN 500ML//New Bag//mg)|VANCOMYCIN (?:HCL (?:1(?: G IV SOLR//Given//g|25
+        MG PO CAPS//Given//mg)|50 MG/ML PO SOLR//Given//mg|IN DEXTROSE (?:1(?:-5 GM/200ML-% IV SOLN//(?:Given//mg|New
+        Bag//mg)|[.](?:25 GM/250 ML IV SOLN//(?:Given//mg|New Bag//mg)|5 GM/250 ML IV SOLN//(?:Given//mg|New Bag//mg)|75
+        GM/250 ML IV SOLN//New Bag//mg))|2 GM/250 ML IV SOLN//New Bag//mg))|I(?:N (?:0[.]9% NACL IVPB 500MG/100ML \(MINIBAG
+        PLUS\)//New Bag//mg|250 ML IVPB//New Bag//mg)|VPB (?:501 MG - 1249 MG//New Bag//mg|>= 1250 MG//New Bag//mg)))))$)'
+  # antifungal_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  antifungal_drug:
+    code:
+      any:
+        - MEDICATION//MAR//AMPHOTERICIN B LIPOSOME FOR NEBULIZATION//Given//mg
+        - MEDICATION//MAR//AMPHOTERICIN B LIPOSOME IVPB (300 MG AND LESS)//New Bag//mg
+        - MEDICATION//MAR//AMPHOTERICIN B LIPOSOME IVPB (301-499 MG)//New Bag//mg
+        - MEDICATION//MAR//CASPOFUNGIN IVPB (LOADING DOSE)//New Bag//mg
+        - MEDICATION//MAR//CASPOFUNGIN IVPB//New Bag//mg
+        - MEDICATION//MAR//FLUCONAZOLE 100 MG PO TABS//Given//mg
+        - MEDICATION//MAR//FLUCONAZOLE 150 MG PO TABS//Given//mg
+        - MEDICATION//MAR//FLUCONAZOLE 200 MG PO TABS//Given//mg
+        - MEDICATION//MAR//FLUCONAZOLE IN SODIUM CHLORIDE 200-0.9 MG/100ML-% IV SOLN//New Bag//mg
+        - MEDICATION//MAR//FLUCONAZOLE IN SODIUM CHLORIDE 400-0.9 MG/200ML-% IV SOLN//Given//mg
+        - MEDICATION//MAR//FLUCONAZOLE IN SODIUM CHLORIDE 400-0.9 MG/200ML-% IV SOLN//New Bag//mg
+        - MEDICATION//MAR//FLUCONAZOLE IVPB DOSE > 400MG//New Bag//mg
+        - MEDICATION//MAR//ITRACONAZOLE 10 MG/ML PO SOLN//Given//mg
+        - MEDICATION//MAR//ITRACONAZOLE 100 MG PO CAPS//Given//mg
+        - MEDICATION//MAR//KETOCONAZOLE 2 % EX CREA//Given//Application
+        - MEDICATION//MAR//MICONAZOLE NITRATE 2 % EX CREA//Given//Application
+        - MEDICATION//MAR//MICONAZOLE NITRATE 2 % VA CREA//Given//Applicatorful
+        - MEDICATION//MAR//POSACONAZOLE 100 MG PO TAB DR//Given//mg
+        - MEDICATION//MAR//POSACONAZOLE 40 MG/ML PO SUSP//Given//mg
+        - MEDICATION//MAR//POSACONAZOLE IVPB 300 MG//New Bag//mg
+        - MEDICATION//MAR//VORICONAZOLE 200 MG PO TABS//Given//mg
+        - MEDICATION//MAR//VORICONAZOLE IVPB DOSE =< 600 MG//New Bag//mg
+  # antineoplastic_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  antineoplastic_drug:
+    code:
+      any:
+        - MEDICATION//MAR//ARSENIC TRIOXIDE IVPB//New Bag//mg
+        - MEDICATION//MAR//AZACITIDINE IVPB//New Bag//mg
+        - MEDICATION//MAR//BORTEZOMIB CHEMO SYRINGE (ONCOLOGY INDICATIONS)//Given//mg
+        - MEDICATION//MAR//BUSULFAN CHEMO INFUSION//New Bag//mg
+        - MEDICATION//MAR//CARBOPLATIN INFUSION (BY AUC FOR GOG)//New Bag//mg
+        - MEDICATION//MAR//CARBOPLATIN INFUSION (BY AUC)//New Bag//mg
+        - MEDICATION//MAR//CARMUSTINE INFUSION//New Bag//mg
+        - MEDICATION//MAR//CELECOXIB 100 MG PO CAPS//Given//mg
+        - MEDICATION//MAR//CELECOXIB 200 MG PO CAPS//Given//mg
+        - MEDICATION//MAR//CISPLATIN CHEMO INFUSION//New Bag//mg
+        - MEDICATION//MAR//CYCLOPHOSPHAMIDE 50 MG PO CAPS (ONCOLOGY INDICATIONS)//Given//mg
+        - MEDICATION//MAR//CYCLOPHOSPHAMIDE INFUSION (ONCOLOGY INDICATIONS)//New Bag//mg
+        - MEDICATION//MAR//CYCLOPHOSPHAMIDE, CISPLATIN, ETOPOSIDE, DOXORUBICIN//New Bag//mg
+        - MEDICATION//MAR//CYTARABINE INFUSION//New Bag//mg
+        - MEDICATION//MAR//DASATINIB 50 MG PO TABS//Given//mg
+        - MEDICATION//MAR//DAUNORUBICIN INFUSION//New Bag//mg
+        - MEDICATION//MAR//DECITABINE CHEMO INFUSION//New Bag//mg
+        - MEDICATION//MAR//DOXORUBICIN HCL 2 MG/ML IV SOLN//New Bag//mg
+        - MEDICATION//MAR//DOXORUBICIN INFUSION//New Bag//mg
+        - MEDICATION//MAR//DOXORUBICIN WITH ETOPOSIDE WITH VINCRISTINE INFUSION//New Bag//mg
+        - MEDICATION//MAR//ETOPOSIDE CHEMO INFUSION 105 MG - 215MG//New Bag//mg
+        - MEDICATION//MAR//ETOPOSIDE CHEMO INFUSION =/< 105 MG//New Bag//mg
+        - MEDICATION//MAR//ETOPOSIDE CHEMO INFUSION > 215 MG//New Bag//mg
+        - MEDICATION//MAR//EVEROLIMUS 0.5 MG PO TABS//Given//mg
+        - MEDICATION//MAR//FLUDARABINE INFUSION//New Bag//mg
+        - MEDICATION//MAR//GEMCITABINE BLADDER INSTILLATION (OR USE)//Given//mg
+        - MEDICATION//MAR//GEMCITABINE INFUSION//New Bag//mg
+        - MEDICATION//MAR//GILTERITINIB FUMARATE 40 MG PO TABS//Given//mg
+        - MEDICATION//MAR//HYDROXYUREA 500 MG PO CAPS//Given//mg
+        - MEDICATION//MAR//IBRUTINIB 140 MG PO CAPS//Given//mg
+        - MEDICATION//MAR//IBRUTINIB 420 MG PO TABS//Given//mg
+        - MEDICATION//MAR//IFOSFAMIDE INFUSION//New Bag//mg
+        - MEDICATION//MAR//MELPHALAN CHEMO INFUSION//New Bag//mg
+        - MEDICATION//MAR//METHOTREXATE / CYTARABINE / HYDROCORTISONE INTRATHECAL INJECTION//Given//UNK
+        - MEDICATION//MAR//METHOTREXATE 2.5 MG PO TABS (NON ONCOLOGY INDICATIONS)//Given//mg
+        - MEDICATION//MAR//METHOTREXATE INFUSION PRESERVATIVE FREE//New Bag//mg
+        - MEDICATION//MAR//METHOTREXATE INFUSION//New Bag//mg
+        - MEDICATION//MAR//METHOTREXATE IV HIGH DOSE//New Bag//mg
+        - MEDICATION//MAR//MIDOSTAURIN 25 MG PO CAPS//Given//mg
+        - MEDICATION//MAR//MITOMYCIN INSTILLATION (NON ONCOLOGY INDICATIONS)//Given//mg
+        - MEDICATION//MAR//OXALIPLATIN INFUSION//New Bag//mg
+        - MEDICATION//MAR//PACLITAXEL INFUSION//New Bag//mg
+        - MEDICATION//MAR//RITUXIMAB INFUSION (ONCOLOGY INDICATIONS)//New Bag//mg
+        - MEDICATION//MAR//RUXOLITINIB PHOSPHATE 5 MG PO TABS//Given//mg
+        - MEDICATION//MAR//SIROLIMUS 0.5 MG PO TABS//Given//mg
+        - MEDICATION//MAR//SIROLIMUS 1 MG PO TABS//Given//mg
+        - MEDICATION//MAR//THIOTEPA CHEMO INFUSION//New Bag//mg
+        - MEDICATION//MAR//TISAGENLECLEUCEL IV SUSP//New Bag//Bag
+        - MEDICATION//MAR//TRETINOIN 10 MG PO CAPS//Given//mg
+        - MEDICATION//MAR//VENETOCLAX 10 MG PO TABS//Given//mg
+        - MEDICATION//MAR//VENETOCLAX 100 MG PO TABS//Given//mg
+        - MEDICATION//MAR//VENETOCLAX 50 MG PO TABS//Given//mg
+        - MEDICATION//MAR//VINCRISTINE CHEMO INFUSION//New Bag//mg
+  # any_extubation: MIMIC-IV items 227194, 225468 and 225477; Dataset codes: public item dictionaries and the
+  # datasets' code metadata
+  any_extubation:
+    code: FLOWSHEET//18401
+  # bilirubin_2_or_more: Threshold: GenHPF mimiciv.py bins (<1.2, 1.2-2, 2-6, 6-12, >=12 mg/dL). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_2_or_more:
+    code:
+      any:
+        - LAB//RESULT//688//BILIRUBIN TOTAL
+        - LAB//RESULT//688//BILIRUBIN, TOTAL
+        - LAB//RESULT//682//BILIRUBIN TOTAL
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 200
+    value_max_inclusive: false
+  # bilirubin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_measured:
+    code:
+      any:
+        - LAB//RESULT//688//BILIRUBIN TOTAL
+        - LAB//RESULT//688//BILIRUBIN, TOTAL
+        - LAB//RESULT//682//BILIRUBIN TOTAL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 200
+    value_max_inclusive: false
+  # broad_spectrum_antibiotic: Drug list: Kim et al. 2020 (J Korean Med Sci 35:e241, Table 2, broad-spectrum
+  # antibacterial agents predominantly used for hospital-onset infections in adults, based on the CDC NHSN group of
+  # that name), because the source names no drugs; ATC codes: Claude; imipenem by name: ATC has it only in
+  # combination codes (J01DH51)
+  broad_spectrum_antibiotic:
+    code:
+      any:
+        - MEDICATION//MAR//CEFEPIME HCL 2 GM/100ML IV SOLN//Given//g
+        - MEDICATION//MAR//CEFEPIME HCL 2 GM/100ML IV SOLN//New Bag//g
+        - MEDICATION//MAR//CEFEPIME IN 0.9% NACL IVPB 1G/100ML (MINIBAG PLUS)//New Bag//g
+        - MEDICATION//MAR//CEFEPIME IN 0.9% NACL IVPB 2G/100ML (MINIBAG PLUS)//New Bag//g
+        - MEDICATION//MAR//CEFEPIME IN DEXTROSE 5% IVPB 2G/100ML (MINIBAG PLUS) IV ROOM DISPENSE//New Bag//g
+        - MEDICATION//MAR//CEFEPIME IN DEXTROSE 5% IVPB 2G/100ML (MINIBAG PLUS)//New Bag//g
+        - MEDICATION//MAR//CEFEPIME IVPB - 1G ADDITIVE//New Bag//g
+        - MEDICATION//MAR//CEFEPIME IVPB - 2G ADDITIVE//New Bag//g
+        - MEDICATION//MAR//MEROPENEM IN NACL 0.9% IVPB 1000MG/100ML (MINIBAG PLUS)//New Bag//g
+        - MEDICATION//MAR//MEROPENEM IN NACL 0.9% IVPB 2000MG/100ML//New Bag//g
+        - MEDICATION//MAR//MEROPENEM IN NACL 0.9% IVPB 500MG/100ML (MINIBAG PLUS)//New Bag//g
+        - MEDICATION//MAR//PIPERACILLIN-TAZOBACTAM IN DEX 4-0.5 GM/100ML IV SOLN//Given//g
+        - MEDICATION//MAR//PIPERACILLIN-TAZOBACTAM IN DEX 4-0.5 GM/100ML IV SOLN//New Bag//g
+        - MEDICATION//MAR//PIPERACILLIN-TAZOBACTAM IN DEX 4-0.5 GM/100ML PREMADE//New Bag//g
+        - MEDICATION//MAR//PIPERACILLIN-TAZOBACTAM IVPB 4.5 G//New Bag//g
+        - MEDICATION//MAR//TOBRAMYCIN 300 MG/4ML IN NEBU//Given//mg
+        - MEDICATION//MAR//TOBRAMYCIN IN 100 ML IVPB//New Bag//mg
+        - MEDICATION//MAR//TOBRAMYCIN IVPB 500 MG - 1250 MG//New Bag//mg
+        - MEDICATION//MAR//TOBRAMYCIN IVPB < 500 MG//New Bag//mg
+  # c_difficile_positive_test: Test: Patterson et al. (toxin immunoassay or nucleic acid test); LOINC and dataset
+  # codes: Claude, from the datasets' code metadata
+  c_difficile_positive_test:
+    code: ORDER//RESULT//Microbiology//1154
+    text_value:
+      any:
+        - Positive
+        - POSITIVE
+  # chest_radiograph: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  chest_radiograph:
+    code:
+      any:
+        - ORDER//ORDERED//Imaging//10200676
+        - ORDER//ORDERED//Imaging//33480
+        - ORDER//ORDERED//Imaging//10240951
+        - ORDER//ORDERED//Imaging//10267570
+        - ORDER//ORDERED//Imaging//10200677
+        - ORDER//ORDERED//Imaging//33476
+        - ORDER//ORDERED//Imaging//10267094
+  # comfort_measures_only: McDermott et al. use the MIMIC-Extract CMO flag (code status); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  comfort_measures_only:
+    code: ORDER//ORDERED//Code Status//517
+  # crrt: MIMIC-IV items: Lee et al. (227290, 225802); Dataset codes: public item dictionaries and the datasets'
+  # code metadata; standard codes: Claude (CPT 90945/90947 are dialysis other than hemodialysis and include
+  # peritoneal dialysis)
+  crrt:
+    code:
+      any:
+        - ORDER//ORDERED//Dialysis//293
+        - ORDER//ORDERED//Dialysis//10247574
+  # ct_abdomen: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_abdomen:
+    code:
+      any:
+        - ORDER//ORDERED//Imaging//10258320
+        - ORDER//ORDERED//Imaging//10258322
+        - ORDER//ORDERED//Imaging//10258324
+        - ORDER//ORDERED//Imaging//33888
+        - ORDER//ORDERED//Imaging//10258314
+        - ORDER//ORDERED//Imaging//10258316
+        - ORDER//ORDERED//Imaging//10258318
+        - ORDER//ORDERED//Imaging//10232839
+        - ORDER//ORDERED//Imaging//10258326
+        - ORDER//ORDERED//Imaging//10258330
+  # ct_chest: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_chest:
+    code:
+      any:
+        - ORDER//ORDERED//Imaging//10258270
+        - ORDER//ORDERED//Imaging//10258273
+        - ORDER//ORDERED//Imaging//10258275
+        - ORDER//ORDERED//Imaging//10227421
+        - ORDER//ORDERED//Imaging//10258277
+        - ORDER//ORDERED//Imaging//10258326
+        - ORDER//ORDERED//Imaging//10258330
+  # ct_head: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_head:
+    code:
+      any:
+        - ORDER//ORDERED//Imaging//33770
+        - ORDER//ORDERED//Imaging//33772
+        - ORDER//ORDERED//Imaging//33774
+        - ORDER//ORDERED//Imaging//10231478
+  # dexamethasone: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  dexamethasone:
+    code:
+      any:
+        - MEDICATION//MAR//CIPROFLOXACIN-DEXAMETHASONE 0.3-0.1 % OT SUSP//Given//drop
+        - MEDICATION//MAR//DEXAMETHASONE 0.1 % OP SUSP//Given//drop
+        - MEDICATION//MAR//DEXAMETHASONE 0.5 MG PO TABS//Given//mg
+        - MEDICATION//MAR//DEXAMETHASONE 0.5 MG/5ML PO SOLN//Given//mg
+        - MEDICATION//MAR//DEXAMETHASONE 1 MG/ML PO CONC//Given//mg
+        - MEDICATION//MAR//DEXAMETHASONE 1.5 MG PO TABS//Given//mg
+        - MEDICATION//MAR//DEXAMETHASONE 2 MG PO TABS//Given//mg
+        - MEDICATION//MAR//DEXAMETHASONE 4 MG PO TABS//Given//mg
+        - MEDICATION//MAR//DEXAMETHASONE IVPB 21 MG - 100 MG//New Bag//mg
+        - MEDICATION//MAR//DEXAMETHASONE SOD PHOSPHATE PF 10 MG/ML IJ SOLN//Given//mg
+        - MEDICATION//MAR//DEXAMETHASONE SODIUM PHOSPHATE 4 MG/ML IJ SOLN//Given//mg
+        - MEDICATION//MAR//ONDANSETRON / DEXAMETHASONE IVPB//New Bag//mg
+        - MEDICATION//MAR//dexamethasone (DECADRON) injection//Given//mg
+  # dnr_order: McDermott et al. use the MIMIC-Extract DNR flag (code status); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  dnr_order:
+    code:
+      any:
+        - ORDER//ORDERED//Code Status//521
+        - ORDER//ORDERED//Code Status//517
+  # drug_documented: Every code of a drug administration; every drug code where the dataset does not tell
+  # administrations apart
+  drug_documented:
+    code:
+      regex: ^MEDICATION//MAR//.+//(?:Given|New Bag)(?://|$)
+  # echocardiogram: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  echocardiogram:
+    code:
+      any:
+        - ORDER//ORDERED//Echocardiography//507
+        - ORDER//ORDERED//Echocardiography//501
+        - ORDER//ORDERED//Echocardiography//481
+        - ORDER//ORDERED//Echocardiography//10257157
+        - ORDER//ORDERED//Imaging//10230847
+  # fentanyl: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  fentanyl:
+    code:
+      any:
+        - MEDICATION//MAR//BUPIVACAINE 0.0625% AND FENTANYL 4 MCG/ML EPIDURAL//New Bag//UNK
+        - MEDICATION//MAR//BUPIVACAINE 0.0625% AND FENTANYL 4 MCG/ML EPIDURAL//New Bag//mL
+        - MEDICATION//MAR//BUPIVACAINE 0.0625% AND FENTANYL 4 MCG/ML EPIDURAL//New Bag//mL/hr
+        - MEDICATION//MAR//BUPIVACAINE 0.125% AND FENTANYL 4 MCG/ML EPIDURAL//New Bag//UNK
+        - MEDICATION//MAR//BUPIVACAINE 0.125% AND FENTANYL 4 MCG/ML EPIDURAL//New Bag//mL
+        - MEDICATION//MAR//BUPIVACAINE 0.125% AND FENTANYL 4 MCG/ML EPIDURAL//New Bag//mL/hr
+        - MEDICATION//MAR//FENTANYL CITRATE (PF) 100 MCG/2ML IJ SOLN//Given//mcg
+        - MEDICATION//MAR//FENTANYL IV INFUSION 5000MCG/100ML//New Bag//mcg/hr
+        - MEDICATION//MAR//FENTANYL IV INFUSION IN NS 1000MCG/100ML//New Bag//mcg/hr
+        - MEDICATION//MAR//FENTANYL IV INFUSION IN NS 2500MCG/250ML//New Bag//mcg/hr
+        - MEDICATION//MAR//fentaNYL (SUBLIMAZE) injection//Given//mcg
+  # gcs_12_or_less: Threshold: Lopez Alcaraz et al. (MDS-ICU, Table 8). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  gcs_12_or_less:
+    code: FLOWSHEET//999666812
+    value_min: 2
+    value_min_inclusive: false
+    value_max: 12
+    value_max_inclusive: true
+  # gcs_measured: Lopez Alcaraz et al. (MDS-ICU, Table 8). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  gcs_measured:
+    code: FLOWSHEET//999666812
+    value_min: 2
+    value_min_inclusive: false
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code:
+      any:
+        - LAB//RESULT//33387//BKR GLUCOSE
+        - LAB//RESULT//33387//GLUCOSE
+        - LAB//RESULT//10201908//BKR GLUCOSE
+        - LAB//RESULT//10201113//BKR GLUCOSE
+        - LAB//RESULT//678//BKR GLUCOSE
+        - LAB//RESULT//10201908//GLUCOSE
+        - LAB//RESULT//892//BKR GLUCOSE
+        - LAB//RESULT//10201113//GLUCOSE
+        - LAB//RESULT//678//GLUCOSE
+        - LAB//RESULT//682//BKR GLUCOSE
+        - LAB//RESULT//892//GLUCOSE
+        - LAB//RESULT//10201892//BKR GLUCOSE
+        - LAB//RESULT//682//GLUCOSE
+        - LAB//RESULT//10201892//GLUCOSE
+    value_min: 180
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code:
+      any:
+        - LAB//RESULT//33387//BKR GLUCOSE
+        - LAB//RESULT//33387//GLUCOSE
+        - LAB//RESULT//10201908//BKR GLUCOSE
+        - LAB//RESULT//10201113//BKR GLUCOSE
+        - LAB//RESULT//678//BKR GLUCOSE
+        - LAB//RESULT//10201908//GLUCOSE
+        - LAB//RESULT//892//BKR GLUCOSE
+        - LAB//RESULT//10201113//GLUCOSE
+        - LAB//RESULT//678//GLUCOSE
+        - LAB//RESULT//682//BKR GLUCOSE
+        - LAB//RESULT//892//GLUCOSE
+        - LAB//RESULT//10201892//BKR GLUCOSE
+        - LAB//RESULT//682//GLUCOSE
+        - LAB//RESULT//10201892//GLUCOSE
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # hba1c_above_6_5: Threshold: Steinberg et al. (Table 1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  hba1c_above_6_5:
+    code:
+      any:
+        - LAB//RESULT//828//BKR HEMOGLOBIN A1C
+        - LAB//RESULT//828//HEMOGLOBIN A1C
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # hba1c_result: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hba1c_result:
+    code:
+      any:
+        - LAB//RESULT//828//BKR HEMOGLOBIN A1C
+        - LAB//RESULT//828//HEMOGLOBIN A1C
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # hemodialysis: MIMIC-IV items: Lee et al. (226499, 225441); Dataset codes: public item dictionaries and the
+  # datasets' code metadata; standard codes: Claude (from the procedure name)
+  hemodialysis:
+    code: ORDER//ORDERED//Dialysis//301
+  # hemoglobin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hemoglobin_measured:
+    code:
+      any:
+        - LAB//RESULT//10281581//HEMOGLOBIN
+        - LAB//RESULT//10201249//HEMOGLOBIN
+        - LAB//RESULT//1696//HEMOGLOBIN (HGB)
+        - LAB//RESULT//10201247//HEMOGLOBIN
+        - LAB//RESULT//10201249//HEMOGLOBIN (HGB)
+        - LAB//RESULT//10201247//HEMOGLOBIN (HGB)
+        - LAB//RESULT//1692//HEMOGLOBIN
+        - LAB//RESULT//1692//HEMOGLOBIN (HGB)
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  icu_treatment_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # imaging_order: Lyu et al. (TWICE, Table 5): imaging or echocardiography order; Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  imaging_order:
+    code:
+      regex: ^ORDER//ORDERED//(Imaging|Echocardiography)//
+  # infusion_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event; Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  infusion_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # invasive_ventilation: MIMIC-IV items: Lee et al. (224385, 225792); HiRID, AUMCdb, eICU: ricu concept
+  # mech_vent/vent_start; Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  invasive_ventilation:
+    code: FLOWSHEET//18399
+  # lab_anemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_anemia_severe:
+    code:
+      any:
+        - LAB//RESULT//10281581//HEMOGLOBIN
+        - LAB//RESULT//10201249//HEMOGLOBIN
+        - LAB//RESULT//1696//HEMOGLOBIN (HGB)
+        - LAB//RESULT//10201247//HEMOGLOBIN
+        - LAB//RESULT//10201249//HEMOGLOBIN (HGB)
+        - LAB//RESULT//10201247//HEMOGLOBIN (HGB)
+        - LAB//RESULT//1692//HEMOGLOBIN
+        - LAB//RESULT//1692//HEMOGLOBIN (HGB)
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 7
+    value_max_inclusive: false
+  # lumbar_puncture: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  lumbar_puncture:
+    code:
+      any:
+        - ORDER//ORDERED//Procedures//10256539
+        - ORDER//ORDERED//Procedures//10258576
+        - ORDER//ORDERED//Imaging//10200770
+        - ORDER//ORDERED//Imaging//10228986
+  # morphine: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  morphine:
+    code:
+      any:
+        - MEDICATION//MAR//MORPHINE INTRATHECAL INJ//New Bag//mL
+        - MEDICATION//MAR//MORPHINE INTRATHECAL INJ//New Bag//mcg
+        - MEDICATION//MAR//MORPHINE SULFATE (CONCENTRATE) 100 MG/5ML PO SOLN//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE (PF) 10 MG/ML IV SOLN//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE (PF) 2 MG/ML IV SOLN//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE (PF) 4 MG/ML IV SOLN//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE 15 MG PO TABS//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE 30 MG PO TABS//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE ER 100 MG PO TAB ER//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE ER 15 MG PO TAB ER//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE ER 30 MG PO TAB ER//Given//mg
+        - MEDICATION//MAR//MORPHINE SULFATE ER 60 MG PO TAB ER//Given//mg
+        - MEDICATION//MAR//Morphine Sulfate (PF) injection//Given//mg
+        - MEDICATION//MAR//morphine (PF) injection//Given//mg
+  # mri_brain: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  mri_brain:
+    code:
+      any:
+        - ORDER//ORDERED//Imaging//33950
+        - ORDER//ORDERED//Imaging//33946
+        - ORDER//ORDERED//Imaging//33948
+        - ORDER//ORDERED//Imaging//10258994
+        - ORDER//ORDERED//Imaging//10258996
+        - ORDER//ORDERED//Imaging//10259002
+        - ORDER//ORDERED//Imaging//10252834
+  # noninvasive_ventilation: MIMIC-IV item 225794 (MDS-ICU, Table 9: Non-invasive Ventilation); Dataset codes:
+  # public item dictionaries and the datasets' code metadata; standard codes: Claude (from the procedure name)
+  noninvasive_ventilation:
+    code: ORDER//ORDERED//Respiratory Care//10284289
+  # opioid_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); hydrocodone by
+  # name: N02A has it only in combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-
+  # ingredient, because the task is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A
+  opioid_drug:
+    code:
+      regex:
+        '^(?:(?:MEDICATION//MAR//(?:ACETAMINOPHEN-CODEINE #3 300-30 MG PO TABS//Given//tablet|B(?:ELLADONNA ALKALOIDS-OPIUM
+        16[.]2-60 MG RE SUPP//Given//(?:mg|suppository)|UP(?:IVACAINE 0[.](?:0625% AND FENTANYL 4 MCG/ML EPIDURAL//New
+        Bag//(?:UNK|mL(?:/hr)?)|125% AND FENTANYL 4 MCG/ML EPIDURAL//New Bag//(?:UNK|mL(?:/hr)?))|RENORPHINE HCL(?:
+        (?:0[.]3 MG/ML IJ SOLN//Given//mg|8 MG SL TAB SL//Given//mg)|-NALOXONE HCL (?:2-0[.]5 MG SL FILM//Given//strip|4-1
+        MG SL FILM//Given//strip|8-2 MG SL FILM//Given//strip))))|CODEINE SULFATE 15 MG PO TABS//Given//mg|FENTANYL
+        (?:CITRATE \(PF\) 100 MCG/2ML IJ SOLN//Given//mcg|IV INFUSION (?:5000MCG/100ML//New Bag//mcg/hr|IN NS (?:1000MCG/100ML//New
+        Bag//mcg/hr|2500MCG/250ML//New Bag//mcg/hr)))|HYDRO(?:CODONE-ACETAMINOPHEN (?:10-325 MG PO TABS//Given//tablet|5-325
+        MG PO TABS//Given//tablet|7[.]5-325 MG PO TABS//Given//tablet)|MORPHONE (?:HCL(?: (?:1 MG/ML (?:IJ SOLN//Given//mg|PO
+        LIQD//Given//mg)|2 MG(?: PO TABS//Given//mg|/ML IJ SOLN//Given//mg)|4 MG PO TABS//Given//mg|8 MG PO TABS//Given//mg|PF
+        1 MG/ML IJ SOLN//Given//mg)|-NACL 10-0[.]9 MG/100ML-% IV SOLN//New Bag//mg/hr)|IV INFUSION IN NS (?:10(?:0MG/100ML//New
+        Bag//mg/hr|MG/100ML//New Bag//mg/hr)|25MG/250ML//New Bag//mg/hr))|morphone \(DILAUDID\) injection//Given//(?:UNK|mg))|M(?:E(?:PERIDINE
+        HCL 25 MG/ML IJ SOLN//Given//mg|THADONE (?:HCL (?:10 MG(?: PO TABS//Given//mg|/ML PO CONC//Given//mg)|5 MG PO
+        TABS//Given//mg)|IVPB INTERMITTENT//New Bag//mg))|ORPHINE (?:INTRATHECAL INJ//New Bag//m(?:L|cg)|SULFATE (?:\((?:CONCENTRATE\)
+        100 MG/5ML PO SOLN//Given//mg|PF\) (?:10 MG/ML IV SOLN//Given//mg|2 MG/ML IV SOLN//Given//mg|4 MG/ML IV SOLN//Given//mg))|15
+        MG PO TABS//Given//mg|30 MG PO TABS//Given//mg|ER (?:1(?:00 MG PO TAB ER//Given//mg|5 MG PO TAB ER//Given//mg)|30
+        MG PO TAB ER//Given//mg|60 MG PO TAB ER//Given//mg)))|orphine Sulfate \(PF\) injection//Given//mg)|NALBUPHINE
+        HCL 10 MG/ML IJ SOLN//Given//mg|O(?:PIUM 10 MG/ML \(1%\) PO TINC//Given//mL|XYCODONE(?: HCL (?:1(?:00 MG/5ML
+        PO CONC//Given//mg|5 MG PO TABS//Given//mg)|30 MG PO TABS//Given//mg|5 MG(?: PO TABS//Given//mg|/5ML PO SOLN//Given//mg)|ER
+        (?:10 MG PO ER-TAB//Given//mg|20 MG PO ER-TAB//Given//mg|40 MG PO ER-TAB//Given//mg))|-ACETAMINOPHEN 5-325 MG
+        PO TABS//Given//tablet))|REMIFENTANIL SYRINGE PREMADE 1MG/25ML//New Bag//(?:UNK|mcg/kg/min)|TRAMADOL HCL 50
+        MG PO TABS//Given//mg|fentaNYL \(SUBLIMAZE\) injection//Given//mcg|m(?:eperidine \(DEMEROL\) injection//Given//mg|orphine
+        \(PF\) injection//Given//mg)|oxyCODONE \(ROXICODONE\) (?:oral solution//Given//mg|tablet//Given//(?:UNK|mg))|traMADol
+        \(ULTRAM\) tablet//Given//mg))$)'
+  # pet_scan: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  pet_scan:
+    code:
+      any:
+        - ORDER//ORDERED//Imaging//10200414
+        - ORDER//ORDERED//Imaging//10200410
+        - ORDER//ORDERED//Imaging//10200413
+        - ORDER//ORDERED//Imaging//10200401
+        - ORDER//ORDERED//Imaging//10200428
+        - ORDER//ORDERED//Imaging//10216154
+  # planned_extubation: MIMIC-IV item 227194 (Extubation; items 225468 and 225477 are the unplanned ones); Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  planned_extubation:
+    code: FLOWSHEET//18401
+  # platelet_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  platelet_transfusion:
+    code:
+      any:
+        - ORDER//ORDERED//Nursing//7956
+        - ORDER//ORDERED//Nursing//7960
+        - ORDER//ORDERED//Nursing//10290733
+  # red_cell_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  red_cell_transfusion:
+    code:
+      any:
+        - ORDER//ORDERED//Nursing//7996
+        - ORDER//ORDERED//Nursing//10290734
+  # sedative_infusion: Drug list: the sedation group of the Common Longitudinal ICU data Format (CLIF, mCIDE table
+  # of continuous medications), because the source names no drugs; item ids: Dataset codes: public item dictionaries
+  # and the datasets' code metadata
+  sedative_infusion:
+    code:
+      regex:
+        ^MEDICATION//MAR//(PROPOFOL|MIDAZOLAM|DEXMEDETOMIDINE|LORAZEPAM|KETAMINE INFUSION|PENTOBARBITAL).*//(New
+        Bag|Rate Change|Rate Verify|Restarted)//(mcg/kg/min|mcg/kg/hr|mg/hr|mg/kg/hr)$
+  # vasopressor_infusion: Drug list: Burkhart et al. (coreopsis collation.yaml, LABEL//pressor_init); item ids: ricu
+  # vasopressor concepts; Dataset codes: public item dictionaries and the datasets' code metadata
+  vasopressor_infusion:
+    code:
+      regex:
+        ^MEDICATION//MAR//(NOREPINEPHRINE|EPINEPHRINE|PHENYLEPHRINE|VASOPRESSIN|DOPAMINE).*//(New Bag|Rate Change|Rate
+        Verify|Restarted)//(mcg/kg/min|mcg/min|Units/min|units/min)$
+  # END generated: literature tasks

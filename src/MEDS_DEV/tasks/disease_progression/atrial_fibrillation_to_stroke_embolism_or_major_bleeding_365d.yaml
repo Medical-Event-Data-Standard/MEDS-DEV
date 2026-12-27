@@ -1,0 +1,66 @@
+metadata:
+  description:
+    "Ischemic stroke, systemic embolism or major bleeding (net clinical outcome) after a first diagnosis of atrial
+    fibrillation (ICD-10 I48), within 365 days of that diagnosis, predicted at the diagnosis. Patients with the
+    outcome before the diagnosis or in the 30 days after it are excluded, as are patients who died before the
+    diagnosis. A record that ends before the target window is over is labelled negative. Differences from the source:
+    The review states no prediction time; the first diagnosis is a choice made here. Several of the original scores
+    use an earlier stroke as a risk factor; here patients with an earlier outcome event are excluded, so the task asks
+    about the first one. The codes were chosen from the disease names. The review gives no bleeding codes; the list of
+    Zhang et al. (2026) is used, with vomiting blood and black stools (ICD-10-CM K92.0, K92.1) added and recurrent
+    haematuria (N02), a kidney disease, replaced by visible blood in the urine (R31.0). The 30 days are a choice made
+    here, because a diagnosis is often dated at the discharge of the stay in which the outcome occurred. Source
+    literature: van der Endt et al. (2022). Comprehensive comparison of stroke risk score performance: a systematic
+    review and meta-analysis among 6 267 728 patients with atrial fibrillation."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC9681133/#euac096-T2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, MIMIC-III-CareVue, MOVER, PICdb, SICdb
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - NWICU
+predicates:
+  atrial_fibrillation: ???
+  ischemic_stroke: ???
+  arterial_embolism: ???
+  major_bleeding: ???
+  stroke_embolism_or_major_bleeding:
+    expr: or(ischemic_stroke, arterial_embolism, major_bleeding)
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: atrial_fibrillation
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      atrial_fibrillation: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      stroke_embolism_or_major_bleeding: (None, 0)
+      death: (None, 0)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      stroke_embolism_or_major_bleeding: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 335d
+    start_inclusive: false
+    end_inclusive: true
+    label: stroke_embolism_or_major_bleeding

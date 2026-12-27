@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "An operation between hour 24 of a hospital admission and its end, predicted at hour 24. Admissions with such an
+    event in the first 24 hours, and admissions that end in the first 24 hours, are excluded. Differences from the
+    source: The source predicts at the end of the day of admission, not at hour 24. The source keeps children aged 28
+    days or older at one hospital; all ages are used here. In MIMIC-IV only procedures charted in the ICU have a time,
+    so ward procedures are missed. Stays need an infusion or ICU procedure row in the first 24 hours, because some
+    MIMIC-IV stays lack these rows and could only be negative (see the MIMIC-IV README). This leaves only patients who
+    are in the ICU in the first 24 hours. Source literature: Guo et al. (2026). PORTER: Language-Grounded Event
+    Representations for Portable Structured EHR Foundation Models."
+  links:
+    - https://arxiv.org/pdf/2606.24102v1#page=22
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPIRE
+  supported_datasets:
+    - MIMIC-IV
+    - PICdb
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  operation: ???
+  icu_treatment_record: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      operation: (None, 0)
+      icu_treatment_record: (1, None)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: operation

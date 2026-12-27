@@ -1,0 +1,38 @@
+metadata:
+  description:
+    "A hospital admission or death within 365 days after the start of an outpatient visit, predicted at the start of
+    the visit. Every visit is a row. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The source keeps in-person office visits; telephone and video visits are left out
+    where the site can tell them apart. Source literature: Renc et al. (2026). Simulating Patient Trajectories at
+    Health-System Scale with a Generative EHR Foundation Model."
+  links:
+    - https://arxiv.org/html/2612.19656v2#Sx5.SSx2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  outpatient_visit_start: ???
+  hospital_admission_or_death:
+    expr: or(hospital_admission, death)
+trigger: outpatient_visit_start
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission_or_death

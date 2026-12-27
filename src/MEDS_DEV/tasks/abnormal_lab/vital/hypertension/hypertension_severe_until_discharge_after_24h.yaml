@@ -1,0 +1,72 @@
+metadata:
+  description:
+    "Severe hypertension: a systolic blood pressure of 180 mmHg or more or a diastolic blood pressure of 120 mmHg or
+    more at any time between hour 24 of a hospital admission and its end, predicted at hour 24, in patients who reach
+    the ICU in the first 24 hours. One reading beyond the threshold is enough. Admissions with such a reading in the
+    first 24 hours, and admissions that end in the first 24 hours, are excluded. Patients younger than 18 are
+    excluded, as in the source, because the thresholds are meant for adults. Differences from the source: The source
+    keeps the first hospitalization of each patient; all admissions are used here. Source literature: Burkhart et al.
+    (2026). Federated generative event models for tokenized electronic health records."
+  links:
+    - https://github.com/bbj-lab/coreopsis/blob/950c24782670103d130328822d06b39cb4724d7a/src/coreopsis/config/collation.yaml#L353-L364
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): HCB-WDD, INSPIRE, PICdb
+  supported_datasets:
+    - AUMCdb
+    - HIRID
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+    - Zigong
+    - eICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  severe_hypertension:
+    expr: or(systolic_bp_180, diastolic_bp_120)
+  icu_admission: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  systolic_bp_180: ???
+  diastolic_bp_120: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      severe_hypertension: (None, 0)
+      icu_admission: (1, None)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: severe_hypertension
+  age_18:
+    start: end - 6575d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)

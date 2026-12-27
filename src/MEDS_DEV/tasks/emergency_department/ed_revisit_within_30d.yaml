@@ -1,0 +1,48 @@
+metadata:
+  description:
+    "Return to the emergency department within 30 days of leaving it, predicted at departure. Visits with a hospital
+    admission or death by the time of departure are excluded. A record that ends before the target window is over is
+    labelled negative. Differences from the source: Only returns to the same hospital or health system are seen. An
+    admission that is recorded only after the departure from the emergency department is not recognised. The reviewed
+    models predict at the first visit without saying when; the departure is used, as in the 3-day task. Planned
+    returns are not told from unplanned ones. Source literature: Lee et al. (2024). Machine learning models for
+    predicting unscheduled return visits to an emergency department: a scoping review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC10826225/#Tab1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - MC-MED
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  ed_arrival: ???
+  ed_departure: ???
+trigger: ed_departure
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  this_visit:
+    start: end <- ed_arrival
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_admission: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: ed_arrival

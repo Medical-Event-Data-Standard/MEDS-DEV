@@ -1,0 +1,67 @@
+metadata:
+  description:
+    "Extubation failure: non-invasive ventilation, a new start of invasive ventilation or death within 48 hours after
+    the first planned extubation of a hospital stay, predicted at the extubation, in adults. High-flow oxygen does not
+    count as failure. The patient must have been ventilated before the extubation in the same stay. A patient who
+    leaves hospital alive without any of these is labelled negative. On datasets that record deaths only during the
+    stay, a death after leaving within the window is labelled negative. Differences from the source: NWICU and ALOTT
+    do not tell planned from unplanned extubations; there every extubation counts. Mask ventilation that starts at the
+    very minute of the extubation is not counted as failure. The source takes extubations during an ICU stay; the
+    place of the extubation is not checked here. Source literature: Zhao et al. (2021). Development and Validation of
+    a Machine-Learning Model for Prediction of Extubation Failure in Intensive Care Units."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8165178/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - MIMIC-IV
+    - NWICU
+predicates:
+  planned_extubation: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  any_extubation: ???
+  hospital_discharge: ???
+  invasive_ventilation: ???
+  hospital_admission: ???
+  noninvasive_ventilation: ???
+  ventilatory_support_or_death:
+    expr: or(noninvasive_ventilation, invasive_ventilation, death)
+trigger: planned_extubation
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  stay_before:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      any_extubation: (None, 0)
+      hospital_discharge: (None, 0)
+      invasive_ventilation: (1, None)
+  target:
+    start: trigger
+    end: start + 48h
+    start_inclusive: false
+    end_inclusive: true
+    label: ventilatory_support_or_death

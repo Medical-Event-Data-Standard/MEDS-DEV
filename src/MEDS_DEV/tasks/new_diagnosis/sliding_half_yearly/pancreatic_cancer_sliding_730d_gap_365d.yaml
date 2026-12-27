@@ -1,0 +1,64 @@
+metadata:
+  description:
+    "First record of pancreatic cancer within 730 days, predicted at a time point that slides through the record in
+    180 day steps from its start (the birth date, where the record has one). Time points need an event in the 365 days
+    before them and start after the first year of life; time points with an earlier record of the outcome are
+    excluded. Onsets in the first 365 days are excluded, so the task asks about medium and long-term risk. One row per
+    patient and time point. A record that ends before the target window is over is labelled negative. Differences from
+    the source: The source does not give the step between time points; 180 days is a choice made here. The source
+    looks for an earlier diagnosis only in the 365 days before the time point; here in the whole record, so that old
+    disease is not taken for new. ICD-9-CM codes are added for the same reason. Source literature: Gao et al. (2026).
+    Scaling Recurrence-aware Foundation Models for Clinical Records via Next-Visit Prediction."
+  links:
+    - https://arxiv.org/html/2603.24562v3#Sx4.SSx8
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MIMIC-III-CareVue, MOVER, PICdb, SICdb
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-IV
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  pancreatic_cancer_c25: ???
+trigger:
+  predicate: _RECORD_START
+  every: 180d
+windows:
+  recent_record:
+    start: end - 365d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+      birth: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      pancreatic_cancer_c25: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      pancreatic_cancer_c25: (None, 0)
+  target:
+    start: gap.end
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: pancreatic_cancer_c25

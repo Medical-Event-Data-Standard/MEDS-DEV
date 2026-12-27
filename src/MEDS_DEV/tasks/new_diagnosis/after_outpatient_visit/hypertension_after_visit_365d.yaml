@@ -1,0 +1,67 @@
+metadata:
+  description:
+    "First diagnosis of essential hypertension within 365 days after an outpatient visit, predicted at the end of the
+    visit, in adults whose record starts at least 365 days before the visit. Patients with an earlier diagnosis of any
+    hypertension, or essential hypertension on the first day after the visit, are excluded. Every visit is a row. A
+    record that ends before the target window is over is labelled negative. Differences from the source: Ye et al.
+    predict at the end of a calendar year for the next one; here at every outpatient visit. Datta et al. also use
+    blood pressure and drugs to find new cases; here only diagnosis codes (Ye et al.). At least 365 days of earlier
+    record are required, a choice made here. Source literature: Schjerven et al. (2024). Prognostic risk models for
+    incident hypertension: A PRISMA systematic review and meta-analysis."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC10927109/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC5811646/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_end: ???
+  essential_hypertension: ???
+  any_hypertension: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_hypertension: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      essential_hypertension: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: essential_hypertension

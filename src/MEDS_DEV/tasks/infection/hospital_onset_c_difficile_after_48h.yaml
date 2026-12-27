@@ -1,0 +1,61 @@
+metadata:
+  description:
+    "Hospital-onset Clostridioides difficile infection: the first positive stool test for the toxin or its gene more
+    than 48 hours after hospital admission and before discharge, predicted at hour 48 in adults. Stays with a positive
+    test in the first 48 hours, and stays that end by then, are excluded. A stay without any later test is a negative.
+    Differences from the source: 6 of the 11 reviewed studies use data known at admission and 5 use data that change
+    during the stay. Hour 48 is a choice made here, because the outcome can only be told from an infection brought
+    into hospital after that time. Two reviewed studies use 72 hours. The exclusion of a recent earlier infection
+    differs between the studies (14 days to 3 months) and is not applied. In AmsterdamUMCdb the ICU stay stands for
+    the hospital stay. Source literature: Patterson et al. (2023). Diagnostic prediction models to identify patients
+    at risk for healthcare-facility-onset Clostridioides difficile: A systematic review of methodology and reporting."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC10877537/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): AUMCdb, INSPECT-OMOP
+  supported_datasets:
+    - ALOTT
+predicates:
+  hospital_admission: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  c_difficile_positive_test: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 48h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  in_stay:
+    start: trigger
+    end: start + 48h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      c_difficile_positive_test: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: c_difficile_positive_test

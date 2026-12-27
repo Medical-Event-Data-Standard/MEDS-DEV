@@ -1,0 +1,78 @@
+metadata:
+  description:
+    "First diagnosis of rectal cancer within 1825 days after an outpatient visit, predicted at the end of the visit,
+    in patients aged 30 to 80 whose record starts at least 365 days before the visit (required here, so that an
+    earlier diagnosis would be on record). Patients with an earlier colorectal cancer diagnosis, or this cancer on the
+    first day after the visit, are excluded. The source models predict once per person, from a baseline assessment;
+    here every outpatient visit is a row. A record that ends before the target window is over is labelled negative.
+    Many negatives can be short records, because the window is long. The original study (Shin et al. 2014, Korean
+    health examinations) predicts the five-year risk, separately for men and women, and leaves out people with any
+    earlier cancer; here men and women are together and only an earlier colorectal cancer excludes. Differences from
+    the source: The source models the time to the event; here the label is whether it happens in the window. The
+    source studies diagnose the disease by examination or registry; here a recorded code or laboratory value counts.
+    Covered models follow patients for 11 to 20 years. Source literature: Usher-Smith et al. (2016). Risk Prediction
+    Models for Colorectal Cancer: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7610622/#T1
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3922771/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  rectal_cancer_c19_c20: ???
+  colorectal_cancer_c18_c20: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 10958d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  maximum_age:
+    start: end - 29585d
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      colorectal_cancer_c18_c20: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      rectal_cancer_c19_c20: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: rectal_cancer_c19_c20
