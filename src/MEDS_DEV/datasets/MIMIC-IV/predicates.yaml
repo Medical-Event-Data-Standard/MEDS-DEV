@@ -2054,3 +2054,34 @@ predicates:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:A87$|A870$|A871$|A872$|A878$|A879$|B003$|B010$|B021$|B051$|B0602$|B261$)|DIAGNOSIS//ICD//9CM//(?:047$|0470$|0471$|0478$|0479$|0490$|0491$|0530$|0543$|05472$|0721$|3212$))"
   # END generated: OHDSI PhenotypeLibrary tasks
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # potassium_below_3_5: LOINC codes: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  potassium_below_3_5:
+    code:
+      any:
+        - LAB//RESULT//50971//mEq/L
+        - LAB//RESULT//50822//mEq/L
+    value_min: 1
+    value_min_inclusive: false
+    value_max: 3.5
+    value_max_inclusive: false
+  # potassium_chloride_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  potassium_chloride_dose:
+    code:
+      regex:
+        ^MEDICATION//Potassium Chloride//(?:Administered|Delayed Administered|Administered in Other Location|Partial
+        Administered|Started|Delayed Started|Started in Other Location|Restarted)//
+  # potassium_result: LOINC codes: Claude; dataset codes: public item dictionaries and the datasets' code metadata
+  potassium_result:
+    code:
+      any:
+        - LAB//RESULT//50971//mEq/L
+        - LAB//RESULT//50822//mEq/L
+    value_min: 1
+    value_min_inclusive: false
+    value_max: 15
+    value_max_inclusive: false
+  # END generated: own tasks
