@@ -1,0 +1,75 @@
+metadata:
+  description:
+    "First record of dementia or mild cognitive impairment (a diagnosis or a dementia drug) within 730 days, predicted
+    at a time point that slides through the record in 180 day steps from its start (the birth date, where the record
+    has one). Patients aged 66 or older. Time points need an event in the 365 days before them; time points with an
+    earlier record of the outcome are excluded. Onsets in the first 365 days are excluded, so the task asks about
+    medium and long-term risk. One row per patient and time point. A record that ends before the target window is over
+    is labelled negative. Differences from the source: Index visits at least 180 days apart are replaced by a 180 day
+    grid. Age over 65 is checked at the time point; the source checks it at the end of the record. The source drops
+    samples without follow-up; here an early record end counts as negative. The code list of Zhu et al. (Table S1) is
+    not public; the list of Rajamohan et al. from the same health system is used. One of the covered tasks states no
+    age limit. Source literature: Zhu et al. (2024). Predicting Risk of Alzheimer's Diseases and Related Dementias
+    with AI Foundation Model on Electronic Health Records."
+  links:
+    - https://www.medrxiv.org/content/10.1101/2024.04.26.24306180v1.full
+    - https://arxiv.org/html/2507.00574v1#S3.SS2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MOVER, SICdb
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  dementia_or_mci_diagnosis: ???
+  dementia_drug: ???
+  dementia_or_mci:
+    expr: or(dementia_or_mci_diagnosis, dementia_drug)
+trigger:
+  predicate: _RECORD_START
+  every: 180d
+windows:
+  recent_record:
+    start: end - 365d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 24106d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      dementia_or_mci: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      dementia_or_mci: (None, 0)
+  target:
+    start: gap.end
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: dementia_or_mci

@@ -1,0 +1,55 @@
+metadata:
+  description:
+    "Cardiac arrest between hour 24 of a hospital admission and its end, predicted at hour 24. Admissions with a
+    cardiac arrest in the first 24 hours, and admissions that end in the first 24 hours, are excluded. Only arrests
+    recorded when they happen count, not diagnosis codes stamped at discharge. Differences from the source: The review
+    of early warning scores does not state when each model predicts; hour 24 of the admission is used. The review
+    covers adult inpatients; all ages are used here. In MIMIC-IV only arrests charted in the ICU have a time, so ward
+    arrests are missed. Stays need an infusion or ICU procedure row in the first 24 hours, because some MIMIC-IV stays
+    lack these rows and could only be negative (see the MIMIC-IV README). This leaves only patients who are in the ICU
+    in the first 24 hours. Source literature: Gerry et al. (2020). Early warning scores for detecting deterioration in
+    adult hospital patients: systematic review and critical appraisal of methodology."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7238890/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, AUMCdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - eICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  cardiac_arrest_event: ???
+  icu_treatment_record: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      cardiac_arrest_event: (None, 0)
+      icu_treatment_record: (1, None)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: cardiac_arrest_event

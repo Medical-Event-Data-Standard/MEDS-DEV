@@ -1,0 +1,69 @@
+metadata:
+  description:
+    "New urinary catheter after a removal: an indwelling urinary catheter is placed 6 to 48 hours after one was
+    removed, predicted 6 hours after the removal. Adults still in hospital, whose earlier catheter has a recorded
+    placement in the same stay. If a new catheter is placed in the first 6 hours, it was an exchange and the removal
+    is left out. The reason is not recorded: a catheter for a new operation counts as well as one for urinary
+    retention, and part of the outcomes come with a further operation. A few removals have a date but no time and are
+    set to the end of the day. Leaving hospital before the horizon counts as no event, and so does a death without a
+    new catheter. One row per removal, so a patient can have several. Defined by the MEDS-DEV contributors; not taken
+    from a publication. Closest paper found: Young et al. (2018), Risk factors for reinsertion of urinary catheter
+    after early removal in thoracic surgical patients. It covers one group of patients and reports risk factors; here
+    all surgical inpatients are kept, with a fixed prediction time and horizon."
+  links:
+    - https://doi.org/10.1016/j.jtcvs.2018.02.076
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MOVER
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  indwelling_urinary_catheter_placed: ???
+  indwelling_urinary_catheter_removed: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: indwelling_urinary_catheter_removed
+windows:
+  input:
+    start: null
+    end: trigger + 6h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  this_stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      indwelling_urinary_catheter_placed: (1, None)
+  first_6h:
+    start: trigger
+    end: start + 6h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      indwelling_urinary_catheter_placed: (None, 0)
+      hospital_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: input.end
+    end: start + 42h
+    start_inclusive: false
+    end_inclusive: true
+    label: indwelling_urinary_catheter_placed

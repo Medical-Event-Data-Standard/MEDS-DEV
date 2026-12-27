@@ -1,0 +1,62 @@
+metadata:
+  description:
+    "First recorded systemic corticosteroid, a proxy for an exacerbation, after a first diagnosis of asthma (ICD-10
+    J45), within 1095 days of that diagnosis, predicted at the diagnosis. Patients with the drug on record before the
+    diagnosis, or given in the 30 days after it, are excluded. At least one drug administration of any kind must be on
+    record by the diagnosis, so that the medication record covers the patient (MIMIC-IV has administrations for part
+    of its period only). A record that ends before the target window is over is labelled negative. Differences from
+    the source: The source models the time to the event; here the label is whether it happens in the window. The
+    source lists oral corticosteroid names; here all systemic corticosteroids count, injections too. A corticosteroid
+    given for another reason counts, as in the source. Source literature: Zhang et al. (2026). A multimodal and
+    temporal foundation model for virtual patient representations at healthcare system scale."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=67
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPIRE, MOVER
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  asthma: ???
+  systemic_glucocorticoid: ???
+  systemic_glucocorticoid_history:
+    expr: or(systemic_glucocorticoid, systemic_glucocorticoid)
+  drug_documented: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: asthma
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      asthma: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      systemic_glucocorticoid_history: (None, 0)
+      death: (None, 0)
+      drug_documented: (1, None)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      systemic_glucocorticoid: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 1065d
+    start_inclusive: false
+    end_inclusive: true
+    label: systemic_glucocorticoid

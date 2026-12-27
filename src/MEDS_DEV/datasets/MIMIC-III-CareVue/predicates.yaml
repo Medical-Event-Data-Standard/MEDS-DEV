@@ -477,3 +477,434 @@ predicates:
     code:
       regex: "^(?:DIAGNOSIS//ICD//9CM//(?:590$|5900$|59000$|59001$|5901$|59010$|59011$|59080$|5909$|595$|5950$|5952$|5953$|5958$|59581$|59589$|5959$|599$|5990$|6013$|6466$|64660$|64661$|64662$|64663$|64664$))"
   # END generated: OHDSI PhenotypeLibrary tasks
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code: LAB//RESULT//50813//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code: LAB//RESULT//50813//mmol/L
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code: LAB//RESULT//50813//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # END generated: own tasks
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # antiarrhythmic_drug: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, antiarrhythmics); item ids: Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  antiarrhythmic_drug:
+    code:
+      regex: ^INFUSION//(RATE|AMOUNT)//(30112|30115|30117|30048)//
+    value_min: 0
+    value_min_inclusive: false
+  # bilirubin_2_or_more: Threshold: GenHPF mimiciv.py bins (<1.2, 1.2-2, 2-6, 6-12, >=12 mg/dL). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_2_or_more:
+    code: LAB//RESULT//50885//mg/dL
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 200
+    value_max_inclusive: false
+  # bilirubin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_measured:
+    code: LAB//RESULT//50885//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 200
+    value_max_inclusive: false
+  # comfort_measures_only: McDermott et al. use the MIMIC-Extract CMO flag (code status); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  comfort_measures_only:
+    code: ICU_CHART//128//UNK
+    text_value: Comfort Measures
+  # copd_exacerbation_j440_j441: Claude (from the disease name)
+  copd_exacerbation_j440_j441:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//9CM//(?:49121|49122|49322))
+  # copd_raven: Supplementary Table S1 of the source; ICD-9-CM equivalents by Claude
+  copd_raven:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//9CM//(?:490|491|492|4932|494|496|5181))
+  # crrt: MIMIC-IV items: Lee et al. (227290, 225802); Dataset codes: public item dictionaries and the datasets'
+  # code metadata; standard codes: Claude (CPT 90945/90947 are dialysis other than hemodialysis and include
+  # peritoneal dialysis)
+  crrt:
+    code: ICU_CHART//152//UNK
+    text_value:
+      regex: ^CVV
+  # diastolic_bp_120: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  diastolic_bp_120:
+    code:
+      any:
+        - ICU_CHART//8368//mmHg
+        - ICU_CHART//8441//mmHg
+    value_min: 120
+    value_min_inclusive: true
+    value_max: 300
+    value_max_inclusive: false
+  # discharged_home: Classes: GenHPF disch_map_dict (Home); Dataset codes: public item dictionaries and the
+  # datasets' code metadata
+  discharged_home:
+    code:
+      any:
+        - HOSPITAL_DISCHARGE//HOME
+        - HOSPITAL_DISCHARGE//HOME HEALTH CARE
+        - HOSPITAL_DISCHARGE//HOME WITH HOME IV PROVIDR
+  # discharged_to_snf: Classes: GenHPF disch_map_dict (Skilled Nursing Facility); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  discharged_to_snf:
+    code: HOSPITAL_DISCHARGE//SNF
+  # dnr_order: McDermott et al. use the MIMIC-Extract DNR flag (code status); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  dnr_order:
+    code: ICU_CHART//128//UNK
+    text_value:
+      any:
+        - Do Not Resuscita
+        - CPR Not Indicate
+  # gcs_12_or_less: Threshold: Lopez Alcaraz et al. (MDS-ICU, Table 8). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  gcs_12_or_less:
+    code: ICU_CHART//198//points
+    value_min: 2
+    value_min_inclusive: false
+    value_max: 12
+    value_max_inclusive: true
+  # gcs_measured: Lopez Alcaraz et al. (MDS-ICU, Table 8). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  gcs_measured:
+    code: ICU_CHART//198//points
+    value_min: 2
+    value_min_inclusive: false
+  # glucose_70_or_less: Threshold: Mathioudakis et al.; Wei et al. (Table 1). LOINC codes and dataset codes: Claude,
+  # from LOINC and the datasets' code metadata
+  glucose_70_or_less:
+    code:
+      any:
+        - LAB//RESULT//50931//mg/dL
+        - LAB//RESULT//50809//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 70
+    value_max_inclusive: true
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code:
+      any:
+        - LAB//RESULT//50931//mg/dL
+        - LAB//RESULT//50809//mg/dL
+    value_min: 180
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code:
+      any:
+        - LAB//RESULT//50931//mg/dL
+        - LAB//RESULT//50809//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # heart_failure_or_cardiomyopathy_i42: Dippel et al. (I11.0, I13.0, I13.2, any I42 or I50); ICD-9-CM equivalents
+  # by Claude
+  heart_failure_or_cardiomyopathy_i42:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//9CM//(?:40201|40211|40291|40401|40403|40411|40413|40491|40493|425|428))
+  # heart_rate_130: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_130:
+    code:
+      any:
+        - ICU_CHART//211//BPM
+        - ICU_CHART//211//bpm
+    value_min: 130
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # heart_rate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_measured:
+    code:
+      any:
+        - ICU_CHART//211//BPM
+        - ICU_CHART//211//bpm
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # hemoglobin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hemoglobin_measured:
+    code:
+      any:
+        - LAB//RESULT//51222//g/dL
+        - LAB//RESULT//50811//g/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # hospital_discharge_home: cehrbert_data last_visit_discharged_home.py (concept 8536); disposition names from the
+  # dataset code metadata
+  hospital_discharge_home:
+    code:
+      any:
+        - HOSPITAL_DISCHARGE//HOME
+        - HOSPITAL_DISCHARGE//HOME HEALTH CARE
+        - HOSPITAL_DISCHARGE//HOME WITH HOME IV PROVIDR
+  # hyperkalemia_6_5: Threshold: Lee et al. (Appendix A, Table 1). LOINC codes and dataset codes: Claude, from LOINC
+  # and the datasets' code metadata
+  hyperkalemia_6_5:
+    code:
+      any:
+        - LAB//RESULT//50971//mEq/L
+        - LAB//RESULT//50822//mEq/L
+    value_min: 6.5
+    value_min_inclusive: true
+    value_max: 20
+    value_max_inclusive: false
+  # hypoglycemia_e16_e1164: Han et al. (2018): KCD-10 E16.x, E11.63, E13.63, E14.63; ICD-10-CM and ICD-9-CM
+  # equivalents by Claude
+  hypoglycemia_e16_e1164:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//9CM//(?:2510|2511|2512))
+  # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  icu_treatment_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # infusion_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event; Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  infusion_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # inotrope_infusion: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, inotropes); item ids: Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  inotrope_infusion:
+    code:
+      regex: ^INFUSION//(RATE|AMOUNT)//(30043|30307|30044|30119|30309|30125|30042|30306)//
+    value_min: 0
+    value_min_inclusive: false
+  # invasive_ventilation: MIMIC-IV items: Lee et al. (224385, 225792); HiRID, AUMCdb, eICU: ricu concept
+  # mech_vent/vent_start; Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  invasive_ventilation:
+    code: ICU_CHART//720//UNK
+    text_value:
+      any:
+        - Assist Control
+        - SIMV
+        - SIMV+PS
+        - CMV
+        - TCPCV
+        - Pressure Control
+        - Pressure Support
+        - CPAP+PS
+  # ischemic_stroke: ICD-10-CM: MEDS-DEV predicate of the same name (Zhang et al. 2026, disease table); ICD-9-CM
+  # equivalents checked by Claude
+  ischemic_stroke:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//9CM//(?:43301|43311|43321|43331|43381|43391|434))
+  # lactate_2_or_more: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  lactate_2_or_more:
+    code: LAB//RESULT//50813//mmol/L
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lactate_measured:
+    code: LAB//RESULT//50813//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # map_value: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  map_value:
+    code:
+      any:
+        - ICU_CHART//52//mmHg
+        - ICU_CHART//456//mmHg
+        - ICU_CHART//6702//mmHg
+        - ICU_CHART//443//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
+  # mean_bp_below_65: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  mean_bp_below_65:
+    code:
+      any:
+        - ICU_CHART//52//mmHg
+        - ICU_CHART//456//mmHg
+        - ICU_CHART//6702//mmHg
+        - ICU_CHART//443//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 65
+    value_max_inclusive: false
+  # parenteral_nutrition: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, parenteral nutrition); item ids:
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  parenteral_nutrition:
+    code:
+      regex: ^INFUSION//(RATE|AMOUNT)//(30032|30096|30196|30197|30198|30199|30208)//
+    value_min: 0
+    value_min_inclusive: false
+  # ph_below_7_30: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  ph_below_7_30:
+    code:
+      any:
+        - LAB//RESULT//50820//units
+        - LAB//RESULT//50820//UNITS
+        - ICU_CHART//780//UNK
+        - ICU_CHART//1126//UNK
+        - ICU_CHART//4753//UNK
+        - ICU_CHART//860//pH
+        - ICU_CHART//860//UNK
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 7.3
+    value_max_inclusive: false
+  # ph_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  ph_measured:
+    code:
+      any:
+        - LAB//RESULT//50820//units
+        - LAB//RESULT//50820//UNITS
+        - ICU_CHART//780//UNK
+        - ICU_CHART//1126//UNK
+        - ICU_CHART//4753//UNK
+        - ICU_CHART//860//pH
+        - ICU_CHART//860//UNK
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # platelet_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  platelet_transfusion:
+    code:
+      regex: ^INFUSION//AMOUNT//(30006|30105)//ml$
+    value_min: 0
+    value_min_inclusive: false
+  # pneumonia_j12_j18: Claude (from the disease name)
+  pneumonia_j12_j18:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//9CM//(?:480|481|482|483|484|485|486))
+  # potassium_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  potassium_measured:
+    code:
+      any:
+        - LAB//RESULT//50971//mEq/L
+        - LAB//RESULT//50822//mEq/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 20
+    value_max_inclusive: false
+  # red_cell_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  red_cell_transfusion:
+    code:
+      regex: ^INFUSION//AMOUNT//(30001|30104|30179|30004)//ml$
+    value_min: 0
+    value_min_inclusive: false
+  # sedative_infusion: Drug list: the sedation group of the Common Longitudinal ICU data Format (CLIF, mCIDE table
+  # of continuous medications), because the source names no drugs; item ids: Dataset codes: public item dictionaries
+  # and the datasets' code metadata
+  sedative_infusion:
+    code:
+      regex: ^INFUSION//RATE//(30131|30124|30167|30141|30151|30130)//
+    value_min: 0
+    value_min_inclusive: false
+  # severe_hypokalemia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypokalemia:
+    code:
+      any:
+        - LAB//RESULT//50971//mEq/L
+        - LAB//RESULT//50822//mEq/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2.5
+    value_max_inclusive: false
+  # spo2_85_or_less: Threshold: Lopez Alcaraz et al. (MDS-ICU, Table 9). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  spo2_85_or_less:
+    code: ICU_CHART//646//%
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 85
+    value_max_inclusive: true
+  # surgical_icu_admission: Dataset codes: public item dictionaries and the datasets' code metadata
+  surgical_icu_admission:
+    code:
+      any:
+        - ICU_ADMISSION//SICU
+        - ICU_ADMISSION//TSICU
+        - ICU_ADMISSION//CSRU
+  # systolic_bp_180: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_180:
+    code:
+      any:
+        - ICU_CHART//51//mmHg
+        - ICU_CHART//455//mmHg
+    value_min: 180
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # systolic_bp_below_90: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_below_90:
+    code:
+      any:
+        - ICU_CHART//51//mmHg
+        - ICU_CHART//455//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 90
+    value_max_inclusive: false
+  # systolic_bp_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_measured:
+    code:
+      any:
+        - ICU_CHART//51//mmHg
+        - ICU_CHART//455//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # tia_g45: ICD-10 as in Zhang et al. 2026 (stroke/embolism endpoint); ICD-9-CM equivalent
+  tia_g45:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//9CM//(?:435))
+  # vasopressor_infusion: Drug list: Burkhart et al. (coreopsis collation.yaml, LABEL//pressor_init); item ids: ricu
+  # vasopressor concepts; Dataset codes: public item dictionaries and the datasets' code metadata
+  vasopressor_infusion:
+    code:
+      regex: ^INFUSION//RATE//(30043|30307|30044|30119|30309|30047|30120|30127|30128|30051)//
+    value_min: 0
+    value_min_inclusive: false
+  # END generated: literature tasks

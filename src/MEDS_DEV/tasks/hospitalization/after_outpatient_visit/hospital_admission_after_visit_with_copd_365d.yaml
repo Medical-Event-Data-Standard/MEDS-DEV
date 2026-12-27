@@ -1,0 +1,51 @@
+metadata:
+  description:
+    "Any hospital admission within 365 days after an outpatient visit of an adult with a diagnosis of chronic
+    obstructive pulmonary disease on record, predicted at the end of the visit. Every visit is a row. A record that
+    ends before the target window is over is labelled negative. Differences from the source: The review does not say
+    whether admissions for other reasons count. Two of the original models with this horizon (Jones et al. 2016,
+    Stanford et al. 2018) predict admissions for an exacerbation; counting any admission is a choice made here. The
+    review does not state the prediction time; the outpatient visit is a choice made here. The source models use one
+    time point per person. Source literature: Bellou et al. (2019). Prognostic models for outcome prediction in
+    patients with chronic obstructive pulmonary disease: systematic review and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6776831/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  outpatient_visit_end: ???
+  chronic_obstructive_pulmonary_disease: ???
+trigger: outpatient_visit_end
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      chronic_obstructive_pulmonary_disease: (1, None)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission

@@ -1,0 +1,56 @@
+metadata:
+  description:
+    "Start of a broad-spectrum antibiotic used mainly for hospital-onset infections (piperacillin-tazobactam, a
+    fourth-generation cephalosporin, ceftazidime, meropenem, imipenem, doripenem, amikacin or tobramycin) within 48
+    hours of the prediction time, which is 24 hours after ICU admission. Stays in which it was already given in the
+    first 24 hours of the ICU stay, and stays that end in the first 24 hours, are excluded. Differences from the
+    source: The source does not report its drug list; the list is that of Kim et al. 2020 (J Korean Med Sci 35:e241,
+    Table 2), which is based on the group of the CDC National Healthcare Safety Network. Stays without any drug
+    administration in the first 24 hours are excluded, because the administration record may not cover them. Source
+    literature: Pollet and McDermott (2026). Rethinking How We Evaluate Methodological Progress in Health AI."
+  links:
+    - https://arxiv.org/html/2609.18134v2#A4.T7
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, HIRID
+  supported_datasets:
+    - ALOTT
+    - AUMCdb
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  broad_spectrum_antibiotic: ???
+  drug_documented: ???
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+      broad_spectrum_antibiotic: (None, 0)
+      drug_documented: (1, None)
+  target:
+    start: in_stay.end
+    end: start + 48h
+    start_inclusive: false
+    end_inclusive: true
+    label: broad_spectrum_antibiotic

@@ -1,0 +1,54 @@
+metadata:
+  description:
+    "A first comfort-measures-only order between 6 and 48 hours from now, predicted every hour of the ICU stay. Hours
+    after the first comfort-measures-only order, or within 6 hours before it, are excluded. One row per hour of the
+    ICU stay, starting at ICU admission and stopping at ICU discharge. Differences from the source: The source scores
+    random hours, from hour 24 on, of the first ICU stay of patients aged 15 or older and keeps only stays of 12 hours
+    to 10 days; here every hour of every stay is a prediction time, from ICU admission on. An order counts when it is
+    first charted; a code status carried over from an earlier stay excludes the patient. Source literature: McDermott
+    et al. (2021). A comprehensive EHR timeseries pre-training benchmark."
+  links:
+    - https://github.com/mmcdermott/comprehensive_MTL_EHR/blob/95bf1f6cea37299f6275df3a9066e19031173b3e/latent_patient_trajectories/representation_learner/extractors.py#L511-L539
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  comfort_measures_only: ???
+trigger:
+  predicate: icu_admission
+  every: 1h
+  until: icu_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      comfort_measures_only: (None, 0)
+  gap:
+    start: trigger
+    end: start + 6h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+      comfort_measures_only: (None, 0)
+  target:
+    start: gap.end
+    end: start + 42h
+    start_inclusive: false
+    end_inclusive: true
+    label: comfort_measures_only

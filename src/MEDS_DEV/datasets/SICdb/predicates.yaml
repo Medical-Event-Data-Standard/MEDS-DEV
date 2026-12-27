@@ -348,3 +348,531 @@ predicates:
     code:
       regex: "^(?:(?:MEDICATION_ADMINISTRATION//START//1406$|MEDICATION_ADMINISTRATION//START//1454$|MEDICATION_ADMINISTRATION//START//1457$|MEDICATION_ADMINISTRATION//START//1459$|MEDICATION_ADMINISTRATION//START//1460$))"
   # END generated: OHDSI PhenotypeLibrary tasks
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # arterial_po2_above_120: LOINC code: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata; only codes that name the sample as arterial
+  arterial_po2_above_120:
+    code: LAB//689//ARTERIAL
+    value_min: 120
+    value_min_inclusive: false
+    value_max: 760
+    value_max_inclusive: false
+  # arterial_po2_result: LOINC code: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata; only codes that name the sample as arterial
+  arterial_po2_result:
+    code: LAB//689//ARTERIAL
+    value_min: 10
+    value_min_inclusive: false
+    value_max: 760
+    value_max_inclusive: false
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # epinephrine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  epinephrine_infusion_or_rate_ended:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(?:1502)$
+  # epinephrine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  epinephrine_infusion_running_or_new_rate:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(?:1502)$
+    IsSingleDose: 0
+  # invasive_ventilation_start: dataset codes: public item dictionaries and the datasets' code metadata
+  invasive_ventilation_start:
+    code:
+      any:
+        - DEVICE//START//720
+        - DEVICE//START//3041
+  # invasive_ventilation_stop: dataset codes: public item dictionaries and the datasets' code metadata
+  invasive_ventilation_stop:
+    code:
+      any:
+        - DEVICE//END//720
+        - DEVICE//END//3041
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # norepinephrine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  norepinephrine_infusion_or_rate_ended:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(?:1562)$
+  # norepinephrine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  norepinephrine_infusion_running_or_new_rate:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(?:1562)$
+    IsSingleDose: 0
+  # phenylephrine_or_dopamine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  phenylephrine_or_dopamine_infusion_or_rate_ended:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(?:1618)$
+  # phenylephrine_or_dopamine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  phenylephrine_or_dopamine_infusion_running_or_new_rate:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(?:1618)$
+    IsSingleDose: 0
+  # vasopressin_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  vasopressin_infusion_or_rate_ended:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(?:1550)$
+  # vasopressin_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  vasopressin_infusion_running_or_new_rate:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(?:1550)$
+    IsSingleDose: 0
+  # END generated: own tasks
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # antiarrhythmic_drug: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, antiarrhythmics); item ids: Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  antiarrhythmic_drug:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(1437|1561|1755|1468|1817)$
+  # antibacterial_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); imipenem,
+  # sulopenem and quinupristin by name: ATC has them only in combination codes (J01DH51, J01DH56, J01DI55, J01FG02)
+  antibacterial_drug:
+    code:
+      any:
+        - MEDICATION_ADMINISTRATION//START//1406
+        - MEDICATION_ADMINISTRATION//START//1408
+        - MEDICATION_ADMINISTRATION//START//1418
+        - MEDICATION_ADMINISTRATION//START//1422
+        - MEDICATION_ADMINISTRATION//START//1428
+        - MEDICATION_ADMINISTRATION//START//1431
+        - MEDICATION_ADMINISTRATION//START//1433
+        - MEDICATION_ADMINISTRATION//START//1436
+        - MEDICATION_ADMINISTRATION//START//1446
+        - MEDICATION_ADMINISTRATION//START//1449
+        - MEDICATION_ADMINISTRATION//START//1451
+        - MEDICATION_ADMINISTRATION//START//1454
+        - MEDICATION_ADMINISTRATION//START//1457
+        - MEDICATION_ADMINISTRATION//START//1458
+        - MEDICATION_ADMINISTRATION//START//1459
+        - MEDICATION_ADMINISTRATION//START//1460
+        - MEDICATION_ADMINISTRATION//START//1461
+        - MEDICATION_ADMINISTRATION//START//1462
+        - MEDICATION_ADMINISTRATION//START//1606
+        - MEDICATION_ADMINISTRATION//START//1628
+        - MEDICATION_ADMINISTRATION//START//1795
+        - MEDICATION_ADMINISTRATION//START//1813
+        - MEDICATION_ADMINISTRATION//START//1913
+  # antifungal_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  antifungal_drug:
+    code:
+      any:
+        - MEDICATION_ADMINISTRATION//START//1464
+        - MEDICATION_ADMINISTRATION//START//1466
+  # bilirubin_2_or_more: Threshold: GenHPF mimiciv.py bins (<1.2, 1.2-2, 2-6, 6-12, >=12 mg/dL). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_2_or_more:
+    code: LAB//333//UNSPEC
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 200
+    value_max_inclusive: false
+  # bilirubin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_measured:
+    code: LAB//333//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 200
+    value_max_inclusive: false
+  # broad_spectrum_antibiotic: Drug list: Kim et al. 2020 (J Korean Med Sci 35:e241, Table 2, broad-spectrum
+  # antibacterial agents predominantly used for hospital-onset infections in adults, based on the CDC NHSN group of
+  # that name), because the source names no drugs; ATC codes: Claude; imipenem by name: ATC has it only in
+  # combination codes (J01DH51)
+  broad_spectrum_antibiotic:
+    code:
+      any:
+        - MEDICATION_ADMINISTRATION//START//1446
+        - MEDICATION_ADMINISTRATION//START//1451
+        - MEDICATION_ADMINISTRATION//START//1459
+  # crrt: MIMIC-IV items: Lee et al. (227290, 225802); Dataset codes: public item dictionaries and the datasets'
+  # code metadata; standard codes: Claude (CPT 90945/90947 are dialysis other than hemodialysis and include
+  # peritoneal dialysis)
+  crrt:
+    code: VITAL//723
+  # diastolic_bp_120: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  diastolic_bp_120:
+    code:
+      any:
+        - VITAL//702
+        - VITAL//705
+    value_min: 120
+    value_min_inclusive: true
+    value_max: 300
+    value_max_inclusive: false
+  # drug_documented: Every code of a drug administration; every drug code where the dataset does not tell
+  # administrations apart
+  drug_documented:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//
+  # emergency_surgery_admission: SICdb SurgicalAdmissionType 3125 (Urgent Surgery)
+  emergency_surgery_admission:
+    code: SURGICAL_ADMISSION_TYPE//3125
+  # fentanyl: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  fentanyl:
+    code:
+      any:
+        - MEDICATION_ADMINISTRATION//START//1480
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code:
+      any:
+        - LAB//348//UNSPEC
+        - LAB//656//ARTERIAL
+        - LAB//656//UNSPEC
+    value_min: 180
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code:
+      any:
+        - LAB//348//UNSPEC
+        - LAB//656//ARTERIAL
+        - LAB//656//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # heart_rate_130: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_130:
+    code: VITAL//707
+    value_min: 130
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # heart_rate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_measured:
+    code: VITAL//707
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # hemoglobin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hemoglobin_measured:
+    code:
+      any:
+        - LAB//289//UNSPEC
+        - LAB//658//ARTERIAL
+        - LAB//658//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  icu_treatment_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # infusion_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event; Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  infusion_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # inotrope_infusion: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, inotropes); item ids: Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  inotrope_infusion:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(1559|1502)$
+  # invasive_ventilation: MIMIC-IV items: Lee et al. (224385, 225792); HiRID, AUMCdb, eICU: ricu concept
+  # mech_vent/vent_start; Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  invasive_ventilation:
+    code:
+      any:
+        - DEVICE//START//720
+        - DEVICE//START//3041
+  # lab_anemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_anemia_severe:
+    code:
+      any:
+        - LAB//289//UNSPEC
+        - LAB//658//ARTERIAL
+        - LAB//658//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 7
+    value_max_inclusive: false
+  # lab_hyperkalemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyperkalemia_severe:
+    code:
+      any:
+        - LAB//463//UNSPEC
+        - LAB//685//ARTERIAL
+        - LAB//685//UNSPEC
+    value_min: 7
+    value_min_inclusive: false
+    value_max: 20
+    value_max_inclusive: false
+  # lab_hypoglycemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hypoglycemia_severe:
+    code:
+      any:
+        - LAB//348//UNSPEC
+        - LAB//656//ARTERIAL
+        - LAB//656//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 54
+    value_max_inclusive: false
+  # lab_hyponatremia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyponatremia_severe:
+    code:
+      any:
+        - LAB//469//UNSPEC
+        - LAB//686//ARTERIAL
+        - LAB//686//UNSPEC
+    value_min: 50
+    value_min_inclusive: false
+    value_max: 125
+    value_max_inclusive: false
+  # lab_thrombocytopenia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_thrombocytopenia_severe:
+    code:
+      any:
+        - LAB//314//UNSPEC
+        - LAB//315//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_2_or_more: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  lactate_2_or_more:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lactate_measured:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # map_value: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  map_value:
+    code:
+      any:
+        - VITAL//703
+        - VITAL//706
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
+  # mean_bp_below_65: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  mean_bp_below_65:
+    code:
+      any:
+        - VITAL//703
+        - VITAL//706
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 65
+    value_max_inclusive: false
+  # neuromuscular_blocker: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, neuromuscular blockers); item ids:
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  neuromuscular_blocker:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(1479)$
+  # opioid_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); hydrocodone by
+  # name: N02A has it only in combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-
+  # ingredient, because the task is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A
+  opioid_drug:
+    code:
+      any:
+        - MEDICATION_ADMINISTRATION//START//1480
+        - MEDICATION_ADMINISTRATION//START//1546
+        - MEDICATION_ADMINISTRATION//START//1547
+        - MEDICATION_ADMINISTRATION//START//1594
+        - MEDICATION_ADMINISTRATION//START//1634
+  # parenteral_nutrition: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, parenteral nutrition); item ids:
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  parenteral_nutrition:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(2057|2059|2060|2124|2155|2173|2174|2180|2185|2186)$
+  # ph_below_7_30: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  ph_below_7_30:
+    code:
+      any:
+        - LAB//688//ARTERIAL
+        - LAB//688//UNSPEC
+        - LAB//697//UNSPEC
+        - LAB//698//UNSPEC
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 7.3
+    value_max_inclusive: false
+  # ph_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  ph_measured:
+    code:
+      any:
+        - LAB//688//ARTERIAL
+        - LAB//688//UNSPEC
+        - LAB//697//UNSPEC
+        - LAB//698//UNSPEC
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # platelet_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  platelet_transfusion:
+    code:
+      any:
+        - MEDICATION_ADMINISTRATION//START//2048
+        - MEDICATION_ADMINISTRATION//START//2088
+  # red_cell_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  red_cell_transfusion:
+    code: MEDICATION_ADMINISTRATION//START//2046
+  # sedative_infusion: Drug list: the sedation group of the Common Longitudinal ICU data Format (CLIF, mCIDE table
+  # of continuous medications), because the source names no drugs; item ids: Dataset codes: public item dictionaries
+  # and the datasets' code metadata
+  sedative_infusion:
+    code:
+      any:
+        - MEDICATION_RATE//1549
+        - MEDICATION_RATE//1499
+        - MEDICATION_RATE//1495
+        - MEDICATION_RATE//1747
+        - MEDICATION_RATE//1556
+        - MEDICATION_RATE//1578
+  # severe_hypernatremia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypernatremia:
+    code:
+      any:
+        - LAB//469//UNSPEC
+        - LAB//686//ARTERIAL
+        - LAB//686//UNSPEC
+    value_min: 160
+    value_min_inclusive: true
+    value_max: 250
+    value_max_inclusive: false
+  # severe_hypokalemia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypokalemia:
+    code:
+      any:
+        - LAB//463//UNSPEC
+        - LAB//685//ARTERIAL
+        - LAB//685//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2.5
+    value_max_inclusive: false
+  # spo2_85_or_less: Threshold: Lopez Alcaraz et al. (MDS-ICU, Table 9). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  spo2_85_or_less:
+    code: VITAL//710
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 85
+    value_max_inclusive: true
+  # surgical_icu_admission: Dataset codes: public item dictionaries and the datasets' code metadata
+  surgical_icu_admission:
+    code:
+      any:
+        - SURGICAL_ADMISSION_TYPE//3125
+        - SURGICAL_ADMISSION_TYPE//3126
+  # systolic_bp_180: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_180:
+    code:
+      any:
+        - VITAL//701
+        - VITAL//704
+    value_min: 180
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # systolic_bp_below_90: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_below_90:
+    code:
+      any:
+        - VITAL//701
+        - VITAL//704
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 90
+    value_max_inclusive: false
+  # systolic_bp_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_measured:
+    code:
+      any:
+        - VITAL//701
+        - VITAL//704
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # vasopressor_infusion: Drug list: Burkhart et al. (coreopsis collation.yaml, LABEL//pressor_init); item ids: ricu
+  # vasopressor concepts; Dataset codes: public item dictionaries and the datasets' code metadata
+  vasopressor_infusion:
+    code:
+      any:
+        - MEDICATION_RATE//1562
+        - MEDICATION_RATE//1593
+        - MEDICATION_RATE//1502
+        - MEDICATION_RATE//1550
+        - MEDICATION_RATE//1618
+  # END generated: literature tasks

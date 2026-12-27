@@ -1,0 +1,78 @@
+metadata:
+  description:
+    "First evidence of end stage kidney failure (kidney transplant, dialysis, or an estimated glomerular filtration
+    rate below 15 mL/min/1.73 m2) within 1825 days after an outpatient visit, predicted at the end of the visit, in
+    patients aged 35 to 74 whose record starts at least 365 days before the visit (required here). Patients with any
+    of these before the visit, or on the first day after it, are excluded. Every outpatient visit is a row. A record
+    that ends before the target window is over is labelled negative. Many negatives can be short records, because the
+    window is long. Differences from the source: The source predicts from a baseline assessment; here every outpatient
+    visit is a row. The source models the time to the event; here the label is whether it happens in the window.
+    Dialysis codes do not separate acute from maintenance dialysis. Source literature: Echouffo-Tcheugui and Kengne
+    (2012). Risk Models to Predict Chronic Kidney Disease and Its Progression: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3502517/#pmed-1001344-t001
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC2905345/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  kidney_transplant_status_or_procedure: ???
+  dialysis_status_or_procedure: ???
+  egfr_below_15: ???
+  kidney_failure:
+    expr: or(kidney_transplant_status_or_procedure, dialysis_status_or_procedure, egfr_below_15)
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 12784d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  maximum_age:
+    start: end - 27394d
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      kidney_failure: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      kidney_failure: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: kidney_failure

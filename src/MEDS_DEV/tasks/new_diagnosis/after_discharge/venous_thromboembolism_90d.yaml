@@ -1,0 +1,55 @@
+metadata:
+  description:
+    "First recorded venous thromboembolism (pulmonary embolism or deep vein thrombosis) from day 1 to day 90 after a
+    hospital discharge, predicted at discharge. The review does not state when the models are used; they are mostly
+    meant for the admission. The 90 days run from the admission in some (Grant et al. 2016), and cover the stay and
+    the 90 days after the discharge in others (Woller et al. 2011). Thromboses during the stay are coded at discharge
+    and cannot be predicted within the stay, so only the time after the discharge is asked. The question here is who
+    needs protection against thrombosis after going home, not in hospital. Patients with the outcome on record by the
+    discharge or in the first day after it, and patients who died in hospital, are excluded. A record that ends before
+    the target window is over is labelled negative. Differences from the source: Patients with an earlier
+    thromboembolism are excluded; the source models use it as a risk factor. The source models are for medical
+    inpatients; here every hospital stay counts. Source literature: Pandor et al. (2021). Risk assessment models for
+    venous thromboembolism in hospitalised adult patients: a systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8323381/#T1
+    - https://doi.org/10.1016/j.amjmed.2011.06.004
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): HCB-WDD, MIMIC-III-CareVue, MOVER, PICdb, SICdb
+  supported_datasets:
+    - ALOTT
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_discharge: ???
+  acute_dvt_or_pe: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      acute_dvt_or_pe: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      acute_dvt_or_pe: (None, 0)
+  target:
+    start: gap.end
+    end: start + 89d
+    start_inclusive: false
+    end_inclusive: true
+    label: acute_dvt_or_pe

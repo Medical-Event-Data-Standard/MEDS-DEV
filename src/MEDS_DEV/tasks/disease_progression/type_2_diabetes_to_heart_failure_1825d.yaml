@@ -1,0 +1,79 @@
+metadata:
+  description:
+    "Heart failure (hypertensive heart failure included) within 1825 days of the first diagnosis of type 2 diabetes,
+    predicted at that diagnosis, in adults. Patients with heart failure before the diagnosis or in the 30 days after
+    it are excluded. A record that ends before the target window is over is labelled negative. Differences from the
+    source: The review does not state the prediction time; the first diabetes diagnosis follows the original paper of
+    Sun et al. (2022). Sun et al. take any new diabetes except gestational, ask for one inpatient or two outpatient
+    claims, and leave out residents of long-term care, dialysis patients and patients without an HbA1c; here type 2
+    diabetes with one code, and none of these exclusions. At least 365 days of earlier record required, so that a
+    first record means a new diagnosis (a choice made here). The gap of 30 days is a choice made here. Pandey et al.
+    follow people with known diabetes from a study visit; here only the first diagnosis is a prediction time. They
+    also exclude earlier cardiovascular disease and count death from heart failure; that is not done here. The source
+    models the time to the event; here the label is whether it happens in the window. Source literature: Thaitirarot
+    et al. (2026). Risk prediction models for detecting a new diagnosis of heart failure within 5 years in the
+    community: a systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12829386/#T1
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC9862443/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  type_2_diabetes_e11: ???
+  heart_failure_or_hypertensive_hf: ???
+trigger: type_2_diabetes_e11
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      type_2_diabetes_e11: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      heart_failure_or_hypertensive_hf: (None, 0)
+      death: (None, 0)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      heart_failure_or_hypertensive_hf: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 1795d
+    start_inclusive: false
+    end_inclusive: true
+    label: heart_failure_or_hypertensive_hf

@@ -1,0 +1,52 @@
+metadata:
+  description:
+    "Hospital length of stay of 10 days or less in patients admitted with COVID-19, predicted 24 hours after
+    admission. The label is a hospital discharge between hour 24 and day 10. The short stay is the positive class.
+    Differences from the source: The review does not state when most of the models are used; the prediction is made at
+    hospital admission in the model behind this outcome (Qi et al. 2020). Here it is made at hour 24, so that the test
+    result is known. COVID-19 means a positive SARS-CoV-2 test from 14 days before to 24 hours after admission. Source
+    literature: Wynants et al. (2020). Prediction models for diagnosis and prognosis of covid-19: systematic review
+    and critical appraisal."
+  links:
+    - https://www.covprecise.org/wp-content/uploads/2020/05/2021-Wynants-et-al-Update-4-BMJ-LR-prediction-models.pdf
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MC-MED
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  positive_sars_cov_2_test: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 9d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_discharge
+  covid_window:
+    start: end - 15d
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      positive_sars_cov_2_test: (1, None)

@@ -1,0 +1,48 @@
+metadata:
+  description:
+    "A positive bedside delirium screen (CAM-ICU or equivalent) between hour 24 of a hospital admission and its end,
+    predicted at hour 24. Admissions with a positive screen in the first 24 hours, and admissions that end in the
+    first 24 hours, are excluded. Patients who are never screened are negatives. Differences from the source: The
+    reviewed models of Lindroth et al. study patients aged 60 or older with research assessments; all ages and charted
+    screens are used here. Source literature: Solo et al. (2026). Efficient Generative Prediction for EHR Foundation
+    Models: The SCOPE and REACH Estimators."
+  links:
+    - https://github.com/lukesolo-ml/SCOPE-REACH-Codebase-Companion/blob/a43b30e2ca5706aa3e4e9dce33c518cf313f5474/cocoa_inference_testing/pipeline_config/cocoa_config/winnowing/clif-21.yaml#L18
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  positive_delirium_screen: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      positive_delirium_screen: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: positive_delirium_screen

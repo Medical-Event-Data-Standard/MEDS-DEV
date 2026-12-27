@@ -1,0 +1,64 @@
+metadata:
+  description:
+    "First record of a diagnosis of knee osteoarthritis within 730 days, predicted at a time point that slides through
+    the record in 180 day steps from its start (the birth date, where the record has one). Time points need an event
+    in the 365 days before them and start after the first year of life (a choice made here); time points with an
+    earlier record of the outcome are excluded. Onsets in the first 365 days are excluded, so the task asks about
+    medium and long-term risk. One row per patient and time point. A record that ends before the target window is over
+    is labelled negative. Differences from the source: The source does not say how prediction times are chosen; a step
+    of 180 days is used, as in the dementia study of the same group. The source names medication codes for the label
+    but lists none for knee osteoarthritis. ICD-9-CM equivalents are added, so that older cases are not taken for new
+    ones. Source literature: Rajamohan et al. (2025). Foundation Models for Clinical Records at Health System Scale."
+  links:
+    - https://arxiv.org/html/2507.00574v1#S3.SS2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MIMIC-III-CareVue, MOVER, PICdb, SICdb
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-IV
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  knee_osteoarthritis_m17: ???
+trigger:
+  predicate: _RECORD_START
+  every: 180d
+windows:
+  recent_record:
+    start: end - 365d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+      birth: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      knee_osteoarthritis_m17: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      knee_osteoarthritis_m17: (None, 0)
+  target:
+    start: gap.end
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: knee_osteoarthritis_m17

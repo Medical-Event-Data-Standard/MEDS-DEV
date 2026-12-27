@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "Start of non-invasive ventilation (by mask) in hours 24 to 48 of an ICU stay, predicted at hour 24. Stays that
+    had it in the first 24 hours are excluded, so the task asks about a new start. Stays that end within the first 24
+    hours are excluded. Differences from the source: The source predicts at the time of an ECG in the ICU; hour 24 is
+    a choice made here, because few datasets time the ECG. The source also counts a treatment that is already running
+    or a value already seen; here only a new event counts. Stays need an infusion or ICU procedure row before the
+    prediction time, because some MIMIC-IV stays lack these rows and could only be negative (see the MIMIC-IV README).
+    Source literature: López Alcaraz et al. (2026). A Multimodal Deep Learning Framework for Predicting ICU
+    Deterioration: Integrating ECG Waveforms with Clinical Data and Clinician Benchmarking."
+  links:
+    - https://arxiv.org/html/2601.06645v1#A4.T9
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MIMIC-III-CareVue
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+    - NWICU
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  noninvasive_ventilation: ???
+  icu_treatment_record: ???
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+      noninvasive_ventilation: (None, 0)
+      icu_treatment_record: (1, None)
+  target:
+    start: in_stay.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    label: noninvasive_ventilation

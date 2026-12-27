@@ -1,0 +1,66 @@
+metadata:
+  description:
+    "Severe hypokalemia: a potassium result below 2.5 mmol/L at any time between hour 24 of a hospital admission and
+    its end, predicted at hour 24. Admissions with such a result in the first 24 hours, and admissions that end in the
+    first 24 hours, are excluded. An admission without any later measurement is a negative. Patients younger than 18
+    years at admission are excluded, as in the source. The other tasks of this folder use a milder threshold set per
+    dataset. Differences from the source: Burkhart et al. keep only the first hospitalization of adults who reach the
+    ICU within 24 hours. Source literature: Burkhart et al. (2026). Federated generative event models for tokenized
+    electronic health records."
+  links:
+    - https://github.com/bbj-lab/coreopsis/blob/950c24782670103d130328822d06b39cb4724d7a/src/coreopsis/config/collation.yaml#L287-L298
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, HCB-WDD, HIRID, INSPIRE, MOVER, PICdb, Zigong
+  supported_datasets:
+    - AUMCdb
+    - BRATECA
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+    - eICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  severe_hypokalemia: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      severe_hypokalemia: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: severe_hypokalemia
+  age_18:
+    start: end - 6575d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)

@@ -1,0 +1,40 @@
+metadata:
+  description:
+    "Unplanned hospital readmission within 30 days of a discharge, predicted at discharge. The label is a hospital
+    admission flagged as emergency or urgent. Patients who die in the stay are excluded. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The source removes planned readmissions
+    with the rules of the Centers for Medicare & Medicaid Services, which read the diagnoses and procedures of the
+    readmission; here the admission type decides. The source keeps adults and stays of 24 hours or more; all stays are
+    used here. Source literature: Rajkomar et al. (2018). Scalable and accurate deep learning with electronic health
+    records."
+  links:
+    - https://www.nature.com/articles/s41746-018-0029-1#Sec13
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  unplanned_hospital_admission: ???
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: input.end
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: unplanned_hospital_admission

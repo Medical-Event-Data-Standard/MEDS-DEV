@@ -1,0 +1,68 @@
+metadata:
+  description:
+    "First diagnosis of Alzheimer disease within 1825 days after an outpatient visit, predicted at the end of the
+    visit, in patients aged 65 or older whose record starts at least 365 days before the visit (required here, so that
+    an earlier diagnosis would be on record). Patients with any earlier dementia diagnosis, or an Alzheimer disease
+    diagnosis on the first day after the visit, are excluded. The source models predict once per person, from a
+    baseline assessment; here every outpatient visit is a row. A record that ends before the target window is over is
+    labelled negative. Many negatives can be short records, because the window is long. Differences from the source:
+    The source models the time to the event; here the label is whether it happens in the window. The source studies
+    diagnose the disease by examination or registry; here a recorded code or laboratory value counts. Covered models
+    report mean follow-up of 3.8 to 7.4 years, not a fixed horizon. Source literature: Tang et al. (2015). Current
+    Developments in Dementia Risk Prediction Modelling: An Updated Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4559315/#pone.0136181.t002
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  alzheimer_disease_g30: ???
+  any_dementia: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 23741d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_dementia: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      alzheimer_disease_g30: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: alzheimer_disease_g30

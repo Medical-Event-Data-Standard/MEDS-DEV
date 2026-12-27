@@ -1,0 +1,78 @@
+metadata:
+  description:
+    "First diagnosis of invasive breast cancer within 1825 days after an outpatient visit, predicted at the end of the
+    visit, in women aged 35 to 84 whose record starts at least 365 days before the visit (required here, so that an
+    earlier diagnosis would be on record). Patients with an earlier diagnosis, or one on the first day after the
+    visit, are excluded. The source models predict once per person, from a baseline assessment; here every outpatient
+    visit is a row. A record that ends before the target window is over is labelled negative. Many negatives can be
+    short records, because the window is long. Differences from the source: The source models the time to the event;
+    here the label is whether it happens in the window. The source studies diagnose the disease by examination or
+    registry; here a recorded code or laboratory value counts. The source women were seen at screening mammography;
+    here at any outpatient visit. Source literature: Louro et al. (2019). A systematic review and quality assessment
+    of individualised breast cancer risk prediction models."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6738106/#Tab1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  invasive_breast_cancer: ???
+patient_demographics:
+  female:
+    code:
+      regex: ^(?:GENDER|SEX)//(?:F|FEMALE|Female|female|Vrouw)$
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 12784d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  maximum_age:
+    start: end - 31046d
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      invasive_breast_cancer: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      invasive_breast_cancer: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: invasive_breast_cancer

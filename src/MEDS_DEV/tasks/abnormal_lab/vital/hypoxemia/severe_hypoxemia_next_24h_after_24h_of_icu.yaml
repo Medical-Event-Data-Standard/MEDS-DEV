@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "Severe hypoxemia: a pulse oximeter reading (SpO2) of 85% or less in hours 24 to 48 of an ICU stay, predicted at
+    hour 24. Stays with such a reading in the first 24 hours are excluded. Stays that end within the first 24 hours
+    are excluded. Differences from the source: The source predicts at the time of an ECG in the ICU; hour 24 is a
+    choice made here, because few datasets time the ECG. The source also counts a treatment that is already running or
+    a value already seen; here only a new event counts. Single readings count, so a short loss of the sensor signal
+    can make a positive. Source literature: López Alcaraz et al. (2026). A Multimodal Deep Learning Framework for
+    Predicting ICU Deterioration: Integrating ECG Waveforms with Clinical Data and Clinician Benchmarking."
+  links:
+    - https://arxiv.org/html/2601.06645v1#A4.T9
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): HCB-WDD, INSPIRE, PICdb, Zigong
+  supported_datasets:
+    - AUMCdb
+    - HIRID
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  spo2_85_or_less: ???
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+      spo2_85_or_less: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    label: spo2_85_or_less

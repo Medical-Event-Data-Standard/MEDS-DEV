@@ -1,0 +1,65 @@
+metadata:
+  description:
+    "First start of a life-sustaining therapy (invasive ventilation, a vasopressor infusion or continuous renal
+    replacement therapy) in the next 4 hours, predicted every 4 hours of an ICU stay in patients who have had none of
+    them in that stay. Differences from the source: The source labels every change from a 4-hour interval without
+    therapy to one with therapy. ACES cannot test whether a therapy is running at a time on the grid, so only the
+    first start of the stay is a label and later restarts are left out. Massive transfusion, the fourth therapy of the
+    source, is left out because few datasets record it. Angiotensin II counts as a vasopressor here; the source does
+    not list it. The source starts at hour 4, keeps adults and stays of 8 hours to 30 days with all vital signs; those
+    filters are not applied. Prediction times need an earlier infusion or ICU procedure row, because some MIMIC-IV
+    stays lack these rows and could only be negative (see the MIMIC-IV README). Source literature: Wu et al. (2026).
+    PyHealth 2.0: A Comprehensive Open-Source Toolkit for Accessible and Reproducible Clinical Deep Learning."
+  links:
+    - https://github.com/sunlabuiuc/PyHealth/blob/5f4aff6e1683031edf6c72bdc16c73163b331d1b/pyhealth/tasks/acuity_mimic4.py#L52-L401
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - AUMCdb
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  invasive_ventilation: ???
+  vasopressor_infusion: ???
+  crrt: ???
+  life_support:
+    expr: or(invasive_ventilation, vasopressor_infusion, crrt)
+  icu_treatment_record: ???
+trigger:
+  predicate: icu_admission
+  every: 4h
+  until: icu_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  stay_so_far:
+    start: end <- icu_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      life_support: (None, 0)
+      icu_treatment_record: (1, None)
+  target:
+    start: trigger
+    end: start + 4h
+    start_inclusive: false
+    end_inclusive: true
+    label: life_support

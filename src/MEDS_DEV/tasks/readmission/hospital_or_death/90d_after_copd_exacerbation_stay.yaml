@@ -1,0 +1,60 @@
+metadata:
+  description:
+    "Hospital readmission or death within 90 days after a hospital stay for an exacerbation of chronic obstructive
+    pulmonary disease (ICD-10-CM J44.0 or J44.1 coded in the stay), predicted at discharge. Discharges followed by an
+    admission or death within a day are excluded, because such admissions are mostly transfers. A record that ends
+    before the target window is over is labelled negative. Differences from the source: The exacerbation is taken from
+    the diagnosis codes of the stay in any position; the source studies selected admissions for an exacerbation.
+    Source literature: Bellou et al. (2019). Prognostic models for outcome prediction in patients with chronic
+    obstructive pulmonary disease: systematic review and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6776831/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC5537524/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, HCB-WDD, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  copd_exacerbation_j440_j441: ???
+  hospital_admission_or_death:
+    expr: or(hospital_admission, death)
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      copd_exacerbation_j440_j441: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_admission_or_death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 89d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission_or_death

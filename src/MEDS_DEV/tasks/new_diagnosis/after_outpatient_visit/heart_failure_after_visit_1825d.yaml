@@ -1,0 +1,70 @@
+metadata:
+  description:
+    "First diagnosis of heart failure (hypertensive heart failure included) within 1825 days after an outpatient
+    visit, predicted at the end of the visit, in patients aged 30 or older whose record starts at least 365 days
+    before the visit. Patients with an earlier diagnosis of heart failure, or one on the first day after the visit,
+    are excluded. Every visit is a row. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The review does not state the prediction time. Starting at an outpatient visit
+    follows the validation in health records by Bavishi et al. (2020); other models use a fixed or a random date. Some
+    source models also count death from heart failure; here only a diagnosis counts. The source models use one time
+    point per person. Most source cohorts also exclude other cardiovascular disease and people over 80; that is not
+    done here. Leaving out heart failure on the first day after the visit is a choice made here. At least 365 days of
+    earlier record are required, a choice made here. The source models the time to the event; here the label is
+    whether it happens in the window. Source literature: Thaitirarot et al. (2026). Risk prediction models for
+    detecting a new diagnosis of heart failure within 5 years in the community: a systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12829386/#T1
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7674211/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_end: ???
+  heart_failure_or_hypertensive_hf: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 10958d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      heart_failure_or_hypertensive_hf: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      heart_failure_or_hypertensive_hf: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: heart_failure_or_hypertensive_hf

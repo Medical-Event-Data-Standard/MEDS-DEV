@@ -1,0 +1,57 @@
+metadata:
+  description:
+    "Acidemia: a blood pH below 7.30 in hours 24 to 48 of an ICU stay, predicted at hour 24. Stays with such a value
+    in the first 24 hours are excluded, so the task asks about a new fall. Stays that end within the first 24 hours
+    are excluded. Stays without a pH measurement in hours 24 to 48 are not scored. Differences from the source: The
+    source keeps adults; all ages are used here. The source labels a stay as negative once the patient leaves the
+    unit; here a value recorded in the window counts wherever it was taken. The source also has severe acidemia (pH
+    below 7.20); one threshold is kept. Source literature: Lyu et al. (2026). TWICE: Toward a digital twin of ICU
+    patients with a generative event model for forecasting trajectories and simulating treatment response."
+  links:
+    - https://arxiv.org/html/2611.27028v3#A2.T5
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, EHRShot-OMOP, INSPIRE, Zigong
+  supported_datasets:
+    - AUMCdb
+    - HIRID
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - PICdb
+    - SICdb
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  ph_below_7_30: ???
+  ph_measured: ???
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+      ph_below_7_30: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      ph_measured: (1, None)
+    label: ph_below_7_30

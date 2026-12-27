@@ -1,0 +1,65 @@
+metadata:
+  description:
+    "New broad-spectrum antibiotic after surgery: the first dose of intravenous piperacillin-tazobactam or a
+    carbapenem 48 hours to 5 days after the patient left the operating room, predicted at hour 48. Adults still in
+    hospital who had none of these drugs in the 30 days before the prediction. Only doses that were given count, not
+    missed, held or due ones. The label is a treatment decision, not a proven infection; a dose given around a further
+    operation counts too. Leaving hospital before the horizon counts as no event, and so does a death without such a
+    dose. One row per operation, so a patient can have several. Defined by the MEDS-DEV contributors; not taken from a
+    publication. Closest paper found: Guillen-Ramirez et al. (2025), Prediction of postoperative infections by
+    strategic data imputation and explainable machine learning. It predicts coded infections after any surgery; here
+    the outcome is the start of a treatment with a known time, in patients without such drugs so far."
+  links:
+    - https://doi.org/10.1093/jamia/ocaf145
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPIRE
+predicates:
+  operating_room_exit: ???
+  hospital_discharge: ???
+  piperacillin_tazobactam_or_carbapenem_iv: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: operating_room_exit
+windows:
+  input:
+    start: null
+    end: trigger + 48h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  month_before:
+    start: end - 30d
+    end: input.end
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      piperacillin_tazobactam_or_carbapenem_iv: (None, 0)
+  first_48h:
+    start: trigger
+    end: start + 48h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: input.end
+    end: start + 72h
+    start_inclusive: false
+    end_inclusive: true
+    label: piperacillin_tazobactam_or_carbapenem_iv

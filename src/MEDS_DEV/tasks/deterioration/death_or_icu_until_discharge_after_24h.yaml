@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "Deterioration: death or a first ICU admission between hour 24 of a hospital admission and its end, predicted at
+    hour 24. Admissions with an ICU admission in the first 24 hours, and admissions that end in the first 24 hours,
+    are excluded. Differences from the source: The review of early warning scores does not state when each model
+    predicts; hour 24 of the admission is used. The review covers adult inpatients; all ages are used here. Variants
+    of the review that add cardiac arrest, resuscitation, do-not-resuscitate orders, surgery, embolism or sepsis are
+    not separate tasks. Source literature: Gerry et al. (2020). Early warning scores for detecting deterioration in
+    adult hospital patients: systematic review and critical appraisal of methodology."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7238890/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - CDSL
+    - HCB-WDD
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  death_or_icu_admission:
+    expr: or(death, icu_admission)
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  icu_admission: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      death_or_icu_admission: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: death_or_icu_admission

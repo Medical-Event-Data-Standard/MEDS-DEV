@@ -1,0 +1,55 @@
+metadata:
+  description:
+    "In-hospital mortality, predicted at hospital admission from all data up to then. The label is death before the
+    hospital discharge that ends the admission. Differences from the source: Admissions whose discharge has the same
+    timestamp as the admission are not followed further. Source literature: Renc et al. (2024). Zero shot health
+    trajectory prediction using transformer. Renc et al. (2025). Foundation model of electronic medical records for
+    adaptive risk estimation. Steinberg et al. (2021). Language models are an effective representation learning
+    technique for electronic health record data."
+  links:
+    - https://github.com/ipolharvard/ethos-paper/blob/f14ccc4253248b9f4bfdaa620da97afa0086abd3/ethos/datasets/admission_mortality.py#L63-L69
+    - https://github.com/ipolharvard/ethos-ares/blob/2d54383997318eb52f3d47b5969a66fc166b71ff/src/ethos/datasets/hospital_mortality.py#L48-L63
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7863633/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPECT-OMOP
+  supported_datasets:
+    - ALOTT
+    - BRATECA
+    - CDSL
+    - HCB-WDD
+    - INSPIRE
+    - MC-MED
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - MOVER
+    - NWICU
+    - PICdb
+    - SICdb
+    - Zigong
+    - eICU
+predicates:
+  hospital_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  hospital_discharge: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: death

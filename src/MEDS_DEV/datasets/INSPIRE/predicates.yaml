@@ -607,3 +607,274 @@ predicates:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM)//(?:B15|B16|B17|B18|B19)$"
   # END generated: OHDSI PhenotypeLibrary tasks
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_hemoglobin_below_8: LOINC codes: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  blood_hemoglobin_below_8:
+    code: LAB//hb//g/dL
+    value_min: 1
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # blood_hemoglobin_result: LOINC codes: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  blood_hemoglobin_result:
+    code: LAB//hb//g/dL
+    value_min: 1
+    value_min_inclusive: false
+    value_max: 25
+    value_max_inclusive: false
+  # elective_operation: dataset codes: public item dictionaries and the datasets' code metadata
+  elective_operation:
+    code: EMERGENCY_OPERATION//0
+  # emergency_operation: dataset codes: public item dictionaries and the datasets' code metadata
+  emergency_operation:
+    code: EMERGENCY_OPERATION//1
+  # heart_or_liver_operation: ICD-10-PCS: heart and great vessels, liver; MOVER: operation names, sorted by Claude;
+  # dataset codes: public item dictionaries and the datasets' code metadata
+  heart_or_liver_operation:
+    code:
+      regex: ^ICD//10PCS//(?:02|0F.[012])
+  # operating_room_entry: dataset codes: public item dictionaries and the datasets' code metadata
+  operating_room_entry:
+    code: OR_IN
+  # operating_room_exit: dataset codes: public item dictionaries and the datasets' code metadata
+  operating_room_exit:
+    code: OR_OUT
+  # piperacillin_tazobactam_or_carbapenem_iv: dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  piperacillin_tazobactam_or_carbapenem_iv:
+    code:
+      regex: ^MEDICATION//(?:J01CA12|J01CR05|J01DH[0-9]{2})//iv$
+  # END generated: own tasks
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # amlodipine_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena
+  amlodipine_drug:
+    code:
+      any:
+        - MEDICATION//C08CA01//po
+  # antibacterial_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); imipenem,
+  # sulopenem and quinupristin by name: ATC has them only in combination codes (J01DH51, J01DH56, J01DI55, J01FG02)
+  antibacterial_drug:
+    code:
+      regex: ^(?:(?:MEDICATION//J01(?:AA(?:08//po|12//iv)|C(?:A(?:0(?:1//(?:iv|po)|4//po)|12//iv)|E0(?:1//iv|8//iv)|F06//iv|G0(?:1//(?:iv|po)|2//iv)|R02//po)|D(?:B(?:0(?:4//iv|9//po)|12//iv)|C(?:0(?:1//iv|2//(?:iv|po)|5//iv|9//iv)|14//iv)|D(?:0(?:1//iv|2//iv|4//iv|7//iv|8//po)|1(?:3//po|5//po|6//po))|E01//iv|H(?:0(?:2//iv|3//iv|4//iv)|51//iv))|E(?:A01//(?:iv|po)|C01//(?:iv|po))|F(?:A(?:0(?:1//(?:iv|po)|9//po)|10//(?:iv|po))|F01//(?:ex|iv|po))|GB0(?:1//(?:ex|iv)|3//iv|4//(?:iv|po)|6//iv)|MA(?:0(?:1//ex|2//(?:ex|iv|po))|1(?:2//(?:ex|iv|po)|4//(?:ex|iv|po)|5//iv))|X(?:A02//iv|B01//iv|C01//ex|D01//(?:iv|po)|X08//(?:iv|po))))$)
+  # antifungal_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  antifungal_drug:
+    code:
+      any:
+        - MEDICATION//J02AA01//iv
+        - MEDICATION//J02AC01//iv
+        - MEDICATION//J02AC01//po
+        - MEDICATION//J02AC02//po
+        - MEDICATION//J02AC03//iv
+        - MEDICATION//J02AC03//po
+        - MEDICATION//J02AX04//iv
+        - MEDICATION//J02AX05//iv
+        - MEDICATION//J02AX06//iv
+  # antineoplastic_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  antineoplastic_drug:
+    code:
+      any:
+        - MEDICATION//L01AA01//iv
+        - MEDICATION//L01AA06//iv
+        - MEDICATION//L01AX03//po
+        - MEDICATION//L01BC01//iv
+        - MEDICATION//L01BC02//iv
+        - MEDICATION//L01BC05//iv
+        - MEDICATION//L01CA02//iv
+        - MEDICATION//L01CB01//iv
+        - MEDICATION//L01CD01//iv
+        - MEDICATION//L01DB01//iv
+        - MEDICATION//L01DC03//iv
+        - MEDICATION//L01EB01//po
+        - MEDICATION//L01XA01//iv
+        - MEDICATION//L01XA02//iv
+        - MEDICATION//L01XC02//iv
+        - MEDICATION//L01XX05//po
+  # broad_spectrum_antibiotic: Drug list: Kim et al. 2020 (J Korean Med Sci 35:e241, Table 2, broad-spectrum
+  # antibacterial agents predominantly used for hospital-onset infections in adults, based on the CDC NHSN group of
+  # that name), because the source names no drugs; ATC codes: Claude; imipenem by name: ATC has it only in
+  # combination codes (J01DH51)
+  broad_spectrum_antibiotic:
+    code:
+      any:
+        - MEDICATION//J01DD02//iv
+        - MEDICATION//J01DE01//iv
+        - MEDICATION//J01DH02//iv
+        - MEDICATION//J01DH04//iv
+        - MEDICATION//J01DH51//iv
+        - MEDICATION//J01GB01//ex
+        - MEDICATION//J01GB01//iv
+        - MEDICATION//J01GB06//iv
+  # dexamethasone: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  dexamethasone:
+    code:
+      any:
+        - MEDICATION//H02AB02//ex
+        - MEDICATION//H02AB02//po
+  # drug_documented: Every code of a drug administration; every drug code where the dataset does not tell
+  # administrations apart
+  drug_documented:
+    code:
+      regex: ^MEDICATION//
+  # fentanyl: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  fentanyl:
+    code:
+      any:
+        - MEDICATION//N02AB03//ex
+        - MEDICATION//N02AB03//iv
+        - MEDICATION//N02AB03//po
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code: LAB//glucose//mg/dL
+    value_min: 180
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code: LAB//glucose//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # hba1c_above_6_5: Threshold: Steinberg et al. (Table 1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  hba1c_above_6_5:
+    code: LAB//hba1c//%
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # hba1c_result: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hba1c_result:
+    code: LAB//hba1c//%
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # infusion_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event; Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  infusion_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # knee_osteoarthritis_m17: ICD-10 list in Supplementary Table 1 of the source (M17); ICD-9-CM equivalents by
+  # Claude
+  knee_osteoarthritis_m17:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:M17))
+  # lab_thrombocytopenia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_thrombocytopenia_severe:
+    code: LAB//platelet///nL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # mace_diagnosis: Zhang et al. 2026, Extended Data Table 10; ICD-9-CM as the dev stroke and infarction predicates
+  mace_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I21|I22|I60|I61|I62|I63))
+  # map_value: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  map_value:
+    code:
+      any:
+        - VITAL//art_mbp//mmHg
+        - VITAL//nibp_mbp//mmHg
+        - WARD_VITAL//nibp_mbp//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
+  # mean_bp_below_65: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  mean_bp_below_65:
+    code:
+      any:
+        - VITAL//art_mbp//mmHg
+        - VITAL//nibp_mbp//mmHg
+        - WARD_VITAL//nibp_mbp//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 65
+    value_max_inclusive: false
+  # morphine: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  morphine:
+    code:
+      any:
+        - MEDICATION//N02AA01//iv
+        - MEDICATION//N02AA01//po
+  # opioid_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); hydrocodone by
+  # name: N02A has it only in combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-
+  # ingredient, because the task is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A
+  opioid_drug:
+    code:
+      any:
+        - MEDICATION//N01AH06//iv
+        - MEDICATION//N02AA01//iv
+        - MEDICATION//N02AA01//po
+        - MEDICATION//N02AA03//po
+        - MEDICATION//N02AA05//po
+        - MEDICATION//N02AB02//iv
+        - MEDICATION//N02AB03//ex
+        - MEDICATION//N02AB03//iv
+        - MEDICATION//N02AB03//po
+        - MEDICATION//N02AE01//ex
+        - MEDICATION//N02AF02//iv
+        - MEDICATION//N02AX02//iv
+        - MEDICATION//N02AX02//po
+  # pancreatic_cancer_c25: Gao et al., Supplementary Table S1 (C25.0 to C25.3, C25.7 to C25.9; the category also
+  # holds C25.4); ICD-9-CM equivalent by Claude
+  pancreatic_cancer_c25:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:C25))
+  # sedative_infusion: Drug list: the sedation group of the Common Longitudinal ICU data Format (CLIF, mCIDE table
+  # of continuous medications), because the source names no drugs; item ids: Dataset codes: public item dictionaries
+  # and the datasets' code metadata
+  sedative_infusion:
+    code:
+      any:
+        - MEDICATION//N01AX03//iv
+        - MEDICATION//N01AX10//iv
+        - MEDICATION//N05BA06//iv
+        - MEDICATION//N05BA06//po
+        - MEDICATION//N05CD08//iv
+        - MEDICATION//N05CM18//iv
+  # systemic_glucocorticoid: ATC H02AB (systemic glucocorticoids)
+  systemic_glucocorticoid:
+    code:
+      any:
+        - MEDICATION//H02AB01//iv
+        - MEDICATION//H02AB02//ex
+        - MEDICATION//H02AB02//po
+        - MEDICATION//H02AB04//iv
+        - MEDICATION//H02AB04//po
+        - MEDICATION//H02AB06//ex
+        - MEDICATION//H02AB06//po
+        - MEDICATION//H02AB08//ex
+        - MEDICATION//H02AB09//ex
+        - MEDICATION//H02AB09//iv
+        - MEDICATION//H02AB09//po
+        - MEDICATION//H02AB13//po
+  # tia_g45: ICD-10 as in Zhang et al. 2026 (stroke/embolism endpoint); ICD-9-CM equivalent
+  tia_g45:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:G45))
+  # vasopressor_infusion: Drug list: Burkhart et al. (coreopsis collation.yaml, LABEL//pressor_init); item ids: ricu
+  # vasopressor concepts; Dataset codes: public item dictionaries and the datasets' code metadata
+  vasopressor_infusion:
+    code:
+      any:
+        - MEDICATION//C01CA03//iv
+        - MEDICATION//C01CA04//iv
+        - MEDICATION//C01CA06//ex
+        - MEDICATION//C01CA06//iv
+        - MEDICATION//C01CA24//ex
+        - MEDICATION//C01CA24//iv
+        - MEDICATION//H01BA01//iv
+  # END generated: literature tasks

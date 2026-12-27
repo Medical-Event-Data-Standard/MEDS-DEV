@@ -1,0 +1,45 @@
+metadata:
+  description:
+    "Hospital readmission or death within 90 days after a discharge from hospital, predicted at discharge. Discharges
+    at which the patient is dead are excluded. A record that ends before the target window is over is labelled
+    negative. Differences from the source: An admission right after the discharge (a transfer) counts, as in the
+    30-day task of the same kind. Source literature: Renc et al. (2026). Simulating Patient Trajectories at
+    Health-System Scale with a Generative EHR Foundation Model."
+  links:
+    - https://arxiv.org/html/2612.19656v2#Sx5.SSx2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - HCB-WDD
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  hospital_admission_or_death:
+    expr: or(hospital_admission, death)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission_or_death
