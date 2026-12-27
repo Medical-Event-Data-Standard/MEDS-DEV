@@ -4,9 +4,11 @@ metadata:
     in Spain. It covers 4,479 patients hospitalized with confirmed or suspected COVID-19 in the private
     hospital network HM Hospitales from 2019-12-26 to 2021-02-13. Its 6 relational tables hold structured EHR
     data on demographics, diagnoses, vital signs, medications and laboratory results, and it adds 1,444,764
-    chest X-ray and CT images of 1,859 patients. MEDS-DEV builds it with CDSL-MEDS 0.2.0, which converts CDSL
+    chest X-ray and CT images of 1,859 patients. MEDS-DEV builds it with CDSL-MEDS 0.4.0, which converts CDSL
     1.0.0 from PhysioNet to MEDS with MEDS-Extract (`meds-extract-run spec=CDSL`). It maps the six tabular
-    tables and the DICOM metadata table but not the images, and there is no demo build.
+    tables and the DICOM metadata table but not the images, and there is no demo build. Diagnoses and the
+    other stay-level summaries are placed at the hospital discharge, and in-hospital deaths are `MEDS_DEATH`
+    events at that discharge; deaths after discharge are not recorded.
   links:
     - https://github.com/rvandewater/CDSL_MEDS
     - https://physionet.org/content/covid-data-shared-learning/1.0.0/

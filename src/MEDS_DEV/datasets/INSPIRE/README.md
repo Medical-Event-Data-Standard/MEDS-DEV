@@ -20,13 +20,46 @@ Taken from [PhysioNet](https://physionet.org/content/inspire/1.4.2/):
 
 The [`INSPIRE_MEDS`](https://github.com/rvandewater/INSPIRE_MEDS) ETL transforms the original INSPIRE data from PhysioNet into the Medical Event Data Standard (MEDS).
 
-MEDS-DEV pins `INSPIRE-MEDS==1.2.0`, which registers the `INSPIRE` spec for MEDS-Extract's
+MEDS-DEV pins `INSPIRE-MEDS==1.4.0`, which registers the `INSPIRE` spec for MEDS-Extract's
 `meds-extract-run`; `MEDS_extract-INSPIRE`, the complete build up to 1.0.0, is deprecated. Since 1.0.0 the
 ETL renamed diagnoses (`ICD//<edition>//<code>`) and operation and anaesthesia intervals
 (`OPERATION//START`, `OPERATION//END`, `ANESTHESIA//START`, `ANESTHESIA//END`), strips lab and vital units of
-surrounding whitespace and adds `hadm_id` and `operation_id` columns, as listed under "Breaking changes" in
-its README. The predicates use none of the renamed codes, and every predicate code has events in a full
-1.2.0 build.
+surrounding whitespace and adds `hadm_id` and `operation_id` columns. 1.3.0 and 1.4.0 rename no code; they
+change when events are placed, as listed under "Breaking changes" in its README:
+
+- **1.3.0:** `MEDS_BIRTH` is the operation date minus the age, which INSPIRE rounds to the nearest five years
+    (about half a year later than in 1.2.0); `MEDS_DEATH` prefers the in-hospital death time over the
+    registration date.
+- **1.4.0:** an operation's ASA class, emergency flag, department, anaesthesia type and `OPERATION_DATE` are
+    at its `OR_IN`, and its ICD-10-PCS code at its `OR_OUT`, no longer at 00:00 of the operation date. A
+    diagnosis dated inside an admission is at that admission's `HOSPITAL_DISCHARGE`, as the INSPIRE team
+    recommends; any other at 23:59:59 of its date. `VITALDB_CASE_ID` is no longer a static row, one per
+    operation, which told every prediction how many operations a patient would have; the only static rows are
+    `SEX//…` and `RACE//…`. `MEDS_DEATH` names its source in `text_value` (`in-hospital` or `registry`).
+
+The predicates use no renamed code, and every one of the 98 predicate codes has events in a full 1.4.0
+build (INSPIRE-MEDS 1.4.0 from PyPI, on INSPIRE 1.4.2).
+
+## Caveats
+
+- **ICU stays.** INSPIRE 1.4.2 links ICU stays to operations by patient only. Of its 15,977 ICU stays, 2,667
+    (16.7%) begin neither during nor within 24 hours after an operation of the same admission, and 2,005 of
+    those begin outside every admission in the release: most likely ICU stays of admissions without surgery,
+    which the release leaves out. `ICU_ADMISSION` and `ICU_DISCHARGE` include them, so the 22 INSPIRE tasks
+    that use `icu_admission` or `icu_discharge` (`icu_transfer/*`, `length_of_stay/icu/*`,
+    `mortality/decompensation/icu_hourly_24h`, `mortality/fixed_horizon/*_after_first_24h_of_icu`,
+    `mortality/in_hospital/first_*_of_icu`, `mortality/in_icu/*`, `readmission/icu/*`) include ICU stays that
+    do not follow surgery. INSPIRE v1.5 links each stay to its operation and admission
+    ([INSPIRE_MEDS#32](https://github.com/rvandewater/INSPIRE_MEDS/issues/32),
+    [#45](https://github.com/rvandewater/INSPIRE_MEDS/issues/45)).
+- **Diagnoses are dates.** A diagnosis has a date and no admission. One dated inside an admission shares the
+    timestamp of its `HOSPITAL_DISCHARGE`: a task triggered at the discharge sees it in an input window with an
+    inclusive end, never in a label window that starts after the trigger.
+- **Deaths after discharge are registration dates.** Outside the hospital, `MEDS_DEATH` is 00:00 of the date
+    the death was registered, a median of about 11 days after the death (`text_value` `registry`), so short
+    post-discharge mortality windows miss some deaths. 2.1% of patients could not be linked to the registry and
+    count as survivors; INSPIRE v1.5 adds a linkage column that can mark them
+    ([INSPIRE_MEDS#43](https://github.com/rvandewater/INSPIRE_MEDS/issues/43)).
 
 ## Sources
 
