@@ -12,7 +12,9 @@ metadata:
     in the window; on the longitudinal INSPECT-OMOP and EHRShot-OMOP records it is the first record anywhere in the
     health system, and on INSPIRE, whose diagnoses are date-only 3-character KCD codes mostly recorded at outpatient
     visits, the first record at the hospital. No follow-up is required: a patient who dies, is treated elsewhere or
-    whose record ends in the window is labelled negative. Provenance, review state and dataset notes:
+    whose record ends in the window is labelled negative. On INSPECT-OMOP and EHRShot-OMOP the SNOMED concept
+    chronic cor pulmonale is left out, unlike ICD-10-CM I27.81: it also holds ICD-9-CM 416.8 and 416.9, mostly
+    pulmonary hypertension. Provenance, review state and dataset notes:
     new_diagnosis/after_discharge/phenotype_library/README.md."
   links:
     - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/519.json
