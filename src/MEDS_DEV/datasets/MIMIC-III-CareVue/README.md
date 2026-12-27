@@ -41,7 +41,7 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 ## Supported Tasks
 
 A task is listed when every split of its cohort on the full CareVue build has at least 10 positive and 10
-negative labels (cohorts extracted with ACES 0.8.2). That holds for these 85 tasks:
+negative labels (cohorts extracted with ACES 0.8.2). That holds for these 83 tasks:
 
 - `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/first_24h.yaml`
 - `tasks/abnormal_lab/blood_chemistry/elevated_creatinine/until_discharge_after_24h.yaml`
@@ -74,8 +74,6 @@ negative labels (cohorts extracted with ACES 0.8.2). That holds for these 85 tas
 - `tasks/disease_progression/heart_failure_to_acute_kidney_failure_1y.yaml`
 - `tasks/disease_progression/hypertension_to_heart_failure_1825d.yaml`
 - `tasks/disease_progression/stroke_mortality_1095d.yaml`
-- `tasks/icu_transfer/in_hospital/first_24h.yaml`
-- `tasks/icu_transfer/next_24h/first_24h.yaml`
 - `tasks/length_of_stay/hospital/discharge_within_7d_after_48h.yaml`
 - `tasks/length_of_stay/hospital/shorter_than_48h_after_24h.yaml`
 - `tasks/length_of_stay/hospital/shorter_than_7d_after_24h.yaml`
@@ -128,6 +126,9 @@ negative labels (cohorts extracted with ACES 0.8.2). That holds for these 85 tas
 - `tasks/readmission/hospital_or_death/30d.yaml`
 - `tasks/readmission/icu/30d.yaml`
 - `tasks/readmission/icu/same_hospital_stay.yaml`
+
+The `icu_transfer` tasks meet the count rule but are not supported: 99.2% of the hospital stays have an ICU
+admission, so there is no transfer to the ICU to predict.
 
 Notes on the predicates (`predicates.yaml`):
 
