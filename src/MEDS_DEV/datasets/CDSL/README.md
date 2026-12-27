@@ -21,19 +21,22 @@ The ETL downloads the source files from PhysioNet. Set `DATASET_DOWNLOAD_USERNAM
 
 ## Supported Tasks
 
-23 tasks, each meeting MEDS-DEV's rule of at least 10 positive and 10 negative labels in every split
+21 tasks, each meeting MEDS-DEV's rule of at least 10 positive and 10 negative labels in every split
 (`train`, `tuning`, `held_out`) on a full CDSL-MEDS 0.4.0 build of the 1.0.0 release, extracted with ACES 0.8.2:
 
 - `abnormal_lab`: `cbc/anemia/first_24h`, and `until_discharge_after_24h` of elevated creatinine,
     hyponatremia, anemia, leukocytosis and thrombocytopenia;
 - `icu_transfer`: `in_hospital/first_24h`;
 - `length_of_stay`: `hospital/discharge_within_7d_after_48h`, `hospital/shorter_than_48h_after_24h`,
-    `hospital/shorter_than_7d_after_24h`, `icu/discharge_in_2h_to_24h_hourly`;
-- `mortality`: `decompensation/icu_hourly_24h`, `in_hospital/first_24h`, `in_hospital/first_48h`,
-    `in_hospital/first_12h_of_icu`, `in_hospital/first_24h_of_icu`, `in_hospital/first_48h_of_icu`,
+    `hospital/shorter_than_7d_after_24h`;
+- `mortality`: `in_hospital/first_24h`, `in_hospital/first_48h`, `in_hospital/first_12h_of_icu`,
+    `in_hospital/first_24h_of_icu`, `in_hospital/first_48h_of_icu`,
     `in_hospital/first_72h_of_icu`, `in_icu/first_24h` and its 2, 4, 6 and 8 h gap variants.
 
-The tasks that name CDSL in an `# Unlisted` comment have fewer than 10 positives or 10 negatives in at least
+The two hourly ICU tasks (`mortality/decompensation/icu_hourly_24h`,
+`length_of_stay/icu/discharge_in_2h_to_24h_hourly`) meet the count rule but are not supported: deaths, medications
+and most lab results carry only their date (00:00), so an hourly prediction sees what was measured later that day.
+The other tasks that name CDSL in an `# Unlisted` comment have fewer than 10 positives or 10 negatives in at least
 one split. CDSL has one hospital stay per subject and no follow-up after the discharge, so it is not listed for
 readmission, post-discharge mortality or new-diagnosis tasks.
 
@@ -96,7 +99,7 @@ inputs from the admission on. The output changes since 0.2.0 are:
     `HOSPITAL_ADMISSION`.
 
 No other code, value or time changes. No predicate reads the moved codes, so the labels of every task
-evaluated on CDSL (the 23 listed and the 13 unlisted) are the same as on 0.2.0, split by split. The leak was in
+evaluated on CDSL (21 listed and 15 unlisted) are the same as on 0.2.0, split by split. The leak was in
 the model inputs, not in the labels: results from 0.2.0 builds should be redone on 0.4.0.
 
 ## Sources
