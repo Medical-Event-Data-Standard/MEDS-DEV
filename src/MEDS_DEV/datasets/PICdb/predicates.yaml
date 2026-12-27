@@ -109,3 +109,31 @@ predicates:
       }
   thyroid_cancer:
     code: { regex: "^(DIAGNOSIS//ICD//10CN//C73)" }
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code: LAB//5227//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code: LAB//5227//mmol/L
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code: LAB//5227//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # END generated: own tasks

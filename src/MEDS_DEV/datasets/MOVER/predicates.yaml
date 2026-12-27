@@ -559,3 +559,66 @@ predicates:
       {
         regex: '^DIAGNOSIS//ICD//9CM//(250\.00|250\.10|250\.20|250\.30|250\.32|250\.40|250\.42|250\.50|250\.52|250\.80|250\.90)',
       }
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_hemoglobin_below_8: LOINC codes: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  blood_hemoglobin_below_8:
+    code:
+      any:
+        - LAB//30350-3//G/DL
+        - LAB//718-7//G/DL
+    value_min: 1
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # blood_hemoglobin_result: LOINC codes: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  blood_hemoglobin_result:
+    code:
+      any:
+        - LAB//30350-3//G/DL
+        - LAB//718-7//G/DL
+    value_min: 1
+    value_min_inclusive: false
+    value_max: 25
+    value_max_inclusive: false
+  # heart_or_liver_operation: ICD-10-PCS: heart and great vessels, liver; MOVER: operation names, sorted by Claude;
+  # dataset codes: public item dictionaries and the datasets' code metadata
+  heart_or_liver_operation:
+    code:
+      regex:
+        ^PRIMARY_PROCEDURE//(?:.*(?:CORONARY ARTERY BYPASS|CARDIOPULMONARY BYPASS|STERNOTOMY|LIVER RESECTION|HEPATECTOMY|PROCUREMENT,
+        LIVER)|EXCISION, LIVER|(?:REPAIR|REPLACEMENT|REPAIR OR REPLACEMENT|TAVR|VALVE).*(?:VALVE|AORTA|AORTIC)|TRANSPLANT.*(?:LIVER|HEART|LUNG))
+  # indwelling_urinary_catheter_placed: dataset codes: public item dictionaries and the datasets' code metadata
+  indwelling_urinary_catheter_placed:
+    code: LDA//START//Urinary Drainage//INDWELLING URINARY CATHETER
+  # indwelling_urinary_catheter_removed: dataset codes: public item dictionaries and the datasets' code metadata
+  indwelling_urinary_catheter_removed:
+    code: LDA//END//Urinary Drainage//INDWELLING URINARY CATHETER
+  # operating_room_entry: dataset codes: public item dictionaries and the datasets' code metadata
+  operating_room_entry:
+    code: OR_IN
+  # operating_room_exit: dataset codes: public item dictionaries and the datasets' code metadata
+  operating_room_exit:
+    code: OR_OUT
+  # oxygen_device: device names of the MOVER flowsheet, sorted by Claude; dataset codes: public item dictionaries
+  # and the datasets' code metadata
+  oxygen_device:
+    code:
+      regex:
+        ^MEASUREMENT//[^/]+//O2 Device//(?:.*;)?(?:Simple mask|NC|ETT|High Flow Nasal Cannula|Non-rebreather mask|Trach
+        mask|Trach - mechanical ventilation|Nasal Cannula w/ETCO2 measurement|CPAP|T-Piece|BIPAP|Bag Valve Mask|High
+        Flow Mask|Aerosol mask|Face tent|Heated High Flow Blender|Venturi mask|Head Hood|Blow-by|Transtracheal catheter)(?:;.*)?$
+  # oxygen_device_or_room_air: device names of the MOVER flowsheet, sorted by Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  oxygen_device_or_room_air:
+    code:
+      regex: ^MEASUREMENT//[^/]+//O2 Device//
+  # tracheostomy_or_mask_ventilation: device names of the MOVER flowsheet, sorted by Claude; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  tracheostomy_or_mask_ventilation:
+    code:
+      regex: ^MEASUREMENT//[^/]+//O2 Device//(?:.*;)?(?:Trach mask|Trach - mechanical ventilation|Transtracheal catheter|CPAP|BIPAP)(?:;.*)?$
+  # END generated: own tasks

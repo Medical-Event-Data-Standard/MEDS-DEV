@@ -1,0 +1,81 @@
+metadata:
+  description:
+    "Too much oxygen on the ventilator: an arterial oxygen pressure (PaO2) above 120 mmHg in hours 24 to 48 of the
+    first invasive ventilation of an ICU stay, predicted at hour 24. The ventilation has not ended by then, and the
+    last PaO2 before the prediction is 120 mmHg or lower. At least one arterial PaO2 in the target window is required.
+    Values of 760 mmHg or more are ignored. Only datasets whose codes say that a sample is arterial are used. Leaving
+    the ICU before the horizon counts as no event if a value was recorded before; a death without a high value is no
+    event either. Defined by the MEDS-DEV contributors; not taken from a publication. Closest paper found: Yang et al.
+    (2026), An exploratory study of risk prediction models for hyperoxemia after cardiac surgery with cardiopulmonary
+    bypass. It uses the same threshold in the first ICU day after bypass surgery; here all ventilated adults are kept,
+    on the second day of ventilation."
+  links:
+    - https://doi.org/10.3760/cma.j.cn121430-20260624-00297
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MIMIC-IV
+    - SICdb
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  invasive_ventilation_start: ???
+  invasive_ventilation_stop: ???
+  arterial_po2_above_120: ???
+  arterial_po2_result: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: invasive_ventilation_start
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  before_ventilation:
+    start: end <- icu_admission
+    end: trigger
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      invasive_ventilation_start: (None, 0)
+      icu_discharge: (None, 0)
+  first_day:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      invasive_ventilation_stop: (None, 0)
+      icu_discharge: (None, 0)
+      arterial_po2_result: (1, None)
+  last_value:
+    start: end <- arterial_po2_result
+    end: first_day.end
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      arterial_po2_above_120: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: input.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      arterial_po2_result: (1, None)
+    label: arterial_po2_above_120

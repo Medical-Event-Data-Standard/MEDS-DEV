@@ -588,3 +588,249 @@ predicates:
       {
         regex: "^(DIAGNOSIS//ICD//10CM//(E11|O241$|O2411|O2413)|DIAGNOSIS//ICD//9CM//(25000|25010|25020|25030|25032|25040|25042|25050|25052|25080|25090))",
       }
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # arterial_po2_above_120: LOINC code: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata; only codes that name the sample as arterial
+  arterial_po2_above_120:
+    code: ICU_CHART//220224//mmHg
+    value_min: 120
+    value_min_inclusive: false
+    value_max: 760
+    value_max_inclusive: false
+  # arterial_po2_result: LOINC code: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata; only codes that name the sample as arterial
+  arterial_po2_result:
+    code: ICU_CHART//220224//mmHg
+    value_min: 10
+    value_min_inclusive: false
+    value_max: 760
+    value_max_inclusive: false
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code:
+      any:
+        - LAB//RESULT//50813//mmol/L
+        - ICU_CHART//225668//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # calcium_blocker_or_vasodilator_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  calcium_blocker_or_vasodilator_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:222042|229624|229234)//
+    ordercategorydescription: Continuous Med
+  # calcium_blocker_or_vasodilator_infusion_running_or_new_rate: item ids chosen by Claude from the drug names;
+  # dataset codes: public item dictionaries and the datasets' code metadata
+  calcium_blocker_or_vasodilator_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:222042|229624|229234)//
+    ordercategorydescription: Continuous Med
+  # dexmedetomidine_or_ketamine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  dexmedetomidine_or_ketamine_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:225150|229420|221712)//
+    ordercategorydescription: Continuous Med
+  # dexmedetomidine_or_ketamine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  dexmedetomidine_or_ketamine_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:225150|229420|221712)//
+    ordercategorydescription: Continuous Med
+  # dialysis_recorded: dataset codes: public item dictionaries and the datasets' code metadata
+  dialysis_recorded:
+    code:
+      regex: ^(?:PROCEDURE//START//(?:225802|225441|225805)$|DIAGNOSIS//ICD//10CM//Z992|DIAGNOSIS//ICD//9CM//V4511)
+  # epinephrine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  epinephrine_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:221289|229617)//
+    ordercategorydescription: Continuous Med
+  # epinephrine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  epinephrine_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:221289|229617)//
+    ordercategorydescription: Continuous Med
+  # heparin_treatment_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  heparin_treatment_dose:
+    code:
+      regex:
+        '^(?:MEDICATION//Enoxaparin \(Treatment\)//(?:Administered|Delayed Administered|Administered in Other Location|Partial
+        Administered|Started|Delayed Started|Started in Other Location|Restarted)//|MEDICATION//Heparin(?: \(via Anti-Xa
+        Monitoring\))?//(?:Started|Delayed Started|Restarted|Confirmed)//|INFUSION//START//225152//)'
+  # invasive_ventilation_start: dataset codes: public item dictionaries and the datasets' code metadata
+  invasive_ventilation_start:
+    code: PROCEDURE//START//225792
+  # invasive_ventilation_stop: dataset codes: public item dictionaries and the datasets' code metadata
+  invasive_ventilation_stop:
+    code:
+      any:
+        - PROCEDURE//END//225792
+        - PROCEDURE//START//227194
+        - PROCEDURE//START//225468
+        - PROCEDURE//START//225477
+  # iv_loop_diuretic_dose: injectable products: NDC to RxNorm (Athena); dataset codes: public item dictionaries and
+  # the datasets' code metadata
+  iv_loop_diuretic_dose:
+    code:
+      regex:
+        ^MEDICATION//[^/]+//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted)//(?:00409141210|00409610202|00409610204|00409610210|00517570225|00517570425|00517571025|00641600710|00641600810|23155047342|25021031110|36000028225|36000028325|36000028425|55150032325|55150032425|63323028002|63323028004|63323028010|64679075903|68682001227)$
+  # labetalol_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  labetalol_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:225153)//
+    ordercategorydescription: Continuous Med
+  # labetalol_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  labetalol_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:225153)//
+    ordercategorydescription: Continuous Med
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code:
+      any:
+        - LAB//RESULT//50813//mmol/L
+        - ICU_CHART//225668//mmol/L
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code:
+      any:
+        - LAB//RESULT//50813//mmol/L
+        - ICU_CHART//225668//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # metolazone_or_chlorothiazide_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  metolazone_or_chlorothiazide_dose:
+    code:
+      regex:
+        (?i)^MEDICATION//(?:Metolazone|Chlorothiazide)//(?:Administered|Delayed Administered|Administered in Other
+        Location|Partial Administered|Started|Delayed Started|Started in Other Location|Restarted)//
+  # midazolam_or_lorazepam_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  midazolam_or_lorazepam_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:221668|221385)//
+    ordercategorydescription: Continuous Med
+  # midazolam_or_lorazepam_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  midazolam_or_lorazepam_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:221668|221385)//
+    ordercategorydescription: Continuous Med
+  # nitroprusside_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  nitroprusside_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:222051)//
+    ordercategorydescription: Continuous Med
+  # nitroprusside_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  nitroprusside_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:222051)//
+    ordercategorydescription: Continuous Med
+  # norepinephrine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  norepinephrine_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:221906)//
+    ordercategorydescription: Continuous Med
+  # norepinephrine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  norepinephrine_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:221906)//
+    ordercategorydescription: Continuous Med
+  # phenylephrine_or_dopamine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  phenylephrine_or_dopamine_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:221749|229630|229632|221662)//
+    ordercategorydescription: Continuous Med
+  # phenylephrine_or_dopamine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  phenylephrine_or_dopamine_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:221749|229630|229632|221662)//
+    ordercategorydescription: Continuous Med
+  # propofol_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  propofol_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:222168)//
+    ordercategorydescription: Continuous Med
+  # propofol_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  propofol_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:222168)//
+    ordercategorydescription: Continuous Med
+  # rass_measured: scale: Sessler et al. (2002); dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  rass_measured:
+    code: ICU_CHART//228096//UNK
+    value_min: -5
+    value_min_inclusive: true
+    value_max: 4
+    value_max_inclusive: true
+  # rass_minus_1_or_higher: scale: Sessler et al. (2002); dataset codes: public item dictionaries and the datasets'
+  # code metadata
+  rass_minus_1_or_higher:
+    code: ICU_CHART//228096//UNK
+    value_min: -1
+    value_min_inclusive: true
+    value_max: 4
+    value_max_inclusive: true
+  # rass_minus_3_or_lower: scale: Sessler et al. (2002); dataset codes: public item dictionaries and the datasets'
+  # code metadata
+  rass_minus_3_or_lower:
+    code: ICU_CHART//228096//UNK
+    value_min: -5
+    value_min_inclusive: true
+    value_max: -3
+    value_max_inclusive: true
+  # vasopressin_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  vasopressin_infusion_or_rate_ended:
+    code:
+      regex: ^INFUSION//END//(?:222315|229764)//
+    ordercategorydescription: Continuous Med
+  # vasopressin_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  vasopressin_infusion_running_or_new_rate:
+    code:
+      regex: ^INFUSION//START//(?:222315|229764)//
+    ordercategorydescription: Continuous Med
+  # vte_prophylaxis_dose_given: dataset codes: public item dictionaries and the datasets' code metadata
+  vte_prophylaxis_dose_given:
+    code:
+      regex:
+        ^MEDICATION//Enoxaparin \(Prophylaxis\)//(?:Administered|Delayed Administered|Administered in Other Location|Partial
+        Administered|Started|Delayed Started|Started in Other Location|Restarted)//
+  # vte_prophylaxis_dose_held: dataset codes: public item dictionaries and the datasets' code metadata
+  vte_prophylaxis_dose_held:
+    code:
+      regex: ^MEDICATION//Enoxaparin \(Prophylaxis\)//Hold Dose//
+  # vte_prophylaxis_dose_missed: dataset codes: public item dictionaries and the datasets' code metadata
+  vte_prophylaxis_dose_missed:
+    code:
+      regex: ^MEDICATION//Enoxaparin \(Prophylaxis\)//Not Given//
+  # END generated: own tasks

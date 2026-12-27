@@ -268,3 +268,45 @@ predicates:
       }
   fomoh_type_2_diabetes_case:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(E11|O241$|O2411|O2413))" }
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_hemoglobin_below_8: LOINC codes: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  blood_hemoglobin_below_8:
+    code: LAB//hb//g/dL
+    value_min: 1
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # blood_hemoglobin_result: LOINC codes: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  blood_hemoglobin_result:
+    code: LAB//hb//g/dL
+    value_min: 1
+    value_min_inclusive: false
+    value_max: 25
+    value_max_inclusive: false
+  # elective_operation: dataset codes: public item dictionaries and the datasets' code metadata
+  elective_operation:
+    code: EMERGENCY_OPERATION//0
+  # emergency_operation: dataset codes: public item dictionaries and the datasets' code metadata
+  emergency_operation:
+    code: EMERGENCY_OPERATION//1
+  # heart_or_liver_operation: ICD-10-PCS: heart and great vessels, liver; MOVER: operation names, sorted by Claude;
+  # dataset codes: public item dictionaries and the datasets' code metadata
+  heart_or_liver_operation:
+    code:
+      regex: ^ICD//10PCS//(?:02|0F.[012])
+  # operating_room_entry: dataset codes: public item dictionaries and the datasets' code metadata
+  operating_room_entry:
+    code: OR_IN
+  # operating_room_exit: dataset codes: public item dictionaries and the datasets' code metadata
+  operating_room_exit:
+    code: OR_OUT
+  # piperacillin_tazobactam_or_carbapenem_iv: dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  piperacillin_tazobactam_or_carbapenem_iv:
+    code:
+      regex: ^MEDICATION//(?:J01CA12|J01CR05|J01DH[0-9]{2})//iv$
+  # END generated: own tasks

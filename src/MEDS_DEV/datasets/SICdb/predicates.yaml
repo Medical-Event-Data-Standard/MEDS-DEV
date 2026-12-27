@@ -275,3 +275,112 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10GM//R33)" }
   venous_thromboembolism_i26_i81_i82:
     code: { regex: "^(DIAGNOSIS//ICD//10GM//I81)" }
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # arterial_po2_above_120: LOINC code: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata; only codes that name the sample as arterial
+  arterial_po2_above_120:
+    code: LAB//689//ARTERIAL
+    value_min: 120
+    value_min_inclusive: false
+    value_max: 760
+    value_max_inclusive: false
+  # arterial_po2_result: LOINC code: Claude; dataset codes: public item dictionaries and the datasets' code
+  # metadata; only codes that name the sample as arterial
+  arterial_po2_result:
+    code: LAB//689//ARTERIAL
+    value_min: 10
+    value_min_inclusive: false
+    value_max: 760
+    value_max_inclusive: false
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # epinephrine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  epinephrine_infusion_or_rate_ended:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(?:1502)$
+  # epinephrine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  epinephrine_infusion_running_or_new_rate:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(?:1502)$
+    IsSingleDose: 0
+  # invasive_ventilation_start: dataset codes: public item dictionaries and the datasets' code metadata
+  invasive_ventilation_start:
+    code:
+      any:
+        - DEVICE//START//720
+        - DEVICE//START//3041
+  # invasive_ventilation_stop: dataset codes: public item dictionaries and the datasets' code metadata
+  invasive_ventilation_stop:
+    code:
+      any:
+        - DEVICE//END//720
+        - DEVICE//END//3041
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # norepinephrine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  norepinephrine_infusion_or_rate_ended:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(?:1562)$
+  # norepinephrine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  norepinephrine_infusion_running_or_new_rate:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(?:1562)$
+    IsSingleDose: 0
+  # phenylephrine_or_dopamine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  phenylephrine_or_dopamine_infusion_or_rate_ended:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(?:1618)$
+  # phenylephrine_or_dopamine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  phenylephrine_or_dopamine_infusion_running_or_new_rate:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(?:1618)$
+    IsSingleDose: 0
+  # vasopressin_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  vasopressin_infusion_or_rate_ended:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(?:1550)$
+  # vasopressin_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  vasopressin_infusion_running_or_new_rate:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(?:1550)$
+    IsSingleDose: 0
+  # END generated: own tasks
