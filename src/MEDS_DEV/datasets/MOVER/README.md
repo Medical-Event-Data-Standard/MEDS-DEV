@@ -234,6 +234,9 @@ The predicates were chosen from a privacy-preserving code summary made with
 [suMEDS](https://github.com/rvandewater/suMEDS) (codes seen in at least 20 subjects, with per-code value
 percentiles), without inspecting patient-level data. Notable properties of the conversion:
 
+- **Lab results that are not a plain number** carry the placeholder value `9999999` (14% of numeric lab results), so a
+    predicate for high lab values needs `value_max: 9999999` with `value_max_inclusive: False`
+    ([MOVER_MEDS#13](https://github.com/HowieRosier/MOVER_MEDS/issues/13)).
 - **Hospital stays** are `HOSPITAL_ADMISSION` and `HOSPITAL_DISCHARGE//<disposition>` (whose `numeric_value` is
     MOVER's length of stay in days). MOVER has no stay identifier; a stay is a patient and an admission time.
 - **Surgeries** are `OR_IN` and `OR_OUT` (operating room entry and exit), `ANESTHESIA//START` and `ANESTHESIA//END`,
