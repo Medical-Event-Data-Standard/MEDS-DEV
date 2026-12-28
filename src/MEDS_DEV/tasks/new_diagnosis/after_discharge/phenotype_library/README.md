@@ -132,6 +132,7 @@ How a task with rules is built:
 3. Rules that look ahead (a confirming record, a later absence, a visit that ends after the record) read records after the target window; a patient whose record ends early is less likely to meet a rule that needs a later record, and more likely to meet one that needs an absence. Rules that look back (an earlier diagnosis, prior observation) read the input window, so the label partly depends on history the model also sees. Each task description says which of these its rules do.
 4. A visit rule ("during an inpatient or emergency visit") is the dataset's hospital stay (admission to discharge) or ED stay, compared on dates; Circe often allows the visit to start up to a day after the record, which `during` does not. On EHRShot-OMOP the visit types are `Visit//IP`, `Visit//ERIP` and `Visit//ER`. OMOP also files `Medicare Specialty//A0` ("Hospital") under inpatient visits, so Circe counts it; these are same-day encounters, and counting them would weaken "in hospital", so the two tasks listed there (cohorts 404 and 986) leave them out and are stricter than the cohort. A sex rule keeps only that sex (ACES drops subjects without a required static predicate). The observation window is the span of the subject's non-birth events, not an OMOP observation period.
 5. Each task is a cohort that the generated tasks above had merged into another one with the same code list, and that its rules make distinct: its positives differ from the task it was merged into by at least 10% on at least one dataset where both were screened. Cohorts that would differ only if the task they were merged into applied its own rules are not here.
+6. Some concept sets of the rules have codes of one ICD edition only. At MIMIC-IV and INSPECT-OMOP, whose records span both editions, three got the other edition by hand: dialysis in the two acute kidney injury tasks (ICD-10-PCS 5A1D00Z, 5A1D60Z, 5A1D70Z, 5A1D80Z and 5A1D90Z next to ICD-9 39.95) and Wilson disease in `hepatic_failure_or_encephalopathy_in_liver_disease_1y` (ICD-9-CM 275.1 next to E83.01). The other eight stay as they are; a comment above each predicate gives the reason (no ICD-9-CM code of its own, a wider one, or one that is an outcome code or counts elsewhere in the same rule).
 
 | Task                                                    | Cohort                                                                                                                 | Merged into before                             | Rules applied                                                                                                            | Listed                               |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
@@ -549,9 +550,9 @@ Each listed or pending dataset's `predicates.yaml` ends with one generated block
 
 | Dataset           | Tasks | Predicates | Lines added | Bytes added |
 | ----------------- | ----- | ---------- | ----------- | ----------- |
-| MIMIC-IV          | 320   | 528        | 2149        | 1761604     |
+| MIMIC-IV          | 320   | 528        | 2163        | 1763048     |
 | NWICU             | 166   | 227        | 888         | 200681      |
-| INSPECT-OMOP      | 272   | 478        | 1946        | 2643238     |
+| INSPECT-OMOP      | 272   | 478        | 1960        | 2644604     |
 | MOVER             | 30    | 47         | 190         | 71071       |
 | EHRShot-OMOP      | 137   | 292        | 1192        | 1701927     |
 | MIMIC-III-CareVue | 41    | 55         | 233         | 23123       |

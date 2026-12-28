@@ -716,9 +716,12 @@ predicates:
   acquired_hemolytic_anemia_no_hereditary_red_cell_s5:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D551$|D5521$|D58$|D580$|D581$|D588$|D589$)|DIAGNOSIS//ICD//9CM//(?:282$|2820$|2821$|2822$|2828$|2829$))"
+  # Only ICD-10-CM, and left so: ICD-9-CM 285.0 and 277.1 also cover acquired forms, which this exclusion must keep
   acquired_hemolytic_anemia_no_hereditary_red_cell_s6:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D640$|E800$))"
+  # Only ICD-10-CM, and left so: ICD-9-CM 283.2 is an outcome code of this task, so excluding on it would remove
+  # outcomes
   acquired_hemolytic_anemia_no_hereditary_red_cell_s7:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:D595$))"
@@ -795,9 +798,10 @@ predicates:
       end: 0d
       max: 0
       truncate: 1d
+  # the ICD-10-PCS codes are added by hand: the concept set has none, and the ICD-9 code ends in September 2015
   acute_kidney_injury_with_chronic_kidney_disease_s3:
     code:
-      regex: "^(?:PROCEDURE//ICD//9CM//(?:3995(?://|$)))"
+      regex: "^(?:PROCEDURE//ICD//10PCS//(?:5A1D00Z(?://|$)|5A1D60Z(?://|$)|5A1D70Z(?://|$)|5A1D80Z(?://|$)|5A1D90Z(?://|$))|PROCEDURE//ICD//9CM//(?:3995(?://|$)))"
   acute_kidney_injury_with_chronic_kidney_disease_r4_within:
     within:
       of: acute_kidney_injury_with_chronic_kidney_disease_s3
@@ -872,9 +876,10 @@ predicates:
       end: 0d
       max: 0
       truncate: 1d
+  # the ICD-10-PCS codes are added by hand: the concept set has none, and the ICD-9 code ends in September 2015
   acute_kidney_injury_without_chronic_kidney_disease_s3:
     code:
-      regex: "^(?:PROCEDURE//ICD//9CM//(?:3995(?://|$)))"
+      regex: "^(?:PROCEDURE//ICD//10PCS//(?:5A1D00Z(?://|$)|5A1D60Z(?://|$)|5A1D70Z(?://|$)|5A1D80Z(?://|$)|5A1D90Z(?://|$))|PROCEDURE//ICD//9CM//(?:3995(?://|$)))"
   acute_kidney_injury_without_chronic_kidney_disease_r4_within:
     within:
       of: acute_kidney_injury_without_chronic_kidney_disease_s3
@@ -923,6 +928,8 @@ predicates:
       end: 3d
       max: 0
       truncate: 1d
+  # Only ICD-10-CM, and left so: ICD-9-CM 572.8 is an outcome code of this task, so excluding on it would remove
+  # outcomes
   acute_liver_injury_no_viral_or_alcoholic_hepatitis_s1:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K721$|K7210$|K7211$))"
@@ -1807,6 +1814,7 @@ predicates:
   hepatic_failure_or_encephalopathy_in_liver_disease_s1:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:B0081$|B15$|B150$|B159$|B16$|B160$|B161$|B162$|B169$|B17$|B170$|B171$|B1710$|B1711$|B172$|B178$|B179$|B18$|B180$|B181$|B182$|B188$|B189$|B19$|B190$|B191$|B1910$|B1911$|B192$|B1920$|B1921$|B199$|B251$|B2681$|B942$|O984$|O9841$|O98411$|O98412$|O98413$|O98419$|O9842$|O9843$|P353$)|DIAGNOSIS//ICD//9CM//(?:070$|0700$|0701$|0702$|07020$|07021$|07022$|07023$|0703$|07030$|07031$|07032$|07033$|0704$|07041$|07042$|07043$|07044$|07049$|0705$|07051$|07052$|07053$|07054$|07059$|0706$|0707$|07070$|07071$|0709$|07271$|5731$))"
+  # Only ICD-10-CM, and left so: ICD-9-CM has 572.8 and 997.49, which are wider, and 572.8 is an outcome code
   hepatic_failure_or_encephalopathy_in_liver_disease_s2:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K721$|K7210$|K7211$|K9182$|K9183$))"
@@ -1816,6 +1824,7 @@ predicates:
   hepatic_failure_or_encephalopathy_in_liver_disease_s4:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K702$|K703$|K7030$|K7031$|K717$|K74$|K740$|K7400$|K7401$|K7402$|K742$|K743$|K744$|K745$|K746$|K7460$|K7469$|P7881$|Q446$)|DIAGNOSIS//ICD//9CM//(?:571$|5712$|5715$|5716$|75162$))"
+  # Only ICD-10-CM, and left so: the rule is an "or" over all liver diseases, and 571.1 and 573.3 count in s22
   hepatic_failure_or_encephalopathy_in_liver_disease_s5:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K701$|K7010$|K71$|K710$|K711$|K7110$|K7111$|K712$|K713$|K714$|K715$|K7150$|K716$|K717$|K718$|K719$))"
@@ -1846,24 +1855,29 @@ predicates:
   hepatic_failure_or_encephalopathy_in_liver_disease_s14:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:T864$|T8640$|T8641$|T8642$|T8643$|T8649$|Z944$)|DIAGNOSIS//ICD//9CM//(?:99682$|V427$))"
+  # Only ICD-10-CM, and left so: ICD-9-CM 646.7 covers all liver disorders of pregnancy
   hepatic_failure_or_encephalopathy_in_liver_disease_s15:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K710$|O2664$|O26641$|O26642$|O26643$|O26649$))"
+  # Only ICD-10-CM, and left so: ICD-9-CM has no code for steatohepatitis; 571.8 counts in s11 and s22 of the same
+  # "or"
   hepatic_failure_or_encephalopathy_in_liver_disease_s16:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K7581$))"
   hepatic_failure_or_encephalopathy_in_liver_disease_s17:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K743$|K754$)|DIAGNOSIS//ICD//9CM//(?:57142$))"
+  # Only ICD-10-CM, and left so: 571.6 counts in s3, s4, s11 and s22 of the same "or"
   hepatic_failure_or_encephalopathy_in_liver_disease_s18:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:K743$))"
   hepatic_failure_or_encephalopathy_in_liver_disease_s19:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:E8311$|E83110$|E83111$|E83118$|E83119$)|DIAGNOSIS//ICD//9CM//(?:27501$|27502$|27503$))"
+  # Wilson disease; ICD-9-CM 275.1 is added by hand, because it maps to a wider concept
   hepatic_failure_or_encephalopathy_in_liver_disease_s20:
     code:
-      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:E8301$))"
+      regex: "^(?:DIAGNOSIS//ICD//10CM//(?:E8301$)|DIAGNOSIS//ICD//9CM//(?:2751$))"
   hepatic_failure_or_encephalopathy_in_liver_disease_s21:
     code:
       regex: "^(?:DIAGNOSIS//ICD//10CM//(?:C22$|C220$|C221$|C222$|C223$|C224$|C227$|C228$|C229$|D134$)|DIAGNOSIS//ICD//9CM//(?:155$|1550$|1551$|1552$))"
