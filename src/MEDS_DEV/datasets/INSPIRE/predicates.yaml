@@ -9,6 +9,17 @@ predicates:
   icu_discharge:
     code: ICU_DISCHARGE
 
+  # --- Surgeries (perioperative tasks) ---
+  # `OR_IN` and `OR_OUT` are the patient's entry to and exit from the operating room (orin_time, orout_time); every
+  # operation has both. `OPERATION//START` and `OPERATION//END` are the operation itself. The tasks predict at the entry
+  # to or the exit from the operating room, as at MOVER. All these times are on a 5-minute grid.
+  surgery_start:
+    code: OR_IN
+  surgery_end:
+    code: OR_OUT
+  surgery:
+    code: OR_IN
+
   # --- Labs / vitals ---
   # Codes are "LAB//<item_name>//<unit>" (INSPIRE_MEDS event_configs.yaml). Predicate NAMES match
   # the MEDS-DEV task contract (creatinine, sodium, bicarbonate, hemoglobin, wbc, platelets, map)
@@ -704,6 +715,29 @@ predicates:
   drug_documented:
     code:
       regex: ^MEDICATION//
+  # epinephrine_given: Chen et al. (PHASE, eq. 10). Dataset codes: the datasets' code metadata
+  epinephrine_given:
+    code:
+      any:
+        - VITAL//epi//ug
+        - VITAL//epii//ug/kg/min
+    value_min: 0
+    value_min_inclusive: false
+  # etco2_below_35: Threshold: Chen et al. (PHASE, eq. 6). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  etco2_below_35:
+    code: VITAL//etco2//mmHg
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 35
+    value_max_inclusive: false
+  # etco2_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  etco2_measured:
+    code: VITAL//etco2//mmHg
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 200
+    value_max_inclusive: false
   # fentanyl: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
   fentanyl:
     code:
@@ -792,6 +826,29 @@ predicates:
       any:
         - MEDICATION//N02AA01//iv
         - MEDICATION//N02AA01//po
+  # nibp_mean_above_110: Threshold: Chen et al. (PHASE, eq. 8). LOINC codes and dataset codes: Claude, from LOINC
+  # and the datasets' code metadata
+  nibp_mean_above_110:
+    code: VITAL//nibp_mbp//mmHg
+    value_min: 110
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
+  # nibp_mean_below_60: Threshold: Chen et al. (PHASE, eq. 7). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  nibp_mean_below_60:
+    code: VITAL//nibp_mbp//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 60
+    value_max_inclusive: false
+  # nibp_mean_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  nibp_mean_measured:
+    code: VITAL//nibp_mbp//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
   # opioid_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); hydrocodone by
   # name: N02A has it only in combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-
   # ingredient, because the task is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A
@@ -816,6 +873,13 @@ predicates:
   pancreatic_cancer_c25:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:C25))
+  # phenylephrine_given: Chen et al. (PHASE, eq. 9). Dataset codes: the datasets' code metadata
+  phenylephrine_given:
+    code:
+      any:
+        - VITAL//phe//ug
+    value_min: 0
+    value_min_inclusive: false
   # sedative_infusion: Drug list: the sedation group of the Common Longitudinal ICU data Format (CLIF, mCIDE table
   # of continuous medications), because the source names no drugs; item ids: Dataset codes: public item dictionaries
   # and the datasets' code metadata
@@ -828,6 +892,19 @@ predicates:
         - MEDICATION//N05BA06//po
         - MEDICATION//N05CD08//iv
         - MEDICATION//N05CM18//iv
+  # spo2_below_93: Threshold: Chen et al. (PHASE, eq. 5). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  spo2_below_93:
+    code: VITAL//spo2//%
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 93
+    value_max_inclusive: false
+  # spo2_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  spo2_measured:
+    code: VITAL//spo2//%
+    value_min: 0
+    value_min_inclusive: false
   # systemic_glucocorticoid: ATC H02AB (systemic glucocorticoids)
   systemic_glucocorticoid:
     code:

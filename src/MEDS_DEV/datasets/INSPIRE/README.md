@@ -60,6 +60,12 @@ build (INSPIRE-MEDS 1.4.0 from PyPI, on INSPIRE 1.4.2).
     post-discharge mortality windows miss some deaths. 2.1% of patients could not be linked to the registry and
     count as survivors; INSPIRE v1.5 adds a linkage column that can mark them
     ([INSPIRE_MEDS#43](https://github.com/rvandewater/INSPIRE_MEDS/issues/43)).
+- **Records during surgery are coarse.** Vital signs and drug doses in the operating room are on a 5-minute grid,
+    and the documentation does not say whether a value stands for the minutes before or after its time. INSPIRE
+    replaces every vital sign with one of about 20 percentile values, and the lowest and highest 2.5% with the
+    2.5th and 97.5th percentile. For the tasks during surgery (`*_next_5min_during_surgery`) this means: a mean
+    pressure below 60 mmHg is only the step 58.5, and an oxygen saturation below 93% only the step 85 (the next
+    is 95), so `hypoxemia_next_5min_during_surgery` has a harder threshold here than in its source.
 
 ## Sources
 
