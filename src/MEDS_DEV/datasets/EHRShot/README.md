@@ -17,6 +17,21 @@ Taken from [Stanford Shah Lab website](https://shahlab.stanford.edu/doku.php?id=
 
 ## Supported Tasks
 
+`EHRShot` supports 29 tasks. A task lists this dataset when every split (`train`, `tuning`, `held_out`) of its ACES
+0.8.2 cohort has at least 10 positive and 10 negative labels (the rule of #419, as for
+[`EHRShot-OMOP`](../EHRShot-OMOP/README.md)):
+
+- the 15 lab tasks in the table below;
+- 9 `disease_progression` tasks: `hypertension_to_{atrial_fibrillation,chronic_kidney_disease_stage_3}_1825d`,
+    `ckd_stage_2_to_stage_3_1825d`, `ckd_stage_3_to_stage_4_1095d`, `atrial_fibrillation_to_ischemic_stroke_3y`,
+    `paroxysmal_to_persistent_afib_1095d`, `stroke_mortality_1095d`, `all_leukemia_mortality_1095d` and
+    `pancreatic_cancer_mortality_730d`;
+- 5 ICU tasks: `mortality/fixed_horizon/{3d,7d,28d,90d,365d}_after_first_24h_of_icu`.
+
+Fewer than 10 positives or negatives in a split, so no longer listed since December 2026: 17 other
+`disease_progression` tasks and `mortality/fixed_horizon/{1d,2d}_after_first_24h_of_icu`. Their task files name
+`EHRShot` in the comment "Unlisted". They can still be extracted.
+
 EHRSHOT defines 15 tasks (Wornow et al., 2023). Their MEDS-DEV counterparts:
 
 | EHRSHOT task                              | MEDS-DEV task                                                        | Extractable from this release          |
