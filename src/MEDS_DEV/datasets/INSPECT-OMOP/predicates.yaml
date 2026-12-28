@@ -192,18 +192,22 @@ predicates:
   atrial_fibrillation:
     code: { regex: "^(ICD10CM//I48|ICD9CM//427[.]3)[^/]*(//start)?$" }
   ischemic_stroke:
-    code: { regex: "^(ICD10CM//I63|ICD9CM//434)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//I63|ICD9CM//(433[.]01|433[.]11|433[.]21|433[.]31|433[.]81|433[.]91|434))[^/]*(//start)?$",
+      }
   acute_kidney_failure:
-    code: { regex: "^(ICD10CM//N17|ICD9CM//584)[^/]*(//start)?$" }
+    code: { regex: "^(ICD10CM//N17|ICD9CM//(583[.]6|584))[^/]*(//start)?$" }
   septicemia:
-    code: { regex: "^(ICD10CM//(A40|A41)|ICD9CM//038)[^/]*(//start)?$" }
+    code:
+      { regex: "^(ICD10CM//(A40|A41)|ICD9CM//(038|995[.]91))[^/]*(//start)?$" }
   pulmonary_embolism:
     code:
       {
         regex: "^(ICD10CM//I26|ICD9CM//(415[.]0|415[.]11|415[.]12|415[.]13|415[.]19))[^/]*(//start)?$",
       }
   coronary_artery_disease:
-    code: { regex: "^(ICD10CM//I25|ICD9CM//414)[^/]*(//start)?$" }
+    code: { regex: "^(ICD10CM//I25|ICD9CM//(412|414|429[.]2))[^/]*(//start)?$" }
   type_2_diabetes:
     code: { regex: "^(ICD10CM//E11|ICD9CM//(250|362[.]0))[^/]*(//start)?$" }
   pancreatic_cancer:
@@ -219,7 +223,7 @@ predicates:
   all_leukemia:
     code:
       {
-        regex: "^(ICD10CM//(C91|C92|C93|C94|C95)|ICD9CM//(202[.]4|204|205|206|208))[^/]*(//start)?$",
+        regex: "^(ICD10CM//(C91|C92|C93|C94|C95)|ICD9CM//(202[.]4|204|205|206|207[.]0|207[.]2|207[.]8|208))[^/]*(//start)?$",
       }
   alzheimer_disease:
     code: { regex: "^(ICD10CM//G30|ICD9CM//331[.]0)[^/]*(//start)?$" }
@@ -228,7 +232,10 @@ predicates:
   aortic_aneurysm:
     code: { regex: "^(ICD10CM//I71|ICD9CM//441)[^/]*(//start)?$" }
   aplastic_anemia:
-    code: { regex: "^(ICD10CM//D61[.]0|ICD9CM//284[.]0)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(D61[.]0|D61[.]3|D61[.]89|D61[.]9)|ICD9CM//(284[.]0|284[.]9))[^/]*(//start)?$",
+      }
   asthma:
     code:
       {
@@ -244,23 +251,23 @@ predicates:
   bipolar_disorder:
     code:
       {
-        regex: "^(ICD10CM//F31|ICD9CM//(296[.]4|296[.]5|296[.]6))[^/]*(//start)?$",
+        regex: "^(ICD10CM//F31|ICD9CM//(296[.]4|296[.]5|296[.]6|296[.]7|296[.]80|296[.]89))[^/]*(//start)?$",
       }
   bladder_cancer:
     code: { regex: "^(ICD10CM//C67|ICD9CM//188)[^/]*(//start)?$" }
   blindness:
-    code: { regex: "^(ICD10CM//H54|ICD9CM//369)[^/]*(//start)?$" }
+    code: { regex: "^(ICD10CM//H54|ICD9CM//(369|V41[.]0))[^/]*(//start)?$" }
   bone_fracture:
     code:
       {
-        regex: "^(ICD10CM//(M80|M84)|ICD9CM//(733[.]1|V54[.]2))[^/]*(//start)?$",
+        regex: "^(ICD10CM//(M80|M84)|ICD9CM//(733[.]1|733[.]93|733[.]94|733[.]96|733[.]97|733[.]98|905[.]3|905[.]5|V54[.]2))[^/]*(//start)?$",
       }
   breast_cancer:
     code: { regex: "^(ICD10CM//C50|ICD9CM//(174|175))[^/]*(//start)?$" }
   chronic_hepatitis_or_fatty_liver:
     code:
       {
-        regex: "^(ICD10CM//(B18|K70[.]1|K71[.]5|K73|K75)|ICD9CM//571[.]4)[^/]*(//start)?$",
+        regex: "^(ICD10CM//(B18|K70[.]0|K70[.]1|K70[.]2|K71[.]3|K71[.]5|K71[.]6|K73|K75|K76[.]0)|ICD9CM//(070[.]22|070[.]32|070[.]33|070[.]44|070[.]54|070[.]59|571[.]0|571[.]1|571[.]4|571[.]8|572[.]0|572[.]1|573[.]3))[^/]*(//start)?$",
       }
   chronic_kidney_disease:
     code: { regex: "^(ICD10CM//N18|ICD9CM//585)[^/]*(//start)?$" }
@@ -272,11 +279,12 @@ predicates:
     code:
       { regex: "^(ICD10CM//(C92[.]1|C92[.]2)|ICD9CM//205[.]1)[^/]*(//start)?$" }
   chronic_obstructive_pulmonary_disease:
-    code: { regex: "^(ICD10CM//J44|ICD9CM//(491[.]2|493[.]2))[^/]*(//start)?$" }
+    code:
+      { regex: "^(ICD10CM//J44|ICD9CM//(491[.]2|493[.]2|496))[^/]*(//start)?$" }
   chronic_otitis_media:
     code:
       {
-        regex: "^(ICD10CM//(H65|H66)|ICD9CM//(381[.]0|381[.]1))[^/]*(//start)?$",
+        regex: "^(ICD10CM//(H65|H66)|ICD9CM//(381[.]0|381[.]1|381[.]4|382[.]00|382[.]01|382[.]9))[^/]*(//start)?$",
       }
   chronic_respiratory_failure:
     code: { regex: "^(ICD10CM//J96[.]1|ICD9CM//518[.]83)[^/]*(//start)?$" }
@@ -286,7 +294,10 @@ predicates:
         regex: "^(ICD10CM//(K70[.]3|K71[.]7|K74)|ICD9CM//(571[.]2|571[.]5|571[.]6))[^/]*(//start)?$",
       }
   colorectal_cancer:
-    code: { regex: "^(ICD10CM//C18|ICD9CM//153)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(C18|C19|C20)|ICD9CM//(153|154[.]0|154[.]1))[^/]*(//start)?$",
+      }
   crohn_disease:
     code: { regex: "^(ICD10CM//K50|ICD9CM//555)[^/]*(//start)?$" }
   cushing_syndrome:
@@ -294,12 +305,12 @@ predicates:
   dementia:
     code:
       {
-        regex: "^(ICD10CM//(F01|F03|G30|G31[.]0)|ICD9CM//(290|294[.]2|331[.]1))[^/]*(//start)?$",
+        regex: "^(ICD10CM//(F01|F03|G30|G31[.]0|G31[.]83)|ICD9CM//(290|294[.]2|331[.]0|331[.]1|331[.]82))[^/]*(//start)?$",
       }
   depression:
     code:
       {
-        regex: "^(ICD10CM//(F32|F33)|ICD9CM//(296[.]2|296[.]3))[^/]*(//start)?$",
+        regex: "^(ICD10CM//(F32|F33)|ICD9CM//(296[.]2|296[.]3|296[.]82|298[.]0|311|625[.]4))[^/]*(//start)?$",
       }
   diabetes_mellitus:
     code:
@@ -314,7 +325,7 @@ predicates:
   diabetic_retinopathy:
     code:
       {
-        regex: "^(ICD10CM//(E08[.]31|E08[.]32|E08[.]33|E08[.]34|E08[.]35|E09[.]31|E09[.]32|E09[.]33|E09[.]35|E10[.]31|E10[.]32|E10[.]33|E10[.]34|E10[.]35|E11[.]31|E11[.]32|E11[.]33|E11[.]34|E11[.]35|E13[.]31|E13[.]32|E13[.]33|E13[.]35)|ICD9CM//362[.]0)[^/]*(//start)?$",
+        regex: "^(ICD10CM//(E08[.]31|E08[.]32|E08[.]33|E08[.]34|E08[.]35|E09[.]31|E09[.]32|E09[.]33|E09[.]35|E10[.]31|E10[.]32|E10[.]33|E10[.]34|E10[.]35|E11[.]31|E11[.]32|E11[.]33|E11[.]34|E11[.]35|E13[.]31|E13[.]32|E13[.]33|E13[.]35)|ICD9CM//(250[.]50|362[.]0))[^/]*(//start)?$",
       }
   dyslipidemia:
     code:
@@ -328,7 +339,10 @@ predicates:
   esophageal_cancer:
     code: { regex: "^(ICD10CM//C15|ICD9CM//150)[^/]*(//start)?$" }
   esophageal_varices:
-    code: { regex: "^(ICD10CM//I85|ICD9CM//456[.]2)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//I85|ICD9CM//(456[.]0|456[.]1|456[.]2))[^/]*(//start)?$",
+      }
   gerd:
     code:
       { regex: "^(ICD10CM//K21|ICD9CM//(530[.]11|530[.]81))[^/]*(//start)?$" }
@@ -337,19 +351,30 @@ predicates:
   glaucoma:
     code:
       {
-        regex: "^(ICD10CM//H40|ICD9CM//(365[.]0|365[.]2|365[.]5|365[.]6|365[.]8))[^/]*(//start)?$",
+        regex: "^(ICD10CM//H40|ICD9CM//(365[.]0|365[.]10|365[.]11|365[.]12|365[.]13|365[.]2|365[.]3|365[.]41|365[.]42|365[.]5|365[.]6|365[.]8|365[.]9))[^/]*(//start)?$",
       }
   glioblastoma:
     code: { regex: "^(ICD10CM//C71|ICD9CM//191)[^/]*(//start)?$" }
   gout:
-    code: { regex: "^(ICD10CM//M10|ICD9CM//274[.]8)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//M10|ICD9CM//(274[.]00|274[.]01|274[.]8|274[.]9))[^/]*(//start)?$",
+      }
   hepatitis_b:
-    code: { regex: "^(ICD10CM//B16|ICD9CM//(070[.]2|070[.]3))[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(B16|B18[.]0|B18[.]1)|ICD9CM//(070[.]2|070[.]3))[^/]*(//start)?$",
+      }
   hepatitis_c:
     code:
-      { regex: "^(ICD10CM//(B17[.]1|B19[.]2)|ICD9CM//070[.]7)[^/]*(//start)?$" }
+      {
+        regex: "^(ICD10CM//(B17[.]1|B18[.]2|B19[.]2)|ICD9CM//(070[.]41|070[.]44|070[.]51|070[.]54|070[.]7))[^/]*(//start)?$",
+      }
   hip_fracture:
-    code: { regex: "^(ICD10CM//S72|ICD9CM//(820|821))[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//S72|ICD9CM//(820|821|905[.]3|V54[.]15))[^/]*(//start)?$",
+      }
   hyperthyroidism:
     code: { regex: "^(ICD10CM//E05|ICD9CM//242)[^/]*(//start)?$" }
   hypothyroidism:
@@ -358,11 +383,17 @@ predicates:
         regex: "^(ICD10CM//(E02|E03)|ICD9CM//(244[.]2|244[.]3|244[.]8|244[.]9))[^/]*(//start)?$",
       }
   inflammatory_bowel_disease:
-    code: { regex: "^(ICD10CM//(K50|K51)|ICD9CM//(555|556))[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(K50|K51|K52[.]3)|ICD9CM//(555|556))[^/]*(//start)?$",
+      }
   interstitial_lung_disease:
-    code: { regex: "^(ICD10CM//J84|ICD9CM//516)[^/]*(//start)?$" }
+    code: { regex: "^(ICD10CM//J84|ICD9CM//(515|516))[^/]*(//start)?$" }
   intracranial_hemorrhage:
-    code: { regex: "^(ICD10CM//(I60|I61|I62)|ICD9CM//432)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(I60|I61|I62)|ICD9CM//(430|431|432))[^/]*(//start)?$",
+      }
   iron_deficiency_anemia:
     code: { regex: "^(ICD10CM//D50|ICD9CM//280)[^/]*(//start)?$" }
   kidney_cancer:
@@ -431,11 +462,11 @@ predicates:
   ovarian_cancer:
     code: { regex: "^(ICD10CM//C56|ICD9CM//183[.]0)[^/]*(//start)?$" }
   parkinson_disease:
-    code: { regex: "^(ICD10CM//G21|ICD9CM//332)[^/]*(//start)?$" }
+    code: { regex: "^(ICD10CM//(G20|G21)|ICD9CM//332)[^/]*(//start)?$" }
   peripheral_artery_disease:
     code:
       {
-        regex: "^(ICD10CM//(I70[.]2|I70[.]3|I70[.]4|I70[.]6|I70[.]7)|ICD9CM//(440[.]2|440[.]3))[^/]*(//start)?$",
+        regex: "^(ICD10CM//(I70[.]2|I70[.]3|I70[.]4|I70[.]5|I70[.]6|I70[.]7|I73[.]9)|ICD9CM//(440[.]2|440[.]3|443[.]9))[^/]*(//start)?$",
       }
   pneumonia:
     code: { regex: "^(ICD10CM//J18|ICD9CM//(481|485|486))[^/]*(//start)?$" }
@@ -453,20 +484,26 @@ predicates:
   pulmonary_hypertension:
     code: { regex: "^(ICD10CM//I27[.]2|ICD9CM//416[.]8)[^/]*(//start)?$" }
   pyelonephritis:
-    code: { regex: "^(ICD10CM//N11|ICD9CM//(590[.]0|590[.]1))[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(N10|N11)|ICD9CM//(590[.]0|590[.]1))[^/]*(//start)?$",
+      }
   retinal_detachment:
     code:
       {
         regex: "^(ICD10CM//(H33[.]0|H33[.]2)|ICD9CM//(361[.]0|361[.]2|361[.]9))[^/]*(//start)?$",
       }
   rheumatoid_arthritis:
-    code: { regex: "^(ICD10CM//(M05|M06)|ICD9CM//714[.]8)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(M05|M06)|ICD9CM//(714[.]0|714[.]8|714[.]9))[^/]*(//start)?$",
+      }
   sarcoidosis:
     code: { regex: "^(ICD10CM//D86|ICD9CM//135)[^/]*(//start)?$" }
   schizophrenia:
     code:
       {
-        regex: "^(ICD10CM//F20|ICD9CM//(295[.]0|295[.]1|295[.]2|295[.]3|295[.]4|295[.]6|295[.]8|295[.]9))[^/]*(//start)?$",
+        regex: "^(ICD10CM//F20|ICD9CM//(295[.]0|295[.]1|295[.]2|295[.]3|295[.]4|295[.]5|295[.]6|295[.]8|295[.]9))[^/]*(//start)?$",
       }
   secondary_malignant_neoplasm:
     code:
@@ -476,12 +513,18 @@ predicates:
   sensorineural_hearing_loss:
     code:
       {
-        regex: "^(ICD10CM//(H90[.]4|H90[.]7|H90[.]A2|H90[.]A3)|ICD9CM//(389[.]1|389[.]2))[^/]*(//start)?$",
+        regex: "^(ICD10CM//(H90[.]3|H90[.]4|H90[.]5|H90[.]6|H90[.]7|H90[.]8|H90[.]A2|H90[.]A3)|ICD9CM//(389[.]1|389[.]2))[^/]*(//start)?$",
       }
   sleep_apnea:
-    code: { regex: "^(ICD10CM//G47[.]3|ICD9CM//327[.]2)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//G47[.]3|ICD9CM//(327[.]2|780[.]51|780[.]53|780[.]57))[^/]*(//start)?$",
+      }
   stroke:
-    code: { regex: "^(ICD10CM//(I60|I61|I62|I63)|ICD9CM//432)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(I60|I61|I62|I63)|ICD9CM//(430|431|432|433[.]01|433[.]11|433[.]21|433[.]31|433[.]81|433[.]91|434[.]01|434[.]11|434[.]91))[^/]*(//start)?$",
+      }
   systemic_lupus_erythematosus_m32:
     code: { regex: "^(ICD10CM//M32|ICD9CM//710[.]0)[^/]*(//start)?$" }
   systemic_sclerosis:
@@ -492,6 +535,9 @@ predicates:
     code:
       { regex: "^(ICD10CM//R33|ICD9CM//(788[.]20|788[.]29))[^/]*(//start)?$" }
   venous_thromboembolism_i26_i81_i82:
-    code: { regex: "^(ICD10CM//(I26|I82)|ICD9CM//453)[^/]*(//start)?$" }
+    code:
+      {
+        regex: "^(ICD10CM//(I26|I81|I82)|ICD9CM//(415[.]0|415[.]11|415[.]12|415[.]13|415[.]19|452|453))[^/]*(//start)?$",
+      }
   vitamin_b12_deficiency_anemia:
     code: { regex: "^(ICD10CM//D51|ICD9CM//(281[.]0|281[.]1))[^/]*(//start)?$" }
