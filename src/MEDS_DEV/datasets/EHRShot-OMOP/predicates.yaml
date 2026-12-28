@@ -1063,7 +1063,7 @@ predicates:
         - SNOMED//87433001//start
   # crrt: MIMIC-IV items: Lee et al. (227290, 225802); Dataset codes: public item dictionaries and the datasets'
   # code metadata; standard codes: Claude (CPT 90945/90947 are dialysis other than hemodialysis and include
-  # peritoneal dialysis)
+  # peritoneal dialysis; ICD-9-CM has no code for it, 39.95 is any hemodialysis)
   crrt:
     code:
       regex: ^(CPT4//(90945|90947)|ICD10PCS//5A1D90Z)(//start)?$
@@ -1318,7 +1318,7 @@ predicates:
   # Claude (from the procedure name)
   invasive_ventilation:
     code:
-      regex: ^(CPT4//(31500|94002|94003)|ICD10PCS//(0BH17EZ|0BH18EZ|5A1935Z|5A1945Z|5A1955Z))(//start)?$
+      regex: ^(CPT4//(31500|94002|94003)|ICD10PCS//(0BH17EZ|0BH18EZ|5A1935Z|5A1945Z|5A1955Z)|ICD9Proc//(96[.]04|96[.]70|96[.]71|96[.]72))(//start)?$
   # kidney_failure_with_replacement_therapy: Claude (from "renal replacement therapy / ESRD"): end-stage renal
   # disease, dialysis dependence or care, kidney transplant status
   kidney_failure_with_replacement_therapy:
