@@ -1,0 +1,84 @@
+metadata:
+  description:
+    "An administration of a drug of the group 'Fluoroquinolone for urinary tract infection' first recorded in this
+    dataset more than 1 day and at most 365 days after a hospital discharge, predicted at discharge. The outcome is
+    the dataset's drug administration codes of the drugs in the entry concept set of OHDSI PhenotypeLibrary cohort
+    1060 (OMOP vocabulary v5.0 29-AUG-26; NDC, ATC, RxNorm, RxNorm Extension). Only administrations label; orders,
+    prescriptions and home medications count as history only. This is the first recorded administration at this
+    hospital, not a new-user definition. The cohort's own logic is applied at the outcome record: a record of these
+    codes in the window counts only if it meets these parts of the cohort's definition: the entry event's own
+    filters; 365 days of prior observation; 1 inclusion rule; and first-event limits (primary, expression). It is
+    expressed with the ACES within/during predicates proposed in justin13601/ACES#246 and #247, which no ACES
+    release has yet. Not applied: the cohort's era and exit logic. Any earlier record of the codes, whether or not
+    it met the rules, excludes the discharge, and one in the first day after it excludes the row, so this stays a
+    first-record task. Some rules read records before the outcome record, including the input window before the
+    discharge, so the label partly depends on history the model also sees. Every discharge is a row. Excluded:
+    discharges with an earlier record of the outcome (including the discharging stay), with one in the first day
+    after discharge, or with a death recorded at or before the discharge (on some datasets also a death disposition
+    of the discharge itself). No follow-up is required: a patient who dies, is treated elsewhere or whose record
+    ends in the window is labelled negative. Listed only on the OMOP datasets: on the stay-based datasets a
+    diagnosis is dated at the discharge of its stay, after the drug, so the rule would reduce to a urinary tract
+    infection coded at the index discharge. The urinary tract infection must be coded in the 30 days up to the day
+    of the fluoroquinolone and the patient must have at least 365 days of earlier records, so part of the label's
+    precondition is in the history the model sees. On datasets whose administration record covers only part of their
+    period (MIMIC-IV: eMAR), a discharge is a row only if an administration of any drug is recorded in its stay.
+    Provenance, method, review state and dataset notes: new_medication/after_discharge/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1060.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (excluded by the rule review: diagnoses are dated at their stay's discharge, after the drug, so the rule reduces to an index-discharge history flag): MIMIC-IV, NWICU, MOVER, ALOTT
+  # Unlisted (no released code of the list, or of a rule's concept set, on this dataset): MIMIC-III-CareVue, INSPIRE, AUMCdb, SICdb
+  # Unlisted (not evaluated (MC_MED_MEDS#29)): MC-MED
+  # Unlisted (one hospital stay per subject, see README): CDSL, eICU, Zigong
+  # Unlisted (one ICU stay per subject, see README): HIRID
+  # Unlisted (no task meets the rule, see README): PICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - EHRShot-OMOP
+predicates:
+  hospital_discharge: ???
+  fluoroquinolone_for_urinary_tract_infection: ???
+  fluoroquinolone_for_urinary_tract_infection_event: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_discharge:
+    expr: "or(hospital_discharge, hospital_discharge)"
+  died_by_discharge:
+    expr: "or(death, death)"
+  # The index discharge of the medication tasks. A dataset whose administration record covers only part of its
+  # period keeps only discharges of stays with an administration recorded (MIMIC-IV, in its predicates file).
+  medication_index_discharge:
+    expr: "or(index_discharge, index_discharge)"
+  # fluoroquinolone_for_urinary_tract_infection_event is the outcome's codes; the label fluoroquinolone_for_urinary_tract_infection is fluoroquinolone_for_urinary_tract_infection_event where the cohort's rules hold (ACES within /
+  # during predicates). The gap and the history exclude any fluoroquinolone_for_urinary_tract_infection_event.
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  fluoroquinolone_for_urinary_tract_infection_history:
+    expr: or(fluoroquinolone_for_urinary_tract_infection_event, fluoroquinolone_for_urinary_tract_infection_event)
+trigger: medication_index_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      fluoroquinolone_for_urinary_tract_infection_history: (None, 0)
+      died_by_discharge: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      fluoroquinolone_for_urinary_tract_infection_event: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: fluoroquinolone_for_urinary_tract_infection

@@ -1,0 +1,80 @@
+metadata:
+  description:
+    "A procedure of the group 'Colectomy with new atrial fibrillation' first recorded in this dataset more than 1
+    day and at most 365 days after a hospital discharge, predicted at discharge. The outcome is a list of ICD-10-PCS
+    and ICD-9-CM procedure codes of the entry concept set of OHDSI PhenotypeLibrary cohort 1311 (OMOP vocabulary
+    v5.0 29-AUG-26). Where procedure codes are billing codes (MIMIC-IV, MIMIC-III-CareVue, INSPIRE) they are timed
+    at the discharge of the stay that carries them, so a positive is a later stay with the procedure ending in the
+    window. The cohort's own logic is applied at the outcome record: a record of these codes in the window counts
+    only if it meets these parts of the cohort's definition: 3 inclusion rules; and first-event limits (primary,
+    expression). It is expressed with the ACES within/during predicates proposed in justin13601/ACES#246 and #247,
+    which no ACES release has yet. Not applied: the cohort's era and exit logic. Any earlier record of the codes,
+    whether or not it met the rules, excludes the discharge, and one in the first day after it excludes the row, so
+    this stays a first-record task. Some rules read records after the outcome record, which can lie beyond the
+    365-day window: a patient whose record ends soon after is less likely to meet a rule that needs a later record
+    and more likely to meet one that needs an absence. Some rules read records before the outcome record, including
+    the input window before the discharge, so the label partly depends on history the model also sees. Every
+    discharge is a row. Excluded: discharges with an earlier record of the outcome (including the discharging stay),
+    with one in the first day after discharge, or with a death recorded at or before the discharge (on some datasets
+    also a death disposition of the discharge itself). No follow-up is required: a patient who dies, is treated
+    elsewhere or whose record ends in the window is labelled negative. An operation counts only in a patient aged 18
+    or over with atrial fibrillation recorded on its day or in the 14 days after it and on no earlier day. On
+    stay-based datasets (MIMIC-IV, MIMIC-III-CareVue) the operation and the atrial fibrillation diagnosis share the
+    discharge time of the stay, so 'new post-operative' means atrial fibrillation coded on the operation stay (or a
+    stay ending within 14 days) and on no earlier stay; atrial fibrillation present on admission but never coded
+    before counts as new. Provenance, method, review state and dataset notes:
+    new_procedure/after_discharge/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1311.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (no released code of the list, or of a rule's concept set, on this dataset): NWICU, MOVER, ALOTT, INSPIRE, AUMCdb, SICdb
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPECT-OMOP, EHRShot-OMOP, MIMIC-III-CareVue
+  # Unlisted (not evaluated (MC_MED_MEDS#29)): MC-MED
+  # Unlisted (one hospital stay per subject, see README): CDSL, eICU, Zigong
+  # Unlisted (one ICU stay per subject, see README): HIRID
+  # Unlisted (no task meets the rule, see README): PICdb
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  hospital_discharge: ???
+  colectomy_with_new_atrial_fibrillation: ???
+  colectomy_with_new_atrial_fibrillation_event: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_discharge:
+    expr: "or(hospital_discharge, hospital_discharge)"
+  died_by_discharge:
+    expr: "or(death, death)"
+  # colectomy_with_new_atrial_fibrillation_event is the outcome's codes; the label colectomy_with_new_atrial_fibrillation is colectomy_with_new_atrial_fibrillation_event where the cohort's rules hold (ACES within /
+  # during predicates). The gap and the history exclude any colectomy_with_new_atrial_fibrillation_event.
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  colectomy_with_new_atrial_fibrillation_history:
+    expr: or(colectomy_with_new_atrial_fibrillation_event, colectomy_with_new_atrial_fibrillation_event)
+trigger: index_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      colectomy_with_new_atrial_fibrillation_history: (None, 0)
+      died_by_discharge: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      colectomy_with_new_atrial_fibrillation_event: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: colectomy_with_new_atrial_fibrillation

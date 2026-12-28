@@ -1,0 +1,84 @@
+metadata:
+  description:
+    "Acute pancreatitis in hospital or emergency department first recorded in this dataset more than 1 day and at most
+    365 days after a hospital discharge, predicted at discharge. The outcome is a list of ICD-10-CM and ICD-9-CM
+    diagnosis codes that map into the entry concept set of OHDSI PhenotypeLibrary cohort 986 (OMOP vocabulary v5.0
+    27-FEB-26). The cohort's own logic is applied at the outcome record: a record of these codes in the window counts
+    only if it meets these parts of the cohort's definition: the additional criteria. It is expressed with the ACES
+    within/during predicates proposed in justin13601/ACES#246 and #247, which no ACES release has yet. Not applied: the
+    cohort's era and exit logic. Any earlier record of the codes, whether or not it met the rules, excludes the
+    discharge, and one in the first day after it excludes the row, so this stays a first-record task. A visit rule
+    needs the record's date to fall in a hospital or emergency stay of the dataset (admission to discharge day). Every
+    discharge is a row, so a patient can contribute several. Excluded: discharges with an earlier record of the same
+    codes (including the discharging stay), with one in the first day after discharge, or with a death recorded at or
+    before the discharge (on some datasets also a death disposition of the discharge itself). On stay-based datasets
+    (MIMIC-IV, NWICU, MIMIC-III-CareVue, MOVER, ALOTT) diagnosis codes are timed at the discharge of the stay that
+    carries them, so a positive is a later stay ending in the window; on the longitudinal INSPECT-OMOP and EHRShot-OMOP
+    records it is the first record anywhere in the health system, and on INSPIRE, whose diagnoses are date-only
+    3-character KCD codes mostly recorded at outpatient visits, the first record at the hospital. No follow-up is
+    required: a patient who dies, is treated elsewhere or whose record ends in the window is labelled negative. A
+    record counts only if its date falls in an inpatient or emergency-department visit of the dataset. The visit rule
+    selects only on the longitudinal OMOP records, and on INSPECT-OMOP it changes the label of the task it was merged
+    into too little for a task of its own, so the task is listed on EHRShot-OMOP only, where most inpatient visits are
+    same-day encounters, a weak proxy for a hospital stay. OHDSI also counts the visit type 'Hospital' (Medicare
+    Specialty A0) as an inpatient visit; on EHRShot-OMOP these are same-day encounters, so they are left out here and
+    the task is stricter than the cohort. Provenance, review state and dataset notes:
+    new_diagnosis/after_discharge/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/986.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (excluded by the rule review: the rule does not select on this stay-based dataset): MIMIC-IV, NWICU, MIMIC-III-CareVue
+  # Unlisted (excluded by the rule review: on this dataset the rules change the label of the task it was merged into too little for a task of its own): INSPECT-OMOP
+  # Unlisted (no released code of the list, or of a rule's concept set, on this dataset): MOVER, ALOTT
+  # Unlisted (not evaluated: the KCD7 renderings (local variants) do not cover the rules' concept sets): INSPIRE
+  # Unlisted (no diagnosis codes on this dataset, ICU admissions only): AUMCdb
+  # Unlisted (not evaluated: the Austrian ICD-10 renderings (local variants) do not cover the rules' concept sets): SICdb
+  # Unlisted (not evaluated (MC_MED_MEDS#29)): MC-MED
+  # Unlisted (one hospital stay per subject, see README): CDSL, eICU, Zigong
+  # Unlisted (one ICU stay per subject, see README): HIRID
+  # Unlisted (no task meets the rule, see README): PICdb
+  supported_datasets:
+    - EHRShot-OMOP
+predicates:
+  hospital_discharge: ???
+  acute_pancreatitis_in_hospital_or_emergency: ???
+  acute_pancreatitis_in_hospital_or_emergency_event: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_discharge:
+    expr: "or(hospital_discharge, hospital_discharge)"
+  died_by_discharge:
+    expr: "or(death, death)"
+  # acute_pancreatitis_in_hospital_or_emergency_event is the outcome's codes; the label acute_pancreatitis_in_hospital_or_emergency is acute_pancreatitis_in_hospital_or_emergency_event where the cohort's rules hold (ACES within /
+  # during predicates). The gap and the history exclude any acute_pancreatitis_in_hospital_or_emergency_event.
+  # 'New' means no earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members);
+  # a dataset whose history differs from the label maps it in its predicates file.
+  acute_pancreatitis_in_hospital_or_emergency_history:
+    expr: or(acute_pancreatitis_in_hospital_or_emergency_event, acute_pancreatitis_in_hospital_or_emergency_event)
+trigger: index_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      acute_pancreatitis_in_hospital_or_emergency_history: (None, 0)
+      died_by_discharge: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      acute_pancreatitis_in_hospital_or_emergency_event: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: acute_pancreatitis_in_hospital_or_emergency
