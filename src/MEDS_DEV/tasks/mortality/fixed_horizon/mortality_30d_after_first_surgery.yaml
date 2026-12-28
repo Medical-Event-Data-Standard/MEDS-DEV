@@ -3,17 +3,19 @@ metadata:
     "Death within 30 days of surgery, predicted when the patient leaves the operating room after the first surgery of
     a hospital stay, from all data up to then. Deaths after discharge count. A record that ends before the target
     window is over is labelled negative. Only the first surgery of a stay is a prediction time, so each stay gives at
-    most one sample. Differences from the source: The review covers major non-cardiac, non-neurological surgery; all
-    operations are kept. The review's table of the models and their outcomes could not be opened; its scope (major
-    surgery in adults) is confirmed, and 30 days is the window of studies it covers. Source literature: Moonesinghe et
-    al. (2013). Risk Stratification Tools for Predicting Morbidity and Mortality in Adult Patients Undergoing Major
-    Surgery: Qualitative Systematic Review."
+    most one sample. At INSPIRE, a death after discharge has the date of its registration, in the median about 11 days
+    after the death, so some deaths within 30 days are missed there. Differences from the source: The review covers
+    major non-cardiac, non-neurological surgery; all operations are kept. The review's table of the models and their
+    outcomes could not be opened; its scope (major surgery in adults) is confirmed, and 30 days is the window of
+    studies it covers. Source literature: Moonesinghe et al. (2013). Risk Stratification Tools for Predicting
+    Morbidity and Mortality in Adult Patients Undergoing Major Surgery: Qualitative Systematic Review."
   links:
     - https://journals.lww.com/anesthesiology/fulltext/10.1097/aln.0b013e3182a4e94d~risk-stratification-tools-for-predicting-morbidity-and
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
-  supported_datasets: []
+  supported_datasets:
+    - INSPIRE
 predicates:
   surgery_end: ???
   hospital_discharge: ???
