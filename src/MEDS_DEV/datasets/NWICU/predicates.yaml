@@ -219,12 +219,20 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I48)" }
   ischemic_stroke:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I63)" }
+  ischemic_stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I693|Z8673))" }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   acute_kidney_failure:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N17)" }
   septicemia:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(A40|A41))" }
   pulmonary_embolism:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I26)" }
+  pulmonary_embolism_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//Z86711)" }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_history_code)
   end_stage_renal_disease:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N186)" }
   coronary_artery_disease:
@@ -552,6 +560,8 @@ predicates:
 
   # BEGIN generated: literature tasks (circe2aces lit2aces export)
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
   # abdominal_ultrasound: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset
   # codes: public item dictionaries and the datasets' code metadata
   abdominal_ultrasound:
@@ -563,6 +573,10 @@ predicates:
   acute_dvt_or_pe:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I26|I801|I802|I824|I8262))
+  acute_dvt_or_pe_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(Z86711|Z86718))" }
+  acute_dvt_or_pe_history:
+    expr: or(acute_dvt_or_pe, acute_dvt_or_pe_history_code)
   # antibacterial_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); imipenem,
   # sulopenem and quinupristin by name: ATC has them only in combination codes (J01DH51, J01DH56, J01DI55, J01FG02)
   antibacterial_drug:
@@ -1069,11 +1083,19 @@ predicates:
   major_bleeding:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D62|I60|I61|I62|I8501|I974|I976|K250|K260|K2901|K920|K921|K922|R042|R0489|R310|R58))
+  major_bleeding_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692))" }
+  major_bleeding_history:
+    expr: or(major_bleeding, major_bleeding_history_code)
   # major_bleeding_zhang_list: Zhang et al. 2026, Extended Data Table 12 (major bleeding); ICD-9-CM equivalents by
   # Claude
   major_bleeding_zhang_list:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D62|I60|I61|I62|I8501|I974|I976|K250|K260|K2901|K922|N02|R042|R0489|R58))
+  major_bleeding_zhang_list_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692))" }
+  major_bleeding_zhang_list_history:
+    expr: or(major_bleeding_zhang_list, major_bleeding_zhang_list_history_code)
   # morphine: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
   morphine:
     code:
@@ -1249,6 +1271,10 @@ predicates:
   stroke_i60_i61_i63:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I60|I61|I63))
+  stroke_i60_i61_i63_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692|I693|Z8673))" }
+  stroke_i60_i61_i63_history:
+    expr: or(stroke_i60_i61_i63, stroke_i60_i61_i63_history_code)
   # surgical_icu_admission: Dataset codes: public item dictionaries and the datasets' code metadata
   surgical_icu_admission:
     code:

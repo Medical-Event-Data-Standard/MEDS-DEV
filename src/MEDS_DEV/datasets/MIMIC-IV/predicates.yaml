@@ -177,6 +177,13 @@ predicates:
       {
         regex: "^(DIAGNOSIS//ICD//10CM//I63|DIAGNOSIS//ICD//9CM//(43301|43311|43321|43331|43381|43391|434))",
       }
+  ischemic_stroke_history_code:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(I693|Z8673)|DIAGNOSIS//ICD//9CM//(438|V1254))",
+      }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   acute_kidney_failure:
     code:
       { regex: "^(DIAGNOSIS//ICD//10CM//N17|DIAGNOSIS//ICD//9CM//(5836|584))" }
@@ -190,6 +197,13 @@ predicates:
       {
         regex: "^(DIAGNOSIS//ICD//10CM//I26|DIAGNOSIS//ICD//9CM//(4150|41512|41513|41519))",
       }
+  pulmonary_embolism_history_code:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//Z86711|DIAGNOSIS//ICD//9CM//(V1251|V1255))",
+      }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_history_code)
   end_stage_renal_disease:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N186|DIAGNOSIS//ICD//9CM//5856)" }
   coronary_artery_disease:
@@ -846,6 +860,8 @@ predicates:
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
   # A drug that starts a task counts only as an eMAR administration; <drug>_history also counts orders. eMAR doses
   # recorded outside the admission and discharge times count too; cause not checked.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
   # abdominal_aortic_aneurysm_operation: Claude (standard ICD-10-PCS, ICD-9-CM and CPT codes of the procedure, names
   # checked in Athena)
   abdominal_aortic_aneurysm_operation:
@@ -855,6 +871,13 @@ predicates:
   acute_dvt_or_pe:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I26|I801|I802|I824|I8262)|DIAGNOSIS//ICD//9CM//(?:4151|4511|4534|45382))
+  acute_dvt_or_pe_history_code:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(Z86711|Z86718)|DIAGNOSIS//ICD//9CM//(V1251|V1255))",
+      }
+  acute_dvt_or_pe_history:
+    expr: or(acute_dvt_or_pe, acute_dvt_or_pe_history_code)
   # addison_disease: ICD-10 codes of the source (p. 56); ICD-9-CM equivalents by Claude
   addison_disease:
     code:
@@ -1032,6 +1055,13 @@ predicates:
   ascvd_diagnosis:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:G45|I200|I208|I209|I21|I22|I249|I2511|I257|I25810|I25812|I63|I702|I703|I704|I705|I706|I707|I708|I709|I739|I75029|I776|Q288|Q8789|T8221|T82310|T82311|T82312|T82320|T82321|T82322|T82330|T82331|T82332|T82390|T82391|T82392|Z955)|DIAGNOSIS//ICD//9CM//(?:410|4111|413|43301|43311|43321|43331|43381|43391|434|435|4402|4403|4404|4408|4409|4439|4476|V4582))
+  ascvd_diagnosis_history_code:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(I252|I693|Z8673)|DIAGNOSIS//ICD//9CM//(412|438|V1254))",
+      }
+  ascvd_diagnosis_history:
+    expr: or(ascvd_diagnosis, ascvd_diagnosis_history_code)
   # atypical_antipsychotic_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm
   # ingredients); ATC checked in Athena
   atypical_antipsychotic_drug:
@@ -1254,6 +1284,10 @@ predicates:
   foot_ulcer_in_diabetes:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E08621|E09621|E10621|E11621|E13621|L974|L975)|DIAGNOSIS//ICD//9CM//(?:70714|70715))
+  foot_ulcer_in_diabetes_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//Z8631)" }
+  foot_ulcer_in_diabetes_history:
+    expr: or(foot_ulcer_in_diabetes, foot_ulcer_in_diabetes_history_code)
   # gastrointestinal_bleeding_k922: Zhang et al. 2026, Extended Data Table 12; ICD-9-CM equivalent
   gastrointestinal_bleeding_k922:
     code:
@@ -1611,6 +1645,13 @@ predicates:
   lower_limb_amputation:
     code:
       regex: ^(?:PROCEDURE//ICD//10PCS//(?:0Y6)|PROCEDURE//ICD//9CM//(?:8410|8411|8412|8413|8414|8415|8416|8417|8418|8419))
+  lower_limb_amputation_history_code:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(Z894|Z895|Z896)|DIAGNOSIS//ICD//9CM//V497)",
+      }
+  lower_limb_amputation_history:
+    expr: or(lower_limb_amputation, lower_limb_amputation_history_code)
   # lumbar_puncture: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
   # public item dictionaries and the datasets' code metadata
   lumbar_puncture:
@@ -1629,11 +1670,19 @@ predicates:
   major_bleeding:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D62|I60|I61|I62|I8501|I974|I976|K250|K260|K2901|K920|K921|K922|R042|R0489|R310|R58)|DIAGNOSIS//ICD//9CM//(?:2851|430|431|432|4560|4590|5310|5320|53501|578|59971|7863))
+  major_bleeding_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692))" }
+  major_bleeding_history:
+    expr: or(major_bleeding, major_bleeding_history_code)
   # major_bleeding_zhang_list: Zhang et al. 2026, Extended Data Table 12 (major bleeding); ICD-9-CM equivalents by
   # Claude
   major_bleeding_zhang_list:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D62|I60|I61|I62|I8501|I974|I976|K250|K260|K2901|K922|N02|R042|R0489|R58)|DIAGNOSIS//ICD//9CM//(?:2851|430|431|432|4560|4590|5310|5320|53501|5789|5997|7863))
+  major_bleeding_zhang_list_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692))" }
+  major_bleeding_zhang_list_history:
+    expr: or(major_bleeding_zhang_list, major_bleeding_zhang_list_history_code)
   # major_lower_limb_amputation: Claude (from the procedure name); names checked in Athena
   major_lower_limb_amputation:
     code:
@@ -1683,6 +1732,10 @@ predicates:
   myocardial_infarction_i21_i23:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I21|I22|I23)|DIAGNOSIS//ICD//9CM//(?:410))
+  myocardial_infarction_i21_i23_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I252|DIAGNOSIS//ICD//9CM//412)" }
+  myocardial_infarction_i21_i23_history:
+    expr: or(myocardial_infarction_i21_i23, myocardial_infarction_i21_i23_history_code)
   # nephrotic_syndrome: ICD-10 codes of the source (p. 56); ICD-9-CM equivalents by Claude
   nephrotic_syndrome:
     code:
@@ -1756,6 +1809,10 @@ predicates:
   pancreatic_cancer_c25:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:C25)|DIAGNOSIS//ICD//9CM//(?:157))
+  pancreatic_cancer_c25_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//Z8507|DIAGNOSIS//ICD//9CM//V1009)" }
+  pancreatic_cancer_c25_history:
+    expr: or(pancreatic_cancer_c25, pancreatic_cancer_c25_history_code)
   # parenteral_nutrition: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, parenteral nutrition); item ids:
   # Dataset codes: public item dictionaries and the datasets' code metadata
   parenteral_nutrition:
@@ -1971,6 +2028,13 @@ predicates:
   stroke_i60_i61_i63:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I60|I61|I63)|DIAGNOSIS//ICD//9CM//(?:430|431|43301|43311|43321|43331|43381|43391|434))
+  stroke_i60_i61_i63_history_code:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692|I693|Z8673)|DIAGNOSIS//ICD//9CM//(438|V1254))",
+      }
+  stroke_i60_i61_i63_history:
+    expr: or(stroke_i60_i61_i63, stroke_i60_i61_i63_history_code)
   # surgical_icu_admission: Dataset codes: public item dictionaries and the datasets' code metadata
   surgical_icu_admission:
     code:

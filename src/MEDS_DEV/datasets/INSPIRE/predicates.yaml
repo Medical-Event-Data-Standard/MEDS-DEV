@@ -121,6 +121,10 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I48)" }
   ischemic_stroke:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I63)" }
+  ischemic_stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I69)$" }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   acute_kidney_failure:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N17)" }
   septicemia:
@@ -324,6 +328,8 @@ predicates:
 
   # BEGIN generated: literature tasks (circe2aces lit2aces export)
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
   # amlodipine_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena
   amlodipine_drug:
     code:
@@ -458,6 +464,10 @@ predicates:
   mace_diagnosis:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I21|I22|I60|I61|I62|I63))
+  mace_diagnosis_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//I69)$" }
+  mace_diagnosis_history:
+    expr: or(mace_diagnosis, mace_diagnosis_history_code)
   # map_value: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
   map_value:
     code:

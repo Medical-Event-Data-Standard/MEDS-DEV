@@ -160,6 +160,18 @@ predicates:
       {
         regex: "^(ED_DIAGNOSIS//ICD//10CM//I63|ED_DIAGNOSIS//ICD//9CM//(433[.]01|433[.]11|433[.]21|433[.]81|433[.]91|434))",
       }
+  ischemic_stroke_pmh:
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//I63|PMH//ICD//9CM//(433[.]01|433[.]11|433[.]21|433[.]81|433[.]91|434))",
+      }
+  ischemic_stroke_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//(I69[.]3|Z86[.]73)|ED_DIAGNOSIS//ICD//9CM//(438|V12[.]54)|PMH//ICD//10CM//(I69[.]3|Z86[.]73)|PMH//ICD//9CM//(438|V12[.]54))",
+      }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_pmh, ischemic_stroke_history_code)
   acute_kidney_failure:
     code:
       { regex: "^(ED_DIAGNOSIS//ICD//10CM//N17|ED_DIAGNOSIS//ICD//9CM//584)" }
@@ -173,6 +185,18 @@ predicates:
       {
         regex: "^(ED_DIAGNOSIS//ICD//10CM//I26|ED_DIAGNOSIS//ICD//9CM//(415[.]0|415[.]12|415[.]13|415[.]19))",
       }
+  pulmonary_embolism_pmh:
+    code:
+      {
+        regex: "^(PMH//ICD//10CM//I26|PMH//ICD//9CM//(415[.]0|415[.]12|415[.]13|415[.]19))",
+      }
+  pulmonary_embolism_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//Z86[.]711|ED_DIAGNOSIS//ICD//9CM//(V12[.]51|V12[.]55)|PMH//ICD//10CM//Z86[.]711|PMH//ICD//9CM//(V12[.]51|V12[.]55))",
+      }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_pmh, pulmonary_embolism_history_code)
   end_stage_renal_disease:
     code:
       {
@@ -1267,6 +1291,8 @@ predicates:
 
   # BEGIN generated: literature tasks (circe2aces lit2aces export)
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
   # discharged_home: Classes: GenHPF disch_map_dict (Home); Dataset codes: public item dictionaries and the
   # datasets' code metadata
   discharged_home:
