@@ -422,6 +422,9 @@ predicates left as placeholders to-be-overwritten by dataset-specific predicates
 series of folders leading to the task configuration file, you should have `README.md` files that describe what
 those "categories" of tasks mean. Note you can also specify a `refs.bib` file here, like with a dataset.
 
+For many tasks that differ only in a few values, such as one task per disease, write a template and a table instead;
+see [Task templates](src/MEDS_DEV/tasks/README.md#task-templates).
+
 Once a task is defined, then you can, after installing `MEDS-DEV` via `pip install -e .`, run the command
 `meds-dev-task task=TASK_NAME dataset=DATASET_NAME output_dir=OUTPUT_DIR dataset_dir=DATASET_DIR` to generate
 the labels for task `TASK_NAME` over dataset `DATASET_NAME` stored in the directory `DATASET_DIR` in the

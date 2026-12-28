@@ -53,6 +53,14 @@ CASES = [
         expected_scope(docs_only=True),
     ),
     (
+        "task_template_and_table_run_the_collection",
+        [
+            "src/MEDS_DEV/tasks/new_diagnosis/after_discharge/delphi_1y/template.yml",
+            "src/MEDS_DEV/tasks/new_diagnosis/after_discharge/delphi_1y/table.yml",
+        ],
+        expected_scope(tasks=("new_diagnosis/after_discharge/delphi_1y",)),
+    ),
+    (
         "single_dataset",
         ["src/MEDS_DEV/datasets/MIMIC-IV/dataset.yaml"],
         expected_scope(datasets=("MIMIC-IV",)),

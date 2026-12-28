@@ -10,6 +10,8 @@ import pytest
 
 from MEDS_DEV import DATASETS, MODELS, TASKS
 from MEDS_DEV.models.steps import Scope
+from MEDS_DEV.tasks import COLLECTIONS
+from MEDS_DEV.tasks.templates import ci_sample
 from tests.utils import NAME_AND_DIR, run_command
 
 logger = logging.getLogger(__name__)
@@ -337,6 +339,21 @@ def get_opts(config, opt: str) -> list[str]:
 
     if isinstance(out, dict):
         out = list(out.keys())
+
+    if opt == "task":
+        # The tasks of a template differ only in their codes, so a sample of each collection is run, unless a
+        # task is asked for by name. A collection's name stands for its sample.
+        sample = ci_sample(TASKS, get_opts(config, "dataset"))
+        if arg and "all" not in arg:
+            out = [
+                task
+                for name in out
+                for task in (
+                    [t for t in sample if TASKS[t]["collection"] == name] if name in COLLECTIONS else [name]
+                )
+            ]
+        else:
+            out = sample
 
     if opt == "dataset":
         # Drop datasets that don't declare a build_demo command — they can't be exercised by the
