@@ -3,7 +3,10 @@ metadata:
     "Hypotension, a cuff mean arterial pressure below 60 mmHg, in the next 5 minutes, predicted every 5 minutes of a
     surgery from entry to the operating room to exit. Times with such a value in the last 10 minutes, and times
     without a measurement in the last 10 or the next 5 minutes, are excluded. One row per 5 minutes in the operating
-    room. Surgeries without a recorded end of their own are left out. Differences from the source: The source uses
+    room. Surgeries without a recorded end of their own are left out. At INSPIRE, vital signs are medians on a
+    5-minute grid, and it is not documented whether a value stands for the minutes before or after its time; the
+    target window holds one value, the one stamped 5 minutes after the prediction. INSPIRE also releases vital signs
+    in coarse steps: below 60 mmHg is only the lowest step, 58.5 mmHg. Differences from the source: The source uses
     every minute of a surgery and samples from them; a 5-minute grid is used here. The source drops negatives whose
     value crosses the threshold in minutes 6 to 10, which needs the future; they are kept as negatives. Leaving out
     times with such a value in the last 10 minutes, and what is said here about minutes 6 to 10, follow the TaskWiki
@@ -16,6 +19,7 @@ metadata:
     - name: Robin van de Water
       github_username: rvandewater
   supported_datasets:
+    - INSPIRE
     - MOVER
 predicates:
   surgery_start: ???
