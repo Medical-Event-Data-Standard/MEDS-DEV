@@ -18,6 +18,10 @@ were released with the papers.
 | [`curiosity/small`](small/)   | `small`     | 6 × 768, 12                   | 62M (0226 Curiosity-S)                        |
 | [`curiosity/medium`](medium/) | `medium`    | 12 × 768, 12                  | 119M (0226 Curiosity-M)                       |
 
+[`curiosity/compute_optimal`](compute_optimal/) uses the same steps with the size and training budget set by an
+isoFLOP study on each dataset (budget = min(1e18 FLOPs, the budget past which the dataset's loss stops improving)) and
+SGLang generation; see its README.
+
 The package also has `large` (16 × 2048, 1.09B; 0226 Curiosity-L) and `xlarge` (40 × 2560, ~4.2B; Curiosity-0826-4B)
 presets. They are not registered here: public MEDS datasets are far below the data those sizes were trained on.
 
