@@ -212,6 +212,10 @@ predicates:
     code: { regex: "^DIAGNOSIS//ICD//9CM//(038|99591)" }
   pulmonary_embolism:
     code: { regex: "^DIAGNOSIS//ICD//9CM//(4150|41512|41513|41519)" }
+  pulmonary_embolism_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(V1251|V1255))" }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_history_code)
   end_stage_renal_disease:
     code: { regex: "^DIAGNOSIS//ICD//9CM//5856" }
   coronary_artery_disease:
@@ -542,6 +546,8 @@ predicates:
 
   # BEGIN generated: literature tasks (circe2aces lit2aces export)
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
   # antiarrhythmic_drug: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, antiarrhythmics); item ids: Dataset
   # codes: public item dictionaries and the datasets' code metadata
   antiarrhythmic_drug:
@@ -758,6 +764,10 @@ predicates:
   ischemic_stroke:
     code:
       regex: ^(?:DIAGNOSIS//ICD//9CM//(?:43301|43311|43321|43331|43381|43391|434))
+  ischemic_stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(438|V1254))" }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   # lactate_2_or_more: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
   # the datasets' code metadata
   lactate_2_or_more:

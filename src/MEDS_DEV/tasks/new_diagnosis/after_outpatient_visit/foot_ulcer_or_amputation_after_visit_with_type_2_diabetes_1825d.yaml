@@ -29,6 +29,14 @@ predicates:
   lower_limb_amputation: ???
   foot_ulcer_or_amputation:
     expr: or(foot_ulcer_in_diabetes, lower_limb_amputation)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  foot_ulcer_in_diabetes_history:
+    expr: or(foot_ulcer_in_diabetes, foot_ulcer_in_diabetes)
+  lower_limb_amputation_history:
+    expr: or(lower_limb_amputation, lower_limb_amputation)
+  foot_ulcer_or_amputation_history:
+    expr: or(foot_ulcer_in_diabetes_history, lower_limb_amputation_history)
 trigger: outpatient_visit_end
 windows:
   prior_record:
@@ -53,7 +61,7 @@ windows:
     index_timestamp: end
     has:
       type_2_diabetes_e11: (1, None)
-      foot_ulcer_or_amputation: (None, 0)
+      foot_ulcer_or_amputation_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

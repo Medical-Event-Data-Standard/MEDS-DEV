@@ -548,6 +548,14 @@ predicates:
         - "SNOMED//195190007//start"
         - "SNOMED//432504007//start"
         - "SNOMED//705128004//start"
+  # The SNOMED concepts are the whole list for the disease, not what occurs in this dataset.
+  ischemic_stroke_history_code:
+    code:
+      {
+        regex: "^SNOMED//(195239002|195243003|425642008|425882004|426033005|427065003|430947007|430959006|441529001|441630004|441735003|441887006|441894009|441960006|442024001|442097001|442181008|442212003|442668000|442676003|361000119103|26021000119107|29941000119105|48601000119107|87551000119101|106241000119108|133981000119106|133991000119109|145741000119101|674161000119102|674381000119108|674401000119108)(//start)?$",
+      }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   kidney_cancer:
     code:
       any:
@@ -1434,6 +1442,9 @@ predicates:
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
   # Administrations, orders and patient-reported drugs share one code here, so the drug predicates below count all
   # three.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
+  # The SNOMED concepts are the whole list for the disease, not what occurs in this dataset.
   # alzheimer_disease_g30: Claude (from the disease name)
   alzheimer_disease_g30:
     code:
@@ -1746,6 +1757,13 @@ predicates:
         - SNOMED//87343002//start
         - SNOMED//88032003//start
         - SNOMED//95345008//start
+  ascvd_diagnosis_history_code:
+    code:
+      {
+        regex: "^SNOMED//(1755008|195239002|195243003|425642008|425882004|426033005|427065003|430947007|430959006|441529001|441630004|441735003|441887006|441894009|441960006|442024001|442097001|442181008|442212003|442668000|442676003|361000119103|26021000119107|29941000119105|48601000119107|87551000119101|106241000119108|133981000119106|133991000119109|145741000119101|674161000119102|674381000119108|674401000119108)(//start)?$",
+      }
+  ascvd_diagnosis_history:
+    expr: or(ascvd_diagnosis, ascvd_diagnosis_history_code)
   # atrial_fibrillation_or_flutter: Claude (from the disease name)
   atrial_fibrillation_or_flutter:
     code:
@@ -2250,6 +2268,13 @@ predicates:
         - SNOMED//80606009//start
         - SNOMED//86003009//start
         - SNOMED//95454007//start
+  mace_diagnosis_history_code:
+    code:
+      {
+        regex: "^SNOMED//(1755008|195239002|195240000|195241001|195243003|425642008|425882004|426033005|427065003|430947007|430959006|441529001|441630004|441735003|441887006|441894009|441960006|442024001|442097001|442181008|442212003|442668000|442676003|723084007|361000119103|26021000119107|29941000119105|40161000119102|48601000119107|87551000119101|106241000119108|133981000119106|133991000119109|145741000119101|674161000119102|674381000119108|674391000119106|674401000119108)(//start)?$",
+      }
+  mace_diagnosis_history:
+    expr: or(mace_diagnosis, mace_diagnosis_history_code)
   # major_bleeding: Zhang et al. 2026, Extended Data Table 12 (major bleeding), changed by Claude: K92.0 and K92.1
   # (vomiting blood, black stools) added, N02 (recurrent haematuria, a kidney disease) replaced by R31.0 (visible
   # blood in urine); ICD-9-CM equivalents by Claude
@@ -2284,6 +2309,13 @@ predicates:
         - SNOMED//8765009//start
         - SNOMED//89748001//start
         - SNOMED//95454007//start
+  major_bleeding_history_code:
+    code:
+      {
+        regex: "^SNOMED//(195240000|195241001|723084007|674391000119106)(//start)?$",
+      }
+  major_bleeding_history:
+    expr: or(major_bleeding, major_bleeding_history_code)
   # major_osteoporotic_fracture_active_treatment: Claude: ICD-10-CM codes of the named sites with a 7th character
   # for active treatment (listed from Athena); ICD-9-CM has no such character
   major_osteoporotic_fracture_active_treatment:
@@ -2345,6 +2377,10 @@ predicates:
         - SNOMED//70422006//start
         - SNOMED//73795002//start
         - SNOMED//76593002//start
+  myocardial_infarction_i21_i23_history_code:
+    code: { regex: "^SNOMED//1755008(//start)?$" }
+  myocardial_infarction_i21_i23_history:
+    expr: or(myocardial_infarction_i21_i23, myocardial_infarction_i21_i23_history_code)
   # nephropathy_diagnosis: Claude (the source names "diagnosis of nephropathy"; its Read codes are not published)
   nephropathy_diagnosis:
     code:

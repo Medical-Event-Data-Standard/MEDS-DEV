@@ -284,12 +284,20 @@ predicates:
       {
         regex: '^DIAGNOSIS//ICD//9CM//(433\.01|433\.11|433\.21|433\.31|433\.81|433\.91|434)',
       }
+  ischemic_stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(438|V12[.]54))" }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   acute_kidney_failure:
     code: { regex: '^DIAGNOSIS//ICD//9CM//(583\.6|584)' }
   septicemia:
     code: { regex: '^DIAGNOSIS//ICD//9CM//(038|995\.91)' }
   pulmonary_embolism:
     code: { regex: '^DIAGNOSIS//ICD//9CM//(415\.0|415\.12|415\.13|415\.19)' }
+  pulmonary_embolism_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(V12[.]51|V12[.]55))" }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_history_code)
   end_stage_renal_disease:
     code: { regex: '^DIAGNOSIS//ICD//9CM//585\.6' }
   coronary_artery_disease:
@@ -829,6 +837,8 @@ predicates:
 
   # BEGIN generated: literature tasks (circe2aces lit2aces export)
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
   # antibacterial_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); imipenem,
   # sulopenem and quinupristin by name: ATC has them only in combination codes (J01DH51, J01DH56, J01DI55, J01FG02)
   antibacterial_drug:
