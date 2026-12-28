@@ -49,6 +49,10 @@ predicates:
     expr: and(oral_anticoagulant_drug, vte_in_30d_before)
   vte_in_emergent_encounter:
     expr: and(acute_dvt_or_pe, in_emergent_encounter)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  malignant_neoplasm_not_skin_history:
+    expr: or(malignant_neoplasm_not_skin, malignant_neoplasm_not_skin)
 trigger: anticoagulation_stop
 windows:
   minimum_age:
@@ -72,7 +76,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      malignant_neoplasm_not_skin: (None, 0)
+      malignant_neoplasm_not_skin_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

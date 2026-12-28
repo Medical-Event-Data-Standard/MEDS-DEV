@@ -44,6 +44,14 @@ predicates:
     expr: and(mi_or_arrest, in_hospital)
   mi_arrest_in_stay_or_death:
     expr: or(mi_or_arrest_in_stay, death)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  acute_myocardial_infarction_history:
+    expr: or(acute_myocardial_infarction, acute_myocardial_infarction)
+  cardiac_arrest_i46_history:
+    expr: or(cardiac_arrest_i46, cardiac_arrest_i46)
+  mi_or_arrest_history:
+    expr: or(acute_myocardial_infarction_history, cardiac_arrest_i46_history)
 trigger: operation_end
 windows:
   input:
@@ -54,7 +62,7 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
-      mi_or_arrest: (None, 0)
+      mi_or_arrest_history: (None, 0)
   age_45:
     start: end - 16437d
     end: trigger
