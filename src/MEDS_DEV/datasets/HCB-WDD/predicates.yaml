@@ -8,6 +8,12 @@
 # MEDS_DEATH (the tasks' default `death`) is date-only: at the discharge for a death on the discharge date, else
 # at 23:59:59.
 
+metadata:
+  # How this dataset writes the codes of a vocabulary, for tasks that list the codes of their predicates
+  # (`metadata.predicate_codes`, see tasks/README.md). ACES ignores this block.
+  code_rules:
+    # Ranges of categories, such as I30-I5A, are not matched.
+    icd10cm: { regex: "^DIAGNOSIS//ICD10CM//({codes})([.]|$)" }
 predicates:
   hospital_admission:
     code: HOSPITAL_ADMISSION

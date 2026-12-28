@@ -1,3 +1,8 @@
+metadata:
+  # How this dataset writes the codes of a vocabulary, for tasks that list the codes of their predicates
+  # (`metadata.predicate_codes`, see tasks/README.md). ACES ignores this block.
+  code_rules:
+    snomed: { regex: "^SNOMED//({codes})(//start)?$" }
 predicates:
   # Codes are those of EHRSHOT's OMOP CDM 5.3 release (v3.2) converted with OMOP_MEDS 0.8.0
   # (`requirements.txt`; default, standard concepts, `midnight_is_unknown_time=auto`):
@@ -636,3 +641,12 @@ predicates:
     code: "SNOMED//44054006//start"
   urinary_retention:
     code: "SNOMED//267064002//start"
+  # For the after-discharge task templates: `hospital_discharge` also matches same-day inpatient-class appointments
+  # and segments inside a stay, so the index is a visit end with a discharge summary at the same time.
+  index_discharge:
+    expr: "and(inpatient_visit_end, discharge_summary_note)"
+  inpatient_visit_end:
+    code:
+      regex: "^Visit//(?:IP|ERIP)//end$"
+  discharge_summary_note:
+    code: "LOINC//18842-5"

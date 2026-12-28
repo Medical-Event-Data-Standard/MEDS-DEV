@@ -25,6 +25,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from ..tasks.templates import find_collections, materialize
 from .collate_entities import TASKS_REL_PATH
 
 THEMES: dict[str, str] = {"figure.svg": "auto", "figure-light.svg": "light", "figure-dark.svg": "dark"}
@@ -36,7 +37,7 @@ def find_tasks(repo_dir: Path) -> dict[str, Path]:
     """Find the task configurations in a MEDS-DEV repository, keyed by task name.
 
     The task name is the path from ``src/MEDS_DEV/tasks/`` without the ``.yaml`` suffix, as in the ``TASKS``
-    registry.
+    registry. The tasks of a template share one figure, that of the first, under the name of their folder.
 
     Examples:
         >>> tree = '''
@@ -54,9 +55,13 @@ def find_tasks(repo_dir: Path) -> dict[str, Path]:
         {}
     """
     tasks_dir = repo_dir / TASKS_REL_PATH
-    return {
+    tasks = {
         fp.relative_to(tasks_dir).with_suffix("").as_posix(): fp for fp in sorted(tasks_dir.glob("**/*.yaml"))
     }
+    for name, collection in find_collections(tasks_dir).items():
+        for task, config in list(collection.tasks().items())[:1]:
+            tasks[name] = materialize({task: config})[task]
+    return tasks
 
 
 def render_task(config_fp: Path) -> dict[str, str]:

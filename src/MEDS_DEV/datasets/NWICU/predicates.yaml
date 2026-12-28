@@ -1,3 +1,8 @@
+metadata:
+  # How this dataset writes the codes of a vocabulary, for tasks that list the codes of their predicates
+  # (`metadata.predicate_codes`, see tasks/README.md). ACES ignores this block.
+  code_rules:
+    icd10cm: { regex: "^DIAGNOSIS//ICD//10CM//({codes})", dots: false }
 predicates:
   hospital_admission:
     code: { regex: "^HOSPITAL_ADMISSION//.*" }
@@ -497,3 +502,9 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(I26|I81|I82))" }
   vitamin_b12_deficiency_anemia:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//D51)" }
+  # For the after-discharge task templates: in-hospital deaths whose MEDS_DEATH falls after the discharge.
+  died_by_discharge:
+    expr: "or(death, hospital_discharge_expired)"
+  hospital_discharge_expired:
+    code:
+      regex: "^HOSPITAL_DISCHARGE//EXPIRED(?: - HOSPICE)?$"

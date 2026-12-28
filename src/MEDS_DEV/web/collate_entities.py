@@ -51,6 +51,8 @@ from typing import Any, Literal
 
 from omegaconf import OmegaConf
 
+from ..tasks.templates import find_collections
+
 EntityType = Literal["dataset", "task", "model"]
 
 DATASETS_REL_PATH = Path("src/MEDS_DEV/datasets")
@@ -289,6 +291,22 @@ def _collate_task_files(root: Path) -> dict[str, Node]:
         ['mortality/in_icu/first_24h']
         >>> nodes["mortality"].children
         ['mortality/in_icu']
+
+        The tasks of a template (``MEDS_DEV.tasks.templates``) share the node of their folder, a category
+        that also holds the ``template`` and a line per task under ``collection``:
+
+        >>> tree = {"new/README.md": "New", "new/c/README.md": "By code",
+        ...         "new/c/template.yml": {"trigger": "{{ key }}"},
+        ...         "new/c/table.yml": {"rows": [{"key": "a", "supported_datasets": ["D"]},
+        ...                                      {"key": "b", "status": "NO_DATA"}]}}
+        >>> with yaml_disk(tree) as root:
+        ...     nodes = _collate_task_files(root)
+        >>> nodes["new"].children, nodes["new/c"].children
+        (['new/c'], [])
+        >>> nodes["new/c"].data["readme"]
+        'By code'
+        >>> nodes["new/c"].data["collection"]
+        {'template': {'trigger': '{{ key }}'}, 'tasks': [{'key': 'a', 'supported_datasets': ['D']}]}
     """
     nodes: dict[str, Node] = {}
 
@@ -300,6 +318,13 @@ def _collate_task_files(root: Path) -> dict[str, Node]:
             data={"type": "task", "entity": _read_file(yaml_path)},
         )
         _add_category_chain(nodes, yaml_path, name, root, "task")
+
+    for name, collection in find_collections(root).items():
+        if collection.active:
+            data = _read_category_dir(root / name, "task")
+            data["collection"] = {"template": collection.template, "tasks": collection.active}
+            nodes[name] = Node(name=name, data=data, children=nodes[name].children if name in nodes else [])
+            _add_category_chain(nodes, root / name, name, root, "task")
 
     return nodes
 

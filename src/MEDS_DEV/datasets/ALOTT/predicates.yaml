@@ -8,6 +8,11 @@
 # window cannot exclude children. Codes are LAB//RESULT//<panel>//<component>; units are US (no unit in
 # the code; medians match mg/dL, mmol/L, g/dL, K/uL). Panels seen in < 20 subjects are not listed.
 
+metadata:
+  # How this dataset writes the codes of a vocabulary, for tasks that list the codes of their predicates
+  # (`metadata.predicate_codes`, see tasks/README.md). ACES ignores this block.
+  code_rules:
+    icd10cm: { regex: "^DIAGNOSIS//ICD//10CM//({codes})" }
 predicates:
   hospital_admission:
     code: { regex: "^HOSPITAL_ADMISSION//.*" }

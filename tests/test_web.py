@@ -23,6 +23,9 @@ from MEDS_DEV.web.task_figures import find_tasks
 
 REPO_DIR = Path(__file__).resolve().parents[1]
 
+# The website shows the tasks of a template under the name of their folder.
+SHOWN_TASKS = {task["collection"] or name for name, task in TASKS.items()}
+
 ISSUE_BODY = """Hi! Here's my result.
 
 ```json
@@ -277,8 +280,12 @@ def test_write_count_badges_cli() -> None:
 
 def test_count_badges_match_registries() -> None:
     """The badge counts of this repository equal the sizes of the ``DATASETS``, ``TASKS`` and ``MODELS``
-    registries, so the README badges count what MEDS-DEV registers."""
-    assert count_entities(REPO_DIR) == {"datasets": len(DATASETS), "tasks": len(TASKS), "models": len(MODELS)}
+    registries, so the README badges count what MEDS-DEV registers (the tasks of a template count as one)."""
+    assert count_entities(REPO_DIR) == {
+        "datasets": len(DATASETS),
+        "tasks": len(SHOWN_TASKS),
+        "models": len(MODELS),
+    }
 
 
 def test_every_task_renders_with_taskviz(tmp_path) -> None:
@@ -287,7 +294,7 @@ def test_every_task_renders_with_taskviz(tmp_path) -> None:
     A task that fails here would be missing from ``_web/task_figures/``; see ``MEDS_DEV.web.task_figures``.
     """
     repo_dir = Path(__file__).resolve().parents[1]
-    assert set(find_tasks(repo_dir)) == set(TASKS)
+    assert set(find_tasks(repo_dir)) == SHOWN_TASKS
 
     out = tmp_path / "task_figures"
     result = subprocess.run(
@@ -298,8 +305,8 @@ def test_every_task_renders_with_taskviz(tmp_path) -> None:
     assert result.returncode == 0, result.stderr
 
     index = json.loads((out / "index.json").read_text())
-    assert json.loads(result.stdout) == sorted(TASKS)
-    assert set(index) == set(TASKS)
+    assert json.loads(result.stdout) == sorted(SHOWN_TASKS)
+    assert set(index) == SHOWN_TASKS
     for name, files in index.items():
         assert set(files) == {"figure", "figure_light", "figure_dark", "windows", "predicates"}
         for rel in files.values():

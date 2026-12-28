@@ -1,3 +1,9 @@
+metadata:
+  # How this dataset writes the codes of a vocabulary, for tasks that list the codes of their predicates
+  # (`metadata.predicate_codes`, see tasks/README.md). ACES ignores this block.
+  code_rules:
+    # INSPIRE cuts ICD-10 codes to 3 characters.
+    icd10cm: { regex: "^DIAGNOSIS//ICD//10CM//({codes})$" }
 predicates:
   # --- Structural codes (bare scalars in the INSPIRE MEDS ETL; match exactly) ---
   hospital_admission:

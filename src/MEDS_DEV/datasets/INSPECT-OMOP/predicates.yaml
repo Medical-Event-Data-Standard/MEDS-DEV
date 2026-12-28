@@ -1,3 +1,9 @@
+metadata:
+  # How this dataset writes the codes of a vocabulary, for tasks that list the codes of their predicates
+  # (`metadata.predicate_codes`, see tasks/README.md). ACES ignores this block.
+  code_rules:
+    icd10cm: { regex: "^ICD10CM//({codes})[^/]*(//start)?$" }
+    icd9cm: { regex: "^ICD9CM//({codes})[^/]*(//start)?$" }
 predicates:
   # Codes are those of INSPECT's OMOP CDM 5.3 tables (Redivis `shahlab/inspect_ehr` v1.2) converted with OMOP_MEDS
   # 0.8.0 (`requirements.txt`), `prefer_source=true` and
