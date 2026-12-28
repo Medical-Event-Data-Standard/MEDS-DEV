@@ -79,12 +79,15 @@ def fill(node: Any, row: dict[str, Any], used: set[str] | None = None) -> Any:
 
     A string that is only a placeholder becomes the value with its type (a list stays a list); inside a longer
     string the value must be a string or an integer. A key that is only a placeholder with the value ``None``
-    is left out with everything below it, and so is a mapping that has no entry left because of that.
+    is left out with everything below it, and so is a mapping that has no entry left because of that. In a
+    list, a placeholder that stands for a list adds its members.
 
     Examples:
         >>> row = {"key": "m81", "days": 364, "codes": ["M81"]}
         >>> fill({"icd10_{{ key }}": {"icd10cm": "{{ codes }}", "end": "start + {{ days }}d"}}, row)
         {'icd10_m81': {'icd10cm': ['M81'], 'end': 'start + 364d'}}
+        >>> fill(["{{ codes }}", "{{ past }}", "{{ key }}"], {**row, "past": ["Z87.310"]})
+        ['M81', 'Z87.310', 'm81']
         >>> optional = {"who": {"{{ sex }}": {"code": "{{ sex_codes }}"}}, "has": {"a": 1, "{{ sex }}": 2}}
         >>> fill(optional, {"sex": "female", "sex_codes": "F"})
         {'who': {'female': {'code': 'F'}}, 'has': {'a': 1, 'female': 2}}
@@ -137,7 +140,11 @@ def fill(node: Any, row: dict[str, Any], used: set[str] | None = None) -> Any:
                 out[new] = filled
         return out
     if isinstance(node, list):
-        return [fill(v, row, used) for v in node]
+        out = []
+        for v in node:
+            new = fill(v, row, used)
+            out += new if isinstance(v, str) and isinstance(new, list) else [new]
+        return out
     if not isinstance(node, str):
         return node
     rest = _PLACEHOLDER.sub("", node)

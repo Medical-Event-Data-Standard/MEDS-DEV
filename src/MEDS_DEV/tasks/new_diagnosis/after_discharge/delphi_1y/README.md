@@ -20,6 +20,9 @@ per disease, and the task of `B27` is `new_diagnosis/after_discharge/delphi_1y/b
 - An ICD-9-CM code whose targets span several categories does not show which of the diseases was recorded. It
     never counts as the outcome, but it does count as an earlier record of each of them (`icd9cm_history`). So "new"
     is strict, and on ICD-9-CM data an outcome recorded only with such a code is missed.
+- ICD codes for the disease in the past (`Z87.11`, personal history of peptic ulcer) also count as an earlier record,
+    never as the outcome (`icd10cm_past`, and `V` codes in `icd9cm_history`). 15 diseases of the tasks have one.
+    Delphi itself does not use them. Rows with a status do not list them yet.
 
 ## Which diseases are here
 
