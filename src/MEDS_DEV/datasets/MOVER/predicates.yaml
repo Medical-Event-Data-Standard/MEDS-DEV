@@ -922,6 +922,29 @@ predicates:
     value_min_inclusive: false
     value_max: 50
     value_max_inclusive: false
+  # epinephrine_given: Chen et al. (PHASE, eq. 10); MOVER medication ids
+  epinephrine_given:
+    code:
+      regex:
+        ^MEDICATION_ADMINISTRATION//(456106|456121|509270|129393|128263|452941)//(Given|New Bag|Restarted|Rate
+        Change)//IntraVENOUS//(mcg|mg|mcg/min|mcg/kg/min)$
+  # etco2_below_35: Threshold: Chen et al. (PHASE, eq. 6). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  etco2_below_35:
+    code:
+      regex: ^MEASUREMENT//[^/]+//ETCO2 \(mmHg\)//mmHg$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 35
+    value_max_inclusive: false
+  # etco2_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  etco2_measured:
+    code:
+      regex: ^MEASUREMENT//[^/]+//ETCO2 \(mmHg\)//mmHg$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 200
+    value_max_inclusive: false
   # fentanyl: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
   fentanyl:
     code:
@@ -1017,6 +1040,32 @@ predicates:
         - MEDICATION_ADMINISTRATION//5176//Given//NG Tube//mg
         - MEDICATION_ADMINISTRATION//5176//Given//Oral//mg
         - MEDICATION_ADMINISTRATION//5178//Given//Oral//mg
+  # nibp_mean_above_110: Threshold: Chen et al. (PHASE, eq. 8). LOINC codes and dataset codes: Claude, from LOINC
+  # and the datasets' code metadata
+  nibp_mean_above_110:
+    code:
+      regex: ^MEASUREMENT//[^/]+//NIBP - MAP//UNK$
+    value_min: 110
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
+  # nibp_mean_below_60: Threshold: Chen et al. (PHASE, eq. 7). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  nibp_mean_below_60:
+    code:
+      regex: ^MEASUREMENT//[^/]+//NIBP - MAP//UNK$
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 60
+    value_max_inclusive: false
+  # nibp_mean_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  nibp_mean_measured:
+    code:
+      regex: ^MEASUREMENT//[^/]+//NIBP - MAP//UNK$
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
   # opioid_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); hydrocodone by
   # name: N02A has it only in combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-
   # ingredient, because the task is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A
@@ -1037,6 +1086,10 @@ predicates:
         Bag//IntraVENOUS//UNK)|7(?:0//New Bag//IntraVENOUS//UNK|5//New Bag//IntraVENOUS//mg/hr))|680//New Bag//IntraVENOUS//mg/hr|7(?:10//New
         Bag//IntraVENOUS//UNK|20//New Bag//IntraVENOUS//UNK)|860//Given//IntraVENOUS//mg)|9240//Given//Intra(?:THECAL//mcg|VENOUS//mcg))|1(?:68//Given//IntraVENOUS//mg|7(?:0//Given//IntraVENOUS//mg|2//Given//Intra(?:MUSCULAR//mg|VENOUS//mg)|6//Given//(?:G
         Tube//mg|NG Tube//mg|Oral//mg)|8//Given//Oral//mg))|940//Given//Oral//tablet)))$)"
+  # phenylephrine_given: Chen et al. (PHASE, eq. 9); MOVER medication ids
+  phenylephrine_given:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//(500840|454661|119703|455981|117434)//(Given|New Bag|Restarted|Rate Change)//IntraVENOUS//mcg(/min)?$
   # severe_hypernatremia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
   # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
   severe_hypernatremia:
@@ -1048,6 +1101,21 @@ predicates:
     value_min_inclusive: true
     value_max: 250
     value_max_inclusive: false
+  # spo2_below_93: Threshold: Chen et al. (PHASE, eq. 5). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  spo2_below_93:
+    code:
+      regex: ^MEASUREMENT//[^/]+//SpO2//%$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 93
+    value_max_inclusive: false
+  # spo2_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  spo2_measured:
+    code:
+      regex: ^MEASUREMENT//[^/]+//SpO2//%$
+    value_min: 0
+    value_min_inclusive: false
   # systolic_bp_180: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
   # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
   systolic_bp_180:

@@ -2,11 +2,12 @@ metadata:
   description:
     "Hyperglycemia: a blood glucose above 180 mg/dL (10 mmol/L) in the next 8 hours, predicted every hour of an ICU
     stay. Hours with such a value in the last hour are left out, because the patient is hyperglycemic already, and so
-    are hours without a glucose measurement in the next 8 hours. Differences from the source: The source drops stays
-    shorter than 4 hours, with more than 48 hours between measurements or with fewer than 4 measurements; those
-    filters are not applied. Bedside finger-stick tests are not counted, only laboratory and blood-gas glucose; the
-    source does not say which it uses. Source literature: Burger et al. (2026). A Foundation Model for Intensive Care:
-    Unlocking Generalization across Tasks and Domains at Scale."
+    are hours without a glucose measurement in the next 8 hours. ICU stays without a recorded discharge of their own
+    are left out. Differences from the source: The source drops stays shorter than 4 hours, with more than 48 hours
+    between measurements or with fewer than 4 measurements; those filters are not applied. Bedside finger-stick tests
+    are not counted, only laboratory and blood-gas glucose; the source does not say which it uses. Source literature:
+    Burger et al. (2026). A Foundation Model for Intensive Care: Unlocking Generalization across Tasks and Domains at
+    Scale."
   links:
     - https://www.medrxiv.org/content/medrxiv/early/2026/04/02/2025.07.25.25331635/DC1/embed/media-1.pdf#page=12
   contacts:
@@ -48,6 +49,13 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
+  rest_of_stay:
+    start: trigger
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
   last_hour:
     start: end - 1h
     end: trigger

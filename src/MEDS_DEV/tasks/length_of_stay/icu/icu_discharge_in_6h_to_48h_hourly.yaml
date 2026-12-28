@@ -1,22 +1,25 @@
 metadata:
   description:
     "ICU discharge between 6 and 48 hours from now, predicted every hour of the ICU stay. One row per hour of the ICU
-    stay, starting at ICU admission and stopping at ICU discharge. Differences from the source: The source scores
-    random hours, from hour 24 on, of the first ICU stay of patients aged 15 or older and keeps only stays of 12 hours
-    to 10 days; here every hour of every stay is a prediction time, from ICU admission on. The source also predicts
-    where the patient goes and leaves out patients who die in hospital; here only the discharge is the label and a
-    death counts as no discharge. Source literature: McDermott et al. (2021). A comprehensive EHR timeseries
-    pre-training benchmark."
+    stay, starting at ICU admission and stopping at ICU discharge. ICU stays without a recorded discharge of their own
+    are left out. Hours after a recorded death are left out. Differences from the source: The source scores random
+    hours, from hour 24 on, of the first ICU stay of patients aged 15 or older and keeps only stays of 12 hours to 10
+    days; here every hour of every stay is a prediction time, from ICU admission on. The source also predicts where
+    the patient goes and leaves out patients who die in hospital; here only the discharge is the label and a death
+    counts as no discharge. Source literature: McDermott et al. (2021). A comprehensive EHR timeseries pre-training
+    benchmark."
   links:
     - https://github.com/mmcdermott/comprehensive_MTL_EHR/blob/95bf1f6cea37299f6275df3a9066e19031173b3e/latent_patient_trajectories/representation_learner/extractors.py#L511-L539
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (drugs, diagnoses, deaths and most laboratory results have a date but no time of day, so an hourly
+  # prediction would read later events): CDSL
+  # Unlisted (the release has no ICU discharge): HCB-WDD
   supported_datasets:
     - ALOTT
     - AUMCdb
     - EHRShot-OMOP
-    - HCB-WDD
     - HIRID
     - INSPECT-OMOP
     - INSPIRE
@@ -45,7 +48,15 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
+      death: (None, 0)
       icu_discharge: (None, 0)
+  rest_of_stay:
+    start: trigger
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
   gap:
     start: trigger
     end: start + 6h
