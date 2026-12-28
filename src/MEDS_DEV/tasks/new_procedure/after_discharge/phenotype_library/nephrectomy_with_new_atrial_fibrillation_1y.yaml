@@ -1,0 +1,74 @@
+metadata:
+  description:
+    "An operation (surgical removal of all or part of a kidney) followed by new atrial fibrillation,
+    first recorded more than 1 day and at most 365 days after a hospital discharge, predicted at discharge. The
+    rule is checked at the outcome record with the ACES within/during predicates proposed in justin13601/ACES#246
+    and #247, which no ACES release has yet. The operation counts only in a patient aged 18 or over with atrial
+    fibrillation recorded on its day or in the 14 days after it and on no earlier day. Where procedures and diagnoses
+    are timed at the discharge of their stay, new means coded at the stay of the operation and at no earlier stay,
+    so atrial fibrillation present on admission but never coded before counts. The label needs both an operation
+    and its complication, so part of the task is who is operated on. Every discharge is a row. Excluded: discharges
+    with an earlier record of the outcome (including the discharging stay), with one in the first day after discharge,
+    or with a death recorded at or before the discharge. No follow-up is required: a patient who dies, is treated
+    elsewhere or whose record ends in the window is labelled negative. Listed on no dataset yet."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1313.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_discharge: ???
+  nephrectomy: ???
+  atrial_fibrillation: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  nephrectomy_with_new_atrial_fibrillation_history:
+    expr: "or(nephrectomy, nephrectomy)"
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  adult_at_event:
+    within: { of: birth, start: null, end: -6570d, truncate: 1y }
+  atrial_fibrillation_within_14d:
+    within: { of: atrial_fibrillation, start: 0d, end: 14d, truncate: 1d }
+  no_earlier_atrial_fibrillation:
+    within:
+      { of: atrial_fibrillation, start: null, end: -1d, max: 0, truncate: 1d }
+  first_operation:
+    within:
+      {
+        of: nephrectomy,
+        start: null,
+        end: 0d,
+        end_inclusive: false,
+        max: 0,
+        truncate: 1d,
+      }
+  nephrectomy_with_new_atrial_fibrillation:
+    expr: "and(nephrectomy, adult_at_event, atrial_fibrillation_within_14d, no_earlier_atrial_fibrillation, first_operation)"
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      nephrectomy_with_new_atrial_fibrillation_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      nephrectomy: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: nephrectomy_with_new_atrial_fibrillation

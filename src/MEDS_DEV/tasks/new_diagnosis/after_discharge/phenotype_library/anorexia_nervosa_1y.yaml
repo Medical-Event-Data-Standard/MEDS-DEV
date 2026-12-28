@@ -1,0 +1,46 @@
+metadata:
+  description:
+    "A diagnosis of anorexia nervosa first recorded more than 1 day and at most 365 days after a hospital
+    discharge, predicted at discharge. The eating disorder only: codes for loss of appetite are left out, although
+    OHDSI vocabularies map them to anorexia nervosa. Every discharge is a row. Excluded: discharges with an earlier
+    record of the outcome (including the discharging stay), with one in the first day after discharge, or with a
+    death recorded at or before the discharge. No follow-up is required: a patient who dies, is treated elsewhere
+    or whose record ends in the window is labelled negative. Listed on no dataset yet."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1340.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_discharge: ???
+  anorexia_nervosa: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  anorexia_nervosa_history:
+    expr: "or(anorexia_nervosa, anorexia_nervosa)"
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      anorexia_nervosa_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      anorexia_nervosa: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: anorexia_nervosa
