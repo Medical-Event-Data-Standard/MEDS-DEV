@@ -1,0 +1,57 @@
+metadata:
+  description:
+    "Repeated self-harm within 180 days after an emergency department visit for self-harm, predicted when the patient
+    leaves the department. The label is a self-harm diagnosis in a new emergency or inpatient encounter. A record that
+    ends before the target window is over is labelled negative. Differences from the source: The sources predict from
+    the emergency visit without naming the moment; leaving the department is a choice made here. Patients admitted
+    from the emergency department, or back within a day, are excluded: their next records belong to the same episode.
+    Self-harm counts as repeated when it is coded in a new emergency or inpatient encounter. Six months, the follow-up
+    of Bilen et al. 2013, one of the reviewed studies, is taken as 180 days. Source literature: Seyedsalehi et al.
+    (2025). Prediction models for self-harm and suicide: a systematic review and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12513157/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): EHRShot-OMOP, INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  ed_departure: ???
+  self_harm_active_treatment: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  ed_arrival: ???
+  emergent_encounter_start: ???
+  emergent_encounter_end: ???
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  self_harm_in_emergent_encounter:
+    expr: and(self_harm_active_treatment, in_emergent_encounter)
+trigger: ed_departure
+windows:
+  visit:
+    start: end <- ed_arrival
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      self_harm_active_treatment: (1, None)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      emergent_encounter_start: (None, 0)
+  target:
+    start: gap.end
+    end: start + 179d
+    start_inclusive: false
+    end_inclusive: true
+    label: self_harm_in_emergent_encounter

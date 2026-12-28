@@ -1,0 +1,108 @@
+metadata:
+  description:
+    "Hospital stay with pneumonia, acute respiratory failure, acute kidney injury or sepsis that also needs
+    ventilation, tracheostomy or ECMO or is followed by death within 30 days, within 30 days after a COVID-19
+    diagnosis outside hospital, predicted at that diagnosis, in adults without COVID-19 or pneumonia in the 60 days
+    before and without an earlier event of the kind predicted. A record that ends before the target window is over is
+    labelled negative. Differences from the source: The source also drops patients with a record of influenza, cough,
+    fever, breathlessness, muscle pain or malaise in the 60 days before, and asks for a year of earlier records; that
+    is not applied. Only the COVID-19 diagnosis code sets the prediction time; the source also uses positive tests.
+    The source starts counting on the day after the diagnosis; here events later on the same day count too. The source
+    dates the outcome at the admission; here it is dated at the diagnosis or treatment within the stay, so a stay that
+    begins within 30 days but gets its diagnosis later is a negative. The source asks for the diagnosis and the
+    treatment in the same stay; here both are in a hospital stay and at most 30 days apart. The source counts death
+    within 30 days of the admission; here within 30 days of the diagnosis. Source literature: Reps et al. (2025).
+    PLPBenchmarks: Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/ProblemSpecification.csv#L10
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  covid_19_u071: ???
+  hospital_admission: ???
+  hospital_discharge: ???
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+  covid_in_stay:
+    expr: and(covid_19_u071, in_hospital)
+  not_covid_in_stay:
+    within:
+      of: covid_in_stay
+      start: 0d
+      end: 0d
+      max: 0
+  outpatient_covid_19:
+    expr: and(covid_19_u071, not_covid_in_stay)
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  pneumonia_j12_j18: ???
+  respiratory_failure_or_ards: ???
+  acute_kidney_failure: ???
+  sepsis_diagnosis: ???
+  severe_covid_condition:
+    expr: or(pneumonia_j12_j18, respiratory_failure_or_ards, acute_kidney_failure, sepsis_diagnosis)
+  severe_covid_condition_in_stay:
+    expr: and(severe_covid_condition, in_hospital)
+  death_within_30d_after:
+    within:
+      of: death
+      start: 0d
+      end: 30d
+      truncate: 1d
+  severe_covid_then_death:
+    expr: and(severe_covid_condition_in_stay, death_within_30d_after)
+  ventilation_or_ecmo_procedure: ???
+  ventilation_or_ecmo_in_stay:
+    expr: and(ventilation_or_ecmo_procedure, in_hospital)
+  severe_covid_stay_near:
+    within:
+      of: severe_covid_condition_in_stay
+      start: -30d
+      end: 30d
+      truncate: 1d
+  severe_covid_with_life_support:
+    expr: and(ventilation_or_ecmo_in_stay, severe_covid_stay_near)
+  critical_covid_stay:
+    expr: or(severe_covid_then_death, severe_covid_with_life_support)
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+trigger: outpatient_covid_19
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      critical_covid_stay: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  before:
+    start: end - 60d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      covid_19_u071: (None, 0)
+      pneumonia_j12_j18: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: critical_covid_stay

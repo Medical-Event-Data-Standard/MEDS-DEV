@@ -1,0 +1,62 @@
+metadata:
+  description:
+    "A move to a more intensive care setting within 30 days after a hospital discharge in patients aged 65 or older,
+    predicted at discharge: a new hospital admission, an emergency visit, or an admission to a nursing or
+    rehabilitation facility from home. Moves to a less intensive setting do not count. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The review describes the outcome as a
+    transfer from lower to higher intensity; the order of the settings used here is home, facility, emergency
+    department, hospital. Moves between types of facility, and from no care to home health care, are not counted.
+    Death in the window is not an event. Source literature: Kansagara et al. (2011). Risk Prediction Models for
+    Hospital Readmission: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3603349/
+    - https://pubmed.ncbi.nlm.nih.gov/15333117/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  ed_visit_start: ???
+  facility_admission: ???
+  home_care_start: ???
+  facility_or_hospital_admission:
+    expr: or(facility_admission, hospital_admission)
+  living_at_home:
+    during:
+      opens: home_care_start
+      closes: facility_or_hospital_admission
+  facility_admission_from_home:
+    expr: and(facility_admission, living_at_home)
+  move_to_more_intensive_care:
+    expr: or(hospital_admission, ed_visit_start, facility_admission_from_home)
+trigger: hospital_discharge
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 23741d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: move_to_more_intensive_care

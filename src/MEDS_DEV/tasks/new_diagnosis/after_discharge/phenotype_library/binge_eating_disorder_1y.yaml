@@ -1,0 +1,47 @@
+metadata:
+  description:
+    "Binge eating disorder first recorded more than 1 day and at most 365 days after a hospital discharge,
+    predicted at discharge. The outcome is a list of ICD-10-CM codes that map into the entry concept set of OHDSI
+    PhenotypeLibrary cohort 1338. The cohort's other restrictions are not applied: none besides the cohort's era
+    and exit logic. Every discharge is a row. Excluded: discharges with an earlier record of the outcome (including
+    the discharging stay), with one in the first day after discharge, or with a death recorded at or before the
+    discharge. No follow-up is required: a patient who dies, is treated elsewhere or whose record ends in the window
+    is labelled negative. Listed on no dataset yet."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1338.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_discharge: ???
+  binge_eating_disorder: ???
+  death:
+    code:
+      regex: "MEDS_DEATH.*"
+  binge_eating_disorder_history:
+    expr: or(binge_eating_disorder, binge_eating_disorder)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      binge_eating_disorder_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      binge_eating_disorder: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: binge_eating_disorder

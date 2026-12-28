@@ -1,0 +1,82 @@
+metadata:
+  description:
+    "Death, intensive care admission, or transfusion of at least 5 units of red cells within 24 hours, before the
+    patient leaves the hospital or the emergency department, in adults who come to the emergency department with
+    vomiting of blood or black stool. Predicted 1 hour after registration, from the triage data. Patients with any of
+    the outcomes, or who leave, in the first hour are excluded. The original study (Kim et al. 2018) selects patients
+    whose upper gastrointestinal bleeding is confirmed later by endoscopy and uses the first values in the emergency
+    department; here the complaint at triage selects them and the prediction time of 1 hour is a choice made here, so
+    that nothing after it is used. Differences from the source: The review lists adult hospital patients; the study
+    behind it (Kim et al. 2018) has emergency patients with upper gastrointestinal bleeding. The study keeps patients
+    whose bleeding is confirmed later by endoscopy; here the complaint at triage selects them, so that nothing after
+    the prediction time is used. The prediction time (1 hour after registration) is a choice made here; the study uses
+    the first values at the emergency department. The review also lists the transfusion part alone, without a time
+    window. Source literature: Gerry et al. (2020). Early warning scores for detecting deterioration in adult hospital
+    patients: systematic review and critical appraisal of methodology."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7238890/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6301866/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  ED_registration: ???
+  ed_registration:
+    expr: or(ED_registration, ED_registration)
+  emergency_contact_end: ???
+  icu_admission: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  upper_gi_bleeding_complaint: ???
+  red_cell_unit: ???
+  four_more_units_24h:
+    within:
+      of: red_cell_unit
+      start: -24h
+      end: 0d
+      min: 5
+  massive_transfusion:
+    expr: and(red_cell_unit, four_more_units_24h)
+  bleeding_composite:
+    expr: or(death, icu_admission, massive_transfusion)
+trigger: ed_registration
+windows:
+  complaint:
+    start: trigger
+    end: start + 1h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      upper_gi_bleeding_complaint: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger + 1h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  first_hour:
+    start: trigger
+    end: start + 1h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      bleeding_composite: (None, 0)
+      emergency_contact_end: (None, 0)
+  target:
+    start: first_hour.end
+    end: start -> emergency_contact_end
+    start_inclusive: false
+    end_inclusive: true
+    label: bleeding_composite

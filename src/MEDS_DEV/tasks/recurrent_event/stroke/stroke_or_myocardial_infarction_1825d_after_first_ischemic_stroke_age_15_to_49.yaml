@@ -1,0 +1,89 @@
+metadata:
+  description:
+    "Stroke or myocardial infarction within 5 years after discharge from the first hospital stay with an ischemic
+    stroke, predicted at that discharge, in patients aged 15 to 49. The label is a diagnosis in a new hospital stay. A
+    record that ends before the target window is over is labelled negative. Differences from the source: An event
+    counts only when it is coded in a new hospital stay, so that follow-up codes of the first stroke do not count;
+    events treated without admission are missed. The review names the index stroke or TIA and the length of follow-up,
+    but not when the prediction is made. Discharge is a choice made here, because the diagnosis is coded then; events
+    during the first stay are not seen. The source also counts fatal events and, in the original paper (Putaala et al.
+    2010), other arterial thromboses and revascularisation; here only a stroke or infarction coded in a new stay
+    counts, so deaths outside hospital are missed. A new hospital stay within a day of the discharge is a transfer;
+    such patients are excluded. The diagnosis of the first stay may be a secondary one. Source literature: Thompson et
+    al. (2014). Formal and informal prediction of recurrent stroke and myocardial infarction after stroke: a
+    systematic review and evaluation of clinical prediction models in a new cohort."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4022243/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPECT-OMOP, INSPIRE, MIMIC-IV
+  supported_datasets: []
+predicates:
+  hospital_discharge: ???
+  ischemic_stroke: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  stroke_i60_i61_i63: ???
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+  stroke_in_stay:
+    expr: and(stroke_i60_i61_i63, in_hospital)
+  acute_myocardial_infarction: ???
+  mi_in_stay:
+    expr: and(acute_myocardial_infarction, in_hospital)
+  stroke_or_mi_in_stay:
+    expr: or(stroke_in_stay, mi_in_stay)
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      ischemic_stroke: (1, None)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_admission: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: stroke_or_mi_in_stay
+  age_15:
+    start: end - 5479d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  age_below_50:
+    start: end - 18262d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  history:
+    start: null
+    end: stay.start
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      ischemic_stroke: (None, 0)

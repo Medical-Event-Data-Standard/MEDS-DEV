@@ -1,0 +1,59 @@
+metadata:
+  description:
+    "Relapse of asthma: a new emergency department visit for an asthma exacerbation within 8 weeks after an emergency
+    visit for one, predicted when the patient leaves the department. Index visits that lead to a hospital admission,
+    or are followed by another emergency visit within a day, are excluded. A record that ends before the target window
+    is over is labelled negative. Differences from the source: The review's table says 6 weeks, its text and the
+    original paper (McCarren et al. 1998) 8 weeks; 8 weeks is used. The original paper studies adults with a moderate
+    to severe exacerbation; all ages and grades are kept. The review does not state the prediction time; the original
+    paper uses variables known at discharge from the department. Leaving out visits followed by a return within a day
+    is a choice made here; the original paper counts early relapses. Source literature: Bridge et al. (2020). A
+    systematic review of methodology used in the development of prediction models for future asthma exacerbation."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7003428/#Tab1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): EHRShot-OMOP, INSPECT-OMOP, MC-MED
+  supported_datasets: []
+predicates:
+  ed_departure: ???
+  asthma_exacerbation: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  ed_arrival: ???
+  in_ed:
+    during:
+      opens: ed_arrival
+      closes: ed_departure
+      truncate: 1d
+  asthma_ed:
+    expr: and(asthma_exacerbation, in_ed)
+trigger: ed_departure
+windows:
+  visit:
+    start: end <- ed_arrival
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      asthma_exacerbation: (1, None)
+      death: (None, 0)
+      hospital_admission: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      ed_arrival: (None, 0)
+      hospital_admission: (None, 0)
+  target:
+    start: gap.end
+    end: start + 55d
+    start_inclusive: false
+    end_inclusive: true
+    label: asthma_ed

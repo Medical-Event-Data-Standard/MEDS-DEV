@@ -1,0 +1,89 @@
+metadata:
+  description:
+    "Recurrent pulmonary embolism or deep vein thrombosis within 1825 days after oral anticoagulation is stopped,
+    predicted at the stop, in adults without cancer who had an oral anticoagulant within 30 days after a venous
+    thromboembolism, at least 90 days before the stop. Drug exposure ends with a recorded stop or the end of the
+    dispensed supply. A recurrence counts when it is coded in an emergency or inpatient encounter. A record that ends
+    before the target window is over is labelled negative. Differences from the source: The source studies include a
+    first, unprovoked thrombosis: no surgery, leg trauma, hormone use, pregnancy, immobility or cancer in the 3 months
+    before it. Here only cancer is excluded, at any time before the stop, and earlier episodes are allowed (a choice
+    made here). The source asks for at least 3 months of treatment; that the drug was taken without a break is not
+    checked, and the 30 days are a choice made here. An acute code carried over from the old thrombosis into a later
+    hospital stay counts as a recurrence. Several stops of one patient are several rows. An anticoagulant started
+    again after the stop does not end the follow-up. Codes from outpatient follow-up of the old thrombosis do not
+    count as a recurrence. The source models the time to the event; here the label is whether it happens in the
+    window. Source literature: Ensor et al. (2016). Prediction of risk of recurrence of venous thromboembolism
+    following treatment for a first unprovoked venous thromboembolism: systematic review, prognostic model and
+    clinical decision rule, and economic evaluation."
+  links:
+    - https://njl-admin.nihr.ac.uk/document/download/2003393
+    - https://dspace.library.uu.nl/bitstreams/fe363f67-1d90-4aca-b3b7-8ed97cc588c5/download
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  emergent_encounter_start: ???
+  emergent_encounter_end: ???
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  acute_dvt_or_pe: ???
+  oral_anticoagulant_drug: ???
+  malignant_neoplasm_not_skin: ???
+  anticoagulation_stop: ???
+  vte_in_30d_before:
+    within:
+      of: acute_dvt_or_pe
+      start: -30d
+      end: 0d
+  oral_anticoagulant_after_vte:
+    expr: and(oral_anticoagulant_drug, vte_in_30d_before)
+  vte_in_emergent_encounter:
+    expr: and(acute_dvt_or_pe, in_emergent_encounter)
+trigger: anticoagulation_stop
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  treated:
+    start: null
+    end: trigger - 90d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      oral_anticoagulant_after_vte: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      malignant_neoplasm_not_skin: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      vte_in_emergent_encounter: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: vte_in_emergent_encounter
