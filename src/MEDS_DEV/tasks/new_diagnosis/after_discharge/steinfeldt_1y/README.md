@@ -18,7 +18,9 @@ retracted by the journal.
 - The source uses volunteers from the general population, and validates in All of Us. Here every patient
     had a hospital discharge.
 - The source leaves out people with an earlier record of the endpoint. So do these tasks, but only the dataset's own
-    records can show an earlier case.
+    records can show an earlier case. ICD codes for the disease in the past (`Z87.11`, personal history of peptic
+    ulcer) count as an earlier record, never as the outcome; 8 diseases have one. Rows with a status do not list them
+    yet.
 - The source defines its endpoints as PheCode X phecodes; the column `source` names them. A group is matched here with
     all codes of the group, without codes for pregnancy, newborns, congenital disease, personal history and tumours of
     uncertain behaviour. A few lists are narrower: connective tissue disease has no myositis from other causes, and

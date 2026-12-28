@@ -26,7 +26,7 @@ metadata:
     # Earlier records. An ICD-9-CM code that maps to several diseases does not show which disease was
     # recorded: it counts as history but not as the outcome (README.md names three exceptions).
     "icd10_{{ key }}_history":
-      icd10cm: "{{ icd10cm }}"
+      icd10cm: ["{{ icd10cm }}", "{{ icd10cm_past }}"]
       icd9cm: "{{ icd9cm_history }}"
       snomed: "{{ snomed }}"
 predicates:
