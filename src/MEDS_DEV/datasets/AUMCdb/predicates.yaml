@@ -155,3 +155,162 @@ predicates:
     value_min: null
     value_max: 3.9 # mmol/L (70.2 mg/dL)
     value_max_inclusive: True
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code:
+      any:
+        - MEASURE//Lactaat (bloed)//mmol/l
+        - MEASURE//Laktaat Astrup//mmol/l
+        - MEASURE//Laktaat//mmol/l
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # calcium_blocker_or_vasodilator_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  calcium_blocker_or_vasodilator_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Nicardipine [(]Cardene[)]|Ketanserine [(]Ketensin[)])$
+  # calcium_blocker_or_vasodilator_infusion_running_or_new_rate: item ids chosen by Claude from the drug names;
+  # dataset codes: public item dictionaries and the datasets' code metadata
+  calcium_blocker_or_vasodilator_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Nicardipine [(]Cardene[)]|Ketanserine [(]Ketensin[)])//
+  # dexmedetomidine_or_ketamine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  dexmedetomidine_or_ketamine_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Esketamine [(]Ketanest-S[)])$
+  # dexmedetomidine_or_ketamine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  dexmedetomidine_or_ketamine_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Esketamine [(]Ketanest-S[)])//
+  # epinephrine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  epinephrine_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Adrenaline [(]Epinefrine[)])$
+  # epinephrine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  epinephrine_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Adrenaline [(]Epinefrine[)])//
+  # labetalol_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  labetalol_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Labetalol [(]Trandate[)])$
+  # labetalol_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  labetalol_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Labetalol [(]Trandate[)])//
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code:
+      any:
+        - MEASURE//Lactaat (bloed)//mmol/l
+        - MEASURE//Laktaat Astrup//mmol/l
+        - MEASURE//Laktaat//mmol/l
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code:
+      any:
+        - MEASURE//Lactaat (bloed)//mmol/l
+        - MEASURE//Laktaat Astrup//mmol/l
+        - MEASURE//Laktaat//mmol/l
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # midazolam_or_lorazepam_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  midazolam_or_lorazepam_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Midazolam [(]Dormicum[)]|Lorazepam [(]Temesta[)])$
+  # midazolam_or_lorazepam_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  midazolam_or_lorazepam_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Midazolam [(]Dormicum[)]|Lorazepam [(]Temesta[)])//
+  # nitroprusside_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  nitroprusside_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Nitroprusside [(]Nipride[)])$
+  # nitroprusside_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  nitroprusside_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Nitroprusside [(]Nipride[)])//
+  # norepinephrine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  norepinephrine_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Noradrenaline [(]Norepinefrine[)])$
+  # norepinephrine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  norepinephrine_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Noradrenaline [(]Norepinefrine[)])//
+  # phenylephrine_or_dopamine_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  phenylephrine_or_dopamine_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Fenylefrine|Dopamine [(]Inotropin[)])$
+  # phenylephrine_or_dopamine_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  phenylephrine_or_dopamine_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Fenylefrine|Dopamine [(]Inotropin[)])//
+  # propofol_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  propofol_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Propofol [(]Diprivan[)])$
+  # propofol_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  propofol_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Propofol [(]Diprivan[)])//
+  # rass_measured: scale: Sessler et al. (2002); dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  rass_measured:
+    code:
+      regex:
+        ^MEASURE//RASS score//0// *(?:[-]5 niet wekbaar|[-]4 diepe sedatie|[-]3 matige sedatie|[-]2 lichte sedatie|[-]1
+        slaperig|[0] alert en kalm|[+]1 onrustig|[+]2 geagiteerd|[+]3 erg geagiteerd|[+]4 strijdlustig)$
+  # rass_minus_1_or_higher: scale: Sessler et al. (2002); dataset codes: public item dictionaries and the datasets'
+  # code metadata
+  rass_minus_1_or_higher:
+    code:
+      regex:
+        ^MEASURE//RASS score//0// *(?:[-]1 slaperig|[0] alert en kalm|[+]1 onrustig|[+]2 geagiteerd|[+]3 erg geagiteerd|[+]4
+        strijdlustig)$
+  # rass_minus_3_or_lower: scale: Sessler et al. (2002); dataset codes: public item dictionaries and the datasets'
+  # code metadata
+  rass_minus_3_or_lower:
+    code:
+      regex: ^MEASURE//RASS score//0// *(?:[-]5 niet wekbaar|[-]4 diepe sedatie|[-]3 matige sedatie)$
+  # vasopressin_infusion_or_rate_ended: item ids chosen by Claude from the drug names; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  vasopressin_infusion_or_rate_ended:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(?:Terlipressine [(]Glypressin[)])$
+  # vasopressin_infusion_running_or_new_rate: item ids chosen by Claude from the drug names; dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  vasopressin_infusion_running_or_new_rate:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(?:Terlipressine [(]Glypressin[)])//
+  # END generated: own tasks

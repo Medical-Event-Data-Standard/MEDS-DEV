@@ -781,3 +781,48 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(I26|I81|I82))" }
   vitamin_b12_deficiency_anemia:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//D51)" }
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # dialysis_recorded: dataset codes: public item dictionaries and the datasets' code metadata
+  dialysis_recorded:
+    code:
+      any:
+        - ORDER//ORDERED//Dialysis//301
+        - ORDER//ORDERED//Dialysis//293
+  # heparin_treatment_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  heparin_treatment_dose:
+    code:
+      regex:
+        ^MEDICATION//MAR//(?:ENOXAPARIN SODIUM (?:60|80|100|120|150) MG/.*//Given|HEPARIN SOD \(PORCINE\) IN D5W
+        .*//New Bag|HEPARIN IN 0[.]9% SODIUM CHLORIDE INFUSION .*//New Bag|heparin 25,000 units .*//New Bag)//
+  # iv_loop_diuretic_dose: injectable products: NDC to RxNorm (Athena); dataset codes: public item dictionaries and
+  # the datasets' code metadata
+  iv_loop_diuretic_dose:
+    code:
+      regex:
+        ^MEDICATION//MAR//(?:FUROSEMIDE 10 MG/ML IJ SOLN|FUROSEMIDE 40 MG/4ML IJ SOLN|furOSEmide \(LASIX\) injection|BUMETANIDE
+        0[.]25 MG/ML IJ SOLN|FUROSEMIDE IV INFUSION [^/]+/[0-9]+ML|FUROSEMIDE IVPB > 120MG)//(?:Given|New Bag)//
+  # metolazone_or_chlorothiazide_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  metolazone_or_chlorothiazide_dose:
+    code:
+      regex: ^MEDICATION//MAR//(?:METOLAZONE [0-9.]+ MG PO TABS//Given|CHLOROTHIAZIDE IVPB//New Bag)//
+  # vte_prophylaxis_dose_given: dataset codes: public item dictionaries and the datasets' code metadata
+  vte_prophylaxis_dose_given:
+    code:
+      regex:
+        ^MEDICATION//MAR//(?:ENOXAPARIN SODIUM (?:30 MG/0[.]3ML|40 MG/0[.]4ML) SC SOLN|HEPARIN SODIUM \(PORCINE\)
+        5000 UNIT/ML IJ SOLN)//Given//
+  # vte_prophylaxis_dose_held: dataset codes: public item dictionaries and the datasets' code metadata
+  vte_prophylaxis_dose_held:
+    code:
+      regex:
+        ^MEDICATION//MAR//(?:ENOXAPARIN SODIUM (?:30 MG/0[.]3ML|40 MG/0[.]4ML) SC SOLN|HEPARIN SODIUM \(PORCINE\)
+        5000 UNIT/ML IJ SOLN)//(?:Held|MAR Hold|Automatically Held)//
+  # vte_prophylaxis_dose_missed: dataset codes: public item dictionaries and the datasets' code metadata
+  vte_prophylaxis_dose_missed:
+    code:
+      regex:
+        ^MEDICATION//MAR//(?:ENOXAPARIN SODIUM (?:30 MG/0[.]3ML|40 MG/0[.]4ML) SC SOLN|HEPARIN SODIUM \(PORCINE\)
+        5000 UNIT/ML IJ SOLN)//Missed//
+  # END generated: own tasks

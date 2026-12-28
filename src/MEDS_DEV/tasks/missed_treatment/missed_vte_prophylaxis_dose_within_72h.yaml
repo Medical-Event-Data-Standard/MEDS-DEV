@@ -1,0 +1,84 @@
+metadata:
+  description:
+    "Missed dose of a drug that prevents blood clots: a dose of preventive enoxaparin or heparin recorded as not given
+    within the next 72 hours, predicted 24 hours after the first given preventive dose of the hospital stay. Adults
+    without a missed or held dose so far and without heparin or enoxaparin in a treatment dose. Doses recorded as held
+    are kept apart and do not count as missed. The reason (refusal, procedure, bleeding, a stopped order) is not
+    recorded in the code. In MIMIC-IV only the drug marked as prophylaxis is used, because heparin is not marked.
+    Leaving hospital before the horizon counts as no event, and so does a death without a missed dose. A dose missed
+    shortly before the patient leaves may reflect the discharge itself. ALOTT has no birth date, so no one is excluded
+    by age there. Defined by the MEDS-DEV contributors; not taken from a publication. Closest paper found: Ramadoss et
+    al. (2026), Who says no: patient-specific risk factors for refusal of venous thromboembolism chemoprophylaxis in
+    hospitalized patients. It looks back over the whole stay and at refusals only; here the prediction is made a day
+    after the first dose and any missed dose counts."
+  links:
+    - https://doi.org/10.1016/j.thromres.2026.109787
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - MIMIC-IV
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  vte_prophylaxis_dose_given: ???
+  vte_prophylaxis_dose_missed: ???
+  vte_prophylaxis_dose_held: ???
+  heparin_treatment_dose: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: vte_prophylaxis_dose_given
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  stay_before:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      vte_prophylaxis_dose_given: (None, 0)
+  stay_so_far:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      vte_prophylaxis_dose_missed: (None, 0)
+      vte_prophylaxis_dose_held: (None, 0)
+      heparin_treatment_dose: (None, 0)
+  first_24h:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      vte_prophylaxis_dose_missed: (None, 0)
+      vte_prophylaxis_dose_held: (None, 0)
+      heparin_treatment_dose: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: input.end
+    end: start + 72h
+    start_inclusive: false
+    end_inclusive: true
+    label: vte_prophylaxis_dose_missed

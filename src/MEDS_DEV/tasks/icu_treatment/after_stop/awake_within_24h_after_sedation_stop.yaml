@@ -1,0 +1,154 @@
+metadata:
+  description:
+    "Waking up after sedation: a score of -1 or higher on the Richmond Agitation-Sedation Scale (RASS) 6 to 30 hours
+    after all continuous sedatives were stopped, in adults in intensive care who are not awake 6 hours after the stop.
+    A label of false means that the patient is still not awake a day later. The last score before the stop is -3 or
+    lower and at most 12 hours old, and no score of -1 or higher is recorded in the 6 hours after it. The prediction
+    is made at the end of these 6 hours, if no sedative was started in them. One row per stop, so a patient can have
+    several. A change of the rate is written as an end and a start at the same time and does not count as a stop;
+    neither does an end while another of these drugs is still running. Sedatives: propofol, midazolam, lorazepam,
+    dexmedetomidine, ketamine. At least one score, or death, in the 24 hours after the prediction is required, so that
+    missing charting is not read as not awake. A patient who dies in the window without waking counts as not awake,
+    and so does one who leaves the ICU without a score of -1 or higher. Stops for comfort care are not excluded,
+    because they are not recorded in a common way. Defined by the MEDS-DEV contributors; not taken from a publication.
+    Closest paper found: Safavynia et al. (2026), Determinants of delayed recovery of consciousness after
+    analgosedation discontinuation in the ICU. It studies patients with COVID-19 and the time to recovery against drug
+    kinetics; here any ICU patient is kept and the outcome is waking within a fixed time."
+  links:
+    - https://doi.org/10.1097/ccm.0000000000007205
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  propofol_infusion_running_or_new_rate: ???
+  propofol_infusion_or_rate_ended: ???
+  propofol_start_or_birth:
+    expr: or(propofol_infusion_running_or_new_rate, birth)
+  propofol_end_or_icu_admission:
+    expr: or(propofol_infusion_or_rate_ended, icu_admission)
+  midazolam_or_lorazepam_infusion_running_or_new_rate: ???
+  midazolam_or_lorazepam_infusion_or_rate_ended: ???
+  midazolam_or_lorazepam_start_or_birth:
+    expr: or(midazolam_or_lorazepam_infusion_running_or_new_rate, birth)
+  midazolam_or_lorazepam_end_or_icu_admission:
+    expr: or(midazolam_or_lorazepam_infusion_or_rate_ended, icu_admission)
+  dexmedetomidine_or_ketamine_infusion_running_or_new_rate: ???
+  dexmedetomidine_or_ketamine_infusion_or_rate_ended: ???
+  dexmedetomidine_or_ketamine_start_or_birth:
+    expr: or(dexmedetomidine_or_ketamine_infusion_running_or_new_rate, birth)
+  dexmedetomidine_or_ketamine_end_or_icu_admission:
+    expr: or(dexmedetomidine_or_ketamine_infusion_or_rate_ended, icu_admission)
+  any_sedative_start:
+    expr: or(propofol_infusion_running_or_new_rate, midazolam_or_lorazepam_infusion_running_or_new_rate, dexmedetomidine_or_ketamine_infusion_running_or_new_rate)
+  any_sedative_end:
+    expr: or(propofol_infusion_or_rate_ended, midazolam_or_lorazepam_infusion_or_rate_ended, dexmedetomidine_or_ketamine_infusion_or_rate_ended)
+  rass_measured: ???
+  rass_minus_3_or_lower: ???
+  rass_minus_1_or_higher: ???
+  rass_measured_or_death:
+    expr: or(rass_measured, death)
+trigger: any_sedative_end
+windows:
+  input:
+    start: null
+    end: trigger + 6h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap_no_start:
+    start: trigger
+    end: start + 6h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      any_sedative_start: (None, 0)
+      icu_discharge: (None, 0)
+  gap_no_end:
+    start: trigger
+    end: start + 6h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      any_sedative_end: (None, 0)
+  this_icu_stay:
+    start: end <- icu_admission
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  propofol_off:
+    start: end <- propofol_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      propofol_end_or_icu_admission: (1, None)
+  midazolam_or_lorazepam_off:
+    start: end <- midazolam_or_lorazepam_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      midazolam_or_lorazepam_end_or_icu_admission: (1, None)
+  dexmedetomidine_or_ketamine_off:
+    start: end <- dexmedetomidine_or_ketamine_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      dexmedetomidine_or_ketamine_end_or_icu_admission: (1, None)
+  last_score:
+    start: end <- rass_measured
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      rass_minus_3_or_lower: (1, None)
+  score_is_recent:
+    start: end - 12h
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      rass_measured: (1, None)
+  gap_not_awake:
+    start: trigger
+    end: start + 6h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      rass_minus_1_or_higher: (None, 0)
+  target_charted:
+    start: input.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      rass_measured_or_death: (1, None)
+  target:
+    start: input.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    label: rass_minus_1_or_higher

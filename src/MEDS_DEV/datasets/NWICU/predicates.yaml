@@ -497,3 +497,55 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(I26|I81|I82))" }
   vitamin_b12_deficiency_anemia:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//D51)" }
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code:
+      any:
+        - LAB//100031//mmol/L
+        - LAB//100031//mMol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # dialysis_recorded: dataset codes: public item dictionaries and the datasets' code metadata
+  dialysis_recorded:
+    code:
+      any:
+        - PROCEDURE//START//704890
+        - PROCEDURE//START//772042
+  # iv_loop_diuretic_dose: injectable products: NDC to RxNorm (Athena); dataset codes: public item dictionaries and
+  # the datasets' code metadata
+  iv_loop_diuretic_dose:
+    code:
+      regex: ^MEDICATION//(?:FUROSEMIDE 10 MG/ML INJ SOLN|BUMETANIDE 0[.]25 MG/ML INJ SOLN)//Applied$
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code:
+      any:
+        - LAB//100031//mmol/L
+        - LAB//100031//mMol/L
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code:
+      any:
+        - LAB//100031//mmol/L
+        - LAB//100031//mMol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # metolazone_or_chlorothiazide_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  metolazone_or_chlorothiazide_dose:
+    code:
+      regex: ^MEDICATION//(?:METOLAZONE +[0-9.]+ MG ORAL TAB|CHLOROTHIAZIDE SODIUM 500 MG IV SOLR)//Applied$
+  # END generated: own tasks
