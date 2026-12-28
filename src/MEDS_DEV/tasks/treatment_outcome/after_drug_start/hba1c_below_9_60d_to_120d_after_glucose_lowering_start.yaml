@@ -1,0 +1,65 @@
+metadata:
+  description:
+    "An HbA1c result below 9% between day 60 and day 120 after the first recorded glucose-lowering drug in a patient
+    with type 2 diabetes on record, predicted at that drug start. Only patients with an HbA1c result in that window
+    are included, as in the source, so the task asks about control among patients who are tested. Patients with an
+    earlier record of the drug are excluded; use before the record began is unknown. Differences from the source: The
+    source predicts when a drug for the condition is ordered; here at the first recorded one. The source gives no
+    codes for the condition; here a diagnosis must be on record by the drug start. Several results in the window: one
+    below the threshold is enough (the source averages them). Source literature: Waxler et al. (2025). Generative
+    Medical Event Models Improve with Scale."
+  links:
+    - https://arxiv.org/pdf/2508.12104v3#page=50
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV, MOVER, NWICU, SICdb
+  supported_datasets: []
+predicates:
+  glucose_lowering_drug: ???
+  glucose_lowering_drug_history:
+    expr: or(glucose_lowering_drug, glucose_lowering_drug)
+  type_2_diabetes: ???
+  hba1c_measured: ???
+  hba1c_below_9: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: glucose_lowering_drug
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      glucose_lowering_drug: (None, 0)
+  prior_use:
+    start: end - 45000d
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      glucose_lowering_drug_history: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      type_2_diabetes: (1, None)
+      death: (None, 0)
+  wait:
+    start: trigger
+    end: start + 60d
+    start_inclusive: false
+    end_inclusive: true
+  target:
+    start: wait.end
+    end: start + 60d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hba1c_measured: (1, None)
+    label: hba1c_below_9

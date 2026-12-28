@@ -1,0 +1,69 @@
+metadata:
+  description:
+    "Death or ICU admission of patients admitted with COVID-19 between hour 24 and the end of the hospital stay,
+    predicted 24 hours after admission. Admissions with an ICU admission in the first 24 hours, and admissions that
+    end in the first 24 hours, are excluded. Stays with an ICU admission in the 3 days before the hospital admission
+    are left out, because the patient may be in the ICU already. Differences from the source: The review does not
+    state when most of the models are used; the prediction is made at hospital admission in two that predict this
+    outcome (Colombi et al. 2020, Allenbach et al. 2020). Here it is made at hour 24, so that the test result is
+    known. COVID-19 means a positive SARS-CoV-2 test from 14 days before to 24 hours after admission. The review
+    groups several composites (with ventilation, respiratory distress syndrome or ECMO); death or ICU admission is the
+    common part. Source literature: Wynants et al. (2020). Prediction models for diagnosis and prognosis of covid-19:
+    systematic review and critical appraisal."
+  links:
+    - https://www.covprecise.org/wp-content/uploads/2020/05/2021-Wynants-et-al-Update-4-BMJ-LR-prediction-models.pdf
+    - https://doi.org/10.1148/radiol.2020201433
+    - https://doi.org/10.1371/journal.pone.0240711
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  death_or_icu_admission:
+    expr: or(death, icu_admission)
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  positive_sars_cov_2_test: ???
+  icu_admission: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  before_admission:
+    start: end - 3d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      death_or_icu_admission: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: death_or_icu_admission
+  covid_window:
+    start: end - 15d
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      positive_sars_cov_2_test: (1, None)

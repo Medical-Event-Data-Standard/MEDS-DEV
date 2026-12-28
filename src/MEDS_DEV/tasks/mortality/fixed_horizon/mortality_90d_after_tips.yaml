@@ -1,0 +1,35 @@
+metadata:
+  description:
+    "Death within 90 days of a transjugular intrahepatic portosystemic shunt (TIPS), predicted at the procedure. A
+    record that ends before the target window is over is labelled negative. Differences from the source: The source
+    studies elective TIPS and liver-related death; elective cannot be told from the codes and death is all-cause here.
+    Source literature: Malinchoc et al. (2000). A model to predict poor survival in patients undergoing transjugular
+    intrahepatic portosystemic shunts."
+  links:
+    - https://pubmed.ncbi.nlm.nih.gov/10733541/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  tips_procedure: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: tips_procedure
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

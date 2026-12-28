@@ -1,0 +1,63 @@
+metadata:
+  description:
+    "Gestational diabetes later in the pregnancy, predicted in early pregnancy: at the first antenatal visit or dating
+    scan between 8 weeks 0 days and 15 weeks 6 days of gestation. One row per pregnancy. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The start of pregnancy is seldom dated,
+    so the anchor is the first antenatal contact with a known gestational age of 8 weeks 0 days to 15 weeks 6 days;
+    women who come later are not included. The target is 252 days long, which reaches at least 2 weeks past 42 weeks
+    of gestation for every start; pregnancies that end early are negatives, unless a new pregnancy soon after an early
+    loss brings the outcome within the same window. A second record of the same pregnancy is recognised by an earlier
+    one in the 56 days before (the length of the period from week 8 to week 15). Women with diabetes on record before
+    pregnancy, or gestational diabetes already coded in this pregnancy, are excluded; the reviews do not ask for this,
+    two of their source studies do. A glucose tolerance test is not used as the outcome; many source models do. Source
+    literature: Zhang et al. (2026). Systematic Review and External Validation of Clinical Prediction Models for
+    Adverse Pregnancy Outcomes Using Routinely Collected Pre-Conception and Early Pregnancy Data; van Eekhout et al.
+    (2024). First-Trimester Prediction Models Based on Maternal Characteristics for Adverse Pregnancy Outcomes: A
+    Systematic Review and Meta-Analysis."
+  links:
+    - https://github.com/YiranZhang1014/cprd-aurum-pregnancy-codelist/tree/163224f27417b6a60249b0ac98dc1cdf3700842a/outcome-codes
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11704081/#bjo17983-tbl-0002
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  any_diabetes: ???
+  dated_antenatal_visit_week_8_to_15: ???
+  preexisting_diabetes_in_pregnancy: ???
+  gestational_diabetes_o244: ???
+trigger: dated_antenatal_visit_week_8_to_15
+windows:
+  first_of_pregnancy:
+    start: end - 56d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      dated_antenatal_visit_week_8_to_15: (None, 0)
+  this_pregnancy:
+    start: end - 112d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      gestational_diabetes_o244: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_diabetes: (None, 0)
+      preexisting_diabetes_in_pregnancy: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 252d
+    start_inclusive: false
+    end_inclusive: true
+    label: gestational_diabetes_o244

@@ -1,0 +1,51 @@
+metadata:
+  description:
+    "Recurrence of a Clostridioides difficile infection: a new positive stool test from day 13 to day 70 after the
+    first positive test, predicted at the first test. The window stands for days 3 to 60 after a 10-day course of
+    treatment. A record that ends before the target window is over is labelled negative. Differences from the source:
+    The source counts days 3 to 60 from the end of antibiotic treatment, which is often not recorded; a 10-day course
+    from the first positive test is assumed, the shortest course the source accepts. The review does not state the
+    prediction time; the first positive test is used. Diagnosis codes are not used, because the code of the first
+    episode is dated at discharge or repeated at follow-up. A first episode has no positive test in the 84 days
+    before, the rule of Escobar et al. in the same review. Source literature: Tariq et al. (2024). Machine
+    Learning-Based Prediction Models for Clostridioides difficile Infection: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11196074/#T3
+    - https://pubmed.ncbi.nlm.nih.gov/35985607/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  positive_c_difficile_test: ???
+trigger: positive_c_difficile_test
+windows:
+  no_test_84d:
+    start: end - 84d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      positive_c_difficile_test: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  wait:
+    start: trigger
+    end: start + 13d
+    start_inclusive: false
+    end_inclusive: true
+  target:
+    start: wait.end
+    end: start + 57d
+    start_inclusive: false
+    end_inclusive: true
+    label: positive_c_difficile_test

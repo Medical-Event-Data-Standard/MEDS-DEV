@@ -1,0 +1,58 @@
+metadata:
+  description:
+    "Suicide, self-harm or a suicide attempt within 730 days of the first record of a depressive episode in major
+    depressive or bipolar disorder, predicted at that record, in adults. A record that ends before the target window
+    is over is labelled negative. Differences from the source: Self-harm is taken from diagnosis codes of the initial
+    encounter; events that did not lead to care are not seen. Galfalvy et al. include patients who present for
+    treatment of a depressive episode, not only the first; codes do not show where an episode begins. Self-harm
+    recorded shortly after the depression code may be the event that led to the visit; it counts as an outcome. Source
+    literature: Seyedsalehi et al. (2025). Prediction models for self-harm and suicide: a systematic review and
+    critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12513157/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  self_harm_active_treatment: ???
+  suicide_death: ???
+  suicide_or_self_harm:
+    expr: or(suicide_death, self_harm_active_treatment)
+  depressive_episode_mood_disorder: ???
+trigger: depressive_episode_mood_disorder
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      depressive_episode_mood_disorder: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 730d
+    start_inclusive: false
+    end_inclusive: true
+    label: suicide_or_self_harm

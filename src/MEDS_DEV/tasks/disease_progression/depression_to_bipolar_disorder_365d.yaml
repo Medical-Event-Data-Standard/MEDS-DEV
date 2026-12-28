@@ -1,0 +1,83 @@
+metadata:
+  description:
+    "Bipolar disorder within 365 days of the first diagnosis of major depressive disorder, predicted at that
+    diagnosis, in adults with at least 365 days of earlier record. Patients with an earlier diagnosis of any
+    depressive disorder, or of bipolar or psychotic disorder, or an antidepressant, antipsychotic, lithium or mood
+    stabiliser given or prescribed before the day of the diagnosis, are excluded. A record that ends before the target
+    window is over is labelled negative. Differences from the source: In the source the time at risk starts the next
+    day; here events later on the same day count too. OMOP concept sets mapped to ICD and ATC codes. Every drug of ATC
+    group N06A counts as an antidepressant; that adds trazodone and a few others to the list of the source (a choice
+    made here). Lithium and mood stabilisers started on the day of the diagnosis exclude the patient in the source,
+    not here. Where codes are dated at discharge, drugs started earlier in the same stay exclude the patient. Source
+    literature: Reps et al. (2025). PLPBenchmarks: Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/ProblemSpecification.csv
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/cohorts/24.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV, MOVER, NWICU
+  supported_datasets: []
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  depressive_disorder_any: ???
+  major_depressive_disorder_f32_f33: ???
+  bipolar_disorder_f30_f31: ???
+  psychotic_disorder: ???
+  antidepressant_drug: ???
+  antipsychotic_or_lithium_drug: ???
+  mood_stabilizer_drug: ???
+trigger: major_depressive_disorder_f32_f33
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      major_depressive_disorder_f32_f33: (None, 0)
+      depressive_disorder_any: (None, 0)
+  untreated:
+    start: end - 45000d
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      antidepressant_drug: (None, 0)
+      antipsychotic_or_lithium_drug: (None, 0)
+      mood_stabilizer_drug: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      bipolar_disorder_f30_f31: (None, 0)
+      psychotic_disorder: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: bipolar_disorder_f30_f31

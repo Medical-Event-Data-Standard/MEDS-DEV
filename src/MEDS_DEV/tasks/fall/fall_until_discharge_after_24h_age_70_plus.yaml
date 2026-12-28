@@ -1,0 +1,58 @@
+metadata:
+  description:
+    "A fall in hospital between hour 24 of a hospital admission and discharge, predicted at hour 24, in patients aged
+    70 or older. Stays with a fall in the first 24 hours, and stays that end by then, are excluded. Differences from
+    the source: The source (Dormosh et al. 2023) defines the outcome as a fall 24 hours or more after admission and
+    does not state its prediction time in the review or abstract; hour 24 is used. Leaving out stays with a fall in
+    the first 24 hours is a choice made here; the abstract does not say how the source treats them. Source literature:
+    Mao et al. (2025). Risk prediction models for falls in hospitalized older patients: a systematic review and
+    meta-analysis."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11730783/#Tab1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  inpatient_fall: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  age_70:
+    start: end - 25568d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      inpatient_fall: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: inpatient_fall

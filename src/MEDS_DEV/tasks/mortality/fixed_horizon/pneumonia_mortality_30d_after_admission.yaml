@@ -1,0 +1,45 @@
+metadata:
+  description:
+    "Death within 30 days of a hospital admission for community-acquired pneumonia, predicted 24 hours after
+    admission. The pneumonia diagnosis must be recorded within the first 24 hours; a pneumonia code given at discharge
+    does not count. A record that ends before the target window is over is labelled negative. Differences from the
+    source: The abstract of the review (the full text is not open) does not say when the severity scores were taken;
+    here the prediction time is hour 24, so that the admission diagnosis is known. Source literature: Chalmers et al.
+    (2010). Severity assessment tools for predicting mortality in hospitalised patients with community-acquired
+    pneumonia. Systematic review and meta-analysis."
+  links:
+    - https://europepmc.org/article/MED/20729231
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  pneumonia_at_admission: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      pneumonia_at_admission: (1, None)
+  target:
+    start: in_stay.end
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

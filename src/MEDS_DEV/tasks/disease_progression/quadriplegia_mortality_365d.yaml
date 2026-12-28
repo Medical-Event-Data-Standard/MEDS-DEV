@@ -1,0 +1,41 @@
+metadata:
+  description:
+    "Death within 365 days of the first diagnosis of quadriplegia, predicted at that diagnosis. A record that ends
+    before the target window is over is labelled negative. Differences from the source: The source lists the problem
+    without cohort definitions; quadriplegia is coded from its name (ICD-10-CM G82.5). Source literature: Reps et al.
+    (2025). PLPBenchmarks: Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/Full_list_of_Benchmark_Problems.csv#L19
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, EHRShot-OMOP, INSPECT-OMOP, MIMIC-III-CareVue, MIMIC-IV, NWICU
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  quadriplegia_g825: ???
+trigger: quadriplegia_g825
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      quadriplegia_g825: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

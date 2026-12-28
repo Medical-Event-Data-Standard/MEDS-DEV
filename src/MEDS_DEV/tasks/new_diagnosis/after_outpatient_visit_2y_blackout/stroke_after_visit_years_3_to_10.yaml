@@ -1,0 +1,72 @@
+metadata:
+  description:
+    "First diagnosis of stroke in the 2,920 days that follow a gap of 731 days after an outpatient visit, predicted at
+    the end of the visit, in patients aged 30 to 75 whose record starts at least 365 days before the visit (required
+    here). Patients with a diagnosis before the visit or in the gap are excluded. The source predicts once per person
+    from a study visit or a fixed calendar date; here every outpatient visit is a row. A record that ends before the
+    target window is over is labelled negative. Many negatives can be short records, because the window is long.
+    Differences from the source: The source models the time to the event; here the label is whether it happens by the
+    follow-up limit in the code of the source. The source also needs a diagnosis after baseline and survival through
+    the washout; both look ahead and are left out. The review also lists models without a time window; this task
+    covers them too. Source literature: Kirchler et al. (2026). Large language models improve transferability of
+    electronic health record-based predictions across countries and coding systems."
+  links:
+    - https://media.springernature.com/original/springer-static/esm/art%3A10.1038%2Fs41746-026-02363-5/MediaObjects/41746_2026_2363_MOESM1_ESM.pdf
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  stroke_i61_i63: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 10958d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  maximum_age:
+    start: end - 27759d
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      stroke_i61_i63: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 731d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      stroke_i61_i63: (None, 0)
+  target:
+    start: gap.end
+    end: start + 2920d
+    start_inclusive: false
+    end_inclusive: true
+    label: stroke_i61_i63

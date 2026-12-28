@@ -1,0 +1,52 @@
+metadata:
+  description:
+    "Colorectal cancer within 365 days of the first diagnosis of anaemia, predicted at that diagnosis, in patients
+    with at least 365 days of earlier record. Patients with colorectal cancer on record by then are excluded. A record
+    that ends before the target window is over is labelled negative. Differences from the source: In the source the
+    time at risk starts the next day; here events later on the same day count too. OMOP concept sets mapped to ICD
+    codes; anaemia is a diagnosis, not a haemoglobin value. Source literature: Reps et al. (2025). PLPBenchmarks:
+    Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/ProblemSpecification.csv
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, EHRShot-OMOP, INSPECT-OMOP, INSPIRE, MIMIC-III-CareVue, MIMIC-IV, MOVER, NWICU, PICdb, SICdb
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  colorectal_cancer: ???
+  anemia_d50_d64: ???
+trigger: anemia_d50_d64
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      anemia_d50_d64: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      colorectal_cancer: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: colorectal_cancer

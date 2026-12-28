@@ -1,0 +1,50 @@
+metadata:
+  description:
+    "A diagnosis of an invasive fungal infection within 90 days after a liver transplantation in a patient younger
+    than 18, predicted at the transplantation. Patients with such a diagnosis before are excluded. A record that ends
+    before the target window is over is labelled negative. Differences from the source: The source classifies
+    infections by the EORTC criteria, which need cultures, histology and imaging; here a recorded diagnosis counts.
+    The source does not state its prediction time and uses the duration of antibiotic treatment as a predictor; the
+    transplantation is a choice made here. The source leaves out patients with a primary immunodeficiency or a stem
+    cell or small bowel transplantation; that is not applied. Source literature: Liu et al. (2026). Systematic review
+    of prediction models and meta-analysis of risk factors for invasive fungal infection in children."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13007128/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-III-CareVue, MIMIC-IV
+  supported_datasets: []
+predicates:
+  liver_transplantation: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  invasive_fungal_infection: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+trigger: liver_transplantation
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      invasive_fungal_infection: (None, 0)
+  child:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  target:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    label: invasive_fungal_infection

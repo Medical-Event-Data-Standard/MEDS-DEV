@@ -1,0 +1,42 @@
+metadata:
+  description:
+    "Death by suicide within 90 days after an emergency department visit for self-harm, predicted when the patient
+    leaves the department. A record that ends before the target window is over is labelled negative. Differences from
+    the source: The sources predict from the emergency visit without naming the moment; leaving the department is a
+    choice made here. Patients admitted from the emergency department are kept. Sanderson et al. (2020) use only the
+    last visit of each person and leave out people who die on that day, both known only later; here every visit is a
+    row and such deaths count. They take self-harm of any intent; here only intentional self-harm. Source literature:
+    Seyedsalehi et al. (2025). Prediction models for self-harm and suicide: a systematic review and critical
+    appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12513157/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7152812/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  ed_departure: ???
+  self_harm_active_treatment: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  ed_arrival: ???
+  suicide_death: ???
+trigger: ed_departure
+windows:
+  visit:
+    start: end <- ed_arrival
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      self_harm_active_treatment: (1, None)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    label: suicide_death

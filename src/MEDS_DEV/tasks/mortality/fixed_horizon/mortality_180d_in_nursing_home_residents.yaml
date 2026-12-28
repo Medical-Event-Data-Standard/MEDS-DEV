@@ -1,0 +1,34 @@
+metadata:
+  description:
+    "Death within 180 days of a full assessment of a nursing home resident, predicted at the assessment. Every
+    assessment is a prediction time. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The review does not state the prediction time; the original paper (Porock et al.
+    2005) builds the index on a full Minimum Data Set assessment. Six months is taken as 180 days. Source literature:
+    Yourman et al. (2012). Prognostic Indices for Older Adults: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3792853/#T3
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  nursing_home_assessment: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: nursing_home_assessment
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 180d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

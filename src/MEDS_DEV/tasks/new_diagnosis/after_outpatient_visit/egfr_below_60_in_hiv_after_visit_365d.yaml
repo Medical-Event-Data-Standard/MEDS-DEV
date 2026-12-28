@@ -1,0 +1,81 @@
+metadata:
+  description:
+    "First estimated glomerular filtration rate below 60 mL/min/1.73 m2 within 365 days after an outpatient visit,
+    predicted at the end of the visit, in patients aged 20 to 81 with an HIV diagnosis whose record starts at least
+    365 days before the visit (required here, so that an earlier diagnosis would be on record). The patient has at
+    least one earlier result and none below 60; patients with a result below 60 on the first day after the visit are
+    excluded. One low result counts (a choice made here). The original study also asks for a fall of at least 25% from
+    the baseline value; here a small fall across 60 counts too. The source models predict once per person, from a
+    baseline assessment; here every outpatient visit is a row. A record that ends before the target window is over is
+    labelled negative. Differences from the source: The source models the time to the event; here the label is whether
+    it happens in the window. The source studies diagnose the disease by examination or registry; here a recorded code
+    or laboratory value counts. The original study (Ando et al. 2011) also asks for a fall of at least 25% from the
+    baseline value, which ACES cannot check; here a small fall across 60 counts too. Source literature:
+    Echouffo-Tcheugui and Kengne (2012). Risk Models to Predict Chronic Kidney Disease and Its Progression: A
+    Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3502517/#pmed-1001344-t001
+    - https://pubmed.ncbi.nlm.nih.gov/21246239/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  egfr_below_60: ???
+  egfr_any: ???
+  hiv_infection_diagnosis: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 7305d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  maximum_age:
+    start: end - 29950d
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      egfr_below_60: (None, 0)
+      death: (None, 0)
+      egfr_any: (1, None)
+      hiv_infection_diagnosis: (1, None)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      egfr_below_60: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: egfr_below_60

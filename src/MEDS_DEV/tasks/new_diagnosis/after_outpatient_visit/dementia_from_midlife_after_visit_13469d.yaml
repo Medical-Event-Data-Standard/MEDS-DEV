@@ -1,0 +1,70 @@
+metadata:
+  description:
+    "First diagnosis of dementia of any cause within 13469 days (about 37 years) after an outpatient
+    visit, predicted at the end of the visit, in patients aged 40 to 55 whose record starts at least 365 days before
+    the visit (a choice made here, so that a missing earlier diagnosis means something). Patients with an earlier diagnosis,
+    or one on the first day after the visit, are excluded. The source models predict once per person, from a baseline
+    assessment; here every outpatient visit is a row. A record that ends before the target window is over is labelled
+    negative, so with a window this long many negatives are short records or deaths unless the data follow patients
+    for the whole window. Source literature: Tang et al. (2015), Current Developments in Dementia Risk Prediction
+    Modelling: An Updated Systematic Review. Listed on no dataset yet."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4559315/#pone.0136181.t002
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  any_dementia: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 14610d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  maximum_age:
+    start: end - 20454d
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_dementia: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      any_dementia: (None, 0)
+  target:
+    start: gap.end
+    end: start + 13468d
+    start_inclusive: false
+    end_inclusive: true
+    label: any_dementia
