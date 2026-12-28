@@ -28,6 +28,10 @@ predicates:
   outpatient_visit_end: ???
   any_diabetes: ???
   foot_ulcer_in_diabetes: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  foot_ulcer_in_diabetes_history:
+    expr: or(foot_ulcer_in_diabetes, foot_ulcer_in_diabetes)
 trigger: outpatient_visit_end
 windows:
   prior_record:
@@ -52,7 +56,7 @@ windows:
     index_timestamp: end
     has:
       any_diabetes: (1, None)
-      foot_ulcer_in_diabetes: (None, 0)
+      foot_ulcer_in_diabetes_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

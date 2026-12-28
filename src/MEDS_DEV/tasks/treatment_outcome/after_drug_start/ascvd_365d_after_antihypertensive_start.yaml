@@ -29,6 +29,10 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  ascvd_diagnosis_history:
+    expr: or(ascvd_diagnosis, ascvd_diagnosis)
 trigger: antihypertensive_drug
 windows:
   first:
@@ -52,7 +56,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      ascvd_diagnosis: (None, 0)
+      ascvd_diagnosis_history: (None, 0)
       death: (None, 0)
       essential_hypertension: (1, None)
   blackout:

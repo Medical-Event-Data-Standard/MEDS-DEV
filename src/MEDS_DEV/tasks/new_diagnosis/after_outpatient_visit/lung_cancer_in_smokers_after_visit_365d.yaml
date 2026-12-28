@@ -27,6 +27,10 @@ predicates:
       regex: MEDS_DEATH.*
   lung_cancer_c34: ???
   ever_smoker: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  lung_cancer_c34_history:
+    expr: or(lung_cancer_c34, lung_cancer_c34)
 trigger: outpatient_visit_end
 windows:
   prior_record:
@@ -50,7 +54,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      lung_cancer_c34: (None, 0)
+      lung_cancer_c34_history: (None, 0)
       death: (None, 0)
       ever_smoker: (1, None)
   gap:
