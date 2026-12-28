@@ -395,6 +395,10 @@ predicates:
       {
         regex: "^(ICD10CM/N04|ICD9CM/(581[.]0|581[.]1|581[.]2|581[.]3|581[.]89|581[.]9))",
       }
+  nephrotic_syndrome_history_code:
+    code: { regex: "^(ICD10CM/Z87[.]441|ICD9CM/V13[.]03)" }
+  nephrotic_syndrome_history:
+    expr: or(nephrotic_syndrome, nephrotic_syndrome_history_code)
   non_hodgkin_lymphoma:
     code:
       {

@@ -3507,6 +3507,10 @@ predicates:
         - SNOMED//70422006//start
         - SNOMED//73795002//start
         - SNOMED//76593002//start
+  mi_emergent_phenotype_history_code:
+    code: { regex: "^SNOMED//1755008(//start)?$" }
+  mi_emergent_phenotype_history:
+    expr: or(mi_emergent_phenotype, mi_emergent_phenotype_history_code)
   # non_insulin_glucose_lowering_drug: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts,
   # and the source codes that map to them)
   non_insulin_glucose_lowering_drug:

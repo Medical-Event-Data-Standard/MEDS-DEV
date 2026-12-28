@@ -3494,6 +3494,13 @@ predicates:
   malignant_neoplasm_not_skin:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:C00|C01|C02|C03|C04|C05|C06|C07|C08|C09|C10|C11|C12|C13|C14|C15|C16|C17|C18|C19|C20|C21|C22|C23|C24|C25|C26|C30|C31|C32|C33|C34|C37|C38|C39|C40|C41|C43|C45|C46|C47|C48|C49|C4A|C50|C51|C52|C53|C54|C55|C56|C57|C58|C60|C61|C62|C63|C64|C65|C66|C67|C68|C69|C70|C71|C72|C73|C74|C75|C76|C77|C78|C79|C7A|C7B|C80|C81|C82|C83|C84|C85|C86|C88|C90|C91|C92|C93|C94|C95|C96)|DIAGNOSIS//ICD//9CM//(?:140|141|142|143|144|145|146|147|148|149|150|151|152|153|154|155|156|157|158|159|160|161|162|163|164|165|170|171|172|174|175|176|179|180|181|182|183|184|185|186|187|188|189|190|191|192|193|194|195|196|197|198|199|200|201|202|203|204|205|206|207|208|2090|2091|2092|2093|2097))
+  malignant_neoplasm_not_skin_history_code:
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(Z850|Z851|Z852|Z853|Z854|Z855|Z856|Z857|Z8581|Z85820|Z85821|Z8583|Z8584|Z8585|Z8589|Z859)|DIAGNOSIS//ICD//9CM//(V100|V101|V102|V103|V104|V105|V106|V107|V1081|V1082|V1084|V1085|V1086|V1087|V1088|V1089|V109))",
+      }
+  malignant_neoplasm_not_skin_history:
+    expr: or(malignant_neoplasm_not_skin, malignant_neoplasm_not_skin_history_code)
   # map_value: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
   map_value:
     code:
@@ -3543,6 +3550,11 @@ predicates:
   nephrotic_syndrome:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N04)|DIAGNOSIS//ICD//9CM//(?:581))
+  nephrotic_syndrome_history_code:
+    code:
+      { regex: "^(DIAGNOSIS//ICD//10CM//Z87441|DIAGNOSIS//ICD//9CM//V1303)" }
+  nephrotic_syndrome_history:
+    expr: or(nephrotic_syndrome, nephrotic_syndrome_history_code)
   # neuromuscular_blocker: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, neuromuscular blockers); item ids:
   # Dataset codes: public item dictionaries and the datasets' code metadata
   neuromuscular_blocker:
@@ -4317,6 +4329,10 @@ predicates:
   prostate_cancer_c61:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:C61)|DIAGNOSIS//ICD//9CM//(?:185))
+  prostate_cancer_c61_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//Z8546|DIAGNOSIS//ICD//9CM//V1046)" }
+  prostate_cancer_c61_history:
+    expr: or(prostate_cancer_c61, prostate_cancer_c61_history_code)
   # pulmonary_hypertension_group_2_or_unspecified: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26
   # (standard concepts, and the source codes that map to them); types with another named cause removed
   pulmonary_hypertension_group_2_or_unspecified:

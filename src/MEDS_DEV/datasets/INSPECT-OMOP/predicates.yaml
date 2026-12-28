@@ -444,6 +444,10 @@ predicates:
       {
         regex: "^(ICD10CM//N04|ICD9CM//(581[.]0|581[.]1|581[.]2|581[.]3|581[.]89|581[.]9))[^/]*(//start)?$",
       }
+  nephrotic_syndrome_history_code:
+    code: { regex: "^(ICD10CM//Z87[.]441|ICD9CM//V13[.]03)[^/]*(//start)?$" }
+  nephrotic_syndrome_history:
+    expr: or(nephrotic_syndrome, nephrotic_syndrome_history_code)
   non_hodgkin_lymphoma:
     code:
       {
@@ -3045,6 +3049,13 @@ predicates:
   malignant_neoplasm_not_skin:
     code:
       regex: ^(?:ICD10CM//(?:C00[^/]*|C01[^/]*|C02[^/]*|C03[^/]*|C04[^/]*|C05[^/]*|C06[^/]*|C07[^/]*|C08[^/]*|C09[^/]*|C10[^/]*|C11[^/]*|C12[^/]*|C13[^/]*|C14[^/]*|C15[^/]*|C16[^/]*|C17[^/]*|C18[^/]*|C19[^/]*|C20[^/]*|C21[^/]*|C22[^/]*|C23[^/]*|C24[^/]*|C25[^/]*|C26[^/]*|C30[^/]*|C31[^/]*|C32[^/]*|C33[^/]*|C34[^/]*|C37[^/]*|C38[^/]*|C39[^/]*|C40[^/]*|C41[^/]*|C43[^/]*|C45[^/]*|C46[^/]*|C47[^/]*|C48[^/]*|C49[^/]*|C4A[^/]*|C50[^/]*|C51[^/]*|C52[^/]*|C53[^/]*|C54[^/]*|C55[^/]*|C56[^/]*|C57[^/]*|C58[^/]*|C60[^/]*|C61[^/]*|C62[^/]*|C63[^/]*|C64[^/]*|C65[^/]*|C66[^/]*|C67[^/]*|C68[^/]*|C69[^/]*|C70[^/]*|C71[^/]*|C72[^/]*|C73[^/]*|C74[^/]*|C75[^/]*|C76[^/]*|C77[^/]*|C78[^/]*|C79[^/]*|C7A[^/]*|C7B[^/]*|C80[^/]*|C81[^/]*|C82[^/]*|C83[^/]*|C84[^/]*|C85[^/]*|C86[^/]*|C88[^/]*|C90[^/]*|C91[^/]*|C92[^/]*|C93[^/]*|C94[^/]*|C95[^/]*|C96[^/]*)(?://start)?$|ICD9CM//(?:140[^/]*|141[^/]*|142[^/]*|143[^/]*|144[^/]*|145[^/]*|146[^/]*|147[^/]*|148[^/]*|149[^/]*|150[^/]*|151[^/]*|152[^/]*|153[^/]*|154[^/]*|155[^/]*|156[^/]*|157[^/]*|158[^/]*|159[^/]*|160[^/]*|161[^/]*|162[^/]*|163[^/]*|164[^/]*|165[^/]*|170[^/]*|171[^/]*|172[^/]*|174[^/]*|175[^/]*|176[^/]*|179[^/]*|180[^/]*|181[^/]*|182[^/]*|183[^/]*|184[^/]*|185[^/]*|186[^/]*|187[^/]*|188[^/]*|189[^/]*|190[^/]*|191[^/]*|192[^/]*|193[^/]*|194[^/]*|195[^/]*|196[^/]*|197[^/]*|198[^/]*|199[^/]*|200[^/]*|201[^/]*|202[^/]*|203[^/]*|204[^/]*|205[^/]*|206[^/]*|207[^/]*|208[^/]*|209[.]0[^/]*|209[.]1[^/]*|209[.]2[^/]*|209[.]3[^/]*|209[.]7[^/]*)(?://start)?$)
+  malignant_neoplasm_not_skin_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(Z85[.]0|Z85[.]1|Z85[.]2|Z85[.]3|Z85[.]4|Z85[.]5|Z85[.]6|Z85[.]7|Z85[.]81|Z85[.]820|Z85[.]821|Z85[.]83|Z85[.]84|Z85[.]85|Z85[.]89|Z85[.]9)|ICD9CM//(V10[.]0|V10[.]1|V10[.]2|V10[.]3|V10[.]4|V10[.]5|V10[.]6|V10[.]7|V10[.]81|V10[.]82|V10[.]84|V10[.]85|V10[.]86|V10[.]87|V10[.]88|V10[.]89|V10[.]9))[^/]*(//start)?$",
+      }
+  malignant_neoplasm_not_skin_history:
+    expr: or(malignant_neoplasm_not_skin, malignant_neoplasm_not_skin_history_code)
   # map_value: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
   map_value:
     code:
@@ -3590,6 +3601,10 @@ predicates:
   alcohol_abuse_or_dependence:
     code:
       regex: ^(?:ICD10CM//(?:F10[.]1(?:|[^13/][^/]*)|F10[.]2(?:|[^1/][^/]*))(?://start)?$|ICD9CM//(?:303(?:|[.][^09/][^/]*|[.]0(?:|[^3/][^/]*)|[.]9(?:|[^3/][^/]*))|305[.]0(?:|[^3/][^/]*))(?://start)?$)
+  alcohol_abuse_or_dependence_history_code:
+    code: { regex: "^(ICD9CM//V11[.]3)[^/]*(//start)?$" }
+  alcohol_abuse_or_dependence_history:
+    expr: or(alcohol_abuse_or_dependence, alcohol_abuse_or_dependence_history_code)
   # alcohol_use_disorder_chronic: ICD-10-CM lists: Waxler et al. (appendix, acute and chronic phenotype tables)
   alcohol_use_disorder_chronic:
     code:
@@ -3844,6 +3859,13 @@ predicates:
   fracture:
     code:
       regex: ^(?:ICD10CM//(?:M80[^/]*|M84[.]3[^/]*|M84[.]4[^/]*|M84[.]5[^/]*|S02[^/]*|S12[^/]*|S22[^/]*|S32[^/]*|S42[^/]*|S49[.]0[^/]*|S49[.]1[^/]*|S52[^/]*|S59[.]0[^/]*|S59[.]1[^/]*|S59[.]2[^/]*|S62[^/]*|S72[^/]*|S79[.]0[^/]*|S79[.]1[^/]*|S82[^/]*|S89[.]0[^/]*|S89[.]1[^/]*|S89[.]2[^/]*|S89[.]3[^/]*|S92[^/]*)(?://start)?$|ICD9CM//(?:733[.]1[^/]*|733[.]93[^/]*|733[.]94[^/]*|733[.]95[^/]*|733[.]96[^/]*|733[.]97[^/]*|733[.]98[^/]*|800[^/]*|801[^/]*|802[^/]*|803[^/]*|804[^/]*|805[^/]*|806[^/]*|807[^/]*|808[^/]*|809[^/]*|810[^/]*|811[^/]*|812[^/]*|813[^/]*|814[^/]*|815[^/]*|816[^/]*|817[^/]*|818[^/]*|819[^/]*|820[^/]*|821[^/]*|822[^/]*|823[^/]*|824[^/]*|825[^/]*|826[^/]*|827[^/]*|828[^/]*|829[^/]*)(?://start)?$)
+  fracture_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(Z87[.]31|Z87[.]81)|ICD9CM//(V13[.]51|V13[.]52|V15[.]51|V54[.]1|V54[.]2|905[.]0|905[.]1|905[.]2|905[.]3|905[.]4|905[.]5))[^/]*(//start)?$",
+      }
+  fracture_history:
+    expr: or(fracture, fracture_history_code)
   # glucose_above_270: Threshold: Kyi et al. (15 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
   # datasets' code metadata
   glucose_above_270:
@@ -3982,6 +4004,10 @@ predicates:
   mi_emergent_phenotype:
     code:
       regex: ^(?:ICD10CM//(?:I21[^/]*|I22[^/]*|I23[^/]*)(?://start)?$|ICD9CM//(?:410[^/]*|429[.]79[^/]*)(?://start)?$)
+  mi_emergent_phenotype_history_code:
+    code: { regex: "^(ICD10CM//I25[.]2|ICD9CM//412)[^/]*(//start)?$" }
+  mi_emergent_phenotype_history:
+    expr: or(mi_emergent_phenotype, mi_emergent_phenotype_history_code)
   # migraine_any: Claude (from the disease name)
   migraine_any:
     code:
@@ -4075,6 +4101,10 @@ predicates:
   prostate_cancer_c61:
     code:
       regex: ^(?:ICD10CM//(?:C61[^/]*)(?://start)?$|ICD9CM//(?:185[^/]*)(?://start)?$)
+  prostate_cancer_c61_history_code:
+    code: { regex: "^(ICD10CM//Z85[.]46|ICD9CM//V10[.]46)[^/]*(//start)?$" }
+  prostate_cancer_c61_history:
+    expr: or(prostate_cancer_c61, prostate_cancer_c61_history_code)
   # pulmonary_hypertension_group_2_or_unspecified: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26
   # (standard concepts, and the source codes that map to them); types with another named cause removed
   pulmonary_hypertension_group_2_or_unspecified:

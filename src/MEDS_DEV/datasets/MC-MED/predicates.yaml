@@ -1030,8 +1030,13 @@ predicates:
     expr: or(myasthenia_gravis, myasthenia_gravis_pmh)
   nephrotic_syndrome_pmh:
     code: { regex: "^(PMH//ICD//10CM//N04|PMH//ICD//9CM//(581[.]3|581[.]9))" }
+  nephrotic_syndrome_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//Z87[.]441|ED_DIAGNOSIS//ICD//9CM//V13[.]03|PMH//ICD//10CM//Z87[.]441|PMH//ICD//9CM//V13[.]03)",
+      }
   nephrotic_syndrome_history:
-    expr: or(nephrotic_syndrome, nephrotic_syndrome_pmh)
+    expr: or(nephrotic_syndrome, nephrotic_syndrome_pmh, nephrotic_syndrome_history_code)
   non_alcoholic_fatty_liver_disease_pmh:
     code: { regex: "^(PMH//ICD//10CM//K76[.]0|PMH//ICD//9CM//571[.]8)" }
   non_alcoholic_fatty_liver_disease_history:

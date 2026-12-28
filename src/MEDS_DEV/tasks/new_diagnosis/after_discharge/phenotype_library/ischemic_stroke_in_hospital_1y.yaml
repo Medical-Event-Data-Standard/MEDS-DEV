@@ -26,7 +26,7 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
-  ischemic_stroke_in_hospital_history:
+  cerebral_infarction_history:
     expr: or(cerebral_infarction, cerebral_infarction)
   in_hospital:
     during:
@@ -44,7 +44,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      ischemic_stroke_in_hospital_history: (None, 0)
+      cerebral_infarction_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

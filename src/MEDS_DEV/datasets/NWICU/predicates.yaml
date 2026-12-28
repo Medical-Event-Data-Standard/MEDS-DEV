@@ -416,6 +416,10 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//K7581)" }
   nephrotic_syndrome:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N04)" }
+  nephrotic_syndrome_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//Z87441)" }
+  nephrotic_syndrome_history:
+    expr: or(nephrotic_syndrome, nephrotic_syndrome_history_code)
   non_alcoholic_fatty_liver_disease:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//K760)" }
   non_hodgkin_lymphoma:
