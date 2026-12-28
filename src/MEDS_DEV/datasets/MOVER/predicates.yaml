@@ -559,3 +559,74 @@ predicates:
       {
         regex: '^DIAGNOSIS//ICD//9CM//(250\.00|250\.10|250\.20|250\.30|250\.32|250\.40|250\.42|250\.50|250\.52|250\.80|250\.90)',
       }
+
+  # Codes that say the person had the disease before (ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM V10, V12, V54.13,
+  # 412, 438).
+  # Without them a patient known only by such a code counts as a new case. They extend the 'new' exclusion only, never
+  # the label. Where an edition has only a broader code (V10.09 other digestive organs, V10.79 other lymphatic, Z85.6
+  # any leukemia, Z86.73 also transient ischemic attack), it is used: with it the diagnosis cannot be shown to be new,
+  # and without it the exclusion would depend on the year. Codes for any disease of an organ system (Z86.79) are not.
+  acute_myocardial_infarction_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//412)" }
+  acute_myocardial_infarction_history:
+    expr: or(acute_myocardial_infarction, acute_myocardial_infarction_history_code)
+  acute_myocardial_infarction_i21_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//412)" }
+  acute_myocardial_infarction_i21_history:
+    expr: or(acute_myocardial_infarction_i21, acute_myocardial_infarction_i21_history_code)
+  all_leukemia_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V10[.]6)" }
+  all_leukemia_history:
+    expr: or(all_leukemia, all_leukemia_history_code)
+  breast_cancer_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V10[.]3)" }
+  breast_cancer_history:
+    expr: or(breast_cancer, breast_cancer_history_code)
+  chronic_lymphocytic_leukemia_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(V10[.]60|V10[.]61))" }
+  chronic_lymphocytic_leukemia_history:
+    expr: or(chronic_lymphocytic_leukemia, chronic_lymphocytic_leukemia_history_code)
+  colorectal_cancer_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(V10[.]05|V10[.]06))" }
+  colorectal_cancer_history:
+    expr: or(colorectal_cancer, colorectal_cancer_history_code)
+  hip_fracture_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V54[.]13)" }
+  hip_fracture_history:
+    expr: or(hip_fracture, hip_fracture_history_code)
+  liver_cancer_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V10[.]07)" }
+  liver_cancer_history:
+    expr: or(liver_cancer, liver_cancer_history_code)
+  lung_cancer_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V10[.]11)" }
+  lung_cancer_history:
+    expr: or(lung_cancer, lung_cancer_history_code)
+  multiple_myeloma_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V10[.]79)" }
+  multiple_myeloma_history:
+    expr: or(multiple_myeloma, multiple_myeloma_history_code)
+  non_hodgkin_lymphoma_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(V10[.]71|V10[.]79))" }
+  non_hodgkin_lymphoma_history:
+    expr: or(non_hodgkin_lymphoma, non_hodgkin_lymphoma_history_code)
+  pancreatic_cancer_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V10[.]09)" }
+  pancreatic_cancer_history:
+    expr: or(pancreatic_cancer, pancreatic_cancer_history_code)
+  pneumonia_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V12[.]61)" }
+  pneumonia_history:
+    expr: or(pneumonia, pneumonia_history_code)
+  stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(438|V12[.]54))" }
+  stroke_history:
+    expr: or(stroke, stroke_history_code)
+  thyroid_cancer_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V10[.]87)" }
+  thyroid_cancer_history:
+    expr: or(thyroid_cancer, thyroid_cancer_history_code)
+  venous_thromboembolism_i26_i81_i82_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(V12[.]51|V12[.]55))" }
+  venous_thromboembolism_i26_i81_i82_history:
+    expr: or(venous_thromboembolism_i26_i81_i82, venous_thromboembolism_i26_i81_i82_history_code)
