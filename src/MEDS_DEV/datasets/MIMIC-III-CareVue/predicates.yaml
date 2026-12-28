@@ -244,3 +244,23 @@ predicates:
   # Diagnosis groups no ICD-9-CM entry defines yet, from the ICD-9-CM chapters.
   hyperlipidemia:
     code: { regex: "^DIAGNOSIS//ICD//9CM//272[0-4]" }
+
+  # Codes that say the person had the disease before (ICD-9-CM V12, 412, 438).
+  # Without them a patient known only by such a code counts as a new case. They extend the 'new' exclusion only, never
+  # the label; MIMIC-IV explains the choice of codes.
+  acute_myocardial_infarction_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//412)" }
+  acute_myocardial_infarction_history:
+    expr: or(acute_myocardial_infarction, acute_myocardial_infarction_history_code)
+  acute_myocardial_infarction_i21_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//412)" }
+  acute_myocardial_infarction_i21_history:
+    expr: or(acute_myocardial_infarction_i21, acute_myocardial_infarction_i21_history_code)
+  pneumonia_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V1261)" }
+  pneumonia_history:
+    expr: or(pneumonia, pneumonia_history_code)
+  stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(438|V1254))" }
+  stroke_history:
+    expr: or(stroke, stroke_history_code)
