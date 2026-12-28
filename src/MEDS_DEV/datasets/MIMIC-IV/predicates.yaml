@@ -203,7 +203,7 @@ predicates:
   pancreatic_cancer:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//C25|DIAGNOSIS//ICD//9CM//157)" }
   acute_myeloid_leukemia:
-    code: { regex: "^(DIAGNOSIS//ICD//10CM//C920)" }
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//C920|DIAGNOSIS//ICD//9CM//2050)" }
   acute_myocardial_infarction_i21:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I21|DIAGNOSIS//ICD//9CM//410)" }
   acute_pancreatitis:
@@ -311,6 +311,7 @@ predicates:
       {
         regex: "^(DIAGNOSIS//ICD//10CM//(E08|E09|E10|E11|E13)|DIAGNOSIS//ICD//9CM//(250|3620))",
       }
+  # ICD-10-CM only: ICD-9-CM has no code of its own (250.8x together with 707.1x).
   diabetic_foot_ulcer:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(E10621|E11621|E13621))" }
   diabetic_nephropathy:
@@ -421,6 +422,7 @@ predicates:
       {
         regex: "^(DIAGNOSIS//ICD//10CM//D46|DIAGNOSIS//ICD//9CM//(23872|23873|23874|23875))",
       }
+  # ICD-10-CM only: ICD-9-CM has no code of its own (571.8 also holds simple fatty liver).
   nash:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//K7581)" }
   non_alcoholic_fatty_liver_disease:
@@ -447,6 +449,7 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//M81|DIAGNOSIS//ICD//9CM//7330)" }
   palliative_care_encounter:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//Z515|DIAGNOSIS//ICD//9CM//V667)" }
+  # ICD-10-CM only: ICD-9-CM 427.31 does not tell paroxysmal from persistent atrial fibrillation.
   paroxysmal_atrial_fibrillation:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I480)" }
   peripheral_artery_disease:
@@ -454,8 +457,10 @@ predicates:
       {
         regex: "^(DIAGNOSIS//ICD//10CM//(I702|I703|I704|I705|I706|I707|I739)|DIAGNOSIS//ICD//9CM//(4402|4403|4439))",
       }
+  # ICD-9-CM 356.9 is what the ICD-9-CM index gives for "peripheral neuropathy" without a cause.
   peripheral_neuropathy:
-    code: { regex: "^(DIAGNOSIS//ICD//10CM//G629)" }
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//G629|DIAGNOSIS//ICD//9CM//3569)" }
+  # ICD-10-CM only, see paroxysmal_atrial_fibrillation.
   persistent_atrial_fibrillation:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I481)" }
   pneumonia:
