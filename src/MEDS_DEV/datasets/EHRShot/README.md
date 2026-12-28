@@ -46,7 +46,11 @@ EHRSHOT defines 15 tasks (Wornow et al., 2023). Their MEDS-DEV counterparts:
     after admission, or at discharge. With visit ends taken from the EHRSHOT OMOP release, these tasks reproduce about 95%
     of EHRSHOT's admissions and discharges, with the same label for over 99% of them. EHRSHOT only counts `Visit/IP` as
     an admission; the `hospital_admission` predicate here also includes `Visit/ERIP`.
-- **Diagnoses.** As in EHRSHOT, each diagnosis predicate is a root SNOMED concept and its descendants.
+- **Diagnoses.** The predicates of EHRSHOT's own six diagnosis tasks are a root SNOMED concept and its descendants, as
+    in EHRSHOT. The 55 other diagnosis groups hold every SNOMED concept that the ICD-10-CM and ICD-9-CM codes of the
+    disease map to (OHDSI Athena); `tests/ehrshot_snomed_groups.csv` lists them, and the concepts left out with the
+    reason. Until December 2026 a group kept only concepts that at least 20 patients have (`type_2_diabetes`: one
+    concept). Results of tasks that read one of these groups are not comparable with results from before.
 - **CheXpert.** The labels are 14 findings that the CheXpert labeler extracted from radiology reports, which are not in
     this release; they can't be expressed with ACES predicates.
 
