@@ -101,7 +101,7 @@ are defined per CTPA study in its cohort file, which is distributed with the ima
 
 ## Supported Tasks
 
-`INSPECT-OMOP` supports 133 tasks. A task lists this dataset when it is definable, every split (`train`, `tuning`,
+`INSPECT-OMOP` supports 135 tasks. A task lists this dataset when it is definable, every split (`train`, `tuning`,
 `held_out`) of its ACES 0.8.2 cohort has at least 10 positive and 10 negative labels (the rule the other datasets
 follow, #419), and its label doesn't depend on ordering a date-only death against a hospital or ICU stay boundary on
 the same day (see Caveats). The listed tasks are:
@@ -111,33 +111,32 @@ the same day (see Caveats). The listed tasks are:
     [`INSPECT`](../INSPECT/README.md#supported-tasks) for how they map to the paper's tasks. Their prediction time
     here is the end of the visit the CPT 71275 billing code belongs to, and the start of the CTPA day on `INSPECT`
     (see Caveats), so they have 35% more samples than on `INSPECT`;
-- 31 more tasks that `INSPECT` also supports: 25 `disease_progression` tasks,
+- 32 more tasks that `INSPECT` also supports: 26 `disease_progression` tasks,
     `new_diagnosis/after_admission/pulmonary_embolism_90d` and 5 of the 7
     `mortality/fixed_horizon/*_after_first_24h_of_icu` tasks. Before the per-split rule, the 7 ICU tasks and 13
     `disease_progression` tasks gave the same counts on both conversions; the other `disease_progression` tasks differ
     by less than 2% of their samples, and `pulmonary_embolism_90d` has 10% more positives, because date-only and
     billing diagnoses of a stay now come after its admission;
-- 87 tasks that need `hospital_discharge`, which `INSPECT` can't define: 11 `abnormal_lab`, 3 hospital length of
-    stay, 5 hospital readmission, and 68 new-diagnosis-after-discharge tasks;
+- 88 tasks that need `hospital_discharge`, which `INSPECT` can't define: 11 `abnormal_lab`, 3 hospital length of
+    stay, 5 hospital readmission, and 69 new-diagnosis-after-discharge tasks;
 - 8 more ICU tasks, which need `icu_discharge` or `hospital_discharge`: 2 ICU length of stay, 2 ICU transfer, 2 ICU
     readmission, ICU decompensation, and `abnormal_lab/blood_chemistry/metabolic_acidosis/first_24h`.
 
 Definable but not listed:
 
-- **Fewer than 10 positives or negatives in a split** (37 tasks; 6 more were deleted, as no dataset was left on them,
-    see #419): 26 `disease_progression` tasks, 9 `new_diagnosis/after_discharge_30d_blackout/*` tasks and
+- **Fewer than 10 positives or negatives in a split** (35 tasks; 6 more were deleted, as no dataset was left on them,
+    see #419): 25 `disease_progression` tasks, 8 `new_diagnosis/after_discharge_30d_blackout/*` tasks and
     `mortality/fixed_horizon/{1d,2d}_after_first_24h_of_icu`:
     `disease_progression/acute_lymphocytic_leukemia_mortality_730d`,
-    `disease_progression/acute_myeloid_leukemia_mortality_730d`,
     `disease_progression/bladder_cancer_metastasis_1095d`,
     `disease_progression/bladder_cancer_mortality_1095d`,
     `disease_progression/chronic_lymphocytic_leukemia_mortality_1825d`,
     `disease_progression/chronic_myeloid_leukemia_mortality_1825d`,
+    `disease_progression/cirrhosis_to_esophageal_varices_1095d`,
     `disease_progression/cirrhosis_to_liver_cancer_1095d`,
-    `disease_progression/colorectal_cancer_metastasis_1095d`,
     `disease_progression/episodic_to_chronic_migraine_365d`,
+    `disease_progression/gerd_to_barrett_esophagus_1825d`,
     `disease_progression/glaucoma_to_blindness_1825d`,
-    `disease_progression/hepatitis_c_to_cirrhosis_1825d`,
     `disease_progression/kidney_cancer_metastasis_730d`,
     `disease_progression/kidney_cancer_mortality_1095d`,
     `disease_progression/liver_cancer_metastasis_730d`,
@@ -157,13 +156,12 @@ Definable but not listed:
     `mortality/fixed_horizon/2d_after_first_24h_of_icu`,
     `new_diagnosis/after_discharge_30d_blackout/bipolar_disorder_365d`,
     `new_diagnosis/after_discharge_30d_blackout/chronic_lymphocytic_leukemia_1825d`,
-    `new_diagnosis/after_discharge_30d_blackout/hepatitis_b_1825d`,
     `new_diagnosis/after_discharge_30d_blackout/myasthenia_gravis_1095d`,
+    `new_diagnosis/after_discharge_30d_blackout/ovarian_cancer_1825d`,
     `new_diagnosis/after_discharge_30d_blackout/pancreatic_cancer_730d`,
-    `new_diagnosis/after_discharge_30d_blackout/psoriasis_1095d`,
     `new_diagnosis/after_discharge_30d_blackout/sarcoidosis_1825d`,
     `new_diagnosis/after_discharge_30d_blackout/schizophrenia_365d`,
-    `new_diagnosis/after_discharge_30d_blackout/vitamin_b12_deficiency_anemia_365d`.
+    `new_diagnosis/after_discharge_30d_blackout/systemic_sclerosis_1825d`.
 - `disease_progression/{barrett_esophagus_to_esophageal_cancer_1825d,gestational_diabetes_to_type_2_diabetes_1825d,inflammatory_bowel_disease_to_colorectal_cancer_1825d}`
     have fewer than 11 positive samples.
 - `mortality/in_hospital/{first_24h,first_48h}`, `mortality/next_24h/first_24h`, `mortality/post_discharge/32d`,
@@ -321,6 +319,11 @@ for the tasks (ACES 0.8.2, both conversions):
     therefore as reliable as Epic's. The practical risk is different: a diagnosis recorded in an Orders Only
     encounter after death (10–13% of decedents in the two STARR datasets) can serve as a trigger or a label in
     diagnosis-based tasks.
+
+- **Diagnosis codes** are ICD-9-CM until September 2015 and ICD-10-CM from October 2015, so every diagnosis
+    predicate names both. Until December 2026 the lists left out all codes without subcodes (hepatitis C without
+    B18.2 and 070.54, for example), and 35 of 107 named one edition only, so that their labels partly told the year.
+    Results of tasks that read one of the corrected predicates are not comparable with results from before.
 
 - **Provider specialty** (`VISIT_SPECIALTY//...`) is the visit provider's specialty, written at the visit start.
 
