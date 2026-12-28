@@ -1,0 +1,84 @@
+metadata:
+  description:
+    "An alanine aminotransferase (ALT) result above 40 U/L first recorded in this dataset on day 2 or later of a
+    hospital admission (day 0 is the admission date) and at or before the end of that stay (its discharge or death),
+    predicted at the end of day 1, the day after the admission date (24 to 48 hours after the actual admission).
+    Code-list approximation of OHDSI PhenotypeLibrary cohort 702 ('all events' of an ALT measurement above 40 U/L,
+    no incidence rule); threshold of alt_elevated_1y, with the dataset's own ALT codes (alt_elevated_1y is not
+    listed on CDSL). A laboratory finding, not a diagnosis. A measurement of the same test (any value) dated from
+    the day before the admission date to the end of the day after it is required, so a positive had an earlier
+    result in that period that was not above the threshold. One mildly elevated value counts, and the fixed
+    threshold is not sex- or laboratory-specific. The prediction time is day-aligned because the dataset records the
+    admission and every lab result after the admission date by date only, at 00:00: at hour 24 the results dated the
+    next day would be inputs before they were known. Results dated the discharge date share the discharge stamp and
+    count. 'First recorded' covers the whole record, which here is the one stay: an abnormal result dated the day
+    before the admission date to day 1 excludes the admission. Also excluded: stays that end, or deaths, by the end
+    of day 1 (discharge dated day 0 or 1). The label runs to the end of the stay, so the remaining length of stay
+    alone predicts it well. Provenance, review state and dataset notes:
+    abnormal_lab/until_discharge_after_day_1/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/702.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (the hour-24 tasks (abnormal_lab/until_discharge_after_24h/phenotype_library or an alternative framing) are the definition for this dataset; the day-aligned prediction time is for CDSL's date-only lab results): MIMIC-IV, MIMIC-III-CareVue, NWICU, MOVER, ALOTT, INSPIRE, INSPECT-OMOP, EHRShot-OMOP, SICdb, AUMCdb, HIRID, Zigong, PICdb, eICU, MC-MED
+  # Pending MEDS-DEV#698 (pin CDSL-MEDS 0.4.0): CDSL
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  alanine_aminotransferase_elevated: ???
+  alanine_aminotransferase_elevated_measured: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  index_admission:
+    expr: "or(hospital_admission, hospital_admission)"
+  earlier_index_in_stay:
+    code:
+      regex: ^MEDS_DEV_NEVER_MATCHES$
+  stay_end:
+    expr: "or(hospital_discharge, death)"
+  # 'New' means no earlier record of the outcome, anywhere in the record. Defaults to the outcome's own codes (or()
+  # needs two members); a dataset whose history differs from the label maps it in its predicates file (shared with
+  # the after_discharge/phenotype_library task of the same cohort).
+  alanine_aminotransferase_elevated_history:
+    expr: or(alanine_aminotransferase_elevated, alanine_aminotransferase_elevated)
+trigger: index_admission
+windows:
+  first_index:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      earlier_index_in_stay: (None, 0)
+  input:
+    start: null
+    end: trigger + 1d23h59m59s
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      alanine_aminotransferase_elevated_history: (None, 0)
+      death: (None, 0)
+  in_stay:
+    start: trigger
+    end: start + 1d23h59m59s
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      stay_end: (None, 0)
+  baseline:
+    start: end - 2d23h59m59s
+    end: trigger + 1d23h59m59s
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      alanine_aminotransferase_elevated_measured: (1, None)
+  target:
+    start: in_stay.end
+    end: start -> stay_end
+    start_inclusive: false
+    end_inclusive: true
+    label: alanine_aminotransferase_elevated
