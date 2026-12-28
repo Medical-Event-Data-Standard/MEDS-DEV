@@ -589,37 +589,91 @@ predicates:
   abnormally_high_bp:
     expr: or(abnormally_high_systolic_bp, abnormally_high_diastolic_bp)
 
-  # Diagnosis groups as SNOMED concepts, from ICD-10 roots through OHDSI Athena (TaskWiki task_templates).
+  # Diagnosis groups as SNOMED concepts. Each group has every concept that the ICD-10-CM and ICD-9-CM codes of its
+  # disease map to (OHDSI Athena v5.0 29-AUG-26, "Maps to"), whether or not it occurs in this
+  # release. Left out are concepts whose name does not say the disease, such as "disorder of artery" for a stroke;
+  # tests/ehrshot_snomed_groups.csv lists them with the reason.
   acute_pancreatitis:
     code:
       any:
+        - "SNOMED/15528006"
         - "SNOMED/197456007"
+        - "SNOMED/235941008"
+        - "SNOMED/235942001"
         - "SNOMED/235943006"
+        - "SNOMED/235944000"
+        - "SNOMED/235960001"
+        - "SNOMED/811431000000107"
   all_leukemia:
     code:
       any:
+        - "SNOMED/110002002"
+        - "SNOMED/110007008"
+        - "SNOMED/118613001"
+        - "SNOMED/127225006"
+        - "SNOMED/188645002"
+        - "SNOMED/188648000"
+        - "SNOMED/188649008"
         - "SNOMED/188725004"
+        - "SNOMED/188726003"
+        - "SNOMED/188732008"
+        - "SNOMED/188744006"
+        - "SNOMED/188754005"
+        - "SNOMED/277474005"
+        - "SNOMED/277567002"
+        - "SNOMED/277571004"
+        - "SNOMED/277589003"
+        - "SNOMED/277619001"
+        - "SNOMED/302855005"
+        - "SNOMED/404136008"
+        - "SNOMED/445227008"
+        - "SNOMED/445448008"
         - "SNOMED/91854005"
         - "SNOMED/91855006"
         - "SNOMED/91856007"
         - "SNOMED/91857003"
         - "SNOMED/91860005"
         - "SNOMED/91861009"
+        - "SNOMED/92812005"
         - "SNOMED/92814006"
         - "SNOMED/92818009"
         - "SNOMED/93143009"
+        - "SNOMED/93144003"
+        - "SNOMED/93145002"
+        - "SNOMED/93146001"
+        - "SNOMED/93150008"
+        - "SNOMED/93151007"
+        - "SNOMED/94719007"
   asthma:
     code:
       any:
         - "SNOMED/1751000119100"
         - "SNOMED/195967001"
+        - "SNOMED/266361008"
+        - "SNOMED/281239006"
+        - "SNOMED/409663006"
         - "SNOMED/424643009"
         - "SNOMED/425969006"
+        - "SNOMED/426656000"
+        - "SNOMED/426979002"
+        - "SNOMED/427295004"
         - "SNOMED/427679007"
         - "SNOMED/707440005"
         - "SNOMED/707444001"
+        - "SNOMED/707445000"
+        - "SNOMED/707446004"
         - "SNOMED/707511009"
         - "SNOMED/707512002"
+        - "SNOMED/707513007"
+        - "SNOMED/707979007"
+        - "SNOMED/707980005"
+        - "SNOMED/707981009"
+        - "SNOMED/708090002"
+        - "SNOMED/708093000"
+        - "SNOMED/708094006"
+        - "SNOMED/708095007"
+        - "SNOMED/708096008"
+        - "SNOMED/733858005"
   atrial_fibrillation:
     code:
       any:
@@ -637,18 +691,34 @@ predicates:
   barrett_esophagus:
     code:
       any:
+        - "SNOMED/1082751000119109"
+        - "SNOMED/1082761000119106"
+        - "SNOMED/1082771000119100"
         - "SNOMED/302914006"
   benign_prostatic_hyperplasia:
     code:
       any:
+        - "SNOMED/154411000119109"
         - "SNOMED/236646007"
         - "SNOMED/254902007"
         - "SNOMED/266569009"
         - "SNOMED/40411000119106"
+        - "SNOMED/433234005"
+        - "SNOMED/444808002"
+        - "SNOMED/712818008"
   bladder_cancer:
     code:
       any:
+        - "SNOMED/188247000"
+        - "SNOMED/449803009"
+        - "SNOMED/93675008"
         - "SNOMED/93689003"
+        - "SNOMED/93863000"
+        - "SNOMED/93972009"
+        - "SNOMED/94109006"
+        - "SNOMED/94120006"
+        - "SNOMED/94122003"
+        - "SNOMED/94124002"
   celiac_disease_k900:
     code:
       any:
@@ -683,53 +753,114 @@ predicates:
   chronic_myeloid_leukemia:
     code:
       any:
+        - "SNOMED/277589003"
         - "SNOMED/92818009"
   cirrhosis:
     code:
       any:
+        - "SNOMED/1082601000119104"
+        - "SNOMED/123604002"
+        - "SNOMED/12368000"
+        - "SNOMED/1761006"
         - "SNOMED/19943007"
+        - "SNOMED/235899008"
+        - "SNOMED/235901004"
         - "SNOMED/266468003"
+        - "SNOMED/31712002"
         - "SNOMED/420054005"
         - "SNOMED/62484002"
   colorectal_cancer:
     code:
       any:
+        - "SNOMED/109838007"
+        - "SNOMED/371977004"
+        - "SNOMED/93679002"
         - "SNOMED/93683002"
         - "SNOMED/93761005"
+        - "SNOMED/93771007"
+        - "SNOMED/93826009"
+        - "SNOMED/93854002"
         - "SNOMED/93980002"
         - "SNOMED/93984006"
         - "SNOMED/94006002"
+        - "SNOMED/94072004"
+        - "SNOMED/94105000"
   coronary_artery_disease:
     code:
       any:
         - "SNOMED/117051000119103"
         - "SNOMED/15960061000119102"
         - "SNOMED/15960141000119102"
+        - "SNOMED/15960181000119107"
+        - "SNOMED/15960581000119102"
+        - "SNOMED/15960781000119108"
         - "SNOMED/1755008"
         - "SNOMED/194849004"
+        - "SNOMED/233823002"
+        - "SNOMED/285141000119106"
         - "SNOMED/28574005"
+        - "SNOMED/292696521000119104"
+        - "SNOMED/358849981000119105"
         - "SNOMED/413838009"
+        - "SNOMED/414024009"
         - "SNOMED/429673002"
         - "SNOMED/442224005"
+        - "SNOMED/442240008"
+        - "SNOMED/442421004"
         - "SNOMED/443502000"
+        - "SNOMED/444855007"
         - "SNOMED/451041000124103"
+        - "SNOMED/50570003"
         - "SNOMED/53741008"
+        - "SNOMED/65340007"
+        - "SNOMED/679363171000119109"
+        - "SNOMED/723862008"
+        - "SNOMED/732230001"
         - "SNOMED/792842004"
   crohn_disease:
     code:
       any:
+        - "SNOMED/1085751000119100"
+        - "SNOMED/1085761000119103"
+        - "SNOMED/1085771000119109"
+        - "SNOMED/1085781000119107"
+        - "SNOMED/1085791000119105"
+        - "SNOMED/1085801000119106"
+        - "SNOMED/1085811000119109"
+        - "SNOMED/1085821000119102"
+        - "SNOMED/1085831000119104"
+        - "SNOMED/1085841000119108"
+        - "SNOMED/1085851000119105"
+        - "SNOMED/1085861000119107"
+        - "SNOMED/1085871000119101"
+        - "SNOMED/1085881000119103"
+        - "SNOMED/1085891000119100"
+        - "SNOMED/1085901000119101"
+        - "SNOMED/1085911000119103"
+        - "SNOMED/1085931000119108"
+        - "SNOMED/1085941000119104"
         - "SNOMED/34000006"
         - "SNOMED/56689002"
+        - "SNOMED/71833008"
         - "SNOMED/7620006"
   dyslipidemia:
     code:
       any:
+        - "SNOMED/123963007"
+        - "SNOMED/238078005"
+        - "SNOMED/238079002"
         - "SNOMED/267431006"
         - "SNOMED/267432004"
         - "SNOMED/267433009"
         - "SNOMED/267434003"
+        - "SNOMED/267435002"
         - "SNOMED/267436001"
+        - "SNOMED/297231002"
+        - "SNOMED/398036000"
+        - "SNOMED/43929004"
+        - "SNOMED/48286001"
         - "SNOMED/55822004"
+        - "SNOMED/84241008"
   endometrial_cancer:
     code:
       any:
@@ -737,11 +868,19 @@ predicates:
   esophageal_cancer:
     code:
       any:
+        - "SNOMED/109835005"
+        - "SNOMED/371962007"
+        - "SNOMED/371978009"
         - "SNOMED/371984007"
+        - "SNOMED/371998004"
+        - "SNOMED/371999007"
+        - "SNOMED/372017008"
+        - "SNOMED/372023003"
   esophageal_varices:
     code:
       any:
         - "SNOMED/14223005"
+        - "SNOMED/17709002"
         - "SNOMED/195474004"
         - "SNOMED/28670008"
   exacerbation:
@@ -750,6 +889,7 @@ predicates:
         - "SNOMED/1751000119100"
         - "SNOMED/195951007"
         - "SNOMED/196001008"
+        - "SNOMED/293241000119100"
   generalized_anxiety_disorder:
     code:
       any:
@@ -765,42 +905,128 @@ predicates:
       any:
         - "SNOMED/10753491000119101"
         - "SNOMED/11687002"
+        - "SNOMED/40791000119105"
   glaucoma:
     code:
       any:
+        - "SNOMED/1003488007"
+        - "SNOMED/1003530008"
+        - "SNOMED/1003614009"
+        - "SNOMED/1111451000000106"
+        - "SNOMED/111514006"
         - "SNOMED/1207009"
+        - "SNOMED/1297001007"
+        - "SNOMED/1297002000"
+        - "SNOMED/1297004004"
+        - "SNOMED/1303338003"
+        - "SNOMED/1303339006"
+        - "SNOMED/1303340008"
+        - "SNOMED/1306287007"
+        - "SNOMED/1306288002"
+        - "SNOMED/1331893009"
+        - "SNOMED/1331894003"
+        - "SNOMED/1331895002"
+        - "SNOMED/1360068005"
+        - "SNOMED/1360069002"
+        - "SNOMED/1360074005"
+        - "SNOMED/1654001"
+        - "SNOMED/19309007"
+        - "SNOMED/193548006"
+        - "SNOMED/193553001"
+        - "SNOMED/193561006"
+        - "SNOMED/21928008"
+        - "SNOMED/232086000"
         - "SNOMED/23986001"
+        - "SNOMED/29369005"
+        - "SNOMED/32893002"
         - "SNOMED/33647009"
+        - "SNOMED/34623005"
+        - "SNOMED/35472004"
+        - "SNOMED/370504007"
+        - "SNOMED/392288006"
+        - "SNOMED/392291006"
+        - "SNOMED/419422001"
         - "SNOMED/4210003"
+        - "SNOMED/46168003"
+        - "SNOMED/50485007"
+        - "SNOMED/65460003"
+        - "SNOMED/66747002"
+        - "SNOMED/68241007"
         - "SNOMED/77075001"
+        - "SNOMED/788946007"
+        - "SNOMED/833278008"
+        - "SNOMED/84333006"
+        - "SNOMED/84494001"
+        - "SNOMED/95717004"
   hepatitis_b:
     code:
       any:
+        - "SNOMED/111891008"
+        - "SNOMED/186624004"
         - "SNOMED/186639003"
+        - "SNOMED/235864009"
+        - "SNOMED/235869004"
+        - "SNOMED/26206000"
+        - "SNOMED/424099008"
+        - "SNOMED/424340000"
+        - "SNOMED/76795007"
   hepatitis_c:
     code:
       any:
+        - "SNOMED/125921000119106"
         - "SNOMED/128302006"
+        - "SNOMED/186628001"
+        - "SNOMED/235866006"
+        - "SNOMED/435101000124104"
         - "SNOMED/50711007"
   hyperthyroidism:
     code:
       any:
         - "SNOMED/190241003"
+        - "SNOMED/190244006"
+        - "SNOMED/190247004"
+        - "SNOMED/190255006"
+        - "SNOMED/190256007"
+        - "SNOMED/26389007"
         - "SNOMED/267374005"
+        - "SNOMED/286909009"
+        - "SNOMED/29028009"
+        - "SNOMED/30985009"
+        - "SNOMED/34486009"
+        - "SNOMED/4997005"
+        - "SNOMED/57777000"
+        - "SNOMED/60216004"
+        - "SNOMED/62278002"
+        - "SNOMED/69329005"
+        - "SNOMED/73869005"
+        - "SNOMED/87232008"
+        - "SNOMED/88740003"
         - "SNOMED/89719007"
         - "SNOMED/90739004"
   iron_deficiency_anemia:
     code:
       any:
+        - "SNOMED/371315009"
+        - "SNOMED/413533008"
         - "SNOMED/724556004"
+        - "SNOMED/80126007"
         - "SNOMED/87522002"
   ischemic_stroke:
     code:
       any:
+        - "SNOMED/125081000119106"
+        - "SNOMED/195185009"
+        - "SNOMED/195186005"
         - "SNOMED/195189003"
         - "SNOMED/195190007"
+        - "SNOMED/195230003"
+        - "SNOMED/230692004"
+        - "SNOMED/34181000119102"
         - "SNOMED/432504007"
+        - "SNOMED/433891000124100"
+        - "SNOMED/434831000124101"
         - "SNOMED/705128004"
+        - "SNOMED/705130002"
   kidney_cancer:
     code:
       any:
@@ -811,18 +1037,27 @@ predicates:
       any:
         - "SNOMED/109841003"
         - "SNOMED/109842005"
+        - "SNOMED/109843000"
+        - "SNOMED/109844006"
+        - "SNOMED/187769009"
+        - "SNOMED/254601002"
         - "SNOMED/447109003"
         - "SNOMED/93870000"
         - "SNOMED/95214007"
   macular_degeneration:
     code:
       any:
+        - "SNOMED/1079004"
         - "SNOMED/14046000"
+        - "SNOMED/247153005"
         - "SNOMED/264633009"
         - "SNOMED/267718000"
         - "SNOMED/367649002"
+        - "SNOMED/414173003"
         - "SNOMED/414875008"
         - "SNOMED/422338006"
+        - "SNOMED/44115007"
+        - "SNOMED/737273002"
   mild_cognitive_impairment:
     code:
       any:
@@ -832,10 +1067,18 @@ predicates:
     code:
       any:
         - "SNOMED/24700007"
+        - "SNOMED/425500002"
+        - "SNOMED/426373005"
+        - "SNOMED/428700003"
   myelodysplastic_syndrome:
     code:
       any:
         - "SNOMED/109995007"
+        - "SNOMED/109998009"
+        - "SNOMED/1260268001"
+        - "SNOMED/398623004"
+        - "SNOMED/415283002"
+        - "SNOMED/415284008"
   nash:
     code:
       any:
@@ -843,11 +1086,19 @@ predicates:
   ovarian_cancer:
     code:
       any:
+        - "SNOMED/15635721000119108"
         - "SNOMED/93934004"
   parkinson_disease:
     code:
       any:
+        - "SNOMED/1186836002"
+        - "SNOMED/19972008"
+        - "SNOMED/230292008"
+        - "SNOMED/230296006"
+        - "SNOMED/32798002"
+        - "SNOMED/4223005"
         - "SNOMED/49049000"
+        - "SNOMED/72820004"
   paroxysmal_atrial_fibrillation:
     code:
       any:
@@ -861,6 +1112,7 @@ predicates:
     code:
       any:
         - "SNOMED/237055002"
+        - "SNOMED/781067001"
   prediabetes:
     code:
       any:
@@ -876,38 +1128,109 @@ predicates:
   psoriasis:
     code:
       any:
+        - "SNOMED/10629311000119107"
+        - "SNOMED/156370009"
+        - "SNOMED/200956002"
+        - "SNOMED/200975007"
+        - "SNOMED/238612002"
+        - "SNOMED/239802003"
+        - "SNOMED/239812005"
+        - "SNOMED/27520001"
+        - "SNOMED/37042000"
+        - "SNOMED/83839005"
         - "SNOMED/9014002"
   pulmonary_fibrosis:
     code:
       any:
+        - "SNOMED/129451001"
+        - "SNOMED/129452008"
+        - "SNOMED/196125002"
+        - "SNOMED/236302005"
         - "SNOMED/266368002"
+        - "SNOMED/460561000124109"
         - "SNOMED/51615001"
+        - "SNOMED/700249006"
         - "SNOMED/700250006"
+        - "SNOMED/719218000"
+        - "SNOMED/8549006"
   sarcoidosis:
     code:
       any:
+        - "SNOMED/187233002"
+        - "SNOMED/192673008"
+        - "SNOMED/193101001"
+        - "SNOMED/193251003"
+        - "SNOMED/195033009"
+        - "SNOMED/24369008"
         - "SNOMED/31541009"
+        - "SNOMED/352941000119102"
+        - "SNOMED/361198004"
+        - "SNOMED/37061001"
+        - "SNOMED/400127001"
+        - "SNOMED/64757003"
   stroke:
     code:
       any:
+        - "SNOMED/125081000119106"
+        - "SNOMED/1386000"
+        - "SNOMED/142851000119103"
+        - "SNOMED/16709811000119106"
+        - "SNOMED/195155004"
+        - "SNOMED/195160000"
+        - "SNOMED/195169004"
         - "SNOMED/195176009"
+        - "SNOMED/195185009"
+        - "SNOMED/195186005"
         - "SNOMED/195189003"
         - "SNOMED/195190007"
+        - "SNOMED/195230003"
         - "SNOMED/21454007"
+        - "SNOMED/230692004"
         - "SNOMED/262955000"
         - "SNOMED/270907008"
+        - "SNOMED/274100004"
+        - "SNOMED/276280009"
+        - "SNOMED/276283006"
+        - "SNOMED/291351000119109"
+        - "SNOMED/291371000119100"
+        - "SNOMED/291401000119102"
+        - "SNOMED/291411000119104"
+        - "SNOMED/291471000119107"
+        - "SNOMED/291481000119105"
+        - "SNOMED/291511000119103"
+        - "SNOMED/291531000119108"
         - "SNOMED/291571000119106"
+        - "SNOMED/34181000119102"
+        - "SNOMED/35486000"
+        - "SNOMED/397809001"
+        - "SNOMED/425957003"
         - "SNOMED/432504007"
+        - "SNOMED/433891000124100"
+        - "SNOMED/434831000124101"
+        - "SNOMED/49422009"
+        - "SNOMED/609382000"
         - "SNOMED/705128004"
+        - "SNOMED/705130002"
+        - "SNOMED/95454007"
   systemic_lupus_erythematosus_m32:
     code:
       any:
+        - "SNOMED/196138005"
+        - "SNOMED/201436003"
         - "SNOMED/239887007"
+        - "SNOMED/307755009"
+        - "SNOMED/309762007"
         - "SNOMED/55464009"
         - "SNOMED/68815009"
+        - "SNOMED/72181000119109"
   systemic_sclerosis:
     code:
       any:
+        - "SNOMED/193252005"
+        - "SNOMED/196133001"
+        - "SNOMED/31848007"
+        - "SNOMED/322461000119108"
+        - "SNOMED/443872005"
         - "SNOMED/89155008"
   thyroid_cancer:
     code:
@@ -916,8 +1239,40 @@ predicates:
   type_2_diabetes:
     code:
       any:
+        - "SNOMED/120731000119103"
+        - "SNOMED/138911000119106"
+        - "SNOMED/138921000119104"
+        - "SNOMED/1501000119109"
+        - "SNOMED/1521000119100"
+        - "SNOMED/1531000119102"
+        - "SNOMED/1551000119108"
+        - "SNOMED/190331003"
+        - "SNOMED/190389009"
+        - "SNOMED/314903002"
+        - "SNOMED/368051000119109"
+        - "SNOMED/368101000119109"
+        - "SNOMED/420279001"
+        - "SNOMED/420436000"
+        - "SNOMED/420756003"
+        - "SNOMED/421326000"
+        - "SNOMED/421631007"
+        - "SNOMED/421750000"
+        - "SNOMED/421847006"
+        - "SNOMED/422014003"
+        - "SNOMED/422099009"
+        - "SNOMED/422166005"
+        - "SNOMED/427027005"
         - "SNOMED/44054006"
+        - "SNOMED/703138006"
+        - "SNOMED/712883005"
+        - "SNOMED/713706002"
+        - "SNOMED/719216001"
+        - "SNOMED/771000119108"
+        - "SNOMED/781000119106"
+        - "SNOMED/82541000119100"
+        - "SNOMED/97331000119101"
   urinary_retention:
     code:
       any:
         - "SNOMED/267064002"
+        - "SNOMED/367421000119109"
