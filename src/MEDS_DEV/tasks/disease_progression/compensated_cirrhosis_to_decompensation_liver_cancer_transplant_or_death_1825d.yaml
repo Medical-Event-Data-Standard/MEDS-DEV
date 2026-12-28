@@ -33,6 +33,12 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  liver_cancer_history:
+    expr: or(liver_cancer, liver_cancer)
+  liver_event_or_death_history:
+    expr: or(hepatic_decompensation, liver_cancer_history, liver_transplant_status, death)
 trigger: cirrhosis
 windows:
   first:
@@ -49,7 +55,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      liver_event_or_death: (None, 0)
+      liver_event_or_death_history: (None, 0)
       death: (None, 0)
   blackout:
     start: trigger

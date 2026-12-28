@@ -532,12 +532,20 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I48)" }
   ischemic_stroke:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I63)" }
+  ischemic_stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I69[.]3|Z86[.]73))" }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   acute_kidney_failure:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N17)" }
   septicemia:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(A40|A41))" }
   pulmonary_embolism:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I26)" }
+  pulmonary_embolism_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//Z86[.]711)" }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_history_code)
   end_stage_renal_disease:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N18[.]6)" }
   coronary_artery_disease:
@@ -829,6 +837,8 @@ predicates:
 
   # BEGIN generated: literature tasks (circe2aces lit2aces export)
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
   # abdominal_ultrasound: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset
   # codes: public item dictionaries and the datasets' code metadata
   abdominal_ultrasound:
@@ -841,6 +851,10 @@ predicates:
   acute_dvt_or_pe:
     code:
       regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I26|I80[.]1|I80[.]2|I82[.]4|I82[.]62))
+  acute_dvt_or_pe_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(Z86[.]711|Z86[.]718))" }
+  acute_dvt_or_pe_history:
+    expr: or(acute_dvt_or_pe, acute_dvt_or_pe_history_code)
   # antibacterial_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); imipenem,
   # sulopenem and quinupristin by name: ATC has them only in combination codes (J01DH51, J01DH56, J01DI55, J01FG02)
   antibacterial_drug:

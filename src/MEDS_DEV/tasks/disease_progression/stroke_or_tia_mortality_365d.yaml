@@ -29,6 +29,12 @@ predicates:
   tia_g45: ???
   ischemic_stroke_or_tia:
     expr: or(ischemic_stroke, tia_g45)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke)
+  ischemic_stroke_or_tia_history:
+    expr: or(ischemic_stroke_history, tia_g45)
 trigger: ischemic_stroke_or_tia
 windows:
   first:
@@ -37,7 +43,7 @@ windows:
     start_inclusive: true
     end_inclusive: false
     has:
-      ischemic_stroke_or_tia: (None, 0)
+      ischemic_stroke_or_tia_history: (None, 0)
   input:
     start: null
     end: trigger

@@ -33,6 +33,14 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke)
+  major_bleeding_history:
+    expr: or(major_bleeding, major_bleeding)
+  stroke_embolism_or_major_bleeding_history:
+    expr: or(ischemic_stroke_history, arterial_embolism, major_bleeding_history)
 trigger: atrial_fibrillation
 windows:
   first:
@@ -49,7 +57,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      stroke_embolism_or_major_bleeding: (None, 0)
+      stroke_embolism_or_major_bleeding_history: (None, 0)
       death: (None, 0)
   blackout:
     start: trigger
