@@ -2,16 +2,17 @@ metadata:
   description:
     "All vasopressor and inotrope infusions are stopped within the next 12 hours, stay off for at least 4 hours, and
     the patient is alive 30 days later; predicted every hour in the first 7 days of an intensive care stay while the
-    patient has been on at least one of them for 2 hours. One row per hour. Differences from the source: Hourly time
-    points replace every charted time. Vasopressin and phenylephrine are followed together, and so are the inotropes;
-    if two drugs of one group overlap, the end of either ends the group. Exclusions that need free text or the
-    diagnoses of the stay (neurosurgery and trauma services, chronic renal failure, limited treatment), and periods on
-    dialysis, are left out. The source lists phenylephrine, norepinephrine, epinephrine, dobutamine, milrinone,
-    amrinone, dopamine and vasopressin; amrinone is not mapped, and enoximone, levosimendan and theophylline are
-    added. Episodes that restart within 4 hours are one episode for the label; for the 2 hours before the prediction
-    time any stop counts. The source counts survival of the intensive care stay plus 30 days in hospital or discharge
-    alive; here no death within 30 days after the stop, wherever it happens. Source literature: Hug (2009). Detecting
-    hazardous intensive care patient episodes using real-time mortality models."
+    patient has been on at least one of them for 2 hours. One row per hour. ICU stays without a recorded discharge of
+    their own are left out. Differences from the source: Hourly time points replace every charted time. Vasopressin
+    and phenylephrine are followed together, and so are the inotropes; if two drugs of one group overlap, the end of
+    either ends the group. Exclusions that need free text or the diagnoses of the stay (neurosurgery and trauma
+    services, chronic renal failure, limited treatment), and periods on dialysis, are left out. The source lists
+    phenylephrine, norepinephrine, epinephrine, dobutamine, milrinone, amrinone, dopamine and vasopressin; amrinone is
+    not mapped, and enoximone, levosimendan and theophylline are added. Episodes that restart within 4 hours are one
+    episode for the label; for the 2 hours before the prediction time any stop counts. The source counts survival of
+    the intensive care stay plus 30 days in hospital or discharge alive; here no death within 30 days after the stop,
+    wherever it happens. Source literature: Hug (2009). Detecting hazardous intensive care patient episodes using
+    real-time mortality models."
   links:
     - https://groups.csail.mit.edu/medg/ftp/hug/HugPhD2009.pdf
   contacts:
@@ -102,6 +103,13 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
+  rest_of_stay:
+    start: trigger
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
   first_7_days:
     start: end - 7d
     end: trigger

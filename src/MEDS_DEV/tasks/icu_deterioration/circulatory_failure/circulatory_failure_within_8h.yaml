@@ -5,12 +5,13 @@ metadata:
     vasopressor or inotrope infusion, together with a lactate of at least 2 mmol/L measured within 3 hours before or
     after. In the source the low pressure or drug and the high lactate must hold for two thirds of a 45 minute window;
     here one pressure value is enough. Time points need a mean arterial pressure in the last hour. One row per hour.
-    Differences from the source: Hourly time points replace the 5 minute grid. The source needs each condition in two
-    thirds of a 45 minute window; here one pressure value is enough. The source interpolates lactate; the 3 hours are
-    its limit for carrying one high value. Pressure limit below 65 mmHg (source: 65 or below), the existing MEDS-DEV
-    predicate. Dopamine, phenylephrine and enoximone count as vasoactive drugs; the source counts the first two only
-    on MIMIC-III. A second source uses a window of 12 hours and a lactate above 2 mmol/L. Source literature: Hyland et
-    al. (2020). Early prediction of circulatory failure in the intensive care unit using machine learning."
+    ICU stays without a recorded discharge of their own are left out. Differences from the source: Hourly time points
+    replace the 5 minute grid. The source needs each condition in two thirds of a 45 minute window; here one pressure
+    value is enough. The source interpolates lactate; the 3 hours are its limit for carrying one high value. Pressure
+    limit below 65 mmHg (source: 65 or below), the existing MEDS-DEV predicate. Dopamine, phenylephrine and enoximone
+    count as vasoactive drugs; the source counts the first two only on MIMIC-III. A second source uses a window of 12
+    hours and a lactate above 2 mmol/L. Source literature: Hyland et al. (2020). Early prediction of circulatory
+    failure in the intensive care unit using machine learning."
   links:
     - https://github.com/ratschlab/circEWS/blob/dc5f5ccbc060ece97cc65080d10b3589c251f5c6/circulatory_status/make_grid.py#L242-L253
     - https://arxiv.org/abs/1904.07990
@@ -18,6 +19,8 @@ metadata:
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (the label uses vasopressor infusions, which are not recorded for most ICU stays from 2020-2022):
+  # MIMIC-IV
   supported_datasets:
     - AUMCdb
     - SICdb
@@ -97,6 +100,13 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
+  rest_of_stay:
+    start: trigger
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
   not_in_failure:
     start: end - 1h
     end: trigger

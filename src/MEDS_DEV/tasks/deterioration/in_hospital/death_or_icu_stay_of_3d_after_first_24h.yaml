@@ -2,11 +2,12 @@ metadata:
   description:
     "Death, or an intensive care stay of at least 3 days, later in the hospital stay of adults, predicted 24 hours
     after admission (a choice made here; the source gives no prediction time). Patients who are discharged, die or go
-    to intensive care in the first 24 hours are excluded. A stay without a recorded end has no row. Differences from
-    the source: The review does not state the prediction time; 24 hours after admission, as in other MEDS-DEV tasks.
-    The study (Redfern et al. 2018) scores every vital sign set outside intensive care. Source literature: Gerry et
-    al. (2020). Early warning scores for detecting deterioration in adult hospital patients: systematic review and
-    critical appraisal of methodology."
+    to intensive care in the first 24 hours are excluded. A stay without a recorded end has no row. Stays with an ICU
+    admission in the 3 days before the hospital admission are left out, because the patient may be in the ICU already.
+    Differences from the source: The review does not state the prediction time; 24 hours after admission, as in other
+    MEDS-DEV tasks. The study (Redfern et al. 2018) scores every vital sign set outside intensive care. Source
+    literature: Gerry et al. (2020). Early warning scores for detecting deterioration in adult hospital patients:
+    systematic review and critical appraisal of methodology."
   links:
     - https://pmc.ncbi.nlm.nih.gov/articles/PMC7238890/
     - https://doi.org/10.1097/CCM.0000000000003359
@@ -14,13 +15,15 @@ metadata:
     - name: Robin van de Water
       github_username: rvandewater
   # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): AUMCdb, EHRShot-OMOP, HIRID, PICdb, SICdb
+  # Unlisted (near-duplicate of death_or_icu_until_discharge_after_24h here): HCB-WDD
+  # Unlisted (99.2 % of its hospital stays have an ICU stay, so there is hardly an ICU admission to predict,
+  # MEDS-DEV pull request 724): MIMIC-III-CareVue
+  # Unlisted (it holds ICU patients only, so there is no ICU admission to predict): eICU
   supported_datasets:
     - INSPECT-OMOP
     - INSPIRE
-    - MIMIC-III-CareVue
     - MIMIC-IV
     - NWICU
-    - eICU
 predicates:
   hospital_admission: ???
   hospital_discharge: ???
@@ -61,6 +64,13 @@ windows:
     start_inclusive: true
     end_inclusive: true
     index_timestamp: end
+  before_admission:
+    start: end - 3d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
   in_stay:
     start: trigger
     end: start + 24h
