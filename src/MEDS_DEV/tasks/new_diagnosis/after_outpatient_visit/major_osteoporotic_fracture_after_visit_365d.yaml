@@ -34,6 +34,10 @@ predicates:
   osteoporosis_m80_m81: ???
   major_osteoporotic_fracture_active_treatment: ???
   osteoporosis_treatment: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  osteoporosis_m80_m81_history:
+    expr: or(osteoporosis_m80_m81, osteoporosis_m80_m81)
 trigger: outpatient_visit_end
 windows:
   prior_record:
@@ -64,7 +68,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      osteoporosis_m80_m81: (None, 0)
+      osteoporosis_m80_m81_history: (None, 0)
       osteoporosis_treatment: (None, 0)
       death: (None, 0)
   gap:

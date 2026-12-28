@@ -39,6 +39,10 @@ predicates:
       truncate: 1mo
   prostate_cancer_c61_second_month:
     expr: and(prostate_cancer_c61, prostate_cancer_c61_in_an_earlier_month)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  prostate_cancer_c61_history:
+    expr: or(prostate_cancer_c61, prostate_cancer_c61)
 patient_demographics:
   male:
     code:
@@ -69,7 +73,7 @@ windows:
     start_inclusive: true
     end_inclusive: true
     has:
-      prostate_cancer_c61: (None, 0)
+      prostate_cancer_c61_history: (None, 0)
   target:
     start: no_prior.end
     end: start + 365d

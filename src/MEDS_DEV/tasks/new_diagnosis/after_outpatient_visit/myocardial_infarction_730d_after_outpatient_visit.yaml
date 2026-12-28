@@ -30,6 +30,10 @@ predicates:
       truncate: 1d
   emergent_encounter_start: ???
   emergent_encounter_end: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  mi_emergent_phenotype_history:
+    expr: or(mi_emergent_phenotype, mi_emergent_phenotype)
 trigger: outpatient_encounter_end
 windows:
   input:
@@ -40,7 +44,7 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
-      mi_emergent_phenotype: (None, 0)
+      mi_emergent_phenotype_history: (None, 0)
   target:
     start: trigger
     end: start + 730d

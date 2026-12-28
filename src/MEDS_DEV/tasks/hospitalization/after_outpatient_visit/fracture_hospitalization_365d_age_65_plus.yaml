@@ -35,6 +35,10 @@ predicates:
       truncate: 1d
   fracture_in_stay:
     expr: and(fracture, in_hospital)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  fracture_history:
+    expr: or(fracture, fracture)
 trigger: outpatient_encounter_end
 windows:
   input:
@@ -45,7 +49,7 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
-      fracture: (None, 0)
+      fracture_history: (None, 0)
   age:
     start: end - 23741d
     end: trigger
