@@ -1,0 +1,69 @@
+metadata:
+  description:
+    "Myocardial infarction (ICD-10 I21, I22) within 1095 days of the first recorded lipid-lowering drug in a patient
+    with hyperlipidaemia on record, predicted at that drug start. Patients with an earlier record of the drug are
+    excluded; use before the record began is unknown. Patients with the outcome before the start or in the 30 days
+    after it are excluded, as are patients who died before the start. The 30 days are a choice made here, to keep out
+    diagnoses dated at the discharge of the stay in which the drug was started. A record that ends before the target
+    window is over is labelled negative. Differences from the source: The source predicts when a drug for the
+    condition is ordered; here at the first recorded one. The source gives no codes for the condition; here a
+    diagnosis must be on record by the drug start. The source does not say that patients who already have the outcome
+    are left out, and its high rates suggest that they count; here they are excluded. An outcome from the stay of the
+    drug start still counts if it is dated at a discharge more than 30 days after the start. Source literature: Waxler
+    et al. (2025). Generative Medical Event Models Improve with Scale."
+  links:
+    - https://arxiv.org/pdf/2508.12104v3#page=50
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPIRE, MIMIC-IV, MOVER, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  lipid_lowering_drug: ???
+  lipid_lowering_drug_history:
+    expr: or(lipid_lowering_drug, lipid_lowering_drug)
+  dyslipidemia: ???
+  acute_myocardial_infarction: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: lipid_lowering_drug
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      lipid_lowering_drug: (None, 0)
+  prior_use:
+    start: end - 45000d
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      lipid_lowering_drug_history: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      acute_myocardial_infarction: (None, 0)
+      death: (None, 0)
+      dyslipidemia: (1, None)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      acute_myocardial_infarction: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 1065d
+    start_inclusive: false
+    end_inclusive: true
+    label: acute_myocardial_infarction
