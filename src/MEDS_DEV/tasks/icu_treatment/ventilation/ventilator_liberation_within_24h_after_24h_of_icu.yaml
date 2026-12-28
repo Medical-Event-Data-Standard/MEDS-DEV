@@ -1,0 +1,75 @@
+metadata:
+  description:
+    "Lasting end of invasive ventilation: the last ventilator record of an episode falls within the next 24 hours,
+    with no further ventilator record for 48 hours and the patient alive for those 48 hours. Predicted 24 hours after
+    ICU admission in adults who are still in the ICU and had a ventilator record in the 4 hours before. Differences
+    from the source: The source counts a patient as ventilated with any ventilator record in the 24 hours before; 4
+    hours are used, so that patients taken off before the prediction time are not included. The source does not say
+    what a death in the 48 hours means; here it is no liberation (a choice made here). The source labels patients who
+    leave the ICU before the window closes as negative; here a patient who comes off the ventilator and then leaves
+    counts as liberated. A patient who leaves the ICU on a ventilator, with no records afterwards, is wrongly counted
+    as liberated. Source literature: Lyu et al. (2026). TWICE: Toward a digital twin of ICU patients with a generative
+    event model for forecasting trajectories and simulating treatment response."
+  links:
+    - https://arxiv.org/html/2611.27028v3#A2.T5
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  icu_admission: ???
+  icu_discharge: ???
+  ventilator_record: ???
+  no_ventilator_record_in_48h:
+    within:
+      of: ventilator_record
+      start: 0h
+      start_inclusive: false
+      end: 48h
+      max: 0
+  alive_for_48h:
+    within:
+      of: death
+      start: 0h
+      end: 48h
+      max: 0
+  ventilation_stopped_for_48h:
+    expr: and(ventilator_record, no_ventilator_record_in_48h, alive_for_48h)
+trigger: icu_admission
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+  ventilated_now:
+    start: end - 4h
+    end: input.end
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      ventilator_record: (1, None)
+  target:
+    start: input.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    label: ventilation_stopped_for_48h

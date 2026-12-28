@@ -2145,3 +2145,125 @@ predicates:
         ^MEDICATION//(NOREPINEPHRINE|EPINEPHRINE|PHENYLEPHRINE|VASOPRESSIN|DOPAMINE|ANGIOTENSIN II)[^/]*(MG|MCG|UNIT|UNITS|ML)[^/]*/[^/]*ML.*IV
         (SOLN|SOLP|PGBK)[^/]*//(Applied|Confirmed)$
   # END generated: literature tasks
+
+  # BEGIN generated: extended literature tasks (circe2aces lit2aces export)
+  # Predicates of the extended literature tasks this dataset is listed for that no entry above defines.
+  # glucose_above_270: Threshold: Kyi et al. (15 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  glucose_above_270:
+    code:
+      any:
+        - LAB//100001//mg/dL
+        - LAB//100045//mg/dL
+    value_min: 270
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_below_72: Threshold: Kyi et al. (4 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  glucose_below_72:
+    code:
+      any:
+        - LAB//100001//mg/dL
+        - LAB//100045//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 72
+    value_max_inclusive: false
+  # glucose_lowering_drug: Claude (ATC A10, drugs used in diabetes; the paper lists no drugs)
+  glucose_lowering_drug:
+    code:
+      any:
+        - MEDICATION//DAPAGLIFLOZIN PROPANEDIOL  5 MG ORAL TAB//Applied
+        - MEDICATION//DAPAGLIFLOZIN PROPANEDIOL 10 MG ORAL TAB//Applied
+        - MEDICATION//EMPAGLIFLOZIN 10 MG ORAL TAB//Applied
+        - MEDICATION//EMPAGLIFLOZIN 25 MG ORAL TAB//Applied
+        - MEDICATION//GLIMEPIRIDE 1 MG ORAL TAB//Applied
+        - MEDICATION//GLIMEPIRIDE 2 MG ORAL TAB//Applied
+        - MEDICATION//GLIPIZIDE  2.5 MG ORAL SPLIT TAB//Applied
+        - MEDICATION//GLIPIZIDE  2.5 MG ORAL TR24//Applied
+        - MEDICATION//GLIPIZIDE  5 MG ORAL TAB//Applied
+        - MEDICATION//GLIPIZIDE  5 MG ORAL TR24//Applied
+        - MEDICATION//GLIPIZIDE 10 MG ORAL TAB//Applied
+        - MEDICATION//INSULIN DETEMIR U-100 100 UNIT/ML (3 ML) SUBQ INPN//Applied
+        - MEDICATION//INSULIN DETEMIR U-100 100 UNITS/ML SUBQ SOLN//Applied
+        - MEDICATION//INSULIN GLARGINE 100 UNIT/ML (3 ML) SUBQ INPN//Applied
+        - MEDICATION//INSULIN GLARGINE 100 UNITS/ML SUBQ SOLN//Applied
+        - MEDICATION//INSULIN LISPRO 100 UNITS/ML SUBQ INPN//Applied
+        - MEDICATION//INSULIN LISPRO 100 UNITS/ML SUBQ SOLN//Applied
+        - MEDICATION//INSULIN REGULAR HUMAN 100 UNITS/ML INJ SOLN//Applied
+        - MEDICATION//LINAGLIPTIN 5 MG ORAL TAB//Applied
+        - MEDICATION//LIRAGLUTIDE 0.6 MG/0.1 ML (18 MG/3 ML) SUBQ PNIJ//Applied
+        - MEDICATION//METFORMIN  500 MG ORAL TAB//Applied
+        - MEDICATION//METFORMIN  500 MG ORAL TB24//Applied
+        - MEDICATION//METFORMIN  850 MG ORAL TAB//Applied
+        - MEDICATION//PIOGLITAZONE 15 MG ORAL TAB//Applied
+        - MEDICATION//SITAGLIPTIN PHOSPHATE  25 MG ORAL TAB//Applied
+        - MEDICATION//SITAGLIPTIN PHOSPHATE  50 MG ORAL TAB//Applied
+        - MEDICATION//SITAGLIPTIN PHOSPHATE 100 MG ORAL TAB//Applied
+  # hba1c_6_5_percent_or_more: threshold of the cohort; LOINC codes by name (hemoglobin A1c as a share of
+  # hemoglobin)
+  hba1c_6_5_percent_or_more:
+    code:
+      any:
+        - LAB//100079//%
+        - LAB//100079//percent
+    value_max: 30
+    value_min: 6.5
+    value_min_inclusive: true
+    value_max_inclusive: true
+  # hypertension_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the
+  # source codes that map to them); pregnancy and newborn codes removed, hypertensive heart and kidney disease
+  # (ICD-10-CM I11 to I13, ICD-9-CM 402 to 404) added by name
+  hypertension_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I10|I11|I12|I13|I15|I16|I1A))
+  # left_heart_failure_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
+  # the source codes that map to them); pulmonary hypertension and peripartum cardiomyopathy codes removed;
+  # completed by the names of the ICD headers
+  left_heart_failure_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I110|I130|I132|I501|I502|I503|I504|I50814|I5082))
+  # non_insulin_glucose_lowering_drug: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts,
+  # and the source codes that map to them)
+  non_insulin_glucose_lowering_drug:
+    code:
+      any:
+        - MEDICATION//DAPAGLIFLOZIN PROPANEDIOL  5 MG ORAL TAB//Applied
+        - MEDICATION//DAPAGLIFLOZIN PROPANEDIOL 10 MG ORAL TAB//Applied
+        - MEDICATION//EMPAGLIFLOZIN 10 MG ORAL TAB//Applied
+        - MEDICATION//EMPAGLIFLOZIN 25 MG ORAL TAB//Applied
+        - MEDICATION//GLIMEPIRIDE 1 MG ORAL TAB//Applied
+        - MEDICATION//GLIMEPIRIDE 2 MG ORAL TAB//Applied
+        - MEDICATION//GLIPIZIDE  2.5 MG ORAL SPLIT TAB//Applied
+        - MEDICATION//GLIPIZIDE  2.5 MG ORAL TR24//Applied
+        - MEDICATION//GLIPIZIDE  5 MG ORAL TAB//Applied
+        - MEDICATION//GLIPIZIDE  5 MG ORAL TR24//Applied
+        - MEDICATION//GLIPIZIDE 10 MG ORAL TAB//Applied
+        - MEDICATION//LINAGLIPTIN 5 MG ORAL TAB//Applied
+        - MEDICATION//LIRAGLUTIDE 0.6 MG/0.1 ML (18 MG/3 ML) SUBQ PNIJ//Applied
+        - MEDICATION//METFORMIN  500 MG ORAL TAB//Applied
+        - MEDICATION//METFORMIN  500 MG ORAL TB24//Applied
+        - MEDICATION//METFORMIN  850 MG ORAL TAB//Applied
+        - MEDICATION//PIOGLITAZONE 15 MG ORAL TAB//Applied
+        - MEDICATION//SITAGLIPTIN PHOSPHATE  25 MG ORAL TAB//Applied
+        - MEDICATION//SITAGLIPTIN PHOSPHATE  50 MG ORAL TAB//Applied
+        - MEDICATION//SITAGLIPTIN PHOSPHATE 100 MG ORAL TAB//Applied
+  # palliative_or_hospice_care: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
+  # the source codes that map to them) (with its CPT codes); ICD-10-CM Z51.5 added by its name; HCPCS codes about
+  # palliative dialysis (G9747, G9749) removed
+  palliative_or_hospice_care:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:Z515))
+  # type_1_or_secondary_diabetes_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard
+  # concepts, and the source codes that map to them); completed by the names of the ICD headers
+  type_1_or_secondary_diabetes_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E08|E09|E10|O240))
+  # type_2_diabetes_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the
+  # source codes that map to them); ICD codes cut to type 2 by name (ICD-10-CM E11, ICD-9-CM 250 with fifth digit 0
+  # or 2), as the set also returned secondary diabetes
+  type_2_diabetes_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E11))
+  # END generated: extended literature tasks

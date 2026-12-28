@@ -876,3 +876,94 @@ predicates:
         - MEDICATION_RATE//1550
         - MEDICATION_RATE//1618
   # END generated: literature tasks
+
+  # BEGIN generated: extended literature tasks (circe2aces lit2aces export)
+  # Predicates of the extended literature tasks this dataset is listed for that no entry above defines.
+  # epinephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  epinephrine_infusion_end:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(1502)$
+  # epinephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  epinephrine_infusion_start:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(1502)$
+  # glucose_above_270: Threshold: Kyi et al. (15 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  glucose_above_270:
+    code:
+      any:
+        - LAB//348//UNSPEC
+        - LAB//656//ARTERIAL
+        - LAB//656//UNSPEC
+    value_min: 270
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_below_72: Threshold: Kyi et al. (4 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  glucose_below_72:
+    code:
+      any:
+        - LAB//348//UNSPEC
+        - LAB//656//ARTERIAL
+        - LAB//656//UNSPEC
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 72
+    value_max_inclusive: false
+  # glucose_lowering_drug: Claude (ATC A10, drugs used in diabetes; the paper lists no drugs)
+  glucose_lowering_drug:
+    code:
+      any:
+        - MEDICATION_ADMINISTRATION//START//1681
+        - MEDICATION_ADMINISTRATION//START//1824
+        - MEDICATION_ADMINISTRATION//START//1844
+        - MEDICATION_ADMINISTRATION//START//1845
+        - MEDICATION_ADMINISTRATION//START//1903
+        - MEDICATION_ADMINISTRATION//START//1975
+  # inotrope_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  inotrope_infusion_end:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(1559|1618|1560|1548|1503)$
+  # inotrope_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  inotrope_infusion_start:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(1559|1618|1560|1548|1503)$
+  # lactate_2_or_higher: Threshold from circEWS (make_grid.py); item ids from the public item dictionaries
+  lactate_2_or_higher:
+    code:
+      any:
+        - LAB//657//ARTERIAL
+        - LAB//657//UNSPEC
+    value_min: 2
+    value_min_inclusive: true
+  # norepinephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  norepinephrine_infusion_end:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(1562)$
+  # norepinephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  norepinephrine_infusion_start:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(1562)$
+  # type_2_diabetes: ICD-10-CM: MEDS-DEV predicate of the same name (Zhang et al. 2026, disease table); ICD-9-CM
+  # equivalents checked by Claude
+  type_2_diabetes:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10GM//(?:E11))
+  # vasopressin_or_phenylephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-
+  # IV and SICdb item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  vasopressin_or_phenylephrine_infusion_end:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//END//(1550|1593)$
+  # vasopressin_or_phenylephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public
+  # MIMIC-IV and SICdb item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  vasopressin_or_phenylephrine_infusion_start:
+    code:
+      regex: ^MEDICATION_ADMINISTRATION//START//(1550|1593)$
+  # END generated: extended literature tasks

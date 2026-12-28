@@ -1,0 +1,72 @@
+metadata:
+  description:
+    "An acute hypotensive episode that begins within the next hour, predicted every hour of an ICU stay from hour 10.
+    An episode is a period of 30 minutes in which at least 27 of 30 readings, one per minute, show a mean arterial
+    pressure of 60 mmHg or less. Times at which the last 30 minutes hold more than 2 such readings, or fewer than 27
+    arterial pressure readings at all, are excluded. Differences from the source: The rule of 90 % of the readings is
+    counted as 27 of 30, which is right only with one reading per minute. The challenge chose one time per record;
+    here every hour from hour 10 is a row. Leaving out times with more than 2 low readings in the last 30 minutes is a
+    choice made here, so that an episode that is already going on is not taken for a new one. The source needs 10
+    hours of pressure data before and one hour after the prediction time; here the last 30 minutes must have readings,
+    and a line removed in the next hour counts as no episode. Which patients receive vasopressors (event 1 of the
+    challenge) is not separated. Source literature: Moody and Lehman (2009). Predicting Acute Hypotensive Episodes:
+    The 10th Annual PhysioNet/Computers in Cardiology Challenge."
+  links:
+    - https://physionet.org/content/challenge-2009/1.0.0/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): EHRShot-OMOP, HCB-WDD, INSPECT-OMOP, INSPIRE, MIMIC-III-CareVue, MIMIC-IV, SICdb, eICU
+  supported_datasets:
+    - AUMCdb
+    - HIRID
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  icu_admission: ???
+  icu_discharge: ???
+  mean_bp_60_or_less: ???
+  mean_bp_arterial_reading: ???
+  low_pressure_for_30min:
+    within:
+      of: mean_bp_60_or_less
+      start: 0m
+      end: 29m
+      min: 27
+  acute_hypotensive_episode:
+    expr: and(mean_bp_60_or_less, low_pressure_for_30min)
+trigger:
+  predicate: icu_admission
+  every: 1h
+  until: icu_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  first_10h:
+    start: end - 10h
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      icu_admission: (None, 0)
+  last_30min:
+    start: end - 30m
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      mean_bp_60_or_less: (None, 2)
+      mean_bp_arterial_reading: (27, None)
+  target:
+    start: trigger
+    end: start + 1h
+    start_inclusive: false
+    end_inclusive: true
+    label: acute_hypotensive_episode

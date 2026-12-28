@@ -1,0 +1,49 @@
+metadata:
+  description:
+    "A C-reactive protein result above the upper limit of its own reference range at any time between hour 24 of a
+    hospital admission and its end, predicted at hour 24. Each result is compared with the range recorded with it, so
+    the threshold follows the laboratory, age and sex. Admissions with such a result in the first 24 hours, and
+    admissions that end in the first 24 hours, are excluded. An admission without any later measurement is a negative.
+    Differences from the source: The source predicts at the end of the day of admission, not at hour 24. The source
+    studies children aged 28 days or older and, for some tests, adults; all ages are used here. Source literature: Guo
+    et al. (2026). PORTER: Language-Grounded Event Representations for Portable Structured EHR Foundation Models."
+  links:
+    - https://arxiv.org/pdf/2606.24102v1#page=22
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - PICdb
+    - Zigong
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  c_reactive_protein_above_reference_range: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      c_reactive_protein_above_reference_range: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: c_reactive_protein_above_reference_range

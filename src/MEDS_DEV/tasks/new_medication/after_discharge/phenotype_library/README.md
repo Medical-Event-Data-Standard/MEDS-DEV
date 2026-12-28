@@ -107,3 +107,24 @@ Each of these tasks is on-name (the label is the named class), but on some datas
 | `trimethoprim_or_sulfamethoxazole_trimethoprim_1y`      | [1045](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1045.json) | pending peer review | rename (-5)       | listed                         | listed                         | listed       | listed (patients undetermined) | listed       | no codes          | listed                         | listed (patients undetermined) | listed (patients undetermined) | below rule                     | -       |
 
 Review: `hand` = hand-reviewed; otherwise the review verdict (with the number of codes removed). Cells as in the family README: `listed`, `listed (patients undetermined)`, `pending`, `below rule`, `no codes`, `excluded` (named in the task file), `-` not evaluated. Builds and evidence: the family README.
+
+## Tasks that list a dataset again
+
+10 more tasks, not in the numbers and tables above. They were defined with this family and then left out, because no dataset met the
+listing rule. On the current builds of the datasets they do: every pair below has at least 10 positives and 10 negatives in each split,
+counted on the full data with the ACES fork. Windows and label are those of the family. The code lists come from
+the concept sets of the cohort, as for the other tasks; predicates that the family does not have yet are in the block
+"extended literature tasks" of each dataset's `predicates.yaml`. Some keep a condition of their cohort (an earlier diagnosis, for example); the description of the task says so.
+
+| Task                                                                           | Cohort                                                                                                                 | Datasets                                    | Needs the ACES fork |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------- |
+| `beta_blocker_in_hypertension_1y`                                              | [1049](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1049.json) | EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV, NWICU | no                  |
+| `beta_blocker_in_left_heart_failure_1y`                                        | [1050](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1050.json) | INSPECT-OMOP, MIMIC-IV, NWICU               | no                  |
+| `cephalosporin_for_pneumonia_1y`                                               | [1064](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1064.json) | INSPECT-OMOP                                | yes                 |
+| `fluoroquinolone_for_pneumonia_1y`                                             | [1063](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1063.json) | EHRShot-OMOP, INSPECT-OMOP                  | yes                 |
+| `glp_1_receptor_agonist_in_type_2_diabetes_1y`                                 | [1053](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1053.json) | INSPECT-OMOP                                | no                  |
+| `sglt2_inhibitor_in_left_heart_failure_1y`                                     | [1051](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1051.json) | INSPECT-OMOP, MIMIC-IV                      | no                  |
+| `sglt2_inhibitor_in_type_2_diabetes_1y`                                        | [1054](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1054.json) | INSPECT-OMOP, MIMIC-IV                      | no                  |
+| `thiazide_or_thiazide_like_diuretic_in_hypertension_1y`                        | [1046](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1046.json) | EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV, NWICU | no                  |
+| `trimethoprim_or_sulfamethoxazole_trimethoprim_for_pneumonia_1y`               | [1065](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1065.json) | EHRShot-OMOP, INSPECT-OMOP                  | yes                 |
+| `trimethoprim_or_sulfamethoxazole_trimethoprim_for_urinary_tract_infection_1y` | [1062](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1062.json) | EHRShot-OMOP, INSPECT-OMOP                  | yes                 |

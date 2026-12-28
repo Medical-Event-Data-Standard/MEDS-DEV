@@ -878,3 +878,65 @@ predicates:
         - MEDICATION//C01CA24//iv
         - MEDICATION//H01BA01//iv
   # END generated: literature tasks
+
+  # BEGIN generated: extended literature tasks (circe2aces lit2aces export)
+  # Predicates of the extended literature tasks this dataset is listed for that no entry above defines.
+  # any_diabetes: Claude (from the disease name)
+  any_diabetes:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E08|E09|E10|E11|E13))
+  # glucose_above_270: Threshold: Kyi et al. (15 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  glucose_above_270:
+    code: LAB//glucose//mg/dL
+    value_min: 270
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_below_72: Threshold: Kyi et al. (4 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  glucose_below_72:
+    code: LAB//glucose//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 72
+    value_max_inclusive: false
+  # glucose_lowering_drug: Claude (ATC A10, drugs used in diabetes; the paper lists no drugs)
+  glucose_lowering_drug:
+    code:
+      any:
+        - MEDICATION//A10AB04//iv
+        - MEDICATION//A10AB05//iv
+        - MEDICATION//A10AB06//iv
+        - MEDICATION//A10AE01//iv
+        - MEDICATION//A10AE04//iv
+        - MEDICATION//A10AE05//iv
+        - MEDICATION//A10AE06//iv
+        - MEDICATION//A10BA02//po
+        - MEDICATION//A10BB01//po
+        - MEDICATION//A10BB09//po
+        - MEDICATION//A10BB12//po
+        - MEDICATION//A10BF01//po
+        - MEDICATION//A10BF03//po
+        - MEDICATION//A10BG03//po
+        - MEDICATION//A10BG04//po
+        - MEDICATION//A10BH01//po
+        - MEDICATION//A10BH02//po
+        - MEDICATION//A10BH03//po
+        - MEDICATION//A10BH04//po
+        - MEDICATION//A10BH05//po
+        - MEDICATION//A10BH06//po
+        - MEDICATION//A10BK01//po
+        - MEDICATION//A10BK03//po
+        - MEDICATION//A10BX02//po
+        - MEDICATION//A10BX03//po
+  # prostate_cancer_c61: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
+  # map to it
+  prostate_cancer_c61:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:C61))
+  # type_2_diabetes_e11: Claude (from the disease name)
+  type_2_diabetes_e11:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E11))
+  # END generated: extended literature tasks

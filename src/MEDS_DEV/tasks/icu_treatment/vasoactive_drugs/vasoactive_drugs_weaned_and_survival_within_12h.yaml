@@ -1,0 +1,132 @@
+metadata:
+  description:
+    "All vasopressor and inotrope infusions are stopped within the next 12 hours, stay off for at least 4 hours, and
+    the patient is alive 30 days later; predicted every hour in the first 7 days of an intensive care stay while the
+    patient has been on at least one of them for 2 hours. One row per hour. Differences from the source: Hourly time
+    points replace every charted time. Vasopressin and phenylephrine are followed together, and so are the inotropes;
+    if two drugs of one group overlap, the end of either ends the group. Exclusions that need free text or the
+    diagnoses of the stay (neurosurgery and trauma services, chronic renal failure, limited treatment), and periods on
+    dialysis, are left out. The source lists phenylephrine, norepinephrine, epinephrine, dobutamine, milrinone,
+    amrinone, dopamine and vasopressin; amrinone is not mapped, and enoximone, levosimendan and theophylline are
+    added. Episodes that restart within 4 hours are one episode for the label; for the 2 hours before the prediction
+    time any stop counts. The source counts survival of the intensive care stay plus 30 days in hospital or discharge
+    alive; here no death within 30 days after the stop, wherever it happens. Source literature: Hug (2009). Detecting
+    hazardous intensive care patient episodes using real-time mortality models."
+  links:
+    - https://groups.csail.mit.edu/medg/ftp/hug/HugPhD2009.pdf
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+    - SICdb
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  norepinephrine_infusion_start: ???
+  norepinephrine_infusion_end: ???
+  epinephrine_infusion_start: ???
+  epinephrine_infusion_end: ???
+  vasopressin_or_phenylephrine_infusion_start: ???
+  vasopressin_or_phenylephrine_infusion_end: ???
+  inotrope_infusion_start: ???
+  inotrope_infusion_end: ???
+  norepinephrine_stopped_or_birth:
+    expr: or(norepinephrine_infusion_end, birth)
+  norepinephrine_off:
+    during:
+      opens: norepinephrine_stopped_or_birth
+      closes: norepinephrine_infusion_start
+      end_inclusive: false
+  epinephrine_stopped_or_birth:
+    expr: or(epinephrine_infusion_end, birth)
+  epinephrine_off:
+    during:
+      opens: epinephrine_stopped_or_birth
+      closes: epinephrine_infusion_start
+      end_inclusive: false
+  vasopressin_or_phenylephrine_stopped_or_birth:
+    expr: or(vasopressin_or_phenylephrine_infusion_end, birth)
+  vasopressin_or_phenylephrine_off:
+    during:
+      opens: vasopressin_or_phenylephrine_stopped_or_birth
+      closes: vasopressin_or_phenylephrine_infusion_start
+      end_inclusive: false
+  inotrope_stopped_or_birth:
+    expr: or(inotrope_infusion_end, birth)
+  inotrope_off:
+    during:
+      opens: inotrope_stopped_or_birth
+      closes: inotrope_infusion_start
+      end_inclusive: false
+  any_vasoactive_start:
+    expr: or(norepinephrine_infusion_start, epinephrine_infusion_start, vasopressin_or_phenylephrine_infusion_start, inotrope_infusion_start)
+  any_vasoactive_end:
+    expr: or(norepinephrine_infusion_end, epinephrine_infusion_end, vasopressin_or_phenylephrine_infusion_end, inotrope_infusion_end)
+  all_vasoactives_off:
+    expr: and(norepinephrine_off, epinephrine_off, vasopressin_or_phenylephrine_off, inotrope_off)
+  no_vasoactive_start_4h:
+    within:
+      of: any_vasoactive_start
+      start: 0d
+      start_inclusive: false
+      end: 4h
+      max: 0
+  vasoactives_weaned:
+    expr: and(any_vasoactive_end, all_vasoactives_off, no_vasoactive_start_4h)
+  no_death_30d:
+    within:
+      of: death
+      start: 0d
+      end: 30d
+      max: 0
+  weaned_and_alive_30d:
+    expr: and(vasoactives_weaned, no_death_30d)
+trigger:
+  predicate: icu_admission
+  every: 1h
+  until: icu_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  first_7_days:
+    start: end - 7d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_admission: (1, None)
+  started:
+    start: null
+    end: trigger - 2h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      any_vasoactive_start: (1, None)
+  last_2h:
+    start: end - 2h
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+      all_vasoactives_off: (None, 0)
+  target:
+    start: trigger
+    end: start + 12h
+    start_inclusive: false
+    end_inclusive: true
+    label: weaned_and_alive_30d

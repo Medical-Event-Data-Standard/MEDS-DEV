@@ -1,0 +1,200 @@
+metadata:
+  description:
+    "Septic shock that begins in hospital, by the surveillance rule of the Centers for Disease Control and Prevention:
+    a blood culture; at least 4 consecutive days of new antibiotics that start within 2 calendar days of it; and,
+    within 2 calendar days of it, a vasopressor infusion and a lactate of 2.0 mmol/L or more. Predicted 48 hours after
+    hospital admission in patients aged 20 or older; the outcome is dated at the blood culture and has to come before
+    discharge. Fewer antibiotic days are enough when the patient dies within 5 days of the culture. Differences from
+    the source: The source defines the rule for surveillance, not for prediction; the prediction time is a choice made
+    here. It calls sepsis hospital-onset from hospital day 3, taken here as 48 hours after admission. New antibiotics
+    are those not given in the 2 calendar days before the first of the four days. That one of the first four days is
+    intravenous is not checked. The source also counts antifungal and antiviral drugs, and lets one antibiotic-free
+    day pass between doses of the same drug; here only antibacterial drugs count, on four days in a row. The source
+    calls a case hospital-onset only if the culture, the first antibiotic day and all organ dysfunction fall on day 3
+    or later; here only the culture has to come after hour 48, so antibiotics, vasopressors and lactate can begin up
+    to 2 days before it. After an early death the source asks for antibiotics on every day until the day before; here
+    one dose near the culture is enough. Discharge to hospice or to another hospital, which also shortens the four
+    days in the source, is not used. The source counts the start of a vasopressor; a dataset that records rate changes
+    also counts a running one. MIMIC-IV is left out: vasopressors and blood cultures are read from ICU infusion and
+    procedure rows, which are missing for about a tenth of the ICU stays, so those stays could only be negative.
+    Source literature: Rhee et al. (2017). Incidence and Trends of Sepsis in US Hospitals Using Clinical vs Claims
+    Data, 2009-2014."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC5710396/#joi170105b1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  vasopressor_infusion: ???
+  systemic_antibiotic: ???
+  lactate_2_or_higher: ???
+  blood_culture: ???
+  antibiotic_minus_2d:
+    within:
+      of: systemic_antibiotic
+      start: -2d
+      end: -2d
+      truncate: 1d
+  antibiotic_minus_1d:
+    within:
+      of: systemic_antibiotic
+      start: -1d
+      end: -1d
+      truncate: 1d
+  antibiotic_same_day:
+    within:
+      of: systemic_antibiotic
+      start: 0d
+      end: 0d
+      truncate: 1d
+  antibiotic_plus_1d:
+    within:
+      of: systemic_antibiotic
+      start: 1d
+      end: 1d
+      truncate: 1d
+  antibiotic_plus_2d:
+    within:
+      of: systemic_antibiotic
+      start: 2d
+      end: 2d
+      truncate: 1d
+  antibiotic_plus_3d:
+    within:
+      of: systemic_antibiotic
+      start: 3d
+      end: 3d
+      truncate: 1d
+  antibiotic_plus_4d:
+    within:
+      of: systemic_antibiotic
+      start: 4d
+      end: 4d
+      truncate: 1d
+  antibiotic_plus_5d:
+    within:
+      of: systemic_antibiotic
+      start: 5d
+      end: 5d
+      truncate: 1d
+  antibiotic_free_before_minus_2d:
+    within:
+      of: systemic_antibiotic
+      start: -4d
+      end: -3d
+      truncate: 1d
+      max: 0
+  antibiotic_course_from_minus_2d:
+    expr: and(antibiotic_free_before_minus_2d, antibiotic_minus_2d, antibiotic_minus_1d, antibiotic_same_day, antibiotic_plus_1d)
+  antibiotic_free_before_minus_1d:
+    within:
+      of: systemic_antibiotic
+      start: -3d
+      end: -2d
+      truncate: 1d
+      max: 0
+  antibiotic_course_from_minus_1d:
+    expr: and(antibiotic_free_before_minus_1d, antibiotic_minus_1d, antibiotic_same_day, antibiotic_plus_1d, antibiotic_plus_2d)
+  antibiotic_free_before_plus_0d:
+    within:
+      of: systemic_antibiotic
+      start: -2d
+      end: -1d
+      truncate: 1d
+      max: 0
+  antibiotic_course_from_plus_0d:
+    expr: and(antibiotic_free_before_plus_0d, antibiotic_same_day, antibiotic_plus_1d, antibiotic_plus_2d, antibiotic_plus_3d)
+  antibiotic_free_before_plus_1d:
+    within:
+      of: systemic_antibiotic
+      start: -1d
+      end: 0d
+      truncate: 1d
+      max: 0
+  antibiotic_course_from_plus_1d:
+    expr: and(antibiotic_free_before_plus_1d, antibiotic_plus_1d, antibiotic_plus_2d, antibiotic_plus_3d, antibiotic_plus_4d)
+  antibiotic_free_before_plus_2d:
+    within:
+      of: systemic_antibiotic
+      start: 0d
+      end: 1d
+      truncate: 1d
+      max: 0
+  antibiotic_course_from_plus_2d:
+    expr: and(antibiotic_free_before_plus_2d, antibiotic_plus_2d, antibiotic_plus_3d, antibiotic_plus_4d, antibiotic_plus_5d)
+  antibiotic_near_culture:
+    within:
+      of: systemic_antibiotic
+      start: -2d
+      end: 2d
+      truncate: 1d
+  death_within_5d:
+    within:
+      of: death
+      start: 0d
+      end: 5d
+      truncate: 1d
+  antibiotics_until_early_death:
+    expr: and(antibiotic_near_culture, death_within_5d)
+  antibiotics_for_4_days:
+    expr:
+      or(antibiotic_course_from_minus_2d, antibiotic_course_from_minus_1d, antibiotic_course_from_plus_0d, antibiotic_course_from_plus_1d,
+      antibiotic_course_from_plus_2d, antibiotics_until_early_death)
+  vasopressor_near_culture:
+    within:
+      of: vasopressor_infusion
+      start: -2d
+      end: 2d
+      truncate: 1d
+  lactate_2_near_culture:
+    within:
+      of: lactate_2_or_higher
+      start: -2d
+      end: 2d
+      truncate: 1d
+  septic_shock_surveillance:
+    expr: and(blood_culture, antibiotics_for_4_days, vasopressor_near_culture, lactate_2_near_culture)
+trigger: hospital_admission
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 7305d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  before:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  input:
+    start: trigger
+    end: start + 48h
+    start_inclusive: false
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      hospital_discharge: (None, 0)
+      septic_shock_surveillance: (None, 0)
+  target:
+    start: input.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: septic_shock_surveillance

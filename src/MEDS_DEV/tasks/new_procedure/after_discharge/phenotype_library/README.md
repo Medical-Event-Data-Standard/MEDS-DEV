@@ -54,3 +54,19 @@ The generated tasks come from the cohorts whose entry is not only a condition oc
 | `rectal_resection_1y`                             | [841](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/841.json)   | pending peer review | restrict (-39) | listed                         | no codes   | listed       | no codes | below rule   | below rule                     | no codes   | no codes | no codes | no codes | -      |
 
 Review: `hand` = hand-reviewed; otherwise the review verdict (with the number of codes removed). Cells as in the family README: `listed`, `listed (patients undetermined)`, `pending`, `below rule`, `no codes`, `excluded` (named in the task file), `-` not evaluated. Builds and evidence: the family README.
+
+## Tasks that list a dataset again
+
+5 more tasks, not in the numbers and tables above. They were defined with this family and then left out, because no dataset met the
+listing rule. On the current builds of the datasets they do: every pair below has at least 10 positives and 10 negatives in each split,
+counted on the full data with the ACES fork. Windows and label are those of the family. The code lists come from
+the concept sets of the cohort, as for the other tasks; predicates that the family does not have yet are in the block
+"extended literature tasks" of each dataset's `predicates.yaml`. Some keep a condition of their cohort (an earlier diagnosis, for example); the description of the task says so.
+
+| Task                                             | Cohort                                                                                                                 | Datasets                             | Needs the ACES fork |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------- |
+| `coronary_revascularization_1y`                  | [980](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/980.json)   | EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV | no                  |
+| `lower_limb_amputation_1y`                       | [999](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/999.json)   | INSPECT-OMOP, MIMIC-IV               | no                  |
+| `lung_resection_1y`                              | [869](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/869.json)   | EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV | no                  |
+| `lung_resection_with_new_atrial_fibrillation_1y` | [1308](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1308.json) | MIMIC-IV                             | yes                 |
+| `palliative_or_hospice_care_1y`                  | [1398](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1398.json) | ALOTT, INSPECT-OMOP, MIMIC-IV, NWICU | no                  |

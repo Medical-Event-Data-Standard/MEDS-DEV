@@ -1,0 +1,79 @@
+metadata:
+  description:
+    "An intra-aortic balloon pump is removed within the next 12 hours and not put back within 3 hours, predicted every
+    hour in the first 7 days of an intensive care stay while the patient has had the pump for at least 2 hours. One
+    row per hour. Differences from the source: The source reads pump episodes from chart entries: a recorded removal
+    ends an episode if the next entry comes at least 3 hours later, and gaps of up to 8 hours without a recorded
+    removal are merged. Here the recorded start and end of the pump are used, with the 3 hour rule. Hourly time points
+    replace every charted time. Exclusions that need free text or the diagnoses of the stay are left out. Source
+    literature: Hug (2009). Detecting hazardous intensive care patient episodes using real-time mortality models."
+  links:
+    - https://groups.csail.mit.edu/medg/ftp/hug/HugPhD2009.pdf
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  iabp_start: ???
+  iabp_end: ???
+  iabp_off:
+    during:
+      opens: iabp_end
+      closes: iabp_start
+      end_inclusive: false
+  no_iabp_start_3h:
+    within:
+      of: iabp_start
+      start: 0d
+      start_inclusive: false
+      end: 3h
+      max: 0
+  iabp_removed:
+    expr: and(iabp_end, no_iabp_start_3h)
+trigger:
+  predicate: icu_admission
+  every: 1h
+  until: icu_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  first_7_days:
+    start: end - 7d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_admission: (1, None)
+  started:
+    start: null
+    end: trigger - 2h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      iabp_start: (1, None)
+  last_2h:
+    start: end - 2h
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+      iabp_off: (None, 0)
+  target:
+    start: trigger
+    end: start + 12h
+    start_inclusive: false
+    end_inclusive: true
+    label: iabp_removed

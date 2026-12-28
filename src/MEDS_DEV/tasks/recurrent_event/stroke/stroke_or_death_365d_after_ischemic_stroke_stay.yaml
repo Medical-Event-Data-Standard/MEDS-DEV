@@ -1,0 +1,62 @@
+metadata:
+  description:
+    "Recurrent ischemic stroke or death within one year after discharge from a hospital stay with an ischemic stroke,
+    predicted at that discharge. A stroke counts when it is coded in a new hospital stay. Patients who die or start a
+    new hospital stay within a day of the discharge are excluded; such a stay is mostly a transfer. A record that ends
+    before the target window is over is labelled negative. Differences from the source: An event counts only when it
+    is coded in a new hospital stay, so that follow-up codes of the first stroke do not count; events treated without
+    admission are missed. The source counts every death in the year after discharge; deaths on the first day are left
+    out here, together with transfers. The diagnosis of the first stay may be a secondary one. Source literature:
+    Thompson et al. (2014). Formal and informal prediction of recurrent stroke and myocardial infarction after stroke:
+    a systematic review and evaluation of clinical prediction models in a new cohort."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4022243/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): ALOTT, INSPIRE, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_discharge: ???
+  ischemic_stroke: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+  ischemic_stroke_in_stay:
+    expr: and(ischemic_stroke, in_hospital)
+  ischemic_stroke_in_stay_or_death:
+    expr: or(ischemic_stroke_in_stay, death)
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      ischemic_stroke: (1, None)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_admission: (None, 0)
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: ischemic_stroke_in_stay_or_death

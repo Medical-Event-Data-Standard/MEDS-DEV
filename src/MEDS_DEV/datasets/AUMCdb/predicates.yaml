@@ -812,3 +812,128 @@ predicates:
         ^DRUG//START//2[.] Spuitpompen//(Noradrenaline [(]Norepinefrine[)]|Adrenaline [(]Epinefrine[)]|Dopamine
         [(]Inotropin[)]|Fenylefrine)//
   # END generated: literature tasks
+
+  # BEGIN generated: extended literature tasks (circe2aces lit2aces export)
+  # Predicates of the extended literature tasks this dataset is listed for that no entry above defines.
+  # blood_culture: LOINC names checked in Athena; MIMIC-IV item 225401 Blood Cultured (public item dictionary),
+  # AmsterdamUMCdb culture orders
+  blood_culture:
+    code:
+      regex: ^PROCEDURE//Opdr[.] Kweken afnemen//Bloedkweken
+  # body_fluid_culture: body-fluid cultures: MIMIC-IV procedureevents items (blood, CSF, pan, sputum, urine, stool,
+  # wound, BAL culture; charted in the ICU only), AUMCdb culture orders without surveillance swabs, LOINC culture
+  # results elsewhere
+  body_fluid_culture:
+    code:
+      regex: ^PROCEDURE//Opdr[.] Kweken afnemen//(?:Ascitesvochtkweek|Bloedkweken|Drainvochtkweek|Liquorkweek|Sputumkweek|Urinekweek|Wondkweek)
+  # epinephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  epinephrine_infusion_end:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(Adrenaline [(]Epinefrine[)])$
+  # epinephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  epinephrine_infusion_start:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(Adrenaline [(]Epinefrine[)])//.*$
+  # inotrope_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  inotrope_infusion_end:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(Dobutamine [(]Dobutrex[)]|Dopamine [(]Inotropin[)]|Enoximon [(]Perfan[)])$
+  # inotrope_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  inotrope_infusion_start:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(Dobutamine [(]Dobutrex[)]|Dopamine [(]Inotropin[)]|Enoximon [(]Perfan[)])//.*$
+  # lactate_2_or_higher: Threshold from circEWS (make_grid.py); item ids from the public item dictionaries
+  lactate_2_or_higher:
+    code:
+      any:
+        - MEASURE//Lactaat (bloed)//mmol/l
+        - MEASURE//Laktaat Astrup//mmol/l
+        - MEASURE//Laktaat//mmol/l
+    value_min: 2
+    value_min_inclusive: true
+  # mean_bp_60_or_less: Threshold: Moody and Lehman (2009). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  mean_bp_60_or_less:
+    code: MEASURE//ABP gemiddeld//mmHg
+    value_min: 10
+    value_min_inclusive: true
+    value_max: 60
+    value_max_inclusive: true
+  # mean_bp_arterial_reading: Moody and Lehman (2009). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  mean_bp_arterial_reading:
+    code: MEASURE//ABP gemiddeld//mmHg
+    value_min: 10
+    value_min_inclusive: true
+    value_max: 300
+    value_max_inclusive: false
+  # norepinephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  norepinephrine_infusion_end:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(Noradrenaline [(]Norepinefrine[)])$
+  # norepinephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  norepinephrine_infusion_start:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(Noradrenaline [(]Norepinefrine[)])//.*$
+  # systemic_antibiotic: Claude (ATC J01, systemic antibacterials; the antibiotic list of the source is in a
+  # supplement that was not opened); imipenem, sulopenem and quinupristin by name: ATC has them only in combination
+  # codes (J01DH51, J01DH56, J01DI55, J01FG02)
+  systemic_antibiotic:
+    code:
+      any:
+        - DRUG//START//2. Spuitpompen//Amoxicilline (Clamoxyl/Flemoxin)//Nieuwe spuit
+        - DRUG//START//2. Spuitpompen//Benzylpenicilline (Penicilline)//Herstart
+        - DRUG//START//2. Spuitpompen//Benzylpenicilline (Penicilline)//Nieuwe spuit
+        - DRUG//START//2. Spuitpompen//Benzylpenicilline (Penicilline)//Snelheid veranderd
+        - DRUG//START//2. Spuitpompen//Flucloxacilline (Stafoxil/Floxapen)//Herstart
+        - DRUG//START//2. Spuitpompen//Flucloxacilline (Stafoxil/Floxapen)//Nieuwe spuit
+        - DRUG//START//2. Spuitpompen//Flucloxacilline (Stafoxil/Floxapen)//Snelheid veranderd
+        - DRUG//START//Injecties Antimicrobiele middelen//Amoxicilline (Clamoxyl/Flemoxin)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Amoxicilline/Clavulaanzuur (Augmentin)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Benzylpenicilline (Penicilline)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Cefazoline (Kefzol)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Cefotaxim (Claforan)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Ceftazidim (Fortum)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Ceftriaxon (Rocephin)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Cefuroxim (Zinacef)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Ciprofloxacine (Ciproxin)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Clindamycine (Dalacin)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Co-Trimoxazol (Bactrimel)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Doxycycline (Vibramycine)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Erythromycine (Erythrocine)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Flucloxacilline (Stafoxil/Floxapen)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Gentamicine (Garamycin)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Imipenem (Tienam)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Levofloxacine (Tavanic)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Meropenem (Meronem)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Metronidazol (Flagyl)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Piperacilline (Pipcil)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Tobramycine (Obracin)//Nieuwe toediening
+        - DRUG//START//Injecties Antimicrobiele middelen//Vancomycine//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Amoxicilline (Clamoxyl/Flemoxin)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Amoxicilline/Clavulaanzuur (Augmentin)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Ciprofloxacine (Ciproxin)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Claritromycine (Klacid)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Co-trimoxazol forte (Bactrimel)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Doxycycline (Vibramycine)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Erythromycine (Erythrocine)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Levofloxacine (Tavanic)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Metronidazol (Flagyl)//Nieuwe toediening
+        - DRUG//START//Niet iv Antimicrobiele middelen//Vancomycine//Nieuwe toediening
+  # vasopressin_or_phenylephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-
+  # IV and SICdb item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  vasopressin_or_phenylephrine_infusion_end:
+    code:
+      regex: ^DRUG//END//2[.] Spuitpompen//(Fenylefrine)$
+  # vasopressin_or_phenylephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public
+  # MIMIC-IV and SICdb item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  vasopressin_or_phenylephrine_infusion_start:
+    code:
+      regex: ^DRUG//START//2[.] Spuitpompen//(Fenylefrine)//.*$
+  # END generated: extended literature tasks

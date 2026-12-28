@@ -1,0 +1,78 @@
+metadata:
+  description:
+    "Death, or an intensive care stay of at least 3 days, later in the hospital stay of adults, predicted 24 hours
+    after admission (a choice made here; the source gives no prediction time). Patients who are discharged, die or go
+    to intensive care in the first 24 hours are excluded. A stay without a recorded end has no row. Differences from
+    the source: The review does not state the prediction time; 24 hours after admission, as in other MEDS-DEV tasks.
+    The study (Redfern et al. 2018) scores every vital sign set outside intensive care. Source literature: Gerry et
+    al. (2020). Early warning scores for detecting deterioration in adult hospital patients: systematic review and
+    critical appraisal of methodology."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7238890/
+    - https://doi.org/10.1097/CCM.0000000000003359
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): AUMCdb, EHRShot-OMOP, HIRID, PICdb, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - eICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  icu_admission: ???
+  icu_discharge: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  icu_still_open_after_3d:
+    within:
+      of: icu_discharge
+      start: 0d
+      start_inclusive: false
+      end: 3d
+      end_inclusive: false
+      max: 0
+  icu_stay_of_3d:
+    expr: and(icu_admission, icu_still_open_after_3d)
+  death_or_icu_3d:
+    expr: or(death, icu_stay_of_3d)
+trigger: hospital_admission
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      icu_admission: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: death_or_icu_3d

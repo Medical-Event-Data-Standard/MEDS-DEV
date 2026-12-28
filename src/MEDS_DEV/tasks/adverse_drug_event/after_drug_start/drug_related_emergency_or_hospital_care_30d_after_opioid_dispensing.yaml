@@ -1,0 +1,76 @@
+metadata:
+  description:
+    "An emergency visit or hospital stay with a drug-related diagnosis (poisoning by opioids or other narcotics, or a
+    disorder from alcohol or another substance except tobacco) within 30 days after an opioid is dispensed, predicted
+    at the dispensing, in adults without cancer, not pregnant and not in palliative care. Drug exposure means a
+    dispensing by an outpatient pharmacy, or an outpatient prescription where dispensings are not recorded; doses in
+    hospital do not count. Every dispensing is a row, not only the first. A record that ends before the target window
+    is over is labelled negative. Differences from the source: The source also counts drug-related deaths; they need
+    the cause of death and are left out. Codes in any position count. Tobacco (F17) is left out, because it is a
+    routine secondary code in the United States. Substance use known before the dispensing is not excluded, as in the
+    source. Urgent care visits count as emergency visits. The review describes the outcome as hospital care, substance
+    abuse and death of any kind; the paper of Sharma et al. restricts it to drug-related diagnoses. Source literature:
+    Ramírez Medina et al. (2025). A systematic review of machine learning applications in predicting opioid associated
+    adverse events."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11739375/#Sec11
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8160164/
+    - https://pubmed.ncbi.nlm.nih.gov/36574245/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  emergent_encounter_start: ???
+  emergent_encounter_end: ???
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  malignant_neoplasm_not_skin: ???
+  opioid_dispensing: ???
+  drug_related_harm: ???
+  drug_related_harm_in_emergent_encounter:
+    expr: and(drug_related_harm, in_emergent_encounter)
+  pregnancy_record: ???
+  palliative_care: ???
+trigger: opioid_dispensing
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  not_pregnant:
+    start: end - 280d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      pregnancy_record: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      malignant_neoplasm_not_skin: (None, 0)
+      palliative_care: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: drug_related_harm_in_emergent_encounter

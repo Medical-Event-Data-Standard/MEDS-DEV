@@ -1,0 +1,113 @@
+metadata:
+  description:
+    "Circulatory failure within the next 8 hours, predicted every hour of an intensive care stay in patients aged 16
+    or older who are not in circulatory failure. Failure is a mean arterial pressure below 65 mmHg, or a running
+    vasopressor or inotrope infusion, together with a lactate of at least 2 mmol/L measured within 3 hours before or
+    after. In the source the low pressure or drug and the high lactate must hold for two thirds of a 45 minute window;
+    here one pressure value is enough. Time points need a mean arterial pressure in the last hour. One row per hour.
+    Differences from the source: Hourly time points replace the 5 minute grid. The source needs each condition in two
+    thirds of a 45 minute window; here one pressure value is enough. The source interpolates lactate; the 3 hours are
+    its limit for carrying one high value. Pressure limit below 65 mmHg (source: 65 or below), the existing MEDS-DEV
+    predicate. Dopamine, phenylephrine and enoximone count as vasoactive drugs; the source counts the first two only
+    on MIMIC-III. A second source uses a window of 12 hours and a lactate above 2 mmol/L. Source literature: Hyland et
+    al. (2020). Early prediction of circulatory failure in the intensive care unit using machine learning."
+  links:
+    - https://github.com/ratschlab/circEWS/blob/dc5f5ccbc060ece97cc65080d10b3589c251f5c6/circulatory_status/make_grid.py#L242-L253
+    - https://arxiv.org/abs/1904.07990
+    - https://github.com/ratschlab/HIRID-ICU-Benchmark/blob/bee770094bf8389920bc09823895b87e09a563dd/icu_benchmarks/endpoints/endpoint_benchmark.py#L498-L542
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - SICdb
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  map: ???
+  abnormally_low_map: ???
+  lactate_2_or_higher: ???
+  norepinephrine_infusion_start: ???
+  norepinephrine_infusion_end: ???
+  epinephrine_infusion_start: ???
+  epinephrine_infusion_end: ???
+  vasopressin_or_phenylephrine_infusion_start: ???
+  vasopressin_or_phenylephrine_infusion_end: ???
+  inotrope_infusion_start: ???
+  inotrope_infusion_end: ???
+  norepinephrine_running:
+    during:
+      opens: norepinephrine_infusion_start
+      closes: norepinephrine_infusion_end
+      end_inclusive: false
+  epinephrine_running:
+    during:
+      opens: epinephrine_infusion_start
+      closes: epinephrine_infusion_end
+      end_inclusive: false
+  vasopressin_or_phenylephrine_running:
+    during:
+      opens: vasopressin_or_phenylephrine_infusion_start
+      closes: vasopressin_or_phenylephrine_infusion_end
+      end_inclusive: false
+  inotrope_running:
+    during:
+      opens: inotrope_infusion_start
+      closes: inotrope_infusion_end
+      end_inclusive: false
+  low_map_or_vasoactive:
+    expr: or(abnormally_low_map, norepinephrine_running, epinephrine_running, vasopressin_or_phenylephrine_running, inotrope_running)
+  lactate_high_within_3h:
+    within:
+      of: lactate_2_or_higher
+      start: -3h
+      end: 3h
+  lactate_high_last_3h:
+    within:
+      of: lactate_2_or_higher
+      start: -3h
+      end: 0d
+  circulatory_failure:
+    expr: and(map, low_map_or_vasoactive, lactate_high_within_3h)
+  circulatory_failure_known:
+    expr: and(map, low_map_or_vasoactive, lactate_high_last_3h)
+trigger:
+  predicate: icu_admission
+  every: 1h
+  until: icu_discharge
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 5844d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  not_in_failure:
+    start: end - 1h
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      map: (1, None)
+      circulatory_failure_known: (None, 0)
+  target:
+    start: trigger
+    end: start + 8h
+    start_inclusive: false
+    end_inclusive: true
+    label: circulatory_failure

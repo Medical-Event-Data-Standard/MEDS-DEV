@@ -3559,3 +3559,478 @@ predicates:
     code:
       regex: ^INFUSION//START//(221906|221289|221749|229630|229631|229632|221662|222315|229617|229709|229764)//(mcg/kg/min|mcg/min|mcg/kg/hour|units/hour|units/min|ng/kg/min)$
   # END generated: literature tasks
+
+  # BEGIN generated: extended literature tasks (circe2aces lit2aces export)
+  # Predicates of the extended literature tasks this dataset is listed for that no entry above defines.
+  # A drug that starts a task counts only as an eMAR administration; <drug>_history also counts orders. eMAR doses
+  # recorded outside the admission and discharge times count too; cause not checked.
+  # acute_kidney_failure_any: Claude (from the disease name)
+  acute_kidney_failure_any:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N17)|DIAGNOSIS//ICD//9CM//(?:584))
+  # acute_kidney_failure_n179: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
+  # Mappings map to it
+  acute_kidney_failure_n179:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N179)|DIAGNOSIS//ICD//9CM//(?:5849))
+  # acute_tubular_necrosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the
+  # source codes that map to them); ICD-10-CM N17.0 added by its name
+  acute_tubular_necrosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N170)|DIAGNOSIS//ICD//9CM//(?:5845))
+  # anemia_in_chronic_disease_d638: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General
+  # Equivalence Mappings map to it
+  anemia_in_chronic_disease_d638:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D638)|DIAGNOSIS//ICD//9CM//(?:28529))
+  # anemia_in_ckd_d631: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
+  # map to it
+  anemia_in_ckd_d631:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D631)|DIAGNOSIS//ICD//9CM//(?:28521))
+  # atrial_fibrillation_42731: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
+  # Mappings map to it
+  atrial_fibrillation_42731:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I480|I481|I482|I4891)|DIAGNOSIS//ICD//9CM//(?:42731))
+  # body_fluid_culture: body-fluid cultures: MIMIC-IV procedureevents items (blood, CSF, pan, sputum, urine, stool,
+  # wound, BAL culture; charted in the ICU only), AUMCdb culture orders without surveillance swabs, LOINC culture
+  # results elsewhere
+  body_fluid_culture:
+    code:
+      any:
+        - PROCEDURE//START//225401
+        - PROCEDURE//START//225437
+        - PROCEDURE//START//225444
+        - PROCEDURE//START//225451
+        - PROCEDURE//START//225454
+        - PROCEDURE//START//225814
+        - PROCEDURE//START//225816
+        - PROCEDURE//START//225817
+  # bph_with_luts_n401: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
+  # map to it
+  bph_with_luts_n401:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N401)|DIAGNOSIS//ICD//9CM//(?:60001))
+  # cardiomyopathy_4254: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
+  # map to it
+  cardiomyopathy_4254:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I420|I425|I428|I429)|DIAGNOSIS//ICD//9CM//(?:4254))
+  # cardiomyopathy_any: Claude (from the disease name)
+  cardiomyopathy_any:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I42|I43)|DIAGNOSIS//ICD//9CM//(?:425))
+  # cardiovascular_condition_at_death: Claude, for the OMOP concept sets of the source (inst/cohorts/6.json)
+  cardiovascular_condition_at_death:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I21|I22|I46|I50|I60|I61|I62|I63)|DIAGNOSIS//ICD//9CM//(?:410|4275|428|430|431|432|43301|43311|43321|43331|43381|43391|43401|43411|43491|7981|7982))
+  # ckd_stage_3_n183: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
+  # map to it
+  ckd_stage_3_n183:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N183)|DIAGNOSIS//ICD//9CM//(?:5853))
+  # ckd_stage_3_to_5_prior: Claude (from the disease name)
+  ckd_stage_3_to_5_prior:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N183|N184|N185|N186)|DIAGNOSIS//ICD//9CM//(?:5853|5854|5855|5856))
+  # congestive_heart_failure_4280: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General
+  # Equivalence Mappings map to it
+  congestive_heart_failure_4280:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I502|I503|I504|I50814|I509)|DIAGNOSIS//ICD//9CM//(?:4280))
+  # copd_or_emphysema: Claude, for the OMOP concept Chronic obstructive lung disease of the source
+  # (inst/cohorts/5.json), which includes emphysema
+  copd_or_emphysema:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:J43|J44)|DIAGNOSIS//ICD//9CM//(?:4912|492|4932|496))
+  # coronary_revascularization: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
+  # the source codes that map to them) (with its CPT codes); ICD-10-PCS 027 (dilation of coronary arteries) and the
+  # CPT codes of percutaneous coronary intervention added by their names
+  coronary_revascularization:
+    code:
+      regex: ^(?:PROCEDURE//ICD//10PCS//(?:0210083(?://|$)|0210088(?://|$)|0210089(?://|$)|021008C(?://|$)|021008F(?://|$)|021008W(?://|$)|0210093(?://|$)|0210098(?://|$)|0210099(?://|$)|021009C(?://|$)|021009F(?://|$)|021009W(?://|$)|02100A3(?://|$)|02100A8(?://|$)|02100A9(?://|$)|02100AC(?://|$)|02100AF(?://|$)|02100AW(?://|$)|02100J3(?://|$)|02100J8(?://|$)|02100J9(?://|$)|02100JC(?://|$)|02100JF(?://|$)|02100JW(?://|$)|02100K3(?://|$)|02100K8(?://|$)|02100K9(?://|$)|02100KC(?://|$)|02100KF(?://|$)|02100KW(?://|$)|02100Z3(?://|$)|02100Z8(?://|$)|02100Z9(?://|$)|02100ZC(?://|$)|02100ZF(?://|$)|0210344(?://|$)|02103D4(?://|$)|0210444(?://|$)|0210483(?://|$)|0210488(?://|$)|0210489(?://|$)|021048C(?://|$)|021048F(?://|$)|021048W(?://|$)|0210493(?://|$)|0210498(?://|$)|0210499(?://|$)|021049C(?://|$)|021049F(?://|$)|021049W(?://|$)|02104A3(?://|$)|02104A8(?://|$)|02104A9(?://|$)|02104AC(?://|$)|02104AF(?://|$)|02104AW(?://|$)|02104D4(?://|$)|02104J3(?://|$)|02104J8(?://|$)|02104J9(?://|$)|02104JC(?://|$)|02104JF(?://|$)|02104JW(?://|$)|02104K3(?://|$)|02104K8(?://|$)|02104K9(?://|$)|02104KC(?://|$)|02104KF(?://|$)|02104KW(?://|$)|02104Z3(?://|$)|02104Z8(?://|$)|02104Z9(?://|$)|02104ZC(?://|$)|02104ZF(?://|$)|0211083(?://|$)|0211088(?://|$)|0211089(?://|$)|021108C(?://|$)|021108F(?://|$)|021108W(?://|$)|0211093(?://|$)|0211098(?://|$)|0211099(?://|$)|021109C(?://|$)|021109F(?://|$)|021109W(?://|$)|02110A3(?://|$)|02110A8(?://|$)|02110A9(?://|$)|02110AC(?://|$)|02110AF(?://|$)|02110AW(?://|$)|02110J3(?://|$)|02110J8(?://|$)|02110J9(?://|$)|02110JC(?://|$)|02110JF(?://|$)|02110JW(?://|$)|02110K3(?://|$)|02110K8(?://|$)|02110K9(?://|$)|02110KC(?://|$)|02110KF(?://|$)|02110KW(?://|$)|02110Z3(?://|$)|02110Z8(?://|$)|02110Z9(?://|$)|02110ZC(?://|$)|02110ZF(?://|$)|0211344(?://|$)|02113D4(?://|$)|0211444(?://|$)|0211483(?://|$)|0211488(?://|$)|0211489(?://|$)|021148C(?://|$)|021148F(?://|$)|021148W(?://|$)|0211493(?://|$)|0211498(?://|$)|0211499(?://|$)|021149C(?://|$)|021149F(?://|$)|021149W(?://|$)|02114A3(?://|$)|02114A8(?://|$)|02114A9(?://|$)|02114AC(?://|$)|02114AF(?://|$)|02114AW(?://|$)|02114D4(?://|$)|02114J3(?://|$)|02114J8(?://|$)|02114J9(?://|$)|02114JC(?://|$)|02114JF(?://|$)|02114JW(?://|$)|02114K3(?://|$)|02114K8(?://|$)|02114K9(?://|$)|02114KC(?://|$)|02114KF(?://|$)|02114KW(?://|$)|02114Z3(?://|$)|02114Z8(?://|$)|02114Z9(?://|$)|02114ZC(?://|$)|02114ZF(?://|$)|0212083(?://|$)|0212088(?://|$)|0212089(?://|$)|021208C(?://|$)|021208F(?://|$)|021208W(?://|$)|0212093(?://|$)|0212098(?://|$)|0212099(?://|$)|021209C(?://|$)|021209F(?://|$)|021209W(?://|$)|02120A3(?://|$)|02120A8(?://|$)|02120A9(?://|$)|02120AC(?://|$)|02120AF(?://|$)|02120AW(?://|$)|02120J3(?://|$)|02120J8(?://|$)|02120J9(?://|$)|02120JC(?://|$)|02120JF(?://|$)|02120JW(?://|$)|02120K3(?://|$)|02120K8(?://|$)|02120K9(?://|$)|02120KC(?://|$)|02120KF(?://|$)|02120KW(?://|$)|02120Z3(?://|$)|02120Z8(?://|$)|02120Z9(?://|$)|02120ZC(?://|$)|02120ZF(?://|$)|0212344(?://|$)|02123D4(?://|$)|0212444(?://|$)|0212483(?://|$)|0212488(?://|$)|0212489(?://|$)|021248C(?://|$)|021248F(?://|$)|021248W(?://|$)|0212493(?://|$)|0212498(?://|$)|0212499(?://|$)|021249C(?://|$)|021249F(?://|$)|021249W(?://|$)|02124A3(?://|$)|02124A8(?://|$)|02124A9(?://|$)|02124AC(?://|$)|02124AF(?://|$)|02124AW(?://|$)|02124D4(?://|$)|02124J3(?://|$)|02124J8(?://|$)|02124J9(?://|$)|02124JC(?://|$)|02124JF(?://|$)|02124JW(?://|$)|02124K3(?://|$)|02124K8(?://|$)|02124K9(?://|$)|02124KC(?://|$)|02124KF(?://|$)|02124KW(?://|$)|02124Z3(?://|$)|02124Z8(?://|$)|02124Z9(?://|$)|02124ZC(?://|$)|02124ZF(?://|$)|0213083(?://|$)|0213088(?://|$)|0213089(?://|$)|021308C(?://|$)|021308F(?://|$)|021308W(?://|$)|0213093(?://|$)|0213098(?://|$)|0213099(?://|$)|021309C(?://|$)|021309F(?://|$)|021309W(?://|$)|02130A3(?://|$)|02130A8(?://|$)|02130A9(?://|$)|02130AC(?://|$)|02130AF(?://|$)|02130AW(?://|$)|02130J3(?://|$)|02130J8(?://|$)|02130J9(?://|$)|02130JC(?://|$)|02130JF(?://|$)|02130JW(?://|$)|02130K3(?://|$)|02130K8(?://|$)|02130K9(?://|$)|02130KC(?://|$)|02130KF(?://|$)|02130KW(?://|$)|02130Z3(?://|$)|02130Z8(?://|$)|02130Z9(?://|$)|02130ZC(?://|$)|02130ZF(?://|$)|0213344(?://|$)|02133D4(?://|$)|0213444(?://|$)|0213483(?://|$)|0213488(?://|$)|0213489(?://|$)|021348C(?://|$)|021348F(?://|$)|021348W(?://|$)|0213493(?://|$)|0213498(?://|$)|0213499(?://|$)|021349C(?://|$)|021349F(?://|$)|021349W(?://|$)|02134A3(?://|$)|02134A8(?://|$)|02134A9(?://|$)|02134AC(?://|$)|02134AF(?://|$)|02134AW(?://|$)|02134D4(?://|$)|02134J3(?://|$)|02134J8(?://|$)|02134J9(?://|$)|02134JC(?://|$)|02134JF(?://|$)|02134JW(?://|$)|02134K3(?://|$)|02134K8(?://|$)|02134K9(?://|$)|02134KC(?://|$)|02134KF(?://|$)|02134KW(?://|$)|02134Z3(?://|$)|02134Z8(?://|$)|02134Z9(?://|$)|02134ZC(?://|$)|02134ZF(?://|$)|021K0Z5(?://|$)|021K4Z5(?://|$)|021L0Z5(?://|$)|021L4Z5(?://|$)|0270046(?://|$)|027004Z(?://|$)|0270056(?://|$)|027005Z(?://|$)|0270066(?://|$)|027006Z(?://|$)|0270076(?://|$)|027007Z(?://|$)|02700D6(?://|$)|02700DZ(?://|$)|02700E6(?://|$)|02700EZ(?://|$)|02700F6(?://|$)|02700FZ(?://|$)|02700G6(?://|$)|02700GZ(?://|$)|02700T6(?://|$)|02700TZ(?://|$)|02700Z6(?://|$)|02700ZZ(?://|$)|0270346(?://|$)|027034Z(?://|$)|0270356(?://|$)|027035Z(?://|$)|0270366(?://|$)|027036Z(?://|$)|0270376(?://|$)|027037Z(?://|$)|02703D6(?://|$)|02703DZ(?://|$)|02703E6(?://|$)|02703EZ(?://|$)|02703F6(?://|$)|02703FZ(?://|$)|02703G6(?://|$)|02703GZ(?://|$)|02703T6(?://|$)|02703TZ(?://|$)|02703Z6(?://|$)|02703ZZ(?://|$)|0270446(?://|$)|027044Z(?://|$)|0270456(?://|$)|027045Z(?://|$)|0270466(?://|$)|027046Z(?://|$)|0270476(?://|$)|027047Z(?://|$)|02704D6(?://|$)|02704DZ(?://|$)|02704E6(?://|$)|02704EZ(?://|$)|02704F6(?://|$)|02704FZ(?://|$)|02704G6(?://|$)|02704GZ(?://|$)|02704T6(?://|$)|02704TZ(?://|$)|02704Z6(?://|$)|02704ZZ(?://|$)|0271046(?://|$)|027104Z(?://|$)|0271056(?://|$)|027105Z(?://|$)|0271066(?://|$)|027106Z(?://|$)|0271076(?://|$)|027107Z(?://|$)|02710D6(?://|$)|02710DZ(?://|$)|02710E6(?://|$)|02710EZ(?://|$)|02710F6(?://|$)|02710FZ(?://|$)|02710G6(?://|$)|02710GZ(?://|$)|02710T6(?://|$)|02710TZ(?://|$)|02710Z6(?://|$)|02710ZZ(?://|$)|0271346(?://|$)|027134Z(?://|$)|0271356(?://|$)|027135Z(?://|$)|0271366(?://|$)|027136Z(?://|$)|0271376(?://|$)|027137Z(?://|$)|02713D6(?://|$)|02713DZ(?://|$)|02713E6(?://|$)|02713EZ(?://|$)|02713F6(?://|$)|02713FZ(?://|$)|02713G6(?://|$)|02713GZ(?://|$)|02713T6(?://|$)|02713TZ(?://|$)|02713Z6(?://|$)|02713ZZ(?://|$)|0271446(?://|$)|027144Z(?://|$)|0271456(?://|$)|027145Z(?://|$)|0271466(?://|$)|027146Z(?://|$)|0271476(?://|$)|027147Z(?://|$)|02714D6(?://|$)|02714DZ(?://|$)|02714E6(?://|$)|02714EZ(?://|$)|02714F6(?://|$)|02714FZ(?://|$)|02714G6(?://|$)|02714GZ(?://|$)|02714T6(?://|$)|02714TZ(?://|$)|02714Z6(?://|$)|02714ZZ(?://|$)|0272046(?://|$)|027204Z(?://|$)|0272056(?://|$)|027205Z(?://|$)|0272066(?://|$)|027206Z(?://|$)|0272076(?://|$)|027207Z(?://|$)|02720D6(?://|$)|02720DZ(?://|$)|02720E6(?://|$)|02720EZ(?://|$)|02720F6(?://|$)|02720FZ(?://|$)|02720G6(?://|$)|02720GZ(?://|$)|02720T6(?://|$)|02720TZ(?://|$)|02720Z6(?://|$)|02720ZZ(?://|$)|0272346(?://|$)|027234Z(?://|$)|0272356(?://|$)|027235Z(?://|$)|0272366(?://|$)|027236Z(?://|$)|0272376(?://|$)|027237Z(?://|$)|02723D6(?://|$)|02723DZ(?://|$)|02723E6(?://|$)|02723EZ(?://|$)|02723F6(?://|$)|02723FZ(?://|$)|02723G6(?://|$)|02723GZ(?://|$)|02723T6(?://|$)|02723TZ(?://|$)|02723Z6(?://|$)|02723ZZ(?://|$)|0272446(?://|$)|027244Z(?://|$)|0272456(?://|$)|027245Z(?://|$)|0272466(?://|$)|027246Z(?://|$)|0272476(?://|$)|027247Z(?://|$)|02724D6(?://|$)|02724DZ(?://|$)|02724E6(?://|$)|02724EZ(?://|$)|02724F6(?://|$)|02724FZ(?://|$)|02724G6(?://|$)|02724GZ(?://|$)|02724T6(?://|$)|02724TZ(?://|$)|02724Z6(?://|$)|02724ZZ(?://|$)|0273046(?://|$)|027304Z(?://|$)|0273056(?://|$)|027305Z(?://|$)|0273066(?://|$)|027306Z(?://|$)|0273076(?://|$)|027307Z(?://|$)|02730D6(?://|$)|02730DZ(?://|$)|02730E6(?://|$)|02730EZ(?://|$)|02730F6(?://|$)|02730FZ(?://|$)|02730G6(?://|$)|02730GZ(?://|$)|02730T6(?://|$)|02730TZ(?://|$)|02730Z6(?://|$)|02730ZZ(?://|$)|0273346(?://|$)|027334Z(?://|$)|0273356(?://|$)|027335Z(?://|$)|0273366(?://|$)|027336Z(?://|$)|0273376(?://|$)|027337Z(?://|$)|02733D6(?://|$)|02733DZ(?://|$)|02733E6(?://|$)|02733EZ(?://|$)|02733F6(?://|$)|02733FZ(?://|$)|02733G6(?://|$)|02733GZ(?://|$)|02733T6(?://|$)|02733TZ(?://|$)|02733Z6(?://|$)|02733ZZ(?://|$)|0273446(?://|$)|027344Z(?://|$)|0273456(?://|$)|027345Z(?://|$)|0273466(?://|$)|027346Z(?://|$)|0273476(?://|$)|027347Z(?://|$)|02734D6(?://|$)|02734DZ(?://|$)|02734E6(?://|$)|02734EZ(?://|$)|02734F6(?://|$)|02734FZ(?://|$)|02734G6(?://|$)|02734GZ(?://|$)|02734T6(?://|$)|02734TZ(?://|$)|02734Z6(?://|$)|02734ZZ(?://|$))|PROCEDURE//ICD//9CM//(?:0066|3601|3602|3605|3606|3607|3610|3611|3612|3613|3614|3615|3616|3617|3619))
+  # cyclophosphamide_dose: Fu et al. (cyclophosphamide + doxorubicin + vincristine as a combination); ATC checked in
+  # Athena
+  cyclophosphamide_dose:
+    code:
+      regex:
+        ^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:1505(?:0(?:541|641)|4841)|54(?:038(?:225|325)|41(?:2925|3025)))|781324494)|100190956(?:01|16)|70121123901))$)
+  # cytotoxic_drug: Fu et al. (Methods, description of prediction tasks); ATC checked in Athena
+  cytotoxic_drug:
+    code:
+      regex:
+        ^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:0(?:7420101|975290(?:1|3))|153(?:09(?:145|520)|22022|40420)|24582411|75800180)|1439(?:51101|70(?:101|201))|4090201(?:10|20)|703(?:324811|4(?:2(?:3901|4(?:601|801))|43411)|5(?:65(?:301|601)|74(?:711|811))))|1(?:5054004301|67290(?:1(?:14(?:08|31)|5131)|2(?:8838|9512)))|25021020251|4(?:2367052025|4567051001)|55390029201|6(?:0505612801|1703033956|3(?:32301(?:0(?:3(?:51|65)|4(?:25|50))|7260|9355)|45903(?:4804|9(?:120|602)))|6758005003|7457053316)))$)
+  # doxorubicin_dose: Fu et al. (cyclophosphamide + doxorubicin + vincristine as a combination); ATC checked in
+  # Athena
+  doxorubicin_dose:
+    code:
+      regex:
+        ^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:13110679|69303420)|143927701|338006301|703504001)|1(?:0019092001|7314960001)|43598028335|5(?:5390023(?:210|301)|9676096001)|63323088330|70(?:710153001|860020851)))$)
+  # drug_resistant_epilepsy: the cohort names "Intractable Epilepsy" by two SNOMED concepts that are no longer
+  # standard, so the list is every ICD-10-CM G40 and ICD-9-CM 345 code whose name says "intractable"; completed by
+  # the names of the ICD headers
+  drug_resistant_epilepsy:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:G4001|G4011|G4021|G4031|G4041|G40511|G40519|G40803|G40804|G40813|G40814|G40819|G40823|G40824|G4083|G40843|G40844|G4091|G40A1|G40B1|G40C1)|DIAGNOSIS//ICD//9CM//(?:34501|34511|34541|34551|34561|34571|34581|34591))
+  # echocardiography_or_right_heart_catheterization: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26
+  # (standard concepts, and the source codes that map to them) (with its CPT codes); completed by the names of the
+  # ICD headers
+  echocardiography_or_right_heart_catheterization:
+    code:
+      regex: ^(?:PROCEDURE//ICD//10PCS//(?:4A020N6(?://|$)|4A020N8(?://|$)|4A023N6(?://|$)|4A023N8(?://|$)|4A027N6(?://|$)|4A027N8(?://|$)|4A028N6(?://|$)|4A028N8(?://|$)|B244YZZ(?://|$)|B244ZZ3(?://|$)|B244ZZ4(?://|$)|B244ZZZ(?://|$)|B245YZZ(?://|$)|B245ZZ3(?://|$)|B245ZZ4(?://|$)|B245ZZZ(?://|$)|B246YZZ(?://|$)|B246ZZ3(?://|$)|B246ZZ4(?://|$)|B246ZZZ(?://|$)|B24BYZZ(?://|$)|B24BZZ3(?://|$)|B24BZZ4(?://|$)|B24BZZZ(?://|$)|B24DYZZ(?://|$)|B24DZZ3(?://|$)|B24DZZ4(?://|$)|B24DZZZ(?://|$))|PROCEDURE//ICD//9CM//(?:3721|3723|3728|8872))
+  # elevated_psa_r972: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
+  # map to it
+  elevated_psa_r972:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:R972)|DIAGNOSIS//ICD//9CM//(?:79093))
+  # epinephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  epinephrine_infusion_end:
+    code:
+      regex: ^INFUSION//END//(221289|229617)(//.*)?$
+  # epinephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  epinephrine_infusion_start:
+    code:
+      regex: ^INFUSION//START//(221289|229617)(//.*)?$
+  # erectile_dysfunction_n52: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
+  # Mappings map to it
+  erectile_dysfunction_n52:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N52)|DIAGNOSIS//ICD//9CM//(?:60784))
+  # fecal_incontinence: ICD-10-CM R15 and ICD-9-CM 787.6 by their names, and the SNOMED concepts they map to; the
+  # cohort's own set resolves to encopresis only
+  fecal_incontinence:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:R15)|DIAGNOSIS//ICD//9CM//(?:7876))
+  # glucose_above_270: Threshold: Kyi et al. (15 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  glucose_above_270:
+    code:
+      any:
+        - LAB//RESULT//50931//mg/dL
+        - LAB//RESULT//52569//mg/dL
+        - LAB//RESULT//50809//mg/dL
+        - ICU_CHART//220621//mg/dL
+        - ICU_CHART//226537//mg/dL
+    value_min: 270
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_below_72: Threshold: Kyi et al. (4 mmol/L). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  glucose_below_72:
+    code:
+      any:
+        - LAB//RESULT//50931//mg/dL
+        - LAB//RESULT//52569//mg/dL
+        - LAB//RESULT//50809//mg/dL
+        - ICU_CHART//220621//mg/dL
+        - ICU_CHART//226537//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 72
+    value_max_inclusive: false
+  # glucose_lowering_drug: Claude (ATC A10, drugs used in diabetes; the paper lists no drugs)
+  glucose_lowering_drug:
+    code:
+      regex:
+        '^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:0(?:2(?:751(?:0(?:01|17)|101|201)|8(?:215(?:01|17)|50101|715(?:01|17)))|60(?:11231|27731)|9035201)|2(?:6286148|931(?:5818|6020))|39022(?:110|211|311)|5401412(?:0|5)|78035105|8(?:7607311|82(?:22033|50033))|93(?:72(?:1201|5401)|947753))|1(?:43991901|69(?:008(?:181|481)|183311|2(?:55013|66097)|3(?:20111|68(?:512|712))|406012|750111)|72(?:364910|4(?:33(?:010|110)|43510)|571(?:010|210))|82264789)|3(?:10621030|38012612)|5(?:74024(?:001|201)|97015(?:2(?:37|90)|337))|904(?:5(?:63(?:461|561)|79461)|6(?:32661|68961)|716261))|16729002210|23155010201|4(?:2571010101|3353034480|9999010830)|5(?:0268053115|10790(?:17220|42520|51(?:320|520)|8(?:1(?:020|120)|7(?:2(?:01|20)|320))|97(?:220|320))|5289061401|9762503(?:101|201|301))|6(?:068701(?:4301|5501)|2584025901|3739011910|47640(?:1510(?:4|5)|45125)|80840(?:11(?:101|201)|29521|45821))))$|(?:MEDICATION//(?:Dapagliflozin//Administered//UNK|Empagliflozin//Administered//UNK|Gl(?:ipiZIDE(?:
+        XL//Administered//UNK|//Administered//UNK)|yBURIDE//Administered//UNK)|MetFORMIN (?:\(Glucophage\)//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Delayed Administered//UNK)|XR \(Glucophage XR\)//Administered//UNK)|Pioglitazone//Administered//UNK|Repaglinide//Administered//UNK|glimepiride//Administered//UNK))$)'
+  # gout_m10_m1a: ICD-10 list in Supplementary Table 1 of the source (M10); ICD-10-CM M1A (chronic gout) is part of
+  # ICD-10 M10; ICD-9-CM equivalents by Claude
+  gout_m10_m1a:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:M10|M1A)|DIAGNOSIS//ICD//9CM//(?:274))
+  # gout_unspecified_m109: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
+  # Mappings map to it
+  gout_unspecified_m109:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:M109)|DIAGNOSIS//ICD//9CM//(?:2749))
+  # hba1c_6_5_percent_or_more: threshold of the cohort; LOINC codes by name (hemoglobin A1c as a share of
+  # hemoglobin)
+  hba1c_6_5_percent_or_more:
+    code: LAB//RESULT//50852//%
+    value_max: 30
+    value_min: 6.5
+    value_min_inclusive: true
+    value_max_inclusive: true
+  # heart_failure_i50_any: Claude (from the disease name)
+  heart_failure_i50_any:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I50)|DIAGNOSIS//ICD//9CM//(?:428))
+  # hemoglobin_below_8: Threshold: Fu et al. LOINC codes and dataset codes: Claude, from LOINC and the datasets'
+  # code metadata
+  hemoglobin_below_8:
+    code:
+      any:
+        - LAB//RESULT//51222//g/dL
+        - LAB//RESULT//50811//g/dL
+        - ICU_CHART//220228//g/dl
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # hypertension_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the
+  # source codes that map to them); pregnancy and newborn codes removed, hypertensive heart and kidney disease
+  # (ICD-10-CM I11 to I13, ICD-9-CM 402 to 404) added by name
+  hypertension_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I10|I11|I12|I13|I15|I16|I1A)|DIAGNOSIS//ICD//9CM//(?:401|402|403|404|405))
+  # iabp_end: Claude (procedure name in the source); MIMIC-IV item 224272 "IABP line"
+  iabp_end:
+    code: PROCEDURE//END//224272
+  # iabp_start: Claude (procedure name in the source); MIMIC-IV item 224272 "IABP line"
+  iabp_start:
+    code: PROCEDURE//START//224272
+  # inotrope_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  inotrope_infusion_end:
+    code:
+      regex: ^INFUSION//END//(221653|221662|221986)(//.*)?$
+  # inotrope_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb item
+  # dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  inotrope_infusion_start:
+    code:
+      regex: ^INFUSION//START//(221653|221662|221986)(//.*)?$
+  # iron_deficiency_anemia_any: Claude (from the disease name)
+  iron_deficiency_anemia_any:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D50)|DIAGNOSIS//ICD//9CM//(?:280))
+  # iron_deficiency_anemia_d509: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
+  # Mappings map to it
+  iron_deficiency_anemia_d509:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D509)|DIAGNOSIS//ICD//9CM//(?:2809))
+  # left_heart_disease_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
+  # the source codes that map to them); I27.22 removed because it is the outcome itself. Congestive heart failure is
+  # in as ICD-9-CM 428.0. Heart failure without a type (ICD-10-CM I50.9, ICD-9-CM 428.9) is out: it maps to the
+  # SNOMED concept Heart failure, which lies above the concepts of the cohort and not under them. ICD-10-CM files
+  # "congestive heart failure NOS" under I50.9, so sites with ICD-10 data may want to add it; completed by the names
+  # of the ICD headers
+  left_heart_disease_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:A3681|B3324|D8685|E7405|I05|I06|I071|I072|I080|I081|I082|I083|I11|I13|I20|I21|I22|I235|I237|I24|I25|I34|I35|I361|I362|I42|I43|I501|I502|I503|I504|I50814|I5082|I515|I5181|O903|P294|Q230|Q231|Q232|Q233|Q238|Q239|Q244|Q253)|DIAGNOSIS//ICD//9CM//(?:09321|09322|394|395|396|39891|402|404|410|411|412|413|414|4240|4241|425|4280|4281|4282|4283|4284|4291|42983|6745|7463|7464|7465|7466|74681))
+  # left_heart_failure_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
+  # the source codes that map to them); pulmonary hypertension and peripartum cardiomyopathy codes removed;
+  # completed by the names of the ICD headers
+  left_heart_failure_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I110|I130|I132|I501|I502|I503|I504|I50814|I5082)|DIAGNOSIS//ICD//9CM//(?:39891|40201|40211|40291|40401|40403|40411|40413|40491|40493|4280|4281|4282|4283|4284))
+  # leg_foot_or_toe_amputation: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
+  # the source codes that map to them); ICD-10-PCS 0Y6 (detachment, lower extremities) and the CPT codes of the
+  # levels the ICD-9-CM codes include added by their names
+  leg_foot_or_toe_amputation:
+    code:
+      regex: ^(?:PROCEDURE//ICD//10PCS//(?:0Y620ZZ(?://|$)|0Y630ZZ(?://|$)|0Y640ZZ(?://|$)|0Y670ZZ(?://|$)|0Y680ZZ(?://|$)|0Y6C0Z1(?://|$)|0Y6C0Z2(?://|$)|0Y6C0Z3(?://|$)|0Y6D0Z1(?://|$)|0Y6D0Z2(?://|$)|0Y6D0Z3(?://|$)|0Y6F0ZZ(?://|$)|0Y6G0ZZ(?://|$)|0Y6H0Z1(?://|$)|0Y6H0Z2(?://|$)|0Y6H0Z3(?://|$)|0Y6J0Z1(?://|$)|0Y6J0Z2(?://|$)|0Y6J0Z3(?://|$)|0Y6M0Z0(?://|$)|0Y6M0Z4(?://|$)|0Y6M0Z5(?://|$)|0Y6M0Z6(?://|$)|0Y6M0Z7(?://|$)|0Y6M0Z8(?://|$)|0Y6M0Z9(?://|$)|0Y6M0ZB(?://|$)|0Y6M0ZC(?://|$)|0Y6M0ZD(?://|$)|0Y6M0ZF(?://|$)|0Y6N0Z0(?://|$)|0Y6N0Z4(?://|$)|0Y6N0Z5(?://|$)|0Y6N0Z6(?://|$)|0Y6N0Z7(?://|$)|0Y6N0Z8(?://|$)|0Y6N0Z9(?://|$)|0Y6N0ZB(?://|$)|0Y6N0ZC(?://|$)|0Y6N0ZD(?://|$)|0Y6N0ZF(?://|$)|0Y6P0Z0(?://|$)|0Y6P0Z1(?://|$)|0Y6P0Z2(?://|$)|0Y6P0Z3(?://|$)|0Y6Q0Z0(?://|$)|0Y6Q0Z1(?://|$)|0Y6Q0Z2(?://|$)|0Y6Q0Z3(?://|$)|0Y6R0Z0(?://|$)|0Y6R0Z1(?://|$)|0Y6R0Z2(?://|$)|0Y6R0Z3(?://|$)|0Y6S0Z0(?://|$)|0Y6S0Z1(?://|$)|0Y6S0Z2(?://|$)|0Y6S0Z3(?://|$)|0Y6T0Z0(?://|$)|0Y6T0Z1(?://|$)|0Y6T0Z2(?://|$)|0Y6T0Z3(?://|$)|0Y6U0Z0(?://|$)|0Y6U0Z1(?://|$)|0Y6U0Z2(?://|$)|0Y6U0Z3(?://|$)|0Y6V0Z0(?://|$)|0Y6V0Z1(?://|$)|0Y6V0Z2(?://|$)|0Y6V0Z3(?://|$)|0Y6W0Z0(?://|$)|0Y6W0Z1(?://|$)|0Y6W0Z2(?://|$)|0Y6W0Z3(?://|$)|0Y6X0Z0(?://|$)|0Y6X0Z1(?://|$)|0Y6X0Z2(?://|$)|0Y6X0Z3(?://|$)|0Y6Y0Z0(?://|$)|0Y6Y0Z1(?://|$)|0Y6Y0Z2(?://|$)|0Y6Y0Z3(?://|$))|PROCEDURE//ICD//9CM//(?:841|8410|8411|8412|8413|8414|8415|8416|8417|8418|8419))
+  # lung_resection: ICD-9-CM resection codes of the cohort; ICD-10-PCS excision and resection of lung and lobes by
+  # name (the cohort lists whole-lung body parts only); its ablation, plication, volume-reduction and repair codes
+  # removed; CPT codes of anatomical resection by name. The CPT list has no wedge resection codes: add your own
+  lung_resection:
+    code:
+      regex: ^(?:PROCEDURE//ICD//10PCS//(?:0BBC0ZZ(?://|$)|0BBC4ZZ(?://|$)|0BBD0ZZ(?://|$)|0BBD4ZZ(?://|$)|0BBF0ZZ(?://|$)|0BBF4ZZ(?://|$)|0BBG0ZZ(?://|$)|0BBG4ZZ(?://|$)|0BBH0ZZ(?://|$)|0BBH4ZZ(?://|$)|0BBJ0ZZ(?://|$)|0BBJ4ZZ(?://|$)|0BBK0ZZ(?://|$)|0BBK4ZZ(?://|$)|0BBL0ZZ(?://|$)|0BBL4ZZ(?://|$)|0BBM0ZZ(?://|$)|0BBM4ZZ(?://|$)|0BTC0ZZ(?://|$)|0BTC4ZZ(?://|$)|0BTD0ZZ(?://|$)|0BTD4ZZ(?://|$)|0BTF0ZZ(?://|$)|0BTF4ZZ(?://|$)|0BTG0ZZ(?://|$)|0BTG4ZZ(?://|$)|0BTH0ZZ(?://|$)|0BTH4ZZ(?://|$)|0BTJ0ZZ(?://|$)|0BTJ4ZZ(?://|$)|0BTK0ZZ(?://|$)|0BTK4ZZ(?://|$)|0BTL0ZZ(?://|$)|0BTL4ZZ(?://|$)|0BTM0ZZ(?://|$)|0BTM4ZZ(?://|$))|PROCEDURE//ICD//9CM//(?:3220|3229|3230|3239|324|3241|3249|3250|3259))
+  # meglitinide_drug: ATC and RxNorm ingredients checked in Athena
+  meglitinide_drug:
+    code:
+      regex:
+        ^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:078035105|169008(?:181|481)|574024(?:001|201))|68084045821))$|(?:MEDICATION//Repaglinide//Administered//UNK)$)
+  # migraine_any: Claude (from the disease name)
+  migraine_any:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:G43)|DIAGNOSIS//ICD//9CM//(?:346))
+  # migraine_unspecified_g43909: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
+  # Mappings map to it
+  migraine_unspecified_g43909:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:G43909)|DIAGNOSIS//ICD//9CM//(?:34690))
+  # neutrophils_below_1000: Threshold: Fu et al. LOINC codes and dataset codes: Claude, from LOINC and the datasets'
+  # code metadata
+  neutrophils_below_1000:
+    code:
+      any:
+        - LAB//RESULT//52075//K/uL
+        - ICU_CHART//229355//K/uL
+    value_max: 1
+    value_max_inclusive: false
+  # non_insulin_glucose_lowering_drug: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts,
+  # and the source codes that map to them)
+  non_insulin_glucose_lowering_drug:
+    code:
+      regex:
+        '^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:0(?:60(?:11231|27731)|9035201)|2(?:6286148|931(?:5818|6020))|39022(?:110|211|311)|5401412(?:0|5)|78035105|87607311|93(?:72(?:1201|5401)|947753))|1(?:43991901|69(?:008(?:181|481)|406012)|72(?:364910|4(?:33(?:010|110)|43510)|571(?:010|210))|82264789)|310621030|5(?:74024(?:001|201)|97015(?:2(?:37|90)|337))|904(?:5(?:63(?:461|561)|79461)|6(?:32661|68961)|716261))|16729002210|23155010201|4(?:2571010101|3353034480|9999010830)|5(?:0268053115|10790(?:17220|42520|51(?:320|520)|8(?:1(?:020|120)|7(?:2(?:01|20)|320))|97(?:220|320))|5289061401|9762503(?:101|201|301))|6(?:068701(?:4301|5501)|2584025901|3739011910|47640(?:1510(?:4|5)|45125)|80840(?:11(?:101|201)|29521|45821))))$|(?:MEDICATION//(?:Dapagliflozin//Administered//UNK|Empagliflozin//Administered//UNK|Gl(?:ipiZIDE(?:
+        XL//Administered//UNK|//Administered//UNK)|yBURIDE//Administered//UNK)|MetFORMIN (?:\(Glucophage\)//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Delayed Administered//UNK)|XR \(Glucophage XR\)//Administered//UNK)|Pioglitazone//Administered//UNK|Repaglinide//Administered//UNK|glimepiride//Administered//UNK))$)'
+  # norepinephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  norepinephrine_infusion_end:
+    code:
+      regex: ^INFUSION//END//(221906)(//.*)?$
+  # norepinephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-IV and SICdb
+  # item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  norepinephrine_infusion_start:
+    code:
+      regex: ^INFUSION//START//(221906)(//.*)?$
+  # nsaid_drug: Zhang et al. 2026, Extended Data Table 12 (names), as the systemic NSAID groups of ATC M01A, so that
+  # eye drops and gels do not count
+  nsaid_drug:
+    code:
+      regex:
+        "^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:0(?:4631301|6337666)|2(?:51(?:38134|52(?:03(?:1|4)|53(?:1|4)))|9485(?:121|220))|93075601)|18(?:2181089|5072001)|3(?:38007225|78(?:042701|720001))|409379(?:3(?:01|49)|501)|59(?:1566101|7002901)|6(?:41604125|77117401)|781178501|904(?:174861|5(?:53(?:561|661)|85(?:361|461))|650261))|1(?:0019002902|6571020310)|4(?:2806001101|7781058(?:368|468)|9884065001)|5(?:0(?:2680(?:43015|59415)|580060150)|1(?:0790(?:19020|7(?:4220|9(?:320|420)))|672401701)|8177030104|9762151701)|6(?:2584074601|3(?:323016(?:101|201)|73906(?:7210|8410))|5162018810|7877031901|8(?:0(?:840(?:05101|41121|65801|70301|97601)|94050361)|462035(?:801|901))|9097096507)|70860070002))$|(?:MEDICATION//(?:C(?:ELECOXIB//Administered//UNK|elecoxib//Administered//UNK)|Diclofenac
+        Sodium DR//Administered//UNK|Flurbiprofen 0[.]03%//Administered//UNK|I(?:buprofen(?: Suspension//Administered//UNK|//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Delayed Administered//UNK))|ndomethacin//Administered//UNK)|Ketorolac//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Delayed Administered//UNK)|Naproxen//Administered//UNK|diclofenac sodium//Administered//UNK))$)"
+  # nsaid_drug_history: nsaid_drug given or ordered (the task's default counts only what was given)
+  nsaid_drug_history:
+    code:
+      regex:
+        "^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:0(?:4631301|6337666)|2(?:51(?:38134|52(?:03(?:1|4)|53(?:1|4)))|9485(?:121|220))|93075601)|18(?:2181089|5072001)|3(?:38007225|78(?:042701|720001))|409379(?:3(?:01|49)|501)|59(?:1566101|7002901)|6(?:41604125|77117401)|781178501|904(?:174861|5(?:53(?:561|661)|85(?:361|461))|650261))|1(?:0019002902|6571020310)|4(?:2806001101|7781058(?:368|468)|9884065001)|5(?:0(?:2680(?:43015|59415)|580060150)|1(?:0790(?:19020|7(?:4220|9(?:320|420)))|672401701)|8177030104|9762151701)|6(?:2584074601|3(?:323016(?:101|201)|73906(?:7210|8410))|5162018810|7877031901|8(?:0(?:840(?:05101|41121|65801|70301|97601)|94050361)|462035(?:801|901))|9097096507)|70860070002))$|MEDICATION//START//.*//(?:(?:00(?:0(?:0(?:4631301|6337666)|2(?:51(?:38134|52(?:03(?:1|4)|53(?:1|4)))|9485(?:121|220))|93075601)|18(?:2181089|5072001)|3(?:38007225|78(?:042701|720001))|409379(?:3(?:01|49)|501)|59(?:1566101|7002901)|6(?:41604125|77117401)|781178501|904(?:174861|5(?:53(?:561|661)|85(?:361|461))|650261))|1(?:0019002902|6571020310)|4(?:2806001101|7781058(?:368|468)|9884065001)|5(?:0(?:2680(?:43015|59415)|580060150)|1(?:0790(?:19020|7(?:4220|9(?:320|420)))|672401701)|8177030104|9762151701)|6(?:2584074601|3(?:323016(?:101|201)|73906(?:7210|8410))|5162018810|7877031901|8(?:0(?:840(?:05101|41121|65801|70301|97601)|94050361)|462035(?:801|901))|9097096507)|70860070002))$|(?:MEDICATION//(?:C(?:ELECOXIB//Administered//UNK|elecoxib//Administered//UNK)|Diclofenac
+        Sodium DR//Administered//UNK|Flurbiprofen 0[.]03%//Administered//UNK|I(?:buprofen(?: Suspension//Administered//UNK|//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Delayed Administered//UNK))|ndomethacin//Administered//UNK)|Ketorolac//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Delayed Administered//UNK)|Naproxen//Administered//UNK|START//(?:diclofenac sodium//UNK|ketorolac//UNK|meloxicam//UNK)|diclofenac
+        sodium//Administered//UNK))$)"
+  # ovarian_cyst_n832: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
+  # map to it
+  ovarian_cyst_n832:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:N832)|DIAGNOSIS//ICD//9CM//(?:6202))
+  # palliative_or_hospice_care: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
+  # the source codes that map to them) (with its CPT codes); ICD-10-CM Z51.5 added by its name; HCPCS codes about
+  # palliative dialysis (G9747, G9749) removed
+  palliative_or_hospice_care:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:Z515)|DIAGNOSIS//ICD//9CM//(?:V667))
+  # peripheral_artery_disease_any: Claude (from the disease name)
+  peripheral_artery_disease_any:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I702|I703|I704|I705|I706|I707|I739)|DIAGNOSIS//ICD//9CM//(?:4402|4403|4404|4439))
+  # peripheral_vascular_disease_i739: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General
+  # Equivalence Mappings map to it
+  peripheral_vascular_disease_i739:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I739)|DIAGNOSIS//ICD//9CM//(?:4439))
+  # pleural_effusion_any: Claude (from the disease name)
+  pleural_effusion_any:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:J90|J91)|DIAGNOSIS//ICD//9CM//(?:5111|5118|5119))
+  # pleural_effusion_unspecified: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
+  # Mappings map to it; J90 is added because ICD-10-CM indexes "pleural effusion NOS" there
+  pleural_effusion_unspecified:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:J90|J918)|DIAGNOSIS//ICD//9CM//(?:5119))
+  # prostate_cancer_c61: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
+  # map to it
+  prostate_cancer_c61:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:C61)|DIAGNOSIS//ICD//9CM//(?:185))
+  # pulmonary_hypertension_group_2_or_unspecified: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26
+  # (standard concepts, and the source codes that map to them); types with another named cause removed
+  pulmonary_hypertension_group_2_or_unspecified:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I2720|I2722))
+  # sulfonylurea_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm ingredients);
+  # ATC checked in Athena
+  sulfonylurea_drug:
+    code:
+      regex:
+        "^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:09035201|39022(?:110|211|311)|87607311|93(?:725401|947753))|1(?:43991901|72(?:364910|571(?:010|210))|82264789))|4(?:2571010101|9999010830)|5(?:10790(?:42520|8(?:1(?:020|120)|7(?:2(?:01|20)|320)))|5289061401|9762503(?:101|201|301))|6(?:3739011910|80840(?:11(?:101|201)|29521))))$|(?:MEDICATION//(?:Gl(?:ipiZIDE(?:
+        XL//Administered//UNK|//Administered//UNK)|yBURIDE//Administered//UNK)|glimepiride//Administered//UNK))$)"
+  # systemic_antibiotic: Claude (ATC J01, systemic antibacterials; the antibiotic list of the source is in a
+  # supplement that was not opened); imipenem, sulopenem and quinupristin by name: ATC has them only in combination
+  # codes (J01DH51, J01DH56, J01DI55, J01FG02)
+  systemic_antibiotic:
+    code:
+      regex:
+        '^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:0(?:0(?:2735501|32(?:2(?:3011|4011)|56016)|4196(?:301|401)|5(?:534323|92(?:1823|7029))|63(?:35645|51659|8(?:4371|5602))|8(?:4990(?:02|20)|536002)|9(?:0(?:2330(?:1|3)|7(?:2809|6004|7526)|90218)|33(?:7502|8(?:102|202))|51(?:3(?:503|601)|400(?:1|4))))|157(?:40(?:320|420)|981(?:20|99))|2(?:6858231|960(?:7531|8031|9039))|4(?:5(?:006(?:601|701|801)|152(?:010|510))|90(?:0(?:1(?:383|483)|2428)|5(?:2083|3028)))|54031950|6(?:2401002|9(?:095050|258903|3(?:0(?:6086|8030)|15083)))|7(?:4(?:3(?:18813|36811)|63(?:0413|6902))|5905110|8049471)|8517(?:3302|4102|5502|7701)|93(?:008801|117(?:201|701)|227534|31(?:07(?:01|93)|2(?:301|501)|4(?:501|701)|6501)|4(?:08563|1(?:2773|5573|7773))|519873))|1(?:15211101|21085(?:340|416)|4(?:3(?:314250|9(?:39810|72(?:024|124)|8(?:5725|9701)|9(?:3801|8303)))|90(?:00905|71001))|7(?:2531(?:110|210)|30(?:3(?:7934|8(?:237|701)|9442)|41(?:200|300))|8850020)|850757(?:01|10))|2(?:06(?:240802|88(?:5(?:216|416|516)|6(?:002|10(?:1|2)|20(?:1|2))))|6431(?:0(?:311|511)|4311))|3(?:10032(?:1(?:30|65)|520)|38(?:05(?:0(?:74(?:1|8)|941)|1141)|1(?:0(?:1(?:741|948)|2(?:341|541)|5548)|30148)|35(?:0(?:341|841)|5(?:148|248)|8048)|500(?:241|341)))|4(?:09(?:080(?:501|601)|120703|3(?:39004|50(?:601|701)|7(?:1801|2001))|4(?:05(?:101|201)|19701|332(?:01|49)|7(?:6586|7(?:7(?:02|23|50)|886)))|50(?:8(?:216|411)|9216)|6(?:48201|5(?:0901|10(?:01|49)|3301))|7(?:33(?:201|503|701)|81124))|56(?:060010|270010|43000(?:1|8))|69352530|72128416)|5(?:55001105|91(?:223410|5(?:57101|69401)))|6(?:41611(?:610|710)|77059802)|7(?:03(?:0(?:12501|95(?:603|803))|9(?:0(?:3203|4003)|40204|5140(?:1|3)))|81(?:1(?:20501|49731|65501|87431|96160)|2(?:02001|14501)|3(?:09896|1(?:2(?:495|595)|7(?:796|895))|2(?:0(?:695|795|895|995)|3909|8909|9009)|4(?:0(?:495|795|895|995)|5(?:196|295)))|543(?:820|920)|6(?:0(?:2352|4146)|13595)|9(?:10995|33895|40895)))|904(?:04(?:2806|3004)|145361|2(?:64860|72561)|401408|595961|6(?:3(?:5(?:161|261|361)|7861)|40506|5(?:5304|6861)|70806)))|1(?:001906(?:3(?:002|101)|9102)|6729036468|7856082305)|2(?:3(?:1550(?:01701|14201|29042|76601)|360015250)|4(?:33801(?:2213|3(?:213|402))|98703(?:7934|8237))|502101(?:1(?:210|50(?:4|6))|2(?:120|250|720|850)|3(?:28(?:1|2|3)|720)|4(?:010|330)|5899|7915)|9300022701)|3(?:600000(?:0(?:124|824|924)|1101|4(?:724|824))|98220(?:2770(?:2|7)|31005|61501|70602))|4(?:2(?:0230(?:19(?:110|210)|22110)|292000120)|3(?:386033001|598020451)|45670(?:10310|2(?:1110|2210|3(?:525|610)|4(?:010|110|625))|31110|43624|70(?:725|810))|77810(?:30(?:301|701)|46(?:168|570)|5(?:0801|9(?:791|891)))|9(?:884029812|9990(?:16850|26728|64990)))|5(?:0(?:111078910|2680(?:15215|27815|72815)|383056510|4(?:19077701|580(?:16601|40101|9(?:2(?:010|510)|3010))))|1(?:0790(?:01520|12(?:220|620)|2(?:1(?:620|720)|6720)|34820|59820|60(?:420|520))|47900(?:4(?:115|215|801|901)|5(?:420|530))|991090601)|2(?:152011102|9590(?:05500|13003))|3(?:746027101|905006501)|4(?:569(?:0(?:09300|18100)|452202)|868(?:311105|410300|502200|627100))|5(?:045141500|1500(?:1(?:1(?:210|420|620|720)|2(?:150|215|315)|7410)|20(?:720|830))|3(?:70088408|9001(?:1010|3910)))|7(?:664068357|970010001)|8016103201|9(?:6300(?:26610|45008)|762(?:130801|3(?:0(?:6003|8001)|14001))))|6(?:0(?:4320065(?:00|75)|505(?:0(?:68104|7(?:4905|5(?:004|100|204|304|905)|6(?:005|900))|83404)|436203|614(?:205|604|704))|6870(?:1(?:1821|6301)|28201|42401)|793070(?:110|210))|1990013002|2756051244|3(?:3(?:04052020|230(?:01(?:002|115)|1(?:3011|7302)|2(?:21(?:10|38)|9561)|3(?:0(?:502|65(?:5|6))|1461|2(?:225|931)|6(?:820|920)|8(?:810|910)|9(?:306|810|923))|40(?:120|220)|50(?:720|83(?:0|1))|71313|87115|96010))|739005910)|4(?:6790(?:01201|98601)|980040350)|5(?:1620(?:68988|91446)|293001(?:410|503)|628020810|8620(?:09(?:520|620)|49647|60330))|6(?:685100(?:101|202)|794021943|8600(?:03003|90203))|7(?:253020(?:110|310)|4570(?:3(?:3950|4(?:001|210)|5010)|47322)|8770(?:22001|54588)|91900(?:1101|3001|4102))|8(?:0840(?:0(?:6901|7001)|2(?:3001|4301|7801)|4(?:4601|8(?:211|301))|96601)|18001(?:2401|6613)|382031601|774012060)|9238147103)|7(?:0(?:1(?:21145407|99000632)|43600(?:1982|2182)|59400(?:4(?:602|801)|5(?:301|603))|8(?:42016010|6001(?:0(?:010|410|520)|1726)))|1(?:288000(?:520|630)|715000221))))$|(?:MEDICATION//(?:A(?:m(?:oxicillin(?:-Clavulan(?:ate
+        Susp[.]//Administered//UNK|ic Acid//Administered//UNK)|//Administered//UNK)|picillin(?:-Sulbactam//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Documented in O[.]R[.] Holding//UNK|Started//UNK)|//Administered(?: in Other Location//UNK|//UNK)))|z(?:ithromycin//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Started//UNK)|treonam//(?:Administered//UNK|Started//UNK)))|C(?:e(?:FAZolin//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Documented in O[.]R[.] Holding//UNK|Restarted//UNK|Started(?: in Other Location//UNK|//UNK))|f(?:T(?:AZidime//Administered(?:
+        in Other Location//UNK|//UNK)|RIAXone//(?:Administered(?: in Other Location//UNK|//UNK)|Delayed Administered//UNK|Restarted//UNK|Started(?:
+        in Other Location//UNK|//UNK)))|azoLIN//(?:Administered(?: in Other Location//UNK|//UNK)|Documented in O[.]R[.]
+        Holding//UNK|Started//UNK)|ePIME//(?:Administered(?: in Other Location//UNK|//UNK)|Started(?: in Other Location//UNK|//UNK))|podoxime
+        Proxetil//Administered//UNK|triaXONE//(?:Administered(?: in Other Location//UNK|//UNK)|Started//UNK))|phalexin//Administered//UNK)|iprofloxacin(?:
+        HCl//Administered(?: in Other Location//UNK|//UNK)|//(?:Administered(?: in Other Location//UNK|//UNK)|Documented
+        in O[.]R[.] Holding//UNK|Started//UNK))|lindamycin//(?:Administered(?: in Other Location//UNK|//UNK)|Started//UNK))|D(?:APTOmycin//Administered//UNK|aptomycin//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Started//UNK)|iCLOXacillin//Administered//UNK|oxycycline Hyclate//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Documented in O[.]R[.] Holding//UNK))|Er(?:tapenem Sodium//Administered//UNK|ythromycin//Administered//UNK)|Fosfomycin
+        Tromethamine//Administered//UNK|Gentamicin(?: \(L&D/OB\)//Administered//UNK|//(?:Administered(?: in Other Location//UNK|//UNK)|Documented
+        in O[.]R[.] Holding//UNK))|L(?:evo(?:FLOXacin//(?:Administered//UNK|Started//UNK)|floxacin//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Started//UNK))|inezolid//Administered(?: in Other Location//UNK|//UNK))|M(?:e(?:ropenem//(?:Administered(?:
+        in Other Location//UNK|//UNK)|Documented in O[.]R[.] Holding//UNK)|t(?:RONIDAZOLE \(FLagyl\)//Administered(?:
+        in Other Location//UNK|//UNK)|roNIDAZOLE//(?:Administered(?: in Other Location//UNK|//UNK)|Documented in O[.]R[.]
+        Holding//UNK|Started(?: in Other Location//UNK|//UNK))))|inocycline//Administered//UNK)|N(?:afcillin//Administered(?:
+        in Other Location//UNK|//UNK)|eomycin-Polymyxin-Bacitracin//Administered//UNK|itrofurantoin (?:\(Macrodantin\)//Administered//UNK|Monohyd
+        \(MacroBID\)//Administered//UNK))|P(?:enicillin (?:G (?:Benzathine//Administered//UNK|Potassium//Administered//UNK)|V
+        Potassium//Administered//UNK)|iperacillin-Tazobactam//(?:Administered(?: in Other Location//UNK|//UNK)|D(?:elayed
+        Started//UNK|ocumented in O[.]R[.] Holding//UNK)|Started(?: in Other Location//UNK|//UNK)))|Sulfameth(?:/Trimethoprim
+        (?:DS//Administered//UNK|S(?:S//Administered(?: in Other Location//UNK|//UNK)|uspension//Administered//UNK))|oxazole-Trimethoprim//Administered//UNK)|Vancomycin(?:
+        Oral Liquid//Administered(?: in Other Location//UNK|//UNK)|//(?:Administered(?: in Other Location//UNK|//UNK)|D(?:elayed
+        (?:Administered//UNK|Started//UNK)|ocumented in O[.]R[.] Holding//UNK)|Restarted//UNK|Started(?: in Other Location//UNK|//UNK)))|methenamine
+        hippurate//Administered//UNK|ofloxacin//Administered//UNK|vancomycin//Administered//UNK))$)'
+  # type_1_diabetes_any: Claude (from the disease name)
+  type_1_diabetes_any:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E10)|DIAGNOSIS//ICD//9CM//(?:25001|25003|25011|25013|25021|25023|25031|25033|25041|25043|25051|25053|25061|25063|25071|25073|25081|25083|25091|25093))
+  # type_1_diabetes_e109: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
+  # Mappings map to it
+  type_1_diabetes_e109:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E109)|DIAGNOSIS//ICD//9CM//(?:25001))
+  # type_1_or_secondary_diabetes_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard
+  # concepts, and the source codes that map to them); completed by the names of the ICD headers
+  type_1_or_secondary_diabetes_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E08|E09|E10|O240)|DIAGNOSIS//ICD//9CM//(?:249|25001|25003|25011|25013|25021|25023|25031|25033|25041|25043|25051|25053|25061|25063|25071|25073|25081|25083|25091|25093))
+  # type_2_diabetes_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the
+  # source codes that map to them); ICD codes cut to type 2 by name (ICD-10-CM E11, ICD-9-CM 250 with fifth digit 0
+  # or 2), as the set also returned secondary diabetes
+  type_2_diabetes_diagnosis:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E11)|DIAGNOSIS//ICD//9CM//(?:25000|25002|25010|25012|25020|25022|25030|25032|25040|25042|25050|25052|25060|25062|25070|25072|25080|25082|25090|25092))
+  # vasopressin_or_phenylephrine_infusion_end: Drug lists of Hug (2009) and circEWS; item ids from the public MIMIC-
+  # IV and SICdb item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  vasopressin_or_phenylephrine_infusion_end:
+    code:
+      regex: ^INFUSION//END//(222315|221749|229630|229632)(//.*)?$
+  # vasopressin_or_phenylephrine_infusion_start: Drug lists of Hug (2009) and circEWS; item ids from the public
+  # MIMIC-IV and SICdb item dictionaries and the AmsterdamUMCdb item names (dataset code metadata)
+  vasopressin_or_phenylephrine_infusion_start:
+    code:
+      regex: ^INFUSION//START//(222315|221749|229630|229632)(//.*)?$
+  # ventilator_record: Lyu et al. read ventilation from charted ventilator settings (App. B); MIMIC-IV: items 225792
+  # and 224385 and the charted set tidal volume (224684), PEEP (220339) and ventilator mode (223849), public item
+  # dictionary
+  ventilator_record:
+    code:
+      regex: ^(PROCEDURE//(START|END)//(225792|224385)|ICU_CHART//(224684|220339|223849)(//.*)?)$
+  # vincristine_dose: Fu et al. (cyclophosphamide + doxorubicin + vincristine as a combination); ATC checked in
+  # Athena
+  vincristine_dose:
+    code:
+      regex:
+        ^(?:MEDICATION//.*//(?:Administered|Delayed Administered|Administered in Other Location|Partial Administered|Started|Delayed
+        Started|Started in Other Location|Restarted|Applied|Delayed Applied|Removed Existing / Applied New|Removed Existing
+        / Applied New in Other Location|Administered Bolus from IV Drip|Documented in O[.]R[.] Holding)//(?:(?:00(?:013746686|703441211)|20536032201|61703030916))$)
+  # END generated: extended literature tasks

@@ -1,0 +1,51 @@
+metadata:
+  description:
+    "A surgical removal of lung tissue (wedge, segment, lobe or whole lung) first recorded more than 1 day and at most
+    365 days after a hospital discharge, predicted at discharge. The cohort keeps adults with a planned inpatient
+    stay, which is not applied. An operation can already be planned at the discharge. Discharges with an earlier
+    record of the outcome (the discharging stay included), with one in the first day after the discharge, or of
+    patients who have died are excluded. A record that ends before the window is over is labelled negative.
+    Definition: cohort 869 of the OHDSI PhenotypeLibrary, with the changes named here. Method and dataset notes:
+    new_procedure/after_discharge/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/869.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): MIMIC-III-CareVue
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  hospital_discharge: ???
+  lung_resection: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  lung_resection_history:
+    expr: or(lung_resection, lung_resection)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      lung_resection_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      lung_resection: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: lung_resection

@@ -1707,3 +1707,66 @@ predicates:
         ^MEDICATION//MAR//(NOREPINEPHRINE|EPINEPHRINE|PHENYLEPHRINE|VASOPRESSIN|DOPAMINE).*//(New Bag|Rate Change|Rate
         Verify|Restarted)//(mcg/kg/min|mcg/min|Units/min|units/min)$
   # END generated: literature tasks
+
+  # BEGIN generated: extended literature tasks (circe2aces lit2aces export)
+  # Predicates of the extended literature tasks this dataset is listed for that no entry above defines.
+  # cyclophosphamide_dose: Fu et al. (cyclophosphamide + doxorubicin + vincristine as a combination); ATC checked in
+  # Athena
+  cyclophosphamide_dose:
+    code:
+      any:
+        - MEDICATION//MAR//CYCLOPHOSPHAMIDE 50 MG PO CAPS (ONCOLOGY INDICATIONS)//Given//mg
+        - MEDICATION//MAR//CYCLOPHOSPHAMIDE INFUSION (ONCOLOGY INDICATIONS)//New Bag//mg
+        - MEDICATION//MAR//CYCLOPHOSPHAMIDE, CISPLATIN, ETOPOSIDE, DOXORUBICIN//New Bag//mg
+  # cytotoxic_drug: Fu et al. (Methods, description of prediction tasks); ATC checked in Athena
+  cytotoxic_drug:
+    code:
+      any:
+        - MEDICATION//MAR//CARBOPLATIN INFUSION (BY AUC FOR GOG)//New Bag//mg
+        - MEDICATION//MAR//CARBOPLATIN INFUSION (BY AUC)//New Bag//mg
+        - MEDICATION//MAR//CISPLATIN CHEMO INFUSION//New Bag//mg
+        - MEDICATION//MAR//CYCLOPHOSPHAMIDE, CISPLATIN, ETOPOSIDE, DOXORUBICIN//New Bag//mg
+        - MEDICATION//MAR//DOXORUBICIN WITH ETOPOSIDE WITH VINCRISTINE INFUSION//New Bag//mg
+        - MEDICATION//MAR//ETOPOSIDE CHEMO INFUSION 105 MG - 215MG//New Bag//mg
+        - MEDICATION//MAR//ETOPOSIDE CHEMO INFUSION =/< 105 MG//New Bag//mg
+        - MEDICATION//MAR//ETOPOSIDE CHEMO INFUSION > 215 MG//New Bag//mg
+  # doxorubicin_dose: Fu et al. (cyclophosphamide + doxorubicin + vincristine as a combination); ATC checked in
+  # Athena
+  doxorubicin_dose:
+    code:
+      any:
+        - MEDICATION//MAR//CYCLOPHOSPHAMIDE, CISPLATIN, ETOPOSIDE, DOXORUBICIN//New Bag//mg
+        - MEDICATION//MAR//DOXORUBICIN HCL 2 MG/ML IV SOLN//New Bag//mg
+        - MEDICATION//MAR//DOXORUBICIN INFUSION//New Bag//mg
+        - MEDICATION//MAR//DOXORUBICIN WITH ETOPOSIDE WITH VINCRISTINE INFUSION//New Bag//mg
+  # hemoglobin_below_8: Threshold: Fu et al. LOINC codes and dataset codes: Claude, from LOINC and the datasets'
+  # code metadata
+  hemoglobin_below_8:
+    code:
+      any:
+        - LAB//RESULT//10281581//HEMOGLOBIN
+        - LAB//RESULT//10201249//HEMOGLOBIN
+        - LAB//RESULT//1696//HEMOGLOBIN (HGB)
+        - LAB//RESULT//10201247//HEMOGLOBIN
+        - LAB//RESULT//10201249//HEMOGLOBIN (HGB)
+        - LAB//RESULT//10201247//HEMOGLOBIN (HGB)
+        - LAB//RESULT//1692//HEMOGLOBIN
+        - LAB//RESULT//1692//HEMOGLOBIN (HGB)
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # palliative_or_hospice_care: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
+  # the source codes that map to them) (with its CPT codes); ICD-10-CM Z51.5 added by its name; HCPCS codes about
+  # palliative dialysis (G9747, G9749) removed
+  palliative_or_hospice_care:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:Z51[.]5))
+  # vincristine_dose: Fu et al. (cyclophosphamide + doxorubicin + vincristine as a combination); ATC checked in
+  # Athena
+  vincristine_dose:
+    code:
+      any:
+        - MEDICATION//MAR//DOXORUBICIN WITH ETOPOSIDE WITH VINCRISTINE INFUSION//New Bag//mg
+        - MEDICATION//MAR//VINCRISTINE CHEMO INFUSION//New Bag//mg
+  # END generated: extended literature tasks
