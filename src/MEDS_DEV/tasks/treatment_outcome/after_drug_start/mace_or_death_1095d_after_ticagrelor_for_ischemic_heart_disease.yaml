@@ -29,6 +29,12 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  mace_diagnosis_history:
+    expr: or(mace_diagnosis, mace_diagnosis)
+  mace_or_death_history:
+    expr: or(mace_diagnosis_history, death)
 trigger: ticagrelor_drug
 windows:
   first:
@@ -52,7 +58,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      mace_or_death: (None, 0)
+      mace_or_death_history: (None, 0)
       death: (None, 0)
       coronary_artery_disease: (1, None)
   blackout:

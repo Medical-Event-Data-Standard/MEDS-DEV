@@ -25,6 +25,10 @@ predicates:
     code:
       regex: MEDS_DEATH.*
   invasive_breast_cancer: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  invasive_breast_cancer_history:
+    expr: or(invasive_breast_cancer, invasive_breast_cancer)
 patient_demographics:
   female:
     code:
@@ -59,7 +63,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      invasive_breast_cancer: (None, 0)
+      invasive_breast_cancer_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

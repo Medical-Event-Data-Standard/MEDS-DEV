@@ -19,6 +19,10 @@ predicates:
       regex: MEDS_DEATH.*
   colorectal_cancer: ???
   anemia_d50_d64: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  colorectal_cancer_history:
+    expr: or(colorectal_cancer, colorectal_cancer)
 trigger: anemia_d50_d64
 windows:
   prior_record:
@@ -42,7 +46,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      colorectal_cancer: (None, 0)
+      colorectal_cancer_history: (None, 0)
       death: (None, 0)
   target:
     start: trigger

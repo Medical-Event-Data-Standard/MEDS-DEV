@@ -25,6 +25,10 @@ predicates:
     code:
       regex: MEDS_DEATH.*
   myocardial_infarction_i21_i22: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  myocardial_infarction_i21_i22_history:
+    expr: or(myocardial_infarction_i21_i22, myocardial_infarction_i21_i22)
 trigger: outpatient_visit_end
 windows:
   prior_record:
@@ -55,7 +59,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      myocardial_infarction_i21_i22: (None, 0)
+      myocardial_infarction_i21_i22_history: (None, 0)
       death: (None, 0)
   gap:
     start: trigger

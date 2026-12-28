@@ -20,6 +20,10 @@ predicates:
     code:
       regex: MEDS_DEATH.*
   vte_diagnosis: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  vte_diagnosis_history:
+    expr: or(vte_diagnosis, vte_diagnosis)
 trigger: thoracic_cancer_resection
 windows:
   input:
@@ -30,7 +34,7 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
-      vte_diagnosis: (None, 0)
+      vte_diagnosis_history: (None, 0)
   target:
     start: trigger
     end: start + 60d

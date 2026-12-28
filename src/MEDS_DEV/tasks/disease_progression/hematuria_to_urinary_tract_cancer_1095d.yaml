@@ -27,6 +27,10 @@ predicates:
       regex: MEDS_DEATH.*
   gross_or_microscopic_hematuria: ???
   urinary_tract_cancer: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  urinary_tract_cancer_history:
+    expr: or(urinary_tract_cancer, urinary_tract_cancer)
 trigger: gross_or_microscopic_hematuria
 windows:
   prior_record:
@@ -57,7 +61,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      urinary_tract_cancer: (None, 0)
+      urinary_tract_cancer_history: (None, 0)
       death: (None, 0)
   target:
     start: trigger
