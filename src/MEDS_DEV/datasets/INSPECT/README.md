@@ -87,18 +87,28 @@ value statistics), without inspecting patient-level data. Notable properties of 
     `Intensive Care (IC)`, `Surgery Admit`) for any admission type. Observation, pre-admission, skilled-nursing,
     and historical (legacy-system) encounters are excluded, as are appointments, anesthesia records, and lab
     draws recorded under an inpatient class.
+
 - **ICU admissions** are `visit_detail` unit segments with the standard concept `Visit/OMOP4822460` (OMOP
     concept 32037, "Intensive Care"). Several segments can belong to one ICU stay. `CMS Place of Service/OMOP4822038`
     ("Inpatient Cardiac Care Facility") is not counted as ICU care.
+
 - **No discharge events.** `meds_etl.omop` keeps visit end times only in the `end` column of the visit's start
     event, which ACES can't use, and writes a separate end-of-visit event only from `discharged_to_concept_id`,
     for which the conversion has no events.
+
 - **Birth and death** are `MEDS_BIRTH` and `MEDS_DEATH`, so the tasks' default predicates apply.
+
 - **Labs and vitals** use LOINC codes measured directly in blood, serum, or plasma, with units equivalent to
     the task thresholds: creatinine `LOINC/2160-0`; sodium `LOINC/2951-2`, `LOINC/2947-0`; bicarbonate as total
     CO2 `LOINC/2028-9`; hemoglobin `LOINC/718-7`, `LOINC/30313-1`; WBC `LOINC/20584-9`; platelets `LOINC/777-3`;
     and mean blood pressure `LOINC/8478-0`. `LOINC/6690-2` (leukocytes) is excluded because part of its values
     are reported per uL rather than 10^3/uL.
+
+- **Diagnosis codes** are ICD-9-CM until September 2015 and ICD-10-CM from October 2015, so every diagnosis
+    predicate names both. Until December 2026 the lists left out all codes without subcodes (hepatitis C without
+    B18.2 and 070.54, for example), and 35 of 107 named one edition only, so that their labels partly told the year.
+    Results of tasks that read one of the corrected predicates are not comparable with results from before. The
+    corrected tasks were run on `INSPECT-OMOP`, which holds the same records, and not on this conversion.
 
 [`INSPECT-OMOP`](../INSPECT-OMOP/README.md), the same OMOP tables converted with OMOP_MEDS, has visit-end and
 ICU-end events and supports the discharge-based and ICU tasks, with its own predicates.
