@@ -2,16 +2,19 @@ metadata:
   description:
     "Death between 6 and 48 hours from now, predicted every hour of the ICU stay. Hours within 6 hours of death are
     excluded. One row per hour of the ICU stay, starting at ICU admission and stopping at ICU discharge. On datasets
-    that record deaths only during the stay, a death after leaving within the window is labelled negative. Differences
-    from the source: The source scores random hours, from hour 24 on, of the first ICU stay of patients aged 15 or
-    older and keeps only stays of 12 hours to 10 days; here every hour of every stay is a prediction time, from ICU
-    admission on. Source literature: McDermott et al. (2021). A comprehensive EHR timeseries pre-training benchmark."
+    that record deaths only during the stay, a death after leaving within the window is labelled negative. ICU stays
+    without a recorded discharge of their own are left out. Differences from the source: The source scores random
+    hours, from hour 24 on, of the first ICU stay of patients aged 15 or older and keeps only stays of 12 hours to 10
+    days; here every hour of every stay is a prediction time, from ICU admission on. Source literature: McDermott et
+    al. (2021). A comprehensive EHR timeseries pre-training benchmark."
   links:
     - https://github.com/mmcdermott/comprehensive_MTL_EHR/blob/95bf1f6cea37299f6275df3a9066e19031173b3e/latent_patient_trajectories/representation_learner/extractors.py#L511-L539
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
   # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): HCB-WDD
+  # Unlisted (drugs, diagnoses, deaths and most laboratory results have a date but no time of day, so an hourly
+  # prediction would read later events): CDSL
   supported_datasets:
     - ALOTT
     - AUMCdb
@@ -45,6 +48,13 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
+  rest_of_stay:
+    start: trigger
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
   gap:
     start: trigger
     end: start + 6h

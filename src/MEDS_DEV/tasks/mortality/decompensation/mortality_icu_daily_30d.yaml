@@ -2,12 +2,13 @@ metadata:
   description:
     "Death within 30 days, predicted once per day of the ICU stay, starting at ICU admission and stopping at ICU
     discharge. One row per day, so a stay contributes several rows. A record that ends before the target window is
-    over is labelled negative. Differences from the source: The source counts deaths in the ICU or within 30 days of
-    ICU discharge; ACES cannot end a window a fixed time after a later event, so the 30 days start at the prediction
-    time. The source predicts from the data of each finished ICU day; here there is also a prediction at ICU
-    admission, before any ICU data. The source stops after ICU day 7 and drops neurosurgical, trauma, chronic kidney
-    disease, dialysis and limited-treatment patients; they are kept here. Source literature: Hug (2009). Detecting
-    hazardous intensive care patient episodes using real-time mortality models."
+    over is labelled negative. ICU stays without a recorded discharge of their own are left out. Differences from the
+    source: The source counts deaths in the ICU or within 30 days of ICU discharge; ACES cannot end a window a fixed
+    time after a later event, so the 30 days start at the prediction time. The source predicts from the data of each
+    finished ICU day; here there is also a prediction at ICU admission, before any ICU data. The source stops after
+    ICU day 7 and drops neurosurgical, trauma, chronic kidney disease, dialysis and limited-treatment patients; they
+    are kept here. Source literature: Hug (2009). Detecting hazardous intensive care patient episodes using real-time
+    mortality models."
   links:
     - https://groups.csail.mit.edu/medg/ftp/hug/HugPhD2009.pdf
   contacts:
@@ -43,6 +44,13 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
+  rest_of_stay:
+    start: trigger
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
   target:
     start: trigger
     end: start + 30d
