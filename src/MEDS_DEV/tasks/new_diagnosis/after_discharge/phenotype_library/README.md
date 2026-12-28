@@ -104,7 +104,7 @@ Not listed:
 
 ## Observation and mixed cohorts
 
-12 diagnosis tasks come from the second project: observation entries that resolve to ICD codes (falls, burns, self-harm, hearing loss, fracture) and disease cohorts whose entry mixes diagnosis codes with procedure, drug or lab evidence. Their lists follow the same Circe-faithful resolution (Athena v5.0 29-AUG-26); a non-diagnosis branch is kept in the label only where the review found it specific to the disease and the name says so (for example `myasthenia_gravis_1y`, "diagnosis or oral pyridostigmine", and the procedure codes of `dialysis_1y`). On INSPECT-OMOP and EHRShot-OMOP they also use the standard concepts of the observation domain.
+12 diagnosis tasks come from the second project: observation entries that resolve to ICD codes (falls, burns, self-harm, hearing loss, fracture) and disease cohorts whose entry mixes diagnosis codes with procedure, drug or lab evidence. Their lists follow the same Circe-faithful resolution (Athena v5.0 29-AUG-26); a non-diagnosis branch is kept in the label only where the review found it specific to the disease and the name says so (for example `myasthenia_gravis_1y`, "diagnosis or oral pyridostigmine", and the procedure codes of `dialysis_1y`). On INSPECT-OMOP `dialysis_1y` also counts the six ICD-10-PCS codes for dialysis (5A1D00Z, 5A1D60Z, 5A1D70Z, 5A1D80Z, 5A1D90Z and 3E1M39Z). They were added by hand: the cohort's concept set has none, and the ICD-9 procedure codes that it does have end in September 2015. On INSPECT-OMOP and EHRShot-OMOP they also use the standard concepts of the observation domain.
 
 ## Multi-branch value cohorts
 
@@ -494,7 +494,7 @@ Each listed or pending dataset's `predicates.yaml` ends with one generated block
 | ----------------- | ----- | ---------- | ----------- | ----------- |
 | MIMIC-IV          | 307   | 373        | 1446        | 1708821     |
 | NWICU             | 164   | 213        | 827         | 197230      |
-| INSPECT-OMOP      | 260   | 322        | 1278        | 2294035     |
+| INSPECT-OMOP      | 260   | 322        | 1279        | 2294249     |
 | MOVER             | 30    | 47         | 190         | 71071       |
 | EHRShot-OMOP      | 130   | 178        | 725         | 1562154     |
 | MIMIC-III-CareVue | 41    | 55         | 233         | 23123       |
