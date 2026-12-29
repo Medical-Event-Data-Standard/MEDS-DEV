@@ -128,3 +128,8 @@ the concept sets of the cohort, as for the other tasks; predicates that the fami
 | `thiazide_or_thiazide_like_diuretic_in_hypertension_1y`                        | [1046](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1046.json) | EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV, NWICU | no                  |
 | `trimethoprim_or_sulfamethoxazole_trimethoprim_for_pneumonia_1y`               | [1065](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1065.json) | EHRShot-OMOP, INSPECT-OMOP                  | yes                 |
 | `trimethoprim_or_sulfamethoxazole_trimethoprim_for_urinary_tract_infection_1y` | [1062](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1062.json) | EHRShot-OMOP, INSPECT-OMOP                  | yes                 |
+
+## Notes for the extended literature tasks
+
+`cephalosporin_for_pneumonia_1y` at INSPECT-OMOP: the most frequent cephalosporin there is cefazolin, which is
+mostly given around operations. Not every positive is a treated pneumonia.
