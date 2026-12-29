@@ -532,3 +532,8 @@ the concept sets of the cohort, as for the other tasks; predicates that the fami
 | `ischemic_stroke_in_hospital_1y`                    | [249](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/249.json)                                                                                                                         | EHRShot-OMOP, INSPECT-OMOP, MC-MED                      | yes                 |
 | `pulmonary_hypertension_with_left_heart_disease_1y` | [750](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/750.json)                                                                                                                         | EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV                    | yes                 |
 | `type_2_diabetes_first_evidence_1y`                 | [288](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/288.json), [1032](https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1032.json) | EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV, NWICU             | yes                 |
+
+## Notes for the extended literature tasks
+
+`ischemic_stroke_in_hospital_1y` at MC-MED: the dataset holds emergency visits only, and many patients have no
+record after the discharge. A stroke that was treated elsewhere counts as a negative there.

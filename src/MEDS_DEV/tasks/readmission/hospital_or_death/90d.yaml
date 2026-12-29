@@ -1,10 +1,13 @@
 metadata:
   description:
     "Hospital readmission or death within 90 days after a discharge from hospital, predicted at discharge. Discharges
-    at which the patient is dead are excluded. A record that ends before the target window is over is labelled
-    negative. Differences from the source: An admission right after the discharge (a transfer) counts, as in the
-    30-day task of the same kind. Source literature: Renc et al. (2026). Simulating Patient Trajectories at
-    Health-System Scale with a Generative EHR Foundation Model."
+    at which the patient is dead are excluded. Discharges followed by an admission or a death within the first day are
+    left out, because such an admission is mostly a transfer, which splits a stay in two, and some datasets record a
+    death only with its date; the target window runs from day 1 to day 90. A record that ends before the target window
+    is over is labelled negative. Differences from the source: The source counts from the discharge; here an admission
+    or a death on the first day leaves the row out. The 30-day task of the same kind counts them. Source literature:
+    Renc et al. (2026). Simulating Patient Trajectories at Health-System Scale with a Generative EHR Foundation
+    Model."
   links:
     - https://arxiv.org/html/2612.19656v2#Sx5.SSx2
   contacts:
@@ -39,9 +42,17 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
-  target:
+  gap:
     start: trigger
-    end: start + 90d
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_admission: (None, 0)
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 89d
     start_inclusive: false
     end_inclusive: true
     label: hospital_admission_or_death
