@@ -1441,318 +1441,59 @@ predicates:
   # BEGIN generated: literature tasks (circe2aces lit2aces export)
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
   # Administrations, orders and patient-reported drugs share one code here, so the drug predicates below count all
-  # three.
+  # three. A drug list holds every RxNorm product of its ingredients, or the codes from the released code summary
+  # where its comment says so.
   # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
   # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
   # The SNOMED concepts are the whole list for the disease, not what occurs in this dataset.
   # alzheimer_disease_g30: Claude (from the disease name)
   alzheimer_disease_g30:
     code:
-      any:
-        - SNOMED//26929004//start
-        - SNOMED//416780008//start
-        - SNOMED//416975007//start
+      regex: ^SNOMED//(?:26929004|416780008|416975007)(?://start)?$
   # amlodipine_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena
   amlodipine_drug:
     code:
-      any:
-        - RxNorm//1000001//start
-        - RxNorm//17767//start
-        - RxNorm//197361//start
-        - RxNorm//2184120//start
-        - RxNorm//308135//start
-        - RxNorm//308136//start
-        - RxNorm//404011//start
-        - RxNorm//597967//start
-        - RxNorm//597977//start
-        - RxNorm//597980//start
-        - RxNorm//597987//start
-        - RxNorm//597990//start
-        - RxNorm//722126//start
-        - RxNorm//722131//start
-        - RxNorm//722134//start
-        - RxNorm//722137//start
-        - RxNorm//730866//start
-        - RxNorm//730869//start
-        - RxNorm//730872//start
-        - RxNorm//848145//start
-        - RxNorm//876519//start
-        - RxNorm//898342//start
-        - RxNorm//898346//start
-        - RxNorm//898350//start
-        - RxNorm//898353//start
-        - RxNorm//898356//start
-        - RxNorm//898359//start
-        - RxNorm//999967//start
-        - RxNorm//999991//start
-  # antihypertensive_drug: Claude (ATC groups of antihypertensives; the paper lists no drugs)
+      regex: ^(?:RxNorm//(?:1000000|1000001|1000003|1000005|1009218|1009220|1009247|1009248|1009249|1009251|1009252|1009253|1009315|1009317|1009319|1009320|1009322|1009324|1050796|1050798|1050800|1050801|1050802|1050803|1050804|1050805|1050806|1050807|1050808|1050809|1050810|1050811|1050812|1050813|1050814|1600715|1600716|1600718|1600719|1600722|1600724|1600725|1600726|1600728|1600729|1600730|17767|197361|2047713|2047715|2047716|2047717|2049589|2049590|2049593|212542|212549|212575|2184117|2184119|2184120|2184122|2184123|2184126|2266815|2266816|2266817|2266818|248267|2599172|2599173|2599175|2599178|2599179|2726057|2726058|2726060|2726063|2726064|2726065|2726066|2726067|2726068|2726069|2726070|2727448|2727451|2727452|2727454|2727457|2727458|2727460|2727461|2727462|2727463|2727464|2727465|308135|308136|329526|329527|329528|368359|370573|371002|404011|404013|405788|410587|437439|437440|437441|572719|572722|572746|597967|597971|597974|597977|597980|597984|597987|597990|597993|722125|722126|722131|722134|722137|724877|724879|724885|724887|724889|724891|724893|724894|724895|730860|730861|730866|730869|730872|744622|744623|744624|744626|744628|744630|744632|744634|744636|744885|750197|750199|750201|750203|750205|750207|750209|750211|750213|750215|750217|750218|750219|750221|750223|750225|750227|750229|750231|750233|750235|750237|750239|757673|757674|757675|757676|848130|848131|848132|848134|848135|848137|848139|848140|848142|848144|848145|848147|848148|848149|848151|848153|848155|876513|876514|876516|876517|876518|876519|876521|876523|876524|876526|876528|876529|876531|876533|898342|898343|898344|898346|898347|898348|898350|898351|898352|898353|898354|898355|898356|898357|898358|898359|898360|898361|999966|999967|999969|999970|999971|999986|999988|999990|999991|999993|999995|999996|999998)(?://start)?$)
+  # antihypertensive_drug: Claude (ATC groups of antihypertensives; the paper lists no drugs); codes from the
+  # released code summary
   antihypertensive_drug:
     code:
-      regex: ^(?:(?:RxNorm//(?:1(?:0(?:00001//start|117(?:1(?:0//start|8//start)|3(?:6//start|9//start)|53//start)|916(?:46//start|52//start))|2(?:3(?:4256//start|51(?:44//start|51//start))|51903//start)|4(?:23767//start|3983(?:1//start|3//start)|42137//start)|5382(?:2//start|3//start)|6(?:0634(?:7//start|9//start)|563(?:4(?:0//start|9//start)|54//start)|65057//start)|7(?:19286//start|3654(?:1//start|6//start)|767//start|9(?:02(?:39//start|45//start)|1229//start))|8(?:1201(?:1//start|3//start|5//start)|76368//start)|9(?:2342(?:2//start|4//start|6//start)|7(?:3(?:61//start|79//start|8(?:0//start|1//start|2//start|3//start))|4(?:1(?:7//start|8//start|9//start)|7(?:5//start|6//start)|99//start)|5(?:00//start|93//start)|62(?:5//start|6//start|7//start|8//start)|7(?:3(?:0//start|1//start|2//start)|4(?:5//start|6//start)|70//start)|8(?:1(?:5//start|6//start)|4(?:8//start|9//start)|8(?:4//start|5//start|6//start|7//start))|9(?:5(?:6//start|8//start)|7(?:8//start|9//start)|8(?:6//start|7//start)))|8(?:0(?:0(?:6//start|7//start|8//start)|3(?:2//start|3//start|4//start|5//start|6//start|7//start))|1(?:05//start|41//start|8(?:8//start|9//start))|22(?:2//start|3//start|4//start)|3(?:1(?:2//start|3//start|4//start|6//start)|69//start|7(?:0//start|1//start|2//start)))|9(?:35(?:1//start|2//start|3//start)|850//start|9(?:03(?://start|1//start|5//start|7//start)|19//start))))|2(?:0(?:0(?:0(?:3(?:1//start|2//start|3//start)|9(?:4//start|5//start|6//start))|28(?:4//start|5//start))|53(?:0(?:4//start|5//start)|26//start))|184120//start|361311//start|40793//start|5(?:185(?:6//start|7//start)|99//start)|61962//start|8(?:2(?:486//start|755//start)|331(?:6//start|7//start))|9046//start)|3(?:0(?:8(?:13(?:5//start|6//start)|96(?:2//start|3//start|4//start))|9198//start)|1(?:0(?:429//start|79(?:2//start|3//start|8//start)|81(?:2//start|8//start))|1(?:35(?:3//start|4//start)|671//start)|2(?:59(?:3//start|4//start)|7(?:4(?:8//start|9//start)|50//start))|3(?:096//start|988//start)|4(?:07(?:6//start|7//start)|203//start)|7173//start)|4(?:43//start|9(?:199//start|2(?:0(?:0//start|1//start)|53//start)|3(?:53//start|73//start)|4(?:0(?:1//start|5//start)|83//start)))|5125(?:6//start|7//start)|8(?:27//start|7013//start))|4(?:0(?:196(?:5//start|8//start)|269(?:5//start|6//start|8//start)|385(?:3//start|4//start|5//start)|4011//start)|29503//start|77130//start|84152//start)|5(?:487//start|62520//start|7(?:7776//start|8330//start)|979(?:67//start|77//start|8(?:0//start|7//start)|90//start))|6(?:17325//start|3(?:6(?:04(?:2//start|5//start)|361//start)|9537//start)|56659//start|86924//start)|7(?:2(?:21(?:16//start|2(?:2//start|6//start)|3(?:1//start|4//start|7//start))|7574//start)|308(?:6(?:6//start|9//start)|72//start)|417//start|5161(?:2//start|8//start)|63519//start)|8(?:27073//start|3(?:0(?:795//start|8(?:01//start|37//start|45//start|6(?:1//start|5//start|9//start)|7(?:2//start|4//start|7//start|9//start)|82//start|97//start)|900//start)|1(?:054//start|10(?:2//start|3//start)|359//start)|3217//start)|4(?:5488//start|8145//start|98(?:27//start|33//start))|5(?:49(?:0(?:1//start|5//start)|1(?:6//start|9//start)|25//start|84//start)|6(?:4(?:22//start|4(?:3//start|8//start)|57//start|60//start|81//start)|5(?:19//start|35//start|56//start|69//start|78//start)|7(?:24//start|33//start))|71(?:69//start|8(?:3//start|7//start))|8(?:6(?:0(?:3//start|7//start)|13//start)|8(?:04//start|1(?:0//start|3//start|7//start)|28//start)))|6(?:05(?:1(?:0//start|6//start)|22//start|32//start)|20(?:13//start|25//start)|6(?:4(?:1(?:2//start|9//start)|27//start|36//start|7(?:2//start|9//start)|82//start)|5(?:08//start|1(?:1//start|4//start))|924//start))|76519//start|84(?:1(?:73//start|8(?:5//start|9//start))|2(?:03//start|21//start))|9(?:67(?:58//start|6(?:2//start|6//start)|71//start)|7(?:6(?:1(?:2//start|8//start)|24//start|3(?:0//start|5//start)|4(?:0//start|6//start|9//start)|59//start|66//start|83//start)|7(?:22//start|81//start))|8(?:3(?:4(?:2//start|6//start)|5(?:0//start|3//start|6//start|9//start)|6(?:2//start|7//start)|72//start)|6(?:87//start|90//start)|7(?:19//start|23//start))))|9(?:0(?:4589//start|5(?:199//start|22(?:2//start|5//start)|3(?:77//start|95//start)))|66571//start|7(?:7880//start|94(?:32//start|6(?:4//start|8//start)|71//start|8(?:0//start|5//start)|92//start))|9(?:86(?:7(?:1//start|5//start|9//start)|8(?:5//start|9//start))|99(?:67//start|91//start)))))$)
+      regex: ^(?:(?:RxNorm//(?:1(?:6(?:5634(?:0//start|9//start)|65057//start)|7(?:19286//start|3654(?:1//start|6//start)|9(?:02(?:39//start|45//start)|1229//start))|81201(?:1//start|3//start)|9(?:2342(?:2//start|6//start)|7(?:3(?:61//start|79//start|8(?:0//start|1//start))|4(?:1(?:8//start|9//start)|7(?:5//start|6//start)|99//start)|62(?:5//start|6//start|7//start)|7(?:32//start|45//start|70//start)|88(?:4//start|5//start|6//start)|9(?:79//start|87//start))|8(?:03(?:2//start|4//start|5//start)|189//start|22(?:2//start|3//start)|3(?:16//start|69//start|71//start))|9903//start))|2(?:0(?:00(?:3(?:1//start|2//start|3//start)|9(?:5//start|6//start))|53(?:05//start|26//start))|61962//start|82486//start)|3(?:0(?:8(?:13(?:5//start|6//start)|963//start)|9198//start)|1(?:0(?:429//start|798//start|812//start)|1(?:35(?:3//start|4//start)|671//start)|3(?:096//start|988//start)|407(?:6//start|7//start))|49(?:199//start|20(?:0//start|1//start)|4(?:0(?:1//start|5//start)|83//start))|5125(?:6//start|7//start)|87013//start)|4(?:02696//start|29503//start|84152//start)|686924//start|751612//start|8(?:3(?:0(?:795//start|8(?:37//start|45//start|61//start))|1(?:054//start|10(?:2//start|3//start))|3217//start)|5(?:6(?:4(?:48//start|57//start)|519//start)|8(?:603//start|8(?:04//start|1(?:0//start|3//start|7//start))))|66(?:4(?:1(?:2//start|9//start)|27//start|36//start)|5(?:08//start|1(?:1//start|4//start))|924//start)|84(?:1(?:73//start|8(?:5//start|9//start))|221//start)|9(?:67(?:58//start|62//start|71//start)|76(?:49//start|59//start)|8(?:6(?:87//start|90//start)|719//start)))|9(?:05(?:199//start|22(?:2//start|5//start)|395//start)|66571//start|794(?:68//start|71//start|8(?:0//start|5//start)|92//start)|9867(?:1//start|5//start|9//start))))$)
   # any_dementia: Claude (from the disease name). SNOMED concepts left out because they do not name the disease:
   # Anxiety (48694002), Anxiety state (198288003), Psychomotor agitation (47295007), Disturbance in mood (48079002),
   # Organic psychotic condition (191447007)
   any_dementia:
     code:
-      any:
-        - SNOMED//1591000119103//start
-        - SNOMED//16276361000119109//start
-        - SNOMED//191449005//start
-        - SNOMED//191461002//start
-        - SNOMED//191519005//start
-        - SNOMED//230270009//start
-        - SNOMED//26929004//start
-        - SNOMED//288631000119104//start
-        - SNOMED//312991009//start
-        - SNOMED//416780008//start
-        - SNOMED//416975007//start
-        - SNOMED//428351000124105//start
-        - SNOMED//52448006//start
+      regex: ^SNOMED//(?:10349009|12348006|14070001|15662003|1591000119103|16276361000119109|191449005|191451009|191452002|191455000|191459006|191461002|191519005|230270009|25772007|268612007|26929004|288631000119104|31081000119101|312991009|371024007|416780008|416975007|428051000124108|428351000124105|429998004|430771000124100|52448006|70936005|788862002|80098002)(?://start)?$
   # any_diabetes: Claude (from the disease name). SNOMED concepts left out because they do not name the disease:
   # Traction retinal detachment involving macula (232010004), Combined traction and rhegmatogenous retinal
   # detachment (232012007), Disease of mouth (118938008), Arthropathy due to metabolic disorder (324301000119107),
   # Hyperosmolarity (14735008), Drug-induced hyperglycemia (441690002), Patient condition resolved (370996005)
   any_diabetes:
     code:
-      any:
-        - SNOMED//110141000119100//start
-        - SNOMED//111556005//start
-        - SNOMED//120731000119103//start
-        - SNOMED//127013003//start
-        - SNOMED//127014009//start
-        - SNOMED//138881000119106//start
-        - SNOMED//138891000119109//start
-        - SNOMED//138911000119106//start
-        - SNOMED//138921000119104//start
-        - SNOMED//1501000119109//start
-        - SNOMED//1521000119100//start
-        - SNOMED//1531000119102//start
-        - SNOMED//1551000119108//start
-        - SNOMED//190331003//start
-        - SNOMED//190368000//start
-        - SNOMED//190389009//start
-        - SNOMED//201724008//start
-        - SNOMED//230572002//start
-        - SNOMED//230577008//start
-        - SNOMED//237621004//start
-        - SNOMED//237633009//start
-        - SNOMED//25093002//start
-        - SNOMED//26298008//start
-        - SNOMED//312903003//start
-        - SNOMED//312904009//start
-        - SNOMED//312905005//start
-        - SNOMED//312912001//start
-        - SNOMED//359611005//start
-        - SNOMED//367991000119101//start
-        - SNOMED//368051000119109//start
-        - SNOMED//368601000119102//start
-        - SNOMED//371087003//start
-        - SNOMED//390834004//start
-        - SNOMED//399872003//start
-        - SNOMED//399873008//start
-        - SNOMED//420270002//start
-        - SNOMED//420279001//start
-        - SNOMED//420436000//start
-        - SNOMED//420756003//start
-        - SNOMED//420789003//start
-        - SNOMED//420825003//start
-        - SNOMED//420868002//start
-        - SNOMED//421326000//start
-        - SNOMED//421365002//start
-        - SNOMED//421437000//start
-        - SNOMED//421468001//start
-        - SNOMED//421631007//start
-        - SNOMED//421725003//start
-        - SNOMED//421750000//start
-        - SNOMED//421893009//start
-        - SNOMED//421895002//start
-        - SNOMED//421920002//start
-        - SNOMED//422014003//start
-        - SNOMED//422088007//start
-        - SNOMED//422099009//start
-        - SNOMED//422126006//start
-        - SNOMED//422166005//start
-        - SNOMED//422275004//start
-        - SNOMED//427027005//start
-        - SNOMED//43959009//start
-        - SNOMED//44054006//start
-        - SNOMED//443694000//start
-        - SNOMED//444073006//start
-        - SNOMED//46635009//start
-        - SNOMED//4855003//start
-        - SNOMED//49455004//start
-        - SNOMED//50620007//start
-        - SNOMED//5368009//start
-        - SNOMED//59276001//start
-        - SNOMED//60961000119107//start
-        - SNOMED//60971000119101//start
-        - SNOMED//712882000//start
-        - SNOMED//712883005//start
-        - SNOMED//713705003//start
-        - SNOMED//713706002//start
-        - SNOMED//71771000119100//start
-        - SNOMED//719216001//start
-        - SNOMED//72021000119109//start
-        - SNOMED//724876003//start
-        - SNOMED//73211009//start
-        - SNOMED//739681000//start
-        - SNOMED//74627003//start
-        - SNOMED//769183005//start
-        - SNOMED//769184004//start
-        - SNOMED//769185003//start
-        - SNOMED//769186002//start
-        - SNOMED//770765001//start
-        - SNOMED//770766000//start
-        - SNOMED//771000119108//start
-        - SNOMED//781000119106//start
-        - SNOMED//816961009//start
-        - SNOMED//816962002//start
-        - SNOMED//82541000119100//start
-        - SNOMED//84371000119108//start
-        - SNOMED//8801005//start
-        - SNOMED//97331000119101//start
-  # any_hypertension: Claude (from the disease name)
+      regex: ^SNOMED//(?:110141000119100|111556005|120731000119103|126531000119109|126551000119103|126591000119108|127013003|127014009|1290118005|138591000119106|138611000119101|138621000119108|138811000119100|138881000119106|138891000119109|138911000119106|138921000119104|1501000119109|1521000119100|1531000119102|1551000119108|190330002|190331003|190368000|190389009|201724008|230572002|230577008|232023006|237621004|237632004|237633009|238982009|25093002|26298008|310505005|312903003|312904009|312905005|312912001|314893005|314903002|359611005|367241000119104|367391000119102|367991000119101|368051000119109|368101000119109|368171000119104|368201000119100|368521000119107|368601000119102|368711000119106|368741000119105|371087003|39058009|390834004|399872003|399873008|420270002|420279001|420422005|420436000|420662003|420756003|420789003|420825003|420868002|420918009|421075007|421326000|421365002|421437000|421468001|421631007|421725003|421750000|421847006|421893009|421895002|421920002|422014003|422088007|422099009|422126006|422166005|422183001|422275004|427027005|427571000|428896009|43959009|44054006|46635009|4855003|49455004|50620007|5368009|59276001|60961000119107|60971000119101|703138006|712882000|712883005|713705003|713706002|71771000119100|719216001|72021000119109|724876003|73211009|739681000|74627003|769183005|769184004|769185003|769186002|769187006|769188001|769217008|769218003|770765001|770766000|771000119108|781000119106|816961009|816962002|82541000119100|82571000119107|84371000119108|8801005|97331000119101)(?://start)?$
+  # any_hypertension: Claude (from the disease name). SNOMED concepts left out because they do not name the disease:
+  # Finding related to pregnancy (118185001)
   any_hypertension:
     code:
-      any:
-        - SNOMED//104931000119100//start
-        - SNOMED//118781000119108//start
-        - SNOMED//1201005//start
-        - SNOMED//123799005//start
-        - SNOMED//129161000119100//start
-        - SNOMED//132721000119104//start
-        - SNOMED//15781000119107//start
-        - SNOMED//15938005//start
-        - SNOMED//194779001//start
-        - SNOMED//194781004//start
-        - SNOMED//194783001//start
-        - SNOMED//194788005//start
-        - SNOMED//198942000//start
-        - SNOMED//198997005//start
-        - SNOMED//199005000//start
-        - SNOMED//199006004//start
-        - SNOMED//28119000//start
-        - SNOMED//288250001//start
-        - SNOMED//303063000//start
-        - SNOMED//31992008//start
-        - SNOMED//398254007//start
-        - SNOMED//40521000119100//start
-        - SNOMED//443482000//start
-        - SNOMED//46113002//start
-        - SNOMED//46764007//start
-        - SNOMED//48194001//start
-        - SNOMED//59621000//start
-        - SNOMED//60899001//start
-        - SNOMED//66052004//start
-        - SNOMED//66610008//start
-        - SNOMED//706882009//start
-        - SNOMED//77970009//start
-        - SNOMED//78975002//start
-        - SNOMED//8501000119104//start
-        - SNOMED//86041002//start
-        - SNOMED//95605009//start
+      regex: ^SNOMED//(?:104931000119100|10757401000119104|10757441000119102|10757481000119107|10759031000119106|118781000119108|1201005|123799005|129161000119100|132721000119104|15781000119107|15938005|193003|194767001|194779001|194780003|194781004|194783001|194785008|194788005|198941007|198942000|198949009|198992004|198997005|199005000|199006004|199007008|199008003|237279007|237283007|28119000|285831000119108|285841000119104|288250001|303063000|31992008|36221001|36315003|38341003|38481006|398254007|40521000119100|443482000|46113002|46764007|48194001|5148006|54225002|59621000|60899001|64715009|65443008|66052004|66610008|67359005|698591006|706882009|73410007|765182005|77970009|78975002|82771000119102|83105008|845891000000103|8501000119104|86041002|86234004|89242004|95605009)(?://start)?$
   # aplastic_anemia: ICD-10 codes of the source (p. 56); ICD-9-CM equivalents by Claude
   aplastic_anemia:
     code:
-      any:
-        - SNOMED//191256002//start
-        - SNOMED//28975000//start
-        - SNOMED//306058006//start
-  # arterial_embolism: ICD-10 as in Zhang et al. 2026 (stroke/embolism endpoint); ICD-9-CM equivalent
+      regex: ^SNOMED//(?:191256002|267527002|28975000|30575002|306058006|50715003|89454001)(?://start)?$
+  # arterial_embolism: ICD-10 as in Zhang et al. 2026 (stroke/embolism endpoint); ICD-9-CM equivalent. SNOMED
+  # concepts left out because they do not name the disease: Disorder of artery of upper limb (450251000124102),
+  # Disorder of thoracic aorta (312601003), Disorder of aorta (47040006), Disorder of artery (359557001), Vascular
+  # disorder of extremity (363340006), Vascular disorder of lower extremity (373408007)
   arterial_embolism:
     code:
-      any:
-        - SNOMED//1010729007//start
-        - SNOMED//1010730002//start
-        - SNOMED//195317001//start
-        - SNOMED//233972005//start
-        - SNOMED//266262004//start
-        - SNOMED//266263009//start
-        - SNOMED//33591000//start
-        - SNOMED//82453008//start
+      regex: ^SNOMED//(?:1010730002|195317001|233972005|266262004|266263009|274101000|31529002|33591000|82453008)(?://start)?$
   # ascvd_diagnosis: Waxler et al. 2025, Table 23; ICD-9-CM equivalents by Claude. SNOMED concepts left out because
-  # they do not name the disease: Ankle ulcer (419193008), Ulcer of foot (95345008), Ulcer of thigh (428194005)
+  # they do not name the disease: Ankle ulcer (419193008), Ulcer of foot (95345008), Ulcer of thigh (428194005),
+  # Ulcer of heel (301022003), Venous intermittent claudication (95443002), Peripheral gangrene (195301007)
   ascvd_diagnosis:
     code:
-      any:
-        - SNOMED//111296006//start
-        - SNOMED//12236951000119108//start
-        - SNOMED//12236991000119103//start
-        - SNOMED//12237071000119100//start
-        - SNOMED//12237111000119107//start
-        - SNOMED//12237191000119103//start
-        - SNOMED//12237231000119107//start
-        - SNOMED//125081000119106//start
-        - SNOMED//15649901000119104//start
-        - SNOMED//15649941000119102//start
-        - SNOMED//15649991000119105//start
-        - SNOMED//15713081000119108//start
-        - SNOMED//15713121000119105//start
-        - SNOMED//15960061000119102//start
-        - SNOMED//15960141000119102//start
-        - SNOMED//16837681000119104//start
-        - SNOMED//194802003//start
-        - SNOMED//194828000//start
-        - SNOMED//194857001//start
-        - SNOMED//195185009//start
-        - SNOMED//195186005//start
-        - SNOMED//195189003//start
-        - SNOMED//195190007//start
-        - SNOMED//195199008//start
-        - SNOMED//195200006//start
-        - SNOMED//195230003//start
-        - SNOMED//195232006//start
-        - SNOMED//22298006//start
-        - SNOMED//230692004//start
-        - SNOMED//230736007//start
-        - SNOMED//234190001//start
-        - SNOMED//266253001//start
-        - SNOMED//266254007//start
-        - SNOMED//266257000//start
-        - SNOMED//285141000119106//start
-        - SNOMED//285981000119103//start
-        - SNOMED//39823006//start
-        - SNOMED//401303003//start
-        - SNOMED//401314000//start
-        - SNOMED//428171009//start
-        - SNOMED//429673002//start
-        - SNOMED//432504007//start
-        - SNOMED//441574008//start
-        - SNOMED//442224005//start
-        - SNOMED//442421004//start
-        - SNOMED//442439008//start
-        - SNOMED//442693003//start
-        - SNOMED//444855007//start
-        - SNOMED//4557003//start
-        - SNOMED//49176002//start
-        - SNOMED//51274000//start
-        - SNOMED//52089001//start
-        - SNOMED//54329005//start
-        - SNOMED//57054005//start
-        - SNOMED//58612006//start
-        - SNOMED//59021001//start
-        - SNOMED//63491006//start
-        - SNOMED//64775002//start
-        - SNOMED//65547006//start
-        - SNOMED//69798007//start
-        - SNOMED//698816006//start
-        - SNOMED//70211005//start
-        - SNOMED//703211006//start
-        - SNOMED//703360004//start
-        - SNOMED//70422006//start
-        - SNOMED//705128004//start
-        - SNOMED//705130002//start
-        - SNOMED//724440007//start
-        - SNOMED//73795002//start
-        - SNOMED//76593002//start
-        - SNOMED//792843009//start
-        - SNOMED//792845002//start
-        - SNOMED//792854004//start
-        - SNOMED//792855003//start
-        - SNOMED//80606009//start
-        - SNOMED//86003009//start
-        - SNOMED//87343002//start
-        - SNOMED//88032003//start
+      regex: ^SNOMED//(?:111296006|12236951000119108|12236991000119103|12237071000119100|12237111000119107|12237191000119103|12237231000119107|125081000119106|1269238002|13954005|15258001|15649901000119104|15649941000119102|15649991000119105|15710401000119104|15710441000119102|15710601000119102|15713081000119108|15713121000119105|15960061000119102|15960141000119102|15960181000119107|15960581000119102|15960781000119108|16837681000119104|194802003|194828000|194856005|195185009|195186005|195189003|195190007|195199008|195200006|195230003|195232006|20059004|22298006|230692004|230736007|234180009|234190001|266253001|266254007|266257000|285141000119106|285951000119105|285981000119103|292696521000119104|34181000119102|34781003|358849981000119105|36605004|39823006|401303003|401314000|428171009|429673002|429811000124106|429821000124103|429831000124100|432504007|433891000124100|434831000124101|441574008|442224005|442240008|442421004|442439008|442693003|442701004|444855007|4557003|49176002|51274000|52089001|54329005|5581000124100|57054005|58612006|59021001|63491006|64009001|64775002|65084004|65547006|697976003|69798007|698816006|70211005|703164000|703209002|703210007|703211006|703213009|703360004|70422006|705128004|705130002|709584004|71444005|723862008|724440007|73192008|73795002|75543006|76593002|792843009|792845002|792850008|792854004|792855003|80606009|86003009|87343002|88032003|88174006|896691006|95459002|9611000119107)(?://start)?$
   ascvd_diagnosis_history_code:
     code:
       {
@@ -1761,113 +1502,32 @@ predicates:
   ascvd_diagnosis_history:
     expr: or(ascvd_diagnosis, ascvd_diagnosis_history_code)
   # atrial_fibrillation_or_flutter: Claude (from the disease name). SNOMED concepts left out because they do not
-  # name the disease: Sinus node dysfunction (60423000)
+  # name the disease: Sinus node dysfunction (60423000), Atrial arrhythmia (17366009)
   atrial_fibrillation_or_flutter:
     code:
-      any:
-        - SNOMED//15964901000119107//start
-        - SNOMED//282825002//start
-        - SNOMED//426749004//start
-        - SNOMED//440028005//start
-        - SNOMED//440059007//start
-        - SNOMED//49436004//start
-        - SNOMED//5370000//start
-        - SNOMED//706923002//start
-        - SNOMED//720448006//start
+      regex: ^SNOMED//(?:15964901000119107|282825002|426749004|440028005|440059007|49436004|5370000|706923002|720448006)(?://start)?$
   # chronic_obstructive_pulmonary_disease: ICD-10-CM: MEDS-DEV predicate of the same name (Zhang et al. 2026,
   # disease table); ICD-9-CM equivalents checked by Claude
   chronic_obstructive_pulmonary_disease:
     code:
-      any:
-        - SNOMED//13645005//start
-        - SNOMED//195951007//start
-        - SNOMED//196001008//start
+      regex: ^SNOMED//(?:13645005|1751000119100|185086009|195951007|196001008|293241000119100|40100001)(?://start)?$
   # colon_cancer_c18: Claude (from the disease name)
   colon_cancer_c18:
     code:
-      any:
-        - SNOMED//109838007//start
-        - SNOMED//371977004//start
-        - SNOMED//93679002//start
-        - SNOMED//93683002//start
-        - SNOMED//93761005//start
-        - SNOMED//93771007//start
-        - SNOMED//93826009//start
-        - SNOMED//94006002//start
-        - SNOMED//94072004//start
-        - SNOMED//94105000//start
+      regex: ^SNOMED//(?:109838007|371977004|93679002|93683002|93761005|93771007|93826009|93854002|94006002|94072004|94105000)(?://start)?$
   # colorectal_cancer_c18_c20: Claude (from the disease name)
   colorectal_cancer_c18_c20:
     code:
-      any:
-        - SNOMED//109838007//start
-        - SNOMED//371977004//start
-        - SNOMED//93679002//start
-        - SNOMED//93683002//start
-        - SNOMED//93761005//start
-        - SNOMED//93771007//start
-        - SNOMED//93826009//start
-        - SNOMED//93980002//start
-        - SNOMED//93984006//start
-        - SNOMED//94006002//start
-        - SNOMED//94072004//start
-        - SNOMED//94105000//start
+      regex: ^SNOMED//(?:109838007|371977004|93679002|93683002|93761005|93771007|93826009|93854002|93980002|93984006|94006002|94072004|94105000)(?://start)?$
   # connective_tissue_disease: FoMoH at-risk cohort (ICD-10 M30-M36); ICD-9-CM equivalents by Claude. SNOMED
-  # concepts left out because they do not name the disease: Lesion of lung (301232003)
+  # concepts left out because they do not name the disease: Lesion of lung (301232003), Vasculitis (31996006)
   connective_tissue_disease:
     code:
-      any:
-        - SNOMED//105969002//start
-        - SNOMED//1144805008//start
-        - SNOMED//11791001//start
-        - SNOMED//126729006//start
-        - SNOMED//155441006//start
-        - SNOMED//195353004//start
-        - SNOMED//196133001//start
-        - SNOMED//196136009//start
-        - SNOMED//238935002//start
-        - SNOMED//239936008//start
-        - SNOMED//239938009//start
-        - SNOMED//276657008//start
-        - SNOMED//300161000119106//start
-        - SNOMED//310701003//start
-        - SNOMED//31384009//start
-        - SNOMED//317931000119101//start
-        - SNOMED//31848007//start
-        - SNOMED//322461000119108//start
-        - SNOMED//359789008//start
-        - SNOMED//396230008//start
-        - SNOMED//58961005//start
-        - SNOMED//60555002//start
-        - SNOMED//65323003//start
-        - SNOMED//75053002//start
-        - SNOMED//78946008//start
-        - SNOMED//80813006//start
-        - SNOMED//81573002//start
-        - SNOMED//83901003//start
-        - SNOMED//85551004//start
-        - SNOMED//89155008//start
+      regex: ^SNOMED//(?:105969002|111210001|1144805008|11791001|1212005|126729006|155441006|193252005|195353004|195363007|196133001|196136009|232417611000119100|238935002|23961005|239936008|239938009|24129002|276657008|300161000119106|310701003|311671000119100|31384009|317931000119101|31848007|322461000119108|33760009|359789008|396230008|400130008|414341000|443872005|50581000|53338001|58961005|60555002|65323003|75053002|78946008|80813006|81573002|83901003|85551004|89155008|95416007)(?://start)?$
   # copd_raven: Supplementary Table S1 of the source; ICD-9-CM equivalents by Claude
   copd_raven:
     code:
-      any:
-        - SNOMED//12295008//start
-        - SNOMED//13645005//start
-        - SNOMED//185086009//start
-        - SNOMED//195951007//start
-        - SNOMED//195953005//start
-        - SNOMED//196001008//start
-        - SNOMED//293241000119100//start
-        - SNOMED//32398004//start
-        - SNOMED//445378003//start
-        - SNOMED//4981000//start
-        - SNOMED//57686001//start
-        - SNOMED//61937009//start
-        - SNOMED//63480004//start
-        - SNOMED//68328006//start
-        - SNOMED//74417001//start
-        - SNOMED//77690003//start
-        - SNOMED//87433001//start
+      regex: ^SNOMED//(?:12295008|13645005|1751000119100|185086009|195951007|195953005|196001008|293241000119100|32398004|40100001|445378003|4981000|57686001|61937009|63480004|68328006|74417001|77690003|87433001)(?://start)?$
   # crrt: MIMIC-IV items: Lee et al. (227290, 225802); Dataset codes: public item dictionaries and the datasets'
   # code metadata; standard codes: Claude (CPT 90945/90947 are dialysis other than hemodialysis and include
   # peritoneal dialysis; ICD-9-CM has no code for it, 39.95 is any hemodialysis)
@@ -1877,53 +1537,19 @@ predicates:
   # dementia_drug: Appendix B Table 2 of Rajamohan et al.
   dementia_drug:
     code:
-      any:
-        - RxNorm//1100184//start
-        - RxNorm//1308569//start
-        - RxNorm//310436//start
-        - RxNorm//312834//start
-        - RxNorm//314214//start
-        - RxNorm//314215//start
-        - RxNorm//6719//start
-        - RxNorm//725021//start
-        - RxNorm//725023//start
-        - RxNorm//996561//start
-        - RxNorm//996571//start
-        - RxNorm//996594//start
-        - RxNorm//996603//start
-        - RxNorm//996609//start
-        - RxNorm//996615//start
-        - RxNorm//997223//start
-        - RxNorm//997229//start
+      regex: ^(?:RxNorm//(?:1100184|1100187|1308568|1308569|1308570|1308571|135447|1359577|1359895|1360107|1360122|1360267|1360423|1599802|1599803|1599804|1599805|1599806|1602584|1602585|1602588|1602589|1602593|1602594|1602595|1805420|1805421|1805422|1805423|1805424|1805425|1805426|1805427|1805428|1805429|1805978|1805980|183379|1858970|1858971|226665|226666|226667|226668|2597442|2597445|2597446|2597447|2597449|2597452|2597453|2597454|2597455|2597456|2597457|2597458|2597459|2597460|285017|310436|310437|312834|312835|312836|314214|314215|330343|330344|330345|331507|331508|331509|331510|331511|364562|366553|367663|371957|372757|373797|374628|384641|384642|406108|413274|429251|439822|446277|446278|4637|483068|483071|491128|574012|574013|574014|574015|575067|577156|579148|583097|583101|583133|602732|602733|602734|602735|602736|602737|607609|607623|6719|702120|725019|725021|725022|725023|725104|725105|751301|751302|860694|860695|860696|860697|860698|860699|860706|860707|860708|860709|860710|860711|860714|860715|860716|860717|860718|860719|860900|860901|860902|860903|996560|996561|996562|996563|996570|996571|996572|996573|996574|996592|996593|996594|996595|996596|996597|996598|996599|996602|996603|996604|996605|996606|996607|996608|996609|996610|996611|996612|996613|996614|996615|996616|996617|996618|996619|996624|996633|996634|996739|996740|996741|996742|996747|996748|996749|996750|996751|996752|996753|996754|997215|997216|997217|997218|997219|997220|997221|997222|997223|997224|997225|997226|997227|997228|997229|997230|998579|998580|998581|998582|998583|998584|998585|998586)(?://start)?$)
   # dementia_or_mci_diagnosis: Appendix B Table 2 of Rajamohan et al. (ICD-10-CM); ICD-9-CM equivalents by Claude.
   # SNOMED concepts left out because they do not name the disease: Anxiety (48694002), Anxiety state (198288003),
   # Psychomotor agitation (47295007), Disturbance in mood (48079002), Organic psychotic condition (191447007),
-  # Degenerative disorder (362975008), Calcinosis (6595006)
+  # Degenerative disorder (362975008), Calcinosis (6595006), Degenerative disorder of ear (736432009), Dystrophy of
+  # vulva (51689003)
   dementia_or_mci_diagnosis:
     code:
-      any:
-        - SNOMED//105451000119102//start
-        - SNOMED//110352000//start
-        - SNOMED//1591000119103//start
-        - SNOMED//16276361000119109//start
-        - SNOMED//18842008//start
-        - SNOMED//191449005//start
-        - SNOMED//191461002//start
-        - SNOMED//191519005//start
-        - SNOMED//230270009//start
-        - SNOMED//26929004//start
-        - SNOMED//288631000119104//start
-        - SNOMED//312991009//start
-        - SNOMED//416780008//start
-        - SNOMED//416975007//start
-        - SNOMED//428351000124105//start
-        - SNOMED//52448006//start
+      regex: ^SNOMED//(?:10349009|105451000119102|110352000|12348006|14070001|15662003|1591000119103|16276361000119109|18842008|191449005|191451009|191452002|191455000|191459006|191461002|191519005|230270009|25772007|268612007|26929004|288631000119104|28978003|31081000119101|312991009|3298001|371024007|386805003|416780008|416975007|428051000124108|428351000124105|429998004|430771000124100|45864009|52448006|70936005|788862002|80098002)(?://start)?$
   # dialysis_status_or_procedure: Claude (from the outcome name in the source)
   dialysis_status_or_procedure:
     code:
-      any:
-        - SNOMED//105502003
-        - SNOMED//73257006
+      regex: ^SNOMED//(?:105502003|108241001|125141000119102|1284922006|385971003|440084005|73257006)(?://start)?$
   # drug_documented: Every code of a drug administration; every drug code where the dataset does not tell
   # administrations apart
   drug_documented:
@@ -1942,7 +1568,8 @@ predicates:
         - Visit//ER//start
         - Visit//ERIP//start
   # egfr_15_to_30: thresholds: Razavian et al. 2016; LOINC 33914-3, 48642-3 and 48643-1 from Table 3 of the paper,
-  # other LOINC codes of reported eGFR per 1.73 m2 added by Claude (names checked in Athena)
+  # other LOINC codes of reported eGFR per 1.73 m2 added by Claude (names checked in Athena); codes from the
+  # released code summary
   egfr_15_to_30:
     code:
       any:
@@ -1955,14 +1582,16 @@ predicates:
     value_min: 15
     value_min_inclusive: true
     value_max_inclusive: true
-  # egfr_any: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD)
+  # egfr_any: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD); codes from the released code
+  # summary
   egfr_any:
     code:
       any:
         - LOINC//62238-1
         - LOINC//77147-7
         - LOINC//98979-8
-  # egfr_below_15: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD)
+  # egfr_below_15: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD); codes from the released
+  # code summary
   egfr_below_15:
     code:
       any:
@@ -1970,7 +1599,8 @@ predicates:
         - LOINC//77147-7
         - LOINC//98979-8
     value_max: 15
-  # egfr_below_45: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD)
+  # egfr_below_45: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD); codes from the released
+  # code summary
   egfr_below_45:
     code:
       any:
@@ -1978,7 +1608,8 @@ predicates:
         - LOINC//77147-7
         - LOINC//98979-8
     value_max: 45
-  # egfr_below_60: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD)
+  # egfr_below_60: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD); codes from the released
+  # code summary
   egfr_below_60:
     code:
       any:
@@ -1989,20 +1620,11 @@ predicates:
   # ever_smoker: Claude (tobacco use codes; pack-years are not coded)
   ever_smoker:
     code:
-      any:
-        - SNOMED//191889006//start
-        - SNOMED//30310000//start
-        - SNOMED//56294008//start
-        - SNOMED//89765005//start
-        - SNOMED//90755006//start
+      regex: ^SNOMED//(?:191889006|30310000|56294008|836439001|89765005|90755006)(?://start)?$
   # foot_ulcer_in_diabetes: Claude (from the disease name)
   foot_ulcer_in_diabetes:
     code:
-      any:
-        - SNOMED//110141000119100//start
-        - SNOMED//1521000119100//start
-        - SNOMED//371087003//start
-        - SNOMED//429445008//start
+      regex: ^SNOMED//(?:110141000119100|1521000119100|371087003|429445008|95345008)(?://start)?$
   # glucose_60_or_less: Threshold: Murata et al. as quoted by Wei et al. (Table 1). LOINC codes and dataset codes:
   # Claude, from LOINC and the datasets' code metadata
   glucose_60_or_less:
@@ -2034,80 +1656,17 @@ predicates:
   # diastolic dysfunction (442304009)
   heart_failure_or_hypertensive_hf:
     code:
-      any:
-        - SNOMED//10091002//start
-        - SNOMED//10335000//start
-        - SNOMED//153931000119109//start
-        - SNOMED//153941000119100//start
-        - SNOMED//153951000119103//start
-        - SNOMED//15781000119107//start
-        - SNOMED//16253001//start
-        - SNOMED//16838951000119100//start
-        - SNOMED//194767001//start
-        - SNOMED//194779001//start
-        - SNOMED//194781004//start
-        - SNOMED//359617009//start
-        - SNOMED//367363000//start
-        - SNOMED//417996009//start
-        - SNOMED//418304008//start
-        - SNOMED//42343007//start
-        - SNOMED//441481004//start
-        - SNOMED//441530006//start
-        - SNOMED//44313006//start
-        - SNOMED//443253003//start
-        - SNOMED//443254009//start
-        - SNOMED//443343001//start
-        - SNOMED//443344007//start
-        - SNOMED//46113002//start
-        - SNOMED//5148006//start
-        - SNOMED//84114007//start
-        - SNOMED//85232009//start
-        - SNOMED//88805009//start
-        - SNOMED//92506005//start
+      regex: ^SNOMED//(?:10091002|10335000|153931000119109|153941000119100|153951000119103|15781000119107|16838951000119100|194767001|194779001|194781004|359617009|367363000|417996009|418304008|42343007|441481004|441530006|44313006|443253003|443254009|443343001|443344007|46113002|5148006|83105008|84114007|85232009|88805009|92506005)(?://start)?$
   # heart_failure_raven: Supplementary Table S1 of the source; ICD-9-CM equivalents by Claude. SNOMED concepts left
   # out because they do not name the disease: Combined systolic and diastolic dysfunction (442304009)
   heart_failure_raven:
     code:
-      any:
-        - SNOMED//10091002//start
-        - SNOMED//10335000//start
-        - SNOMED//153931000119109//start
-        - SNOMED//153941000119100//start
-        - SNOMED//153951000119103//start
-        - SNOMED//15781000119107//start
-        - SNOMED//16253001//start
-        - SNOMED//16838951000119100//start
-        - SNOMED//194767001//start
-        - SNOMED//194779001//start
-        - SNOMED//194781004//start
-        - SNOMED//359617009//start
-        - SNOMED//367363000//start
-        - SNOMED//417996009//start
-        - SNOMED//418304008//start
-        - SNOMED//42343007//start
-        - SNOMED//441481004//start
-        - SNOMED//441530006//start
-        - SNOMED//44313006//start
-        - SNOMED//443253003//start
-        - SNOMED//443254009//start
-        - SNOMED//443343001//start
-        - SNOMED//443344007//start
-        - SNOMED//46113002//start
-        - SNOMED//5148006//start
-        - SNOMED//84114007//start
-        - SNOMED//85232009//start
-        - SNOMED//88805009//start
-        - SNOMED//92506005//start
+      regex: ^SNOMED//(?:10091002|10335000|153931000119109|153941000119100|153951000119103|15781000119107|16838951000119100|194767001|194779001|194781004|359617009|367363000|417996009|418304008|42343007|441481004|441530006|44313006|443253003|443254009|443343001|443344007|46113002|5148006|82523003|83105008|84114007|85232009|88805009|92506005)(?://start)?$
   # hypoglycemia_e16_e1164: Han et al. (2018): KCD-10 E16.x, E11.63, E13.63, E14.63; ICD-10-CM and ICD-9-CM
   # equivalents by Claude
   hypoglycemia_e16_e1164:
     code:
-      any:
-        - SNOMED//120731000119103//start
-        - SNOMED//190448007//start
-        - SNOMED//421437000//start
-        - SNOMED//719216001//start
-        - SNOMED//84371000119108//start
+      regex: ^SNOMED//(?:120731000119103|190448007|267384006|302866003|421437000|719216001|84371000119108)(?://start)?$
   # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
   # Dataset codes: public item dictionaries and the datasets' code metadata
   icu_treatment_record:
@@ -2128,25 +1687,16 @@ predicates:
   # disease, dialysis dependence or care, kidney transplant status
   kidney_failure_with_replacement_therapy:
     code:
-      any:
-        - SNOMED//105502003
-        - SNOMED//46177005//start
-        - SNOMED//73257006
-        - SNOMED//737295003//start
+      regex: ^SNOMED//(?:105502003|108241001|125141000119102|1284922006|385971003|440084005|46177005|73257006|737295003)(?://start)?$
   # kidney_transplant_status_or_procedure: Claude (from the outcome name in the source)
   kidney_transplant_status_or_procedure:
     code:
-      any:
-        - SNOMED//236570004//start
-        - SNOMED//236583003//start
-        - SNOMED//58797008//start
-        - SNOMED//737295003//start
+      regex: ^SNOMED//(?:236570004|236583003|58797008|737295003)(?://start)?$
   # knee_osteoarthritis_m17: ICD-10 list in Supplementary Table 1 of the source (M17); ICD-9-CM equivalents by
   # Claude
   knee_osteoarthritis_m17:
     code:
-      any:
-        - SNOMED//239873007//start
+      regex: ^SNOMED//(?:201841000|201858005|239873007|789001000)(?://start)?$
   # lower_limb_amputation: Claude (from the procedure name); names checked in Athena
   lower_limb_amputation:
     code:
@@ -2154,61 +1704,16 @@ predicates:
   # lung_cancer_c34: Claude (from the disease name)
   lung_cancer_c34:
     code:
-      any:
-        - SNOMED//109371002//start
-        - SNOMED//187862007//start
-        - SNOMED//372110008//start
-        - SNOMED//93882009//start
-        - SNOMED//93986008//start
+      regex: ^SNOMED//(?:109371002|1179762006|187862007|269464000|372110008|93882009|93986008)(?://start)?$
   # lupus_erythematosus: FoMoH concept sets (SNOMED names, phenotypes/cohort_definitions); ICD codes by Claude. The
   # concept set "Systemic lupus erythematosus" of the source starts at lupus erythematosus
   lupus_erythematosus:
     code:
-      any:
-        - SNOMED//196138005//start
-        - SNOMED//200936003//start
-        - SNOMED//200938002//start
-        - SNOMED//239887007//start
-        - SNOMED//239891002//start
-        - SNOMED//307755009//start
-        - SNOMED//309762007//start
-        - SNOMED//55464009//start
-        - SNOMED//68815009//start
-        - SNOMED//72181000119109//start
+      regex: ^SNOMED//(?:196138005|200936003|200938002|239887007|239891002|307755009|309762007|55464009|68815009|7119001|72181000119109)(?://start)?$
   # lupus_sign_or_symptom: FoMoH concept sets (SNOMED names, phenotypes/cohort_definitions); ICD codes by Claude
   lupus_sign_or_symptom:
     code:
-      any:
-        - SNOMED//1003722009//start
-        - SNOMED//102556003//start
-        - SNOMED//10601006//start
-        - SNOMED//18876004//start
-        - SNOMED//202472008//start
-        - SNOMED//202480001//start
-        - SNOMED//202482009//start
-        - SNOMED//267949000//start
-        - SNOMED//267954009//start
-        - SNOMED//271807003//start
-        - SNOMED//279039007//start
-        - SNOMED//285365001//start
-        - SNOMED//287045000//start
-        - SNOMED//287046004//start
-        - SNOMED//287047008//start
-        - SNOMED//287048003//start
-        - SNOMED//316751000119107//start
-        - SNOMED//316891000119107//start
-        - SNOMED//316911000119109//start
-        - SNOMED//35678005//start
-        - SNOMED//398997008//start
-        - SNOMED//444899003//start
-        - SNOMED//468231000124100//start
-        - SNOMED//468261000124109//start
-        - SNOMED//47933007//start
-        - SNOMED//49218002//start
-        - SNOMED//53057004//start
-        - SNOMED//57676002//start
-        - SNOMED//78514002//start
-        - SNOMED//90834002//start
+      regex: ^SNOMED//(?:1003721002|1003722009|102556003|10601006|18876004|202472008|202480001|202482009|267949000|267954009|271807003|279039007|285365001|287045000|287046004|287047008|287048003|316751000119107|316771000119103|316891000119107|316911000119109|35678005|367391008|398997008|444899003|468231000124100|468261000124109|47933007|49218002|53057004|56608008|57676002|74323005|771083005|78514002|90834002)(?://start)?$
   # mace_diagnosis: Zhang et al. 2026, Extended Data Table 10; ICD-9-CM as the dev stroke and infarction predicates.
   # SNOMED concepts left out because they do not name the disease: Carotid artery obstruction (69798007), Carotid
   # artery occlusion (266254007), Precerebral arterial occlusion (266253001), Occlusion and stenosis of middle
@@ -2217,51 +1722,11 @@ predicates:
   # (86003009), Cerebellar artery embolism (429831000124100), Cerebellar artery thrombosis (95459002), Posterior
   # cerebral artery embolism (429821000124103), Thrombosis of anterior cerebral artery (1269238002), Thrombosis of
   # posterior cerebral artery (5581000124100), Vertebral artery embolism (65084004), Vertebral artery thrombosis
-  # (64775002)
+  # (64775002), Perinatal subarachnoid hemorrhage (21202004), Cerebral artery occlusion (20059004), Symptomatic
+  # carotid artery stenosis (9611000119107), Cerebral embolism (75543006), Thrombosis of cerebral artery (71444005)
   mace_diagnosis:
     code:
-      any:
-        - SNOMED//125081000119106//start
-        - SNOMED//142851000119103//start
-        - SNOMED//15713081000119108//start
-        - SNOMED//15713121000119105//start
-        - SNOMED//16837681000119104//start
-        - SNOMED//194802003//start
-        - SNOMED//194857001//start
-        - SNOMED//195169004//start
-        - SNOMED//195176009//start
-        - SNOMED//195185009//start
-        - SNOMED//195186005//start
-        - SNOMED//195189003//start
-        - SNOMED//195190007//start
-        - SNOMED//195230003//start
-        - SNOMED//21454007//start
-        - SNOMED//22298006//start
-        - SNOMED//230692004//start
-        - SNOMED//270907008//start
-        - SNOMED//285981000119103//start
-        - SNOMED//291531000119108//start
-        - SNOMED//291571000119106//start
-        - SNOMED//397809001//start
-        - SNOMED//401303003//start
-        - SNOMED//401314000//start
-        - SNOMED//425957003//start
-        - SNOMED//432504007//start
-        - SNOMED//49422009//start
-        - SNOMED//54329005//start
-        - SNOMED//57054005//start
-        - SNOMED//58612006//start
-        - SNOMED//609382000//start
-        - SNOMED//65547006//start
-        - SNOMED//70211005//start
-        - SNOMED//703211006//start
-        - SNOMED//703360004//start
-        - SNOMED//70422006//start
-        - SNOMED//705128004//start
-        - SNOMED//705130002//start
-        - SNOMED//73795002//start
-        - SNOMED//76593002//start
-        - SNOMED//95454007//start
+      regex: ^SNOMED//(?:125081000119106|1386000|142851000119103|15713081000119108|15713121000119105|16709811000119106|16837681000119104|194802003|194856005|195155004|195160000|195169004|195176009|195185009|195186005|195189003|195190007|195230003|21454007|22298006|230692004|270907008|274100004|276280009|276283006|285981000119103|291351000119109|291371000119100|291401000119102|291411000119104|291471000119107|291481000119105|291511000119103|291531000119108|291571000119106|34181000119102|35486000|397809001|401303003|401314000|425957003|432504007|433891000124100|434831000124101|49422009|54329005|57054005|58612006|609382000|65547006|70211005|703164000|703209002|703210007|703211006|703213009|703360004|70422006|705128004|705130002|73795002|76593002|896691006|95454007)(?://start)?$
   mace_diagnosis_history_code:
     code:
       {
@@ -2271,38 +1736,11 @@ predicates:
     expr: or(mace_diagnosis, mace_diagnosis_history_code)
   # major_bleeding: Zhang et al. 2026, Extended Data Table 12 (major bleeding), changed by Claude: K92.0 and K92.1
   # (vomiting blood, black stools) added, N02 (recurrent haematuria, a kidney disease) replaced by R31.0 (visible
-  # blood in urine); ICD-9-CM equivalents by Claude
+  # blood in urine); ICD-9-CM equivalents by Claude. SNOMED concepts left out because they do not name the disease:
+  # Anemia due to chronic blood loss (413533008)
   major_bleeding:
     code:
-      any:
-        - SNOMED//12847006//start
-        - SNOMED//131148009//start
-        - SNOMED//142851000119103//start
-        - SNOMED//17709002//start
-        - SNOMED//195169004//start
-        - SNOMED//195176009//start
-        - SNOMED//197941005//start
-        - SNOMED//21454007//start
-        - SNOMED//2367005//start
-        - SNOMED//267530009//start
-        - SNOMED//270907008//start
-        - SNOMED//2901004//start
-        - SNOMED//291531000119108//start
-        - SNOMED//291571000119106//start
-        - SNOMED//397809001//start
-        - SNOMED//405729008//start
-        - SNOMED//413533008//start
-        - SNOMED//425957003//start
-        - SNOMED//49422009//start
-        - SNOMED//609382000//start
-        - SNOMED//66767006//start
-        - SNOMED//66857006//start
-        - SNOMED//70418001//start
-        - SNOMED//74474003//start
-        - SNOMED//762957002//start
-        - SNOMED//8765009//start
-        - SNOMED//89748001//start
-        - SNOMED//95454007//start
+      regex: ^SNOMED//(?:1220631006|12847006|131148009|1386000|142851000119103|16709811000119106|17709002|195155004|195160000|195169004|195176009|197941005|21202004|21454007|2367005|267530009|270907008|274100004|276280009|276283006|2901004|291351000119109|291371000119100|291401000119102|291411000119104|291471000119107|291481000119105|291511000119103|291531000119108|291571000119106|35486000|397809001|405729008|414822009|425957003|46708007|49422009|609382000|66767006|66857006|70418001|74474003|762957002|8765009|87756006|89748001|95454007)(?://start)?$
   major_bleeding_history_code:
     code:
       {
@@ -2310,112 +1748,42 @@ predicates:
       }
   major_bleeding_history:
     expr: or(major_bleeding, major_bleeding_history_code)
+  # major_bleeding_zhang_list: Zhang et al. 2026, Extended Data Table 12 (major bleeding); ICD-9-CM equivalents by
+  # Claude. SNOMED concepts left out because they do not name the disease: Anemia due to chronic blood loss
+  # (413533008)
+  major_bleeding_zhang_list:
+    code:
+      regex: ^SNOMED//(?:1220631006|12847006|131148009|1386000|142851000119103|16709811000119106|17709002|195155004|195160000|195169004|195176009|197940006|197941005|21202004|21454007|236407003|2367005|267530009|270907008|274100004|276280009|276283006|281859000|281860005|291351000119109|291371000119100|291401000119102|291411000119104|291471000119107|291481000119105|291511000119103|291531000119108|291571000119106|34436003|35486000|397809001|405729008|414822009|425957003|46708007|49422009|609382000|66767006|66857006|70418001|714813000|714815007|714818009|714819001|714821006|714823009|714826001|714827005|74474003|762957002|87756006|89748001|95454007)(?://start)?$
+  major_bleeding_zhang_list_history_code:
+    code:
+      {
+        regex: "^SNOMED//(195240000|195241001|723084007|674391000119106)(//start)?$",
+      }
+  major_bleeding_zhang_list_history:
+    expr: or(major_bleeding_zhang_list, major_bleeding_zhang_list_history_code)
   # major_osteoporotic_fracture_active_treatment: Claude: ICD-10-CM codes of the named sites with a 7th character
   # for active treatment (listed from Athena); ICD-9-CM has no such character. SNOMED concepts left out because they
-  # do not name the disease: Open fracture of bone (439987009)
+  # do not name the disease: Open fracture of bone (439987009), Open fracture of multiple sites of phalanges of hand
+  # (32988004), Fracture of shaft of radius and/or ulna (263207000), Fracture of shaft of ulna (263204007), Torus
+  # fracture of radius (390986009)
   major_osteoporotic_fracture_active_treatment:
     code:
-      any:
-        - SNOMED//11310521000119109//start
-        - SNOMED//11310561000119104//start
-        - SNOMED//11310601000119104//start
-        - SNOMED//11310641000119102//start
-        - SNOMED//11310841000119101//start
-        - SNOMED//11310881000119106//start
-        - SNOMED//11310921000119104//start
-        - SNOMED//11310961000119109//start
-        - SNOMED//11311001000119101//start
-        - SNOMED//207903001//start
-        - SNOMED//207938004//start
-        - SNOMED//207939007//start
-        - SNOMED//207940009//start
-        - SNOMED//207949005//start
-        - SNOMED//207951009//start
-        - SNOMED//207957008//start
-        - SNOMED//207958003//start
-        - SNOMED//207959006//start
-        - SNOMED//208242007//start
-        - SNOMED//208251004//start
-        - SNOMED//42636007//start
-        - SNOMED//48956000//start
-        - SNOMED//49747005//start
-        - SNOMED//54567007//start
-        - SNOMED//703947004//start
-        - SNOMED//73244003//start
-        - SNOMED//86844009//start
-  # myocardial_infarction_i21_i23: Supplementary Table S1 of the source; ICD-9-CM equivalents by Claude
+      regex: ^SNOMED//(?:10575009|11310521000119109|11310561000119104|11310601000119104|11310641000119102|11310841000119101|11310881000119106|11310921000119104|11310961000119109|11311001000119101|11311041000119104|11311081000119109|11311121000119106|11311161000119101|11311881000119102|11311921000119109|11311961000119104|11312001000119108|11312041000119105|1279898008|1279909006|1705000|17222009|20100009|207903001|207938004|207939007|207940009|207949005|207950005|207951009|207957008|207958003|207959006|207965006|207966007|207967003|208241000|208242007|208251004|208253001|208551000|208558006|22802006|25529004|263231005|269083002|26938002|274146004|287064006|30489009|33192001|35442005|359820003|361119006|409666003|42157000|42636007|44434003|48956000|49747005|50397009|52450003|54567007|5913000|62125005|649002|66483005|703947004|704014000|710052000|73244003|78211006|78980006|80411001|82419009|84320000|86844009|87173003|88116004|89820008)(?://start)?$
+  # myocardial_infarction_i21_i23: Supplementary Table S1 of the source; ICD-9-CM equivalents by Claude. SNOMED
+  # concepts left out because they do not name the disease: Sequelae of cardiovascular disorders (363294003)
   myocardial_infarction_i21_i23:
     code:
-      any:
-        - SNOMED//15713081000119108//start
-        - SNOMED//15713121000119105//start
-        - SNOMED//16837681000119104//start
-        - SNOMED//194802003//start
-        - SNOMED//194857001//start
-        - SNOMED//194863005//start
-        - SNOMED//194867006//start
-        - SNOMED//194868001//start
-        - SNOMED//22298006//start
-        - SNOMED//233846000//start
-        - SNOMED//285981000119103//start
-        - SNOMED//363294003//start
-        - SNOMED//401303003//start
-        - SNOMED//401314000//start
-        - SNOMED//54329005//start
-        - SNOMED//57054005//start
-        - SNOMED//58612006//start
-        - SNOMED//65547006//start
-        - SNOMED//70211005//start
-        - SNOMED//703211006//start
-        - SNOMED//703360004//start
-        - SNOMED//70422006//start
-        - SNOMED//73795002//start
-        - SNOMED//76593002//start
+      regex: ^SNOMED//(?:15713081000119108|15713121000119105|16837681000119104|194802003|194856005|194862000|194863005|194865003|194866002|194867006|194868001|22298006|233846000|285981000119103|314116003|401303003|401314000|54329005|57054005|58612006|65547006|70211005|703164000|703209002|703210007|703211006|703213009|703360004|70422006|73795002|76593002|896691006)(?://start)?$
   myocardial_infarction_i21_i23_history_code:
     code: { regex: "^SNOMED//1755008(//start)?$" }
   myocardial_infarction_i21_i23_history:
     expr: or(myocardial_infarction_i21_i23, myocardial_infarction_i21_i23_history_code)
-  # nephropathy_diagnosis: Claude (the source names "diagnosis of nephropathy"; its Read codes are not published)
+  # nephropathy_diagnosis: Claude (the source names "diagnosis of nephropathy"; its Read codes are not published).
+  # SNOMED concepts left out because they do not name the disease: Kidney lesion (79131000119100), Kidney disease
+  # (90708001)
   nephropathy_diagnosis:
     code:
-      any:
-        - SNOMED//104931000119100//start
-        - SNOMED//12491000132101//start
-        - SNOMED//129161000119100//start
-        - SNOMED//15781000119107//start
-        - SNOMED//19351000//start
-        - SNOMED//194779001//start
-        - SNOMED//194781004//start
-        - SNOMED//197579006//start
-        - SNOMED//197589005//start
-        - SNOMED//197590001//start
-        - SNOMED//197591002//start
-        - SNOMED//197594005//start
-        - SNOMED//197595006//start
-        - SNOMED//197596007//start
-        - SNOMED//197679002//start
-        - SNOMED//197689003//start
-        - SNOMED//197707007//start
-        - SNOMED//236392004//start
-        - SNOMED//236495001//start
-        - SNOMED//236514003//start
-        - SNOMED//281859000//start
-        - SNOMED//28191000119109//start
-        - SNOMED//420279001//start
-        - SNOMED//421893009//start
-        - SNOMED//52254009//start
-        - SNOMED//61503006//start
-        - SNOMED//64212008//start
-        - SNOMED//714815007//start
-        - SNOMED//714821006//start
-        - SNOMED//714823009//start
-        - SNOMED//714826001//start
-        - SNOMED//714827005//start
-        - SNOMED//771000119108//start
-        - SNOMED//77182004//start
-        - SNOMED//7724006//start
-        - SNOMED//80321008//start
-        - SNOMED//8501000119104//start
+      regex: ^SNOMED//(?:104931000119100|12491000132101|129161000119100|1365978008|15781000119107|193003|19351000|194779001|194780003|194781004|195791000119101|197579006|197582001|197589005|197590001|197591002|197593004|197594005|197595006|197596007|197597003|197598008|197599000|197600002|197613008|197679002|197681000|197682007|197683002|197684008|197685009|197686005|197687001|197688006|197689003|197690007|197691006|197692004|197693009|197694003|197695002|197696001|197697005|197707007|197708002|197709005|197712008|197713003|197714009|197715005|197753000|20917003|236392004|236407003|236495001|236514003|281859000|281860005|28191000119109|285831000119108|285841000119104|35546006|367521000119108|367531000119106|367541000119102|367561000119103|367571000119109|367581000119107|367591000119105|368951000119105|3704008|38481006|420279001|421893009|50411000119108|52254009|59400006|61503006|64212008|65443008|66052004|66610008|698591006|714813000|714815007|714818009|714819001|714821006|714823009|714826001|714827005|722760002|722761003|75888001|771000119108|77182004|7724006|80321008|8501000119104|86234004)(?://start)?$
   # operation_end: Dataset codes: public item dictionaries and the datasets' code metadata; CPT anaesthesia range:
   # Claude
   operation_end:
@@ -2423,54 +1791,26 @@ predicates:
       regex: ^CPT4//(0010[0-35-9]|001[1-9][0-9]|00[2-4][0-9]{2}|005[0-5][0-9]|006[0-9]{2}|007[0-24-9][0-9]|00730|0080[0-9]|008[2-9][0-9]|009[0-9]{2}|01[0-7][0-9]{2}|018[0-6][0-9])(//start)?$
   # opioid_prescription: ATC class: Claude (the review names no drug list); hydrocodone by name: N02A has it only in
   # combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-ingredient, because the task
-  # is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A
+  # is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A; codes from the released code
+  # summary
   opioid_prescription:
     code:
-      regex: "^(?:(?:RxNorm(?: Extension//OMOP362876//start|//(?:1(?:0(?:1060(?:0//start|4//start)|4(?:4427//start|9(?:2(?:14//start|2(?:1//start|5//start)|33//start|70//start)|5(?:02//start|43//start|57//start|63//start|74//start|8(?:0//start|4//start)|9(?:3//start|9//start))|6(?:04//start|1(?:1//start|5//start|8//start)|21//start|35//start|58//start|8(?:3//start|6//start)|96//start))))|1(?:13314//start|48(?:478//start|807//start))|248115//start|30(?:37(?:36//start|40//start)|70(?:56//start|61//start))|43(?:1(?:102//start|286//start)|2969//start|3251//start)|5(?:42997//start|95752//start)|6(?:03(?:495//start|501//start)|6(?:56(?:85//start|9(?:2//start|9//start))|6338//start))|7(?:160(?:57//start|6(?:5//start|9//start)|77//start|8(?:1//start|6//start))|2(?:4(?:276//start|338//start)|8(?:78(?:3//start|5//start)|80(?:0//start|2//start)|999//start))|3(?:1(?:5(?:18//start|30//start)|99(?:3//start|8//start))|2(?:006//start|13(?:6//start|7//start))|5003//start)|9(?:0527//start|15(?:58//start|67//start|74//start|80//start)))|8(?:601(?:2(?:7//start|9//start)|37//start|48//start|5(?:1//start|4//start|7//start))|71434//start)|9(?:4652(?:5//start|9//start)|7696//start))|2(?:003714//start|179635//start|277368//start|38129//start|4(?:513(?:4//start|5//start|6//start)|74269//start)|670//start)|3(?:1(?:029(?:3//start|5//start|7//start)|3993//start)|423//start|5126(?:4//start|5//start|6//start|7//start))|4337//start|5(?:489//start|77057//start)|668367//start|7(?:052//start|27759//start)|8(?:2(?:54(?:09//start|11//start)|8576//start)|3(?:0196//start|3(?:036//start|7(?:09//start|1(?:1//start|3//start)))|5603//start|6(?:395//start|408//start))|4(?:8768//start|9279//start)|5(?:69(?:0(?:3//start|8//start)|4(?:0//start|4//start)|62//start|8(?:0//start|7//start)|99//start)|7(?:0(?:0(?:2//start|5//start)|99//start)|1(?:07//start|18//start)|3(?:83//start|91//start))|87(?:78//start|98//start))|6(?:0792//start|14(?:67//start|7(?:3//start|6//start|9//start)|9(?:3//start|4//start))|4(?:7(?:06//start|1(?:4//start|8//start)|6(?:1//start|9//start))|978//start))|9(?:18(?:74//start|8(?:1//start|8//start)|93//start)|2(?:3(?:4(?:2//start|5//start|9//start)|52//start)|494//start|5(?:54//start|79//start|8(?:2//start|9//start)|96//start)|6(?:25//start|46//start|69//start|72//start))|4(?:780//start|814//start|9(?:12//start|33//start))|5237//start|7(?:6(?:5(?:3//start|7//start)|96//start)|7(?:02//start|10//start|45//start|5(?:3//start|6//start|7//start)))))|9(?:0(?:27(?:29//start|36//start|41//start)|4(?:4(?:15//start|40//start)|8(?:7(?:0//start|6//start)|80//start)))|77(?:874//start|9(?:0(?:2//start|9//start)|15//start|39//start|42//start))|9(?:1147//start|3(?:7(?:55//start|63//start|70//start|81//start)|890//start|943//start)|4237//start|7(?:170//start|2(?:8(?:7//start|9//start)|96//start))|821(?:2//start|3//start))))))$)"
+      regex: ^(?:(?:RxNorm//(?:1(?:049(?:2(?:14//start|21//start)|5(?:02//start|63//start|74//start|84//start)|6(?:04//start|1(?:1//start|8//start)|21//start|8(?:3//start|6//start)|96//start))|66569(?:2//start|9//start)|7(?:2(?:4276//start|8(?:783//start|80(?:0//start|2//start)|999//start))|3(?:1993//start|2006//start|5003//start))|8601(?:29//start|57//start)|97696//start)|24513(?:4//start|5//start|6//start)|577057//start|8(?:3(?:0196//start|5603//start)|5(?:69(?:03//start|40//start|87//start|99//start)|7(?:0(?:0(?:2//start|5//start)|99//start)|118//start))|6(?:14(?:76//start|94//start)|47(?:06//start|1(?:4//start|8//start)|69//start))|9(?:18(?:8(?:1//start|8//start)|93//start)|2(?:58(?:2//start|9//start)|625//start)|4912//start|7(?:6(?:53//start|96//start)|7(?:02//start|10//start|45//start|5(?:3//start|6//start|7//start)))))|9(?:04415//start|9(?:37(?:55//start|81//start)|821(?:2//start|3//start)))))$)
+  # oral_anticoagulant_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm
+  # ingredients); ATC checked in Athena
+  oral_anticoagulant_drug:
+    code:
+      regex: ^(?:RxNorm//(?:1037042|1037043|1037044|1037045|1037047|1037048|1037049|1037178|1037179|1037180|1037181|1114195|1114196|1114197|1114198|1114200|1114201|1114202|11289|1232081|1232082|1232083|1232084|1232085|1232086|1232087|1232088|1364430|1364431|1364434|1364435|1364437|1364438|1364441|1364444|1364445|1364446|1364447|1549682|1549683|1599538|1599539|1599542|1599543|1599545|1599546|1599549|1599550|1599551|1599552|1599553|1599554|1599555|1599556|1599557|1723475|1723476|1723477|1723478|1992427|1992428|2059014|2059015|2059016|2059017|2588062|2588066|2589624|2589626|2589628|2589630|2590615|2590616|2590618|2590619|2590620|2590621|2590622|2590623|2590624|2590625|2590626|2590627|2590628|2590629|2590630|2590631|2590632|2590633|2590634|2590635|2590636|2590637|368417|374319|374320|406078|540207|540228|855287|855288|855289|855290|855291|855292|855293|855294|855295|855296|855297|855298|855299|855300|855301|855302|855303|855304|855305|855306|855307|855308|855309|855310|855311|855312|855313|855314|855315|855316|855317|855318|855319|855320|855321|855322|855323|855324|855325|855326|855327|855328|855329|855330|855331|855332|855333|855334|855335|855336|855337|855338|855339|855340|855341|855342|855343|855344|855345|855346|855347|855348|855349|855350|92279)(?://start)?$)
   # osteoporosis_m80_m81: ICD-10 list in Supplementary Table 1 of the source (M80-M82); M82 is not an ICD-10-CM
-  # code; ICD-9-CM equivalents by Claude
+  # code; ICD-9-CM equivalents by Claude. SNOMED concepts left out because they do not name the disease: Fracture
+  # malunion (425852005), Nonunion of fracture (302941001)
   osteoporosis_m80_m81:
     code:
-      any:
-        - SNOMED//11311601000119109//start
-        - SNOMED//18040001//start
-        - SNOMED//203435007//start
-        - SNOMED//302941001//start
-        - SNOMED//425852005//start
-        - SNOMED//443165006//start
-        - SNOMED//64859006//start
-        - SNOMED//704330001//start
+      regex: ^SNOMED//(?:11311601000119109|1295480004|18040001|203435007|3345002|443165006|53174001|64859006|704330001|704333004|704335006)(?://start)?$
   # osteoporosis_treatment: ATC and RxNorm ingredients checked in Athena
   osteoporosis_treatment:
     code:
-      any:
-        - RxNorm//1046398//start
-        - RxNorm//1114085//start
-        - RxNorm//1435115//start
-        - RxNorm//1490065//start
-        - RxNorm//1737459//start
-        - RxNorm//1737461//start
-        - RxNorm//1865680//start
-        - RxNorm//2123126//start
-        - RxNorm//2123184//start
-        - RxNorm//351114//start
-        - RxNorm//705824//start
-        - RxNorm//73056//start
-        - RxNorm//904396//start
-        - RxNorm//904405//start
-        - RxNorm//904419//start
-        - RxNorm//904425//start
-        - RxNorm//904431//start
-        - RxNorm//904447//start
-        - RxNorm//904462//start
-        - RxNorm//904492//start
-        - RxNorm//904547//start
-        - RxNorm//904932//start
-        - RxNorm//904952//start
-        - RxNorm//905024//start
-        - RxNorm//905028//start
-        - RxNorm//905032//start
-        - RxNorm//993452//start
+      regex: ^(?:RxNorm//(?:1020063|1020064|1020065|1020066|1046397|1046398|1046400|1046402|1114084|1114085|1114086|1114087|11473|11476|115264|1248077|1248083|1359680|1360143|1360371|1360384|1435114|1435115|1435116|1435117|1435118|1435119|1490064|1490065|1490066|1490067|1536440|1537103|1537104|1540045|1540047|1540048|1540049|1540050|1540051|1655915|1655917|1655919|1655920|1659716|1659718|1659758|1659760|1737448|1737449|1737450|1737451|1737452|1737453|1737454|1737456|1737457|1737458|1737459|1737460|1737461|1865663|1865664|1865665|1865671|1865673|1865674|1865677|1865678|1865680|1865682|1865683|199711|199712|2123126|2123181|2123183|2123184|2123185|2123187|2123188|2123190|2123191|2123192|2123193|248086|248661|249550|250136|251233|252238|2693636|2693637|2693638|2693640|2693642|2693643|2693644|2693645|2693646|2693647|2693648|2715383|2715386|2715387|2715389|2715391|2715393|2715394|2715511|2715513|2715514|2715516|2715518|2715520|2715521|2716405|2716407|2716408|2716409|2717528|2717531|2717532|2717534|2717536|2717538|2717539|2717540|2717542|2717543|2717545|2717547|2717549|2717550|2717551|2717552|2717553|2717555|2717556|2717852|2717855|2717856|2717858|2717860|2717862|2717863|2717864|2717866|2717867|2717869|2717871|2717873|2717874|2723335|2723338|2723339|2723341|2723343|2723345|2723346|2723348|2723350|2723351|2723353|2723355|2723357|2723358|2725499|2725502|2725503|2725505|2725507|2725509|2725510|2725563|2725566|2725567|2725569|2725571|2725573|2725574|2725588|2725590|2725591|2725593|2725595|2725597|2725598|2725905|2725906|2725907|2725909|2725910|2725925|2725928|2725929|2725931|2725933|2725935|2725936|2725937|2725939|2725940|2725942|2725944|2725946|2725947|2726032|2726034|2726035|2726037|2726039|2726041|2726042|2729309|2729312|2729313|2729315|2729317|2729319|2729320|2729321|2729323|2729324|2729326|2729328|2729330|2729331|32915|331729|331730|332889|332890|333651|334718|3350|337405|351114|351945|358826|368299|368859|372120|373215|373747|374987|376349|377101|377193|42682|452852|46041|575698|579527|608376|617278|617289|617290|705823|705824|705873|705875|72143|727807|728000|73056|753145|77655|876405|904394|904395|904396|904397|904398|904399|904404|904405|904406|904407|904418|904419|904420|904421|904424|904425|904426|904427|904430|904431|904432|904433|904445|904446|904447|904448|904449|904450|904461|904462|904463|904464|904465|904492|904493|904495|904534|904535|904536|904537|904546|904547|904548|904549|904574|904575|904576|904577|904918|904922|904926|904931|904932|904933|904934|904935|904936|904937|904938|904945|904946|904951|904952|904953|904954|904955|905006|905007|905008|905009|905010|905011|905023|905024|905025|905026|905027|905028|905029|905030|905031|905032|905033|905034|905040|905041|905042|905043|905082|905083|905084|905085|905086|905087|905092|905093|905094|905095|905100|905101|993449|993450|993451|993452|993454|993455|993456|993457|993458|993459|993460)(?://start)?$)
   # outpatient_encounter_end: Dataset codes: public item dictionaries and the datasets' code metadata
   outpatient_encounter_end:
     code:
@@ -2490,255 +1830,85 @@ predicates:
         - Visit//OP//start
   # pancreatic_cancer_at_risk: FoMoH concept sets (SNOMED names, phenotypes/cohort_definitions); ICD codes by
   # Claude. SNOMED concepts left out because they do not name the disease: Malignant neoplasm of tongue, tip and
-  # lateral border (187637005)
+  # lateral border (187637005), Pain of truncal structure (301366005), Abnormality of secretion of glucagon
+  # (11178005)
   pancreatic_cancer_at_risk:
     code:
-      any:
-        - SNOMED//102614006//start
-        - SNOMED//109835005//start
-        - SNOMED//109836006//start
-        - SNOMED//109837002//start
-        - SNOMED//109838007//start
-        - SNOMED//109839004//start
-        - SNOMED//109841003//start
-        - SNOMED//109842005//start
-        - SNOMED//109847004//start
-        - SNOMED//111374002//start
-        - SNOMED//13791008//start
-        - SNOMED//15528006//start
-        - SNOMED//15803009//start
-        - SNOMED//18165001//start
-        - SNOMED//187760008//start
-        - SNOMED//197456007//start
-        - SNOMED//197464001//start
-        - SNOMED//21522001//start
-        - SNOMED//235494005//start
-        - SNOMED//235941008//start
-        - SNOMED//235942001//start
-        - SNOMED//235943006//start
-        - SNOMED//235944000//start
-        - SNOMED//235952002//start
-        - SNOMED//235960001//start
-        - SNOMED//254601002//start
-        - SNOMED//267024001
-        - SNOMED//301403003//start
-        - SNOMED//301715003//start
-        - SNOMED//301716002//start
-        - SNOMED//301717006//start
-        - SNOMED//301754002//start
-        - SNOMED//30473006//start
-        - SNOMED//31258000//start
-        - SNOMED//371962007//start
-        - SNOMED//371967001//start
-        - SNOMED//371970002//start
-        - SNOMED//371977004//start
-        - SNOMED//371984007//start
-        - SNOMED//371992003//start
-        - SNOMED//371998004//start
-        - SNOMED//371999007//start
-        - SNOMED//372014001//start
-        - SNOMED//372023003//start
-        - SNOMED//372139008//start
-        - SNOMED//3855007//start
-        - SNOMED//43478001//start
-        - SNOMED//439774009//start
-        - SNOMED//440220007//start
-        - SNOMED//443503005//start
-        - SNOMED//445386003//start
-        - SNOMED//446189008//start
-        - SNOMED//447109003//start
-        - SNOMED//448265002//start
-        - SNOMED//448661001//start
-        - SNOMED//47367009//start
-        - SNOMED//54586004//start
-        - SNOMED//56882008//start
-        - SNOMED//63393005//start
-        - SNOMED//77675002//start
-        - SNOMED//79922009//start
-        - SNOMED//80515008//start
-        - SNOMED//811431000000107//start
-        - SNOMED//83132003//start
-        - SNOMED//9209005//start
-        - SNOMED//93669004//start
-        - SNOMED//93676009//start
-        - SNOMED//93679002//start
-        - SNOMED//93683002//start
-        - SNOMED//93717002//start
-        - SNOMED//93738008//start
-        - SNOMED//93761005//start
-        - SNOMED//93771007//start
-        - SNOMED//93775003//start
-        - SNOMED//93809003//start
-        - SNOMED//93818001//start
-        - SNOMED//93826009//start
-        - SNOMED//93832004//start
-        - SNOMED//93846004//start
-        - SNOMED//93854002//start
-        - SNOMED//93867004//start
-        - SNOMED//93870000//start
-        - SNOMED//93976007//start
-        - SNOMED//93977003//start
-        - SNOMED//93980002//start
-        - SNOMED//93984006//start
-        - SNOMED//94006002//start
-        - SNOMED//94048009//start
-        - SNOMED//94071006//start
-        - SNOMED//94072004//start
-        - SNOMED//94105000//start
-        - SNOMED//95214007//start
-        - SNOMED//9991008//start
+      regex: ^SNOMED//(?:102614006|109835005|109836006|109837002|109838007|109839004|109840002|109841003|109842005|109843000|109844006|109847004|111374002|1119211005|1119212003|1157015002|1157016001|13791008|13970001000004100|15528006|162049009|162050009|162053006|18165001|187760008|187769009|197456007|197464001|21522001|235494005|235941008|235942001|235943006|235944000|235952002|235960001|247355005|254601002|255077007|267024001|274671002|301403003|301409004|301412001|301414000|301715003|301716002|301717006|301754002|30473006|31258000|35611005|367391008|371962007|371967001|371970002|371977004|371978009|371984007|371992003|371998004|371999007|372014001|372017008|372023003|372139008|3855007|43478001|439774009|440220007|443488001|443503005|445386003|446189008|447109003|448265002|448660000|448661001|47367009|54586004|56882008|63393005|698695006|703100191000119101|723918000|77675002|79922009|80515008|811431000000107|83132003|833290005|9209005|93669004|93676009|93679002|93683002|93717002|93738008|93761005|93771007|93775003|93809003|93818001|93826009|93832004|93839008|93846004|93854002|93867004|93870000|93890009|93976007|93977003|93980002|93984006|94006002|94048009|94071006|94072004|94105000|95214007|9991008)(?://start)?$
   # pancreatic_cancer_c25: Gao et al., Supplementary Table S1 (C25.0 to C25.3, C25.7 to C25.9; the category also
   # holds C25.4); ICD-9-CM equivalent by Claude
   pancreatic_cancer_c25:
     code:
-      any:
-        - SNOMED//109848009//start
-        - SNOMED//372003004//start
-        - SNOMED//372119009//start
-        - SNOMED//93715005//start
-        - SNOMED//93843007//start
-        - SNOMED//93939009//start
-        - SNOMED//94082003//start
+      regex: ^SNOMED//(?:109848009|372003004|372119009|93715005|93843007|93939009|94082003)(?://start)?$
   # prostate_cancer_raven: Supplementary Table S1 of the source without the personal history code; ICD-9-CM
   # equivalents by Claude
   prostate_cancer_raven:
     code:
-      any:
-        - SNOMED//92691004//start
-        - SNOMED//93974005//start
+      regex: ^SNOMED//(?:92691004|93974005)(?://start)?$
   # proteinuria_diagnosis: Claude (the source names "recorded diagnosis of proteinuria"; its Read codes are not
   # published)
   proteinuria_diagnosis:
     code:
-      any:
-        - SNOMED//12511000132108//start
-        - SNOMED//274771005//start
-        - SNOMED//29738008//start
-        - SNOMED//32482005//start
+      regex: ^SNOMED//(?:12511000132108|274771005|29738008|32482005)(?://start)?$
   # rectal_cancer_c19_c20: ICD-10 codes of Shin et al. (2014): rectum C19-C20; ICD-9-CM equivalents by Claude
   rectal_cancer_c19_c20:
     code:
-      any:
-        - SNOMED//93980002//start
-        - SNOMED//93984006//start
-  # systemic_glucocorticoid: ATC H02AB (systemic glucocorticoids)
+      regex: ^SNOMED//(?:93980002|93984006)(?://start)?$
+  # systemic_glucocorticoid: ATC H02AB (systemic glucocorticoids); codes from the released code summary
   systemic_glucocorticoid:
     code:
       any:
-        - RxNorm//10759//start
         - RxNorm//1085728//start
         - RxNorm//1085750//start
         - RxNorm//1085754//start
-        - RxNorm//1085805//start
         - RxNorm//1116927//start
-        - RxNorm//1303132//start
-        - RxNorm//1303135//start
-        - RxNorm//1357886//start
-        - RxNorm//1358510//start
         - RxNorm//1358610//start
         - RxNorm//1358617//start
-        - RxNorm//1359993//start
-        - RxNorm//1738590//start
         - RxNorm//1743704//start
         - RxNorm//1743720//start
-        - RxNorm//1792144//start
         - RxNorm//1812079//start
-        - RxNorm//1947131//start
-        - RxNorm//197577//start
         - RxNorm//197579//start
         - RxNorm//197580//start
         - RxNorm//197581//start
         - RxNorm//197582//start
-        - RxNorm//197583//start
         - RxNorm//197782//start
         - RxNorm//197783//start
         - RxNorm//197787//start
-        - RxNorm//197969//start
-        - RxNorm//197971//start
-        - RxNorm//197973//start
-        - RxNorm//198142//start
         - RxNorm//198144//start
         - RxNorm//198145//start
         - RxNorm//198146//start
         - RxNorm//198148//start
-        - RxNorm//205301//start
-        - RxNorm//2261802//start
         - RxNorm//238755//start
         - RxNorm//259966//start
-        - RxNorm//283077//start
-        - RxNorm//309684//start
         - RxNorm//309686//start
         - RxNorm//309696//start
-        - RxNorm//310878//start
         - RxNorm//311659//start
-        - RxNorm//312614//start
         - RxNorm//312615//start
         - RxNorm//312617//start
-        - RxNorm//314099//start
         - RxNorm//315187//start
-        - RxNorm//3264//start
-        - RxNorm//328161//start
-        - RxNorm//343033//start
-        - RxNorm//5492//start
         - RxNorm//578803//start
         - RxNorm//6902//start
-        - RxNorm//702306//start
-        - RxNorm//8640//start
-  # type_2_diabetes_e11: Claude (from the disease name)
+  # type_2_diabetes_e11: Claude (from the disease name). SNOMED concepts left out because they do not name the
+  # disease: Hyperosmolarity (14735008)
   type_2_diabetes_e11:
     code:
-      any:
-        - SNOMED//120731000119103//start
-        - SNOMED//138911000119106//start
-        - SNOMED//138921000119104//start
-        - SNOMED//1501000119109//start
-        - SNOMED//1521000119100//start
-        - SNOMED//1531000119102//start
-        - SNOMED//1551000119108//start
-        - SNOMED//190331003//start
-        - SNOMED//190389009//start
-        - SNOMED//368051000119109//start
-        - SNOMED//420279001//start
-        - SNOMED//420436000//start
-        - SNOMED//420756003//start
-        - SNOMED//421326000//start
-        - SNOMED//421631007//start
-        - SNOMED//421750000//start
-        - SNOMED//422099009//start
-        - SNOMED//422166005//start
-        - SNOMED//427027005//start
-        - SNOMED//44054006//start
-        - SNOMED//443694000//start
-        - SNOMED//712883005//start
-        - SNOMED//713706002//start
-        - SNOMED//719216001//start
-        - SNOMED//771000119108//start
-        - SNOMED//781000119106//start
-        - SNOMED//82541000119100//start
-        - SNOMED//97331000119101//start
+      regex: ^SNOMED//(?:120731000119103|138911000119106|138921000119104|1501000119109|1521000119100|1531000119102|1551000119108|190331003|190389009|314903002|368051000119109|368101000119109|420279001|420436000|420756003|421326000|421631007|421750000|421847006|422014003|422099009|422166005|427027005|44054006|703138006|712883005|713706002|719216001|771000119108|781000119106|82541000119100|97331000119101)(?://start)?$
   # vasopressor_infusion: Drug list: Burkhart et al. (coreopsis collation.yaml, LABEL//pressor_init); item ids: ricu
-  # vasopressor concepts; Dataset codes: public item dictionaries and the datasets' code metadata
+  # vasopressor concepts; Dataset codes: public item dictionaries and the datasets' code metadata; codes from the
+  # released code summary
   vasopressor_infusion:
     code:
       any:
         - RxNorm//1232651//start
         - RxNorm//1292887//start
-        - RxNorm//1299145//start
         - RxNorm//1660014//start
         - RxNorm//1743877//start
-        - RxNorm//1743938//start
         - RxNorm//1870205//start
         - RxNorm//1870207//start
-        - RxNorm//1989112//start
         - RxNorm//2399907//start
-        - RxNorm//242969//start
         - RxNorm//2475337//start
-        - RxNorm//2475340//start
         - RxNorm//310132//start
         - RxNorm//313578//start
-        - RxNorm//3628//start
-        - RxNorm//3992//start
-        - RxNorm//727316//start
         - RxNorm//727373//start
         - RxNorm//8163//start
   # END generated: literature tasks
@@ -2746,249 +1916,105 @@ predicates:
   # BEGIN generated: extended literature tasks (circe2aces lit2aces export)
   # Predicates of the extended literature tasks this dataset is listed for that no entry above defines.
   # Administrations, orders and patient-reported drugs share one code here, so the drug predicates below count all
-  # three.
+  # three. A drug list holds every RxNorm product of its ingredients, or the codes from the released code summary
+  # where its comment says so.
   # acute_tubular_necrosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the
   # source codes that map to them); ICD-10-CM N17.0 added by its name
   acute_tubular_necrosis:
     code:
-      any:
-        - SNOMED//35455006//start
-  # alcohol_abuse_or_dependence: Table 24 of the source (ICD-10-CM); ICD-9-CM equivalents by Claude
+      regex: ^SNOMED//(?:1144961003|1163077002|1293004000|236426006|236427002|35455006|609482001)(?://start)?$
+  # alcohol_abuse_or_dependence: Table 24 of the source (ICD-10-CM); ICD-9-CM equivalents by Claude. SNOMED concepts
+  # left out because they do not name the disease: Acute alcohol intoxication (1149333003)
   alcohol_abuse_or_dependence:
     code:
-      any:
-        - SNOMED//15167005//start
-        - SNOMED//191476005//start
-        - SNOMED//66590003//start
+      regex: ^SNOMED//(?:15167005|191476005|191811004|191812006|288031000119105|66590003)(?://start)?$
   # anemia_in_ckd_d631: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
   # map to it
   anemia_in_ckd_d631:
     code:
-      any:
-        - SNOMED//707323002//start
+      regex: ^SNOMED//(?:707323002)(?://start)?$
   # asthma_chronic: ICD-10-CM lists: Waxler et al. (appendix, acute and chronic phenotype tables)
   asthma_chronic:
     code:
-      any:
-        - SNOMED//195967001//start
-        - SNOMED//266361008//start
-        - SNOMED//281239006//start
-        - SNOMED//409663006//start
-        - SNOMED//424643009//start
-        - SNOMED//425969006//start
-        - SNOMED//427679007//start
-        - SNOMED//707440005//start
-        - SNOMED//707444001//start
-        - SNOMED//707445000//start
-        - SNOMED//707446004//start
-        - SNOMED//707511009//start
-        - SNOMED//707512002//start
-        - SNOMED//707513007//start
-        - SNOMED//707979007//start
-        - SNOMED//708090002//start
-        - SNOMED//708095007//start
-        - SNOMED//733858005//start
+      regex: ^SNOMED//(?:195967001|266361008|281239006|409663006|424643009|425969006|426656000|426979002|427295004|427679007|707440005|707444001|707445000|707446004|707511009|707512002|707513007|707979007|707980005|707981009|708090002|708093000|708094006|708095007|708096008|733858005)(?://start)?$
   # asthma_exacerbation_acute: ICD-10-CM lists: Waxler et al. (appendix, acute and chronic phenotype tables)
   asthma_exacerbation_acute:
     code:
-      any:
-        - SNOMED//281239006//start
-        - SNOMED//425969006//start
-        - SNOMED//707440005//start
-        - SNOMED//707445000//start
-        - SNOMED//707446004//start
-        - SNOMED//707979007//start
-        - SNOMED//708090002//start
-        - SNOMED//708095007//start
+      regex: ^SNOMED//(?:281239006|425969006|707440005|707445000|707446004|707979007|707980005|707981009|708090002|708093000|708094006|708095007|708096008)(?://start)?$
   # asthma_j45: ICD-10 list in Supplementary Table 1 of the source (J45, J46); J46 is not an ICD-10-CM code;
   # ICD-9-CM equivalents by Claude
   asthma_j45:
     code:
-      any:
-        - SNOMED//195967001//start
-        - SNOMED//266361008//start
-        - SNOMED//281239006//start
-        - SNOMED//409663006//start
-        - SNOMED//424643009//start
-        - SNOMED//425969006//start
-        - SNOMED//427679007//start
-        - SNOMED//707440005//start
-        - SNOMED//707444001//start
-        - SNOMED//707445000//start
-        - SNOMED//707446004//start
-        - SNOMED//707511009//start
-        - SNOMED//707512002//start
-        - SNOMED//707513007//start
-        - SNOMED//707979007//start
-        - SNOMED//708090002//start
-        - SNOMED//708095007//start
-        - SNOMED//733858005//start
+      regex: ^SNOMED//(?:195967001|266361008|281239006|409663006|424643009|425969006|426656000|426979002|427295004|427679007|707440005|707444001|707445000|707446004|707511009|707512002|707513007|707979007|707980005|707981009|708090002|708093000|708094006|708095007|708096008|733858005)(?://start)?$
   # atrial_fibrillation_42731: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
   # Mappings map to it
   atrial_fibrillation_42731:
     code:
-      any:
-        - SNOMED//282825002//start
-        - SNOMED//426749004//start
-        - SNOMED//440028005//start
-        - SNOMED//440059007//start
-        - SNOMED//49436004//start
-        - SNOMED//706923002//start
+      regex: ^SNOMED//(?:282825002|426749004|440028005|440059007|49436004|706923002)(?://start)?$
   # bph_with_luts_n401: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
   # map to it
   bph_with_luts_n401:
     code:
-      any:
-        - SNOMED//236646007//start
+      regex: ^SNOMED//(?:236646007)(?://start)?$
   # cardiomyopathy_4254: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
   # map to it
   cardiomyopathy_4254:
     code:
-      any:
-        - SNOMED//399020009//start
-        - SNOMED//415295002//start
-        - SNOMED//85898001//start
-        - SNOMED//89461002//start
+      regex: ^SNOMED//(?:398754006|399020009|415295002|52029003|85898001|89461002)(?://start)?$
   # cardiomyopathy_any: Claude (from the disease name)
   cardiomyopathy_any:
     code:
-      any:
-        - SNOMED//195029002//start
-        - SNOMED//233873004//start
-        - SNOMED//33258008//start
-        - SNOMED//399020009//start
-        - SNOMED//415295002//start
-        - SNOMED//45227007//start
-        - SNOMED//65457005//start
-        - SNOMED//84733009//start
-        - SNOMED//85898001//start
-        - SNOMED//89461002//start
+      regex: ^SNOMED//(?:1234750000|16228931000119102|195029002|233873004|33258008|398716006|398754006|399020009|415295002|45227007|52029003|65457005|84733009|85898001|89461002)(?://start)?$
   # ckd_stage_3_n183: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
   # map to it
   ckd_stage_3_n183:
     code:
-      any:
-        - SNOMED//433144002//start
-        - SNOMED//700378005//start
-        - SNOMED//700379002//start
+      regex: ^SNOMED//(?:433144002|700378005|700379002)(?://start)?$
   # ckd_stage_3_to_5_prior: Claude (from the disease name)
   ckd_stage_3_to_5_prior:
     code:
-      any:
-        - SNOMED//431857002//start
-        - SNOMED//433144002//start
-        - SNOMED//433146000//start
-        - SNOMED//46177005//start
-        - SNOMED//700378005//start
-        - SNOMED//700379002//start
+      regex: ^SNOMED//(?:431857002|433144002|433146000|46177005|700378005|700379002)(?://start)?$
   # congestive_heart_failure_4280: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General
   # Equivalence Mappings map to it. SNOMED concepts left out because they do not name the disease: Combined systolic
   # and diastolic dysfunction (442304009)
   congestive_heart_failure_4280:
     code:
-      any:
-        - SNOMED//153931000119109//start
-        - SNOMED//153941000119100//start
-        - SNOMED//153951000119103//start
-        - SNOMED//16253001//start
-        - SNOMED//194767001//start
-        - SNOMED//417996009//start
-        - SNOMED//418304008//start
-        - SNOMED//42343007//start
-        - SNOMED//441481004//start
-        - SNOMED//441530006//start
-        - SNOMED//44313006//start
-        - SNOMED//443253003//start
-        - SNOMED//443254009//start
-        - SNOMED//443343001//start
-        - SNOMED//443344007//start
-        - SNOMED//88805009//start
+      regex: ^SNOMED//(?:153931000119109|153941000119100|153951000119103|194767001|417996009|418304008|42343007|441481004|441530006|44313006|443253003|443254009|443343001|443344007|88805009)(?://start)?$
   # copd_broad_j40_j47: Table 24 of the source (ICD-10-CM); ICD-9-CM equivalents by Claude
   copd_broad_j40_j47:
     code:
-      any:
-        - SNOMED//12295008//start
-        - SNOMED//13645005//start
-        - SNOMED//185086009//start
-        - SNOMED//195951007//start
-        - SNOMED//195953005//start
-        - SNOMED//196001008//start
-        - SNOMED//293241000119100//start
-        - SNOMED//32398004//start
-        - SNOMED//445378003//start
-        - SNOMED//4981000//start
-        - SNOMED//57686001//start
-        - SNOMED//61937009//start
-        - SNOMED//63480004//start
-        - SNOMED//68328006//start
-        - SNOMED//74417001//start
-        - SNOMED//77690003//start
-        - SNOMED//87433001//start
+      regex: ^SNOMED//(?:12295008|13645005|1751000119100|185086009|195951007|195953005|196001008|293241000119100|32398004|33325001|40100001|445378003|4981000|57686001|61937009|63480004|68328006|74417001|77690003|87433001)(?://start)?$
   # copd_chronic: ICD-10-CM lists: Waxler et al. (appendix, acute and chronic phenotype tables)
   copd_chronic:
     code:
-      any:
-        - SNOMED//12295008//start
-        - SNOMED//13645005//start
-        - SNOMED//185086009//start
-        - SNOMED//195951007//start
-        - SNOMED//195953005//start
-        - SNOMED//196001008//start
-        - SNOMED//293241000119100//start
-        - SNOMED//32398004//start
-        - SNOMED//445378003//start
-        - SNOMED//4981000//start
-        - SNOMED//57686001//start
-        - SNOMED//61937009//start
-        - SNOMED//63480004//start
-        - SNOMED//68328006//start
-        - SNOMED//74417001//start
-        - SNOMED//77690003//start
-        - SNOMED//87433001//start
+      regex: ^SNOMED//(?:12295008|13645005|185086009|195951007|195953005|196001008|293241000119100|32398004|33325001|40100001|445378003|4981000|57686001|61937009|63480004|68328006|74417001|77690003|87433001)(?://start)?$
   # copd_exacerbation_acute: ICD-10-CM lists: Waxler et al. (appendix, acute and chronic phenotype tables)
   copd_exacerbation_acute:
     code:
-      any:
-        - SNOMED//195951007//start
-        - SNOMED//196001008//start
-        - SNOMED//445378003//start
+      regex: ^SNOMED//(?:195951007|196001008|445378003)(?://start)?$
   # coronary_revascularization: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
   # the source codes that map to them) (with its CPT codes); ICD-10-PCS 027 (dilation of coronary arteries) and the
   # CPT codes of percutaneous coronary intervention added by their names
   coronary_revascularization:
     code:
-      regex: ^(?:ICD10PCS//(?:0210083|0210088|0210089|021008C|021008F|021008W|0210093|0210098|0210099|021009C|021009F|021009W|02100A3|02100A8|02100A9|02100AC|02100AF|02100AW|02100J3|02100J8|02100J9|02100JC|02100JF|02100JW|02100K3|02100K8|02100K9|02100KC|02100KF|02100KW|02100Z3|02100Z8|02100Z9|02100ZC|02100ZF|0210344|02103D4|0210444|0210483|0210488|0210489|021048C|021048F|021048W|0210493|0210498|0210499|021049C|021049F|021049W|02104A3|02104A8|02104A9|02104AC|02104AF|02104AW|02104D4|02104J3|02104J8|02104J9|02104JC|02104JF|02104JW|02104K3|02104K8|02104K9|02104KC|02104KF|02104KW|02104Z3|02104Z8|02104Z9|02104ZC|02104ZF|0211083|0211088|0211089|021108C|021108F|021108W|0211093|0211098|0211099|021109C|021109F|021109W|02110A3|02110A8|02110A9|02110AC|02110AF|02110AW|02110J3|02110J8|02110J9|02110JC|02110JF|02110JW|02110K3|02110K8|02110K9|02110KC|02110KF|02110KW|02110Z3|02110Z8|02110Z9|02110ZC|02110ZF|0211344|02113D4|0211444|0211483|0211488|0211489|021148C|021148F|021148W|0211493|0211498|0211499|021149C|021149F|021149W|02114A3|02114A8|02114A9|02114AC|02114AF|02114AW|02114D4|02114J3|02114J8|02114J9|02114JC|02114JF|02114JW|02114K3|02114K8|02114K9|02114KC|02114KF|02114KW|02114Z3|02114Z8|02114Z9|02114ZC|02114ZF|0212083|0212088|0212089|021208C|021208F|021208W|0212093|0212098|0212099|021209C|021209F|021209W|02120A3|02120A8|02120A9|02120AC|02120AF|02120AW|02120J3|02120J8|02120J9|02120JC|02120JF|02120JW|02120K3|02120K8|02120K9|02120KC|02120KF|02120KW|02120Z3|02120Z8|02120Z9|02120ZC|02120ZF|0212344|02123D4|0212444|0212483|0212488|0212489|021248C|021248F|021248W|0212493|0212498|0212499|021249C|021249F|021249W|02124A3|02124A8|02124A9|02124AC|02124AF|02124AW|02124D4|02124J3|02124J8|02124J9|02124JC|02124JF|02124JW|02124K3|02124K8|02124K9|02124KC|02124KF|02124KW|02124Z3|02124Z8|02124Z9|02124ZC|02124ZF|0213083|0213088|0213089|021308C|021308F|021308W|0213093|0213098|0213099|021309C|021309F|021309W|02130A3|02130A8|02130A9|02130AC|02130AF|02130AW|02130J3|02130J8|02130J9|02130JC|02130JF|02130JW|02130K3|02130K8|02130K9|02130KC|02130KF|02130KW|02130Z3|02130Z8|02130Z9|02130ZC|02130ZF|0213344|02133D4|0213444|0213483|0213488|0213489|021348C|021348F|021348W|0213493|0213498|0213499|021349C|021349F|021349W|02134A3|02134A8|02134A9|02134AC|02134AF|02134AW|02134D4|02134J3|02134J8|02134J9|02134JC|02134JF|02134JW|02134K3|02134K8|02134K9|02134KC|02134KF|02134KW|02134Z3|02134Z8|02134Z9|02134ZC|02134ZF|021K0Z5|021K4Z5|021L0Z5|021L4Z5|0270046|027004Z|0270056|027005Z|0270066|027006Z|0270076|027007Z|02700D6|02700DZ|02700E6|02700EZ|02700F6|02700FZ|02700G6|02700GZ|02700T6|02700TZ|02700Z6|02700ZZ|0270346|027034Z|0270356|027035Z|0270366|027036Z|0270376|027037Z|02703D6|02703DZ|02703E6|02703EZ|02703F6|02703FZ|02703G6|02703GZ|02703T6|02703TZ|02703Z6|02703ZZ|0270446|027044Z|0270456|027045Z|0270466|027046Z|0270476|027047Z|02704D6|02704DZ|02704E6|02704EZ|02704F6|02704FZ|02704G6|02704GZ|02704T6|02704TZ|02704Z6|02704ZZ|0271046|027104Z|0271056|027105Z|0271066|027106Z|0271076|027107Z|02710D6|02710DZ|02710E6|02710EZ|02710F6|02710FZ|02710G6|02710GZ|02710T6|02710TZ|02710Z6|02710ZZ|0271346|027134Z|0271356|027135Z|0271366|027136Z|0271376|027137Z|02713D6|02713DZ|02713E6|02713EZ|02713F6|02713FZ|02713G6|02713GZ|02713T6|02713TZ|02713Z6|02713ZZ|0271446|027144Z|0271456|027145Z|0271466|027146Z|0271476|027147Z|02714D6|02714DZ|02714E6|02714EZ|02714F6|02714FZ|02714G6|02714GZ|02714T6|02714TZ|02714Z6|02714ZZ|0272046|027204Z|0272056|027205Z|0272066|027206Z|0272076|027207Z|02720D6|02720DZ|02720E6|02720EZ|02720F6|02720FZ|02720G6|02720GZ|02720T6|02720TZ|02720Z6|02720ZZ|0272346|027234Z|0272356|027235Z|0272366|027236Z|0272376|027237Z|02723D6|02723DZ|02723E6|02723EZ|02723F6|02723FZ|02723G6|02723GZ|02723T6|02723TZ|02723Z6|02723ZZ|0272446|027244Z|0272456|027245Z|0272466|027246Z|0272476|027247Z|02724D6|02724DZ|02724E6|02724EZ|02724F6|02724FZ|02724G6|02724GZ|02724T6|02724TZ|02724Z6|02724ZZ|0273046|027304Z|0273056|027305Z|0273066|027306Z|0273076|027307Z|02730D6|02730DZ|02730E6|02730EZ|02730F6|02730FZ|02730G6|02730GZ|02730T6|02730TZ|02730Z6|02730ZZ|0273346|027334Z|0273356|027335Z|0273366|027336Z|0273376|027337Z|02733D6|02733DZ|02733E6|02733EZ|02733F6|02733FZ|02733G6|02733GZ|02733T6|02733TZ|02733Z6|02733ZZ|0273446|027344Z|0273456|027345Z|0273466|027346Z|0273476|027347Z|02734D6|02734DZ|02734E6|02734EZ|02734F6|02734FZ|02734G6|02734GZ|02734T6|02734TZ|02734Z6|02734ZZ)(?://start)?$|ICD9Proc//(?:00[.]66[^/]*|36[.]01[^/]*|36[.]02[^/]*|36[.]05[^/]*|36[.]06[^/]*|36[.]07[^/]*|36[.]10[^/]*|36[.]11[^/]*|36[.]12[^/]*|36[.]13[^/]*|36[.]14[^/]*|36[.]15[^/]*|36[.]16[^/]*|36[.]17[^/]*|36[.]19[^/]*)(?://start)?$|CPT4//(?:33510|33511|33512|33513|33514|33516|33517|33518|33519|33521|33522|33523|33533|33534|33535|33536|92920|92924|92928|92933|92937|92941|92943|92980|92982|92995)(?://start)?$|HCPCS//(?:C9600|C9601|C9602|C9603|G0290|G0291|S2205|S2206|S2207|S2208)(?://start)?$|(?:SNOMED//14323007$|SNOMED//203741000000101$|SNOMED//29819009$|SNOMED//359597003$|SNOMED//36969009$|SNOMED//90487008$))
+      regex: ^(?:ICD10PCS//(?:0210083|0210088|0210089|021008C|021008F|021008W|0210093|0210098|0210099|021009C|021009F|021009W|02100A3|02100A8|02100A9|02100AC|02100AF|02100AW|02100J3|02100J8|02100J9|02100JC|02100JF|02100JW|02100K3|02100K8|02100K9|02100KC|02100KF|02100KW|02100Z3|02100Z8|02100Z9|02100ZC|02100ZF|0210344|02103D4|0210444|0210483|0210488|0210489|021048C|021048F|021048W|0210493|0210498|0210499|021049C|021049F|021049W|02104A3|02104A8|02104A9|02104AC|02104AF|02104AW|02104D4|02104J3|02104J8|02104J9|02104JC|02104JF|02104JW|02104K3|02104K8|02104K9|02104KC|02104KF|02104KW|02104Z3|02104Z8|02104Z9|02104ZC|02104ZF|0211083|0211088|0211089|021108C|021108F|021108W|0211093|0211098|0211099|021109C|021109F|021109W|02110A3|02110A8|02110A9|02110AC|02110AF|02110AW|02110J3|02110J8|02110J9|02110JC|02110JF|02110JW|02110K3|02110K8|02110K9|02110KC|02110KF|02110KW|02110Z3|02110Z8|02110Z9|02110ZC|02110ZF|0211344|02113D4|0211444|0211483|0211488|0211489|021148C|021148F|021148W|0211493|0211498|0211499|021149C|021149F|021149W|02114A3|02114A8|02114A9|02114AC|02114AF|02114AW|02114D4|02114J3|02114J8|02114J9|02114JC|02114JF|02114JW|02114K3|02114K8|02114K9|02114KC|02114KF|02114KW|02114Z3|02114Z8|02114Z9|02114ZC|02114ZF|0212083|0212088|0212089|021208C|021208F|021208W|0212093|0212098|0212099|021209C|021209F|021209W|02120A3|02120A8|02120A9|02120AC|02120AF|02120AW|02120J3|02120J8|02120J9|02120JC|02120JF|02120JW|02120K3|02120K8|02120K9|02120KC|02120KF|02120KW|02120Z3|02120Z8|02120Z9|02120ZC|02120ZF|0212344|02123D4|0212444|0212483|0212488|0212489|021248C|021248F|021248W|0212493|0212498|0212499|021249C|021249F|021249W|02124A3|02124A8|02124A9|02124AC|02124AF|02124AW|02124D4|02124J3|02124J8|02124J9|02124JC|02124JF|02124JW|02124K3|02124K8|02124K9|02124KC|02124KF|02124KW|02124Z3|02124Z8|02124Z9|02124ZC|02124ZF|0213083|0213088|0213089|021308C|021308F|021308W|0213093|0213098|0213099|021309C|021309F|021309W|02130A3|02130A8|02130A9|02130AC|02130AF|02130AW|02130J3|02130J8|02130J9|02130JC|02130JF|02130JW|02130K3|02130K8|02130K9|02130KC|02130KF|02130KW|02130Z3|02130Z8|02130Z9|02130ZC|02130ZF|0213344|02133D4|0213444|0213483|0213488|0213489|021348C|021348F|021348W|0213493|0213498|0213499|021349C|021349F|021349W|02134A3|02134A8|02134A9|02134AC|02134AF|02134AW|02134D4|02134J3|02134J8|02134J9|02134JC|02134JF|02134JW|02134K3|02134K8|02134K9|02134KC|02134KF|02134KW|02134Z3|02134Z8|02134Z9|02134ZC|02134ZF|021K0Z5|021K4Z5|021L0Z5|021L4Z5|0270046|027004Z|0270056|027005Z|0270066|027006Z|0270076|027007Z|02700D6|02700DZ|02700E6|02700EZ|02700F6|02700FZ|02700G6|02700GZ|02700T6|02700TZ|02700Z6|02700ZZ|0270346|027034Z|0270356|027035Z|0270366|027036Z|0270376|027037Z|02703D6|02703DZ|02703E6|02703EZ|02703F6|02703FZ|02703G6|02703GZ|02703T6|02703TZ|02703Z6|02703ZZ|0270446|027044Z|0270456|027045Z|0270466|027046Z|0270476|027047Z|02704D6|02704DZ|02704E6|02704EZ|02704F6|02704FZ|02704G6|02704GZ|02704T6|02704TZ|02704Z6|02704ZZ|0271046|027104Z|0271056|027105Z|0271066|027106Z|0271076|027107Z|02710D6|02710DZ|02710E6|02710EZ|02710F6|02710FZ|02710G6|02710GZ|02710T6|02710TZ|02710Z6|02710ZZ|0271346|027134Z|0271356|027135Z|0271366|027136Z|0271376|027137Z|02713D6|02713DZ|02713E6|02713EZ|02713F6|02713FZ|02713G6|02713GZ|02713T6|02713TZ|02713Z6|02713ZZ|0271446|027144Z|0271456|027145Z|0271466|027146Z|0271476|027147Z|02714D6|02714DZ|02714E6|02714EZ|02714F6|02714FZ|02714G6|02714GZ|02714T6|02714TZ|02714Z6|02714ZZ|0272046|027204Z|0272056|027205Z|0272066|027206Z|0272076|027207Z|02720D6|02720DZ|02720E6|02720EZ|02720F6|02720FZ|02720G6|02720GZ|02720T6|02720TZ|02720Z6|02720ZZ|0272346|027234Z|0272356|027235Z|0272366|027236Z|0272376|027237Z|02723D6|02723DZ|02723E6|02723EZ|02723F6|02723FZ|02723G6|02723GZ|02723T6|02723TZ|02723Z6|02723ZZ|0272446|027244Z|0272456|027245Z|0272466|027246Z|0272476|027247Z|02724D6|02724DZ|02724E6|02724EZ|02724F6|02724FZ|02724G6|02724GZ|02724T6|02724TZ|02724Z6|02724ZZ|0273046|027304Z|0273056|027305Z|0273066|027306Z|0273076|027307Z|02730D6|02730DZ|02730E6|02730EZ|02730F6|02730FZ|02730G6|02730GZ|02730T6|02730TZ|02730Z6|02730ZZ|0273346|027334Z|0273356|027335Z|0273366|027336Z|0273376|027337Z|02733D6|02733DZ|02733E6|02733EZ|02733F6|02733FZ|02733G6|02733GZ|02733T6|02733TZ|02733Z6|02733ZZ|0273446|027344Z|0273456|027345Z|0273466|027346Z|0273476|027347Z|02734D6|02734DZ|02734E6|02734EZ|02734F6|02734FZ|02734G6|02734GZ|02734T6|02734TZ|02734Z6|02734ZZ)(?://start)?$|ICD9Proc//(?:00[.]66[^/]*|36[.]01[^/]*|36[.]02[^/]*|36[.]05[^/]*|36[.]06[^/]*|36[.]07[^/]*|36[.]10[^/]*|36[.]11[^/]*|36[.]12[^/]*|36[.]13[^/]*|36[.]14[^/]*|36[.]15[^/]*|36[.]16[^/]*|36[.]17[^/]*|36[.]19[^/]*)(?://start)?$|CPT4//(?:33510|33511|33512|33513|33514|33516|33517|33518|33519|33521|33522|33523|33533|33534|33535|33536|92920|92924|92928|92933|92937|92941|92943|92980|92982|92995)(?://start)?$|HCPCS//(?:C9600|C9601|C9602|C9603|G0290|G0291|S2205|S2206|S2207|S2208)(?://start)?$|SNOMED//(?:1010291002|1010570006|1010571005|1010572003|1010688007|1017203005|1017205003|1017227007|1017228002|1017229005|1017232008|1017233003|10190003|10326007|1144644003|1144645002|1144646001|1144647005|1144889004|1144890008|1145198009|1145199001|1145200003|1148690000|1148691001|1149059007|1149060002|1155686006|1155687002|1156983007|1156984001|119564002|119565001|1201858000|1204377006|1204378001|1208430005|1208673009|1208675002|1208676001|1208760004|1208761000|1208916007|1208917003|1208919000|1208940004|1208942007|1208943002|1209060000|1209061001|1209062008|1209115004|1209117007|1209119005|1209120004|1209172009|1209174005|1209180002|1209203006|1209204000|1209205004|1217153005|1217155003|1217157006|1217158001|1217161000|1217162007|1217165009|1217166005|1217168006|1222571004|1222673007|14323007|17073005|175021005|175029007|175036008|175037004|175038009|175039001|175040004|175047001|175048006|175050003|175066001|175071008|203741000000101|232717009|232719007|232720001|232721002|232722009|232723004|232724005|232726007|232728008|232729000|265481001|275215001|275216000|29819009|30670000|309449009|3546002|359597003|359601003|36969009|39202005|397193006|397194000|39724006|397431004|405598005|405599002|414088005|418824004|418982001|426485003|428068004|428488008|429499003|429639007|48431000|59012002|609152003|609153008|609154002|61551000087100|61561000087102|61571000087106|61581000087108|61591000087105|61601000087102|61611000087100|61621000087108|61701000087106|67166004|698740005|726011000|736962007|736963002|736964008|736965009|736966005|736967001|736968006|736969003|736970002|736971003|736972005|736973000|737085003|74371005|75761004|80762004|82247006|85053006|868227005|868228000|868230003|868231004|870743002|870744008|871496000|871497009|871498004|8876004|90487008|91338001|936451000000108)(?://start)?$)
   # dementia_curiosity: Table 24 of the source (ICD-10-CM); ICD-9-CM equivalents by Claude. SNOMED concepts left out
   # because they do not name the disease: Anxiety (48694002), Anxiety state (198288003), Psychomotor agitation
   # (47295007), Disturbance in mood (48079002), Organic psychotic condition (191447007)
   dementia_curiosity:
     code:
-      any:
-        - SNOMED//102891000//start
-        - SNOMED//1591000119103//start
-        - SNOMED//16276361000119109//start
-        - SNOMED//191449005//start
-        - SNOMED//191461002//start
-        - SNOMED//191507002//start
-        - SNOMED//191519005//start
-        - SNOMED//230270009//start
-        - SNOMED//2776000//start
-        - SNOMED//288631000119104//start
-        - SNOMED//312991009//start
-        - SNOMED//428351000124105//start
-        - SNOMED//52448006//start
+      regex: ^SNOMED//(?:102891000|10349009|1234772003|12348006|14070001|15662003|1591000119103|16276361000119109|191449005|191451009|191452002|191455000|191459006|191461002|191507002|191519005|192794001|230270009|25772007|268612007|271873000|2776000|288631000119104|31081000119101|312991009|371024007|428051000124108|428351000124105|429998004|430771000124100|45864009|52448006|70936005|788862002|80098002)(?://start)?$
   # echocardiography_or_right_heart_catheterization: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26
   # (standard concepts, and the source codes that map to them) (with its CPT codes); completed by the names of the
   # ICD headers
   echocardiography_or_right_heart_catheterization:
     code:
-      regex: ^(?:ICD10PCS//(?:4A020N6|4A020N8|4A023N6|4A023N8|4A027N6|4A027N8|4A028N6|4A028N8|B244YZZ|B244ZZ3|B244ZZ4|B244ZZZ|B245YZZ|B245ZZ3|B245ZZ4|B245ZZZ|B246YZZ|B246ZZ3|B246ZZ4|B246ZZZ|B24BYZZ|B24BZZ3|B24BZZ4|B24BZZZ|B24DYZZ|B24DZZ3|B24DZZ4|B24DZZZ)(?://start)?$|ICD9Proc//(?:37[.]21[^/]*|37[.]23[^/]*|37[.]28[^/]*|88[.]72[^/]*)(?://start)?$|CPT4//(?:33289|93303|93304|93306|93307|93308|93451|93453|93456|93501|93526|93527|93528|93529|93530|93531|93532|93533)(?://start)?$|HCPCS//(?:C8921|C8922|C8923|C8924|C8929|C9741)(?://start)?$|(?:SNOMED//34975003$))
+      regex: ^(?:ICD10PCS//(?:4A020N6|4A020N8|4A023N6|4A023N8|4A027N6|4A027N8|4A028N6|4A028N8|B244YZZ|B244ZZ3|B244ZZ4|B244ZZZ|B245YZZ|B245ZZ3|B245ZZ4|B245ZZZ|B246YZZ|B246ZZ3|B246ZZ4|B246ZZZ|B24BYZZ|B24BZZ3|B24BZZ4|B24BZZZ|B24DYZZ|B24DZZ3|B24DZZ4|B24DZZZ)(?://start)?$|ICD9Proc//(?:37[.]21[^/]*|37[.]23[^/]*|37[.]28[^/]*|88[.]72[^/]*)(?://start)?$|CPT4//(?:33289|93303|93304|93306|93307|93308|93451|93453|93456|93501|93526|93527|93528|93529|93530|93531|93532|93533)(?://start)?$|HCPCS//(?:C8921|C8922|C8923|C8924|C8929|C9741)(?://start)?$|SNOMED//(?:128952006|128953001|34975003|38563006|72055001)(?://start)?$)
   # elevated_psa_r972: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
   # map to it
   elevated_psa_r972:
     code:
-      any:
-        - SNOMED//396152005//start
+      regex: ^SNOMED//(?:396152005)(?://start)?$
   # emergent_encounter_end: Encounter types: Waxler et al. (Methods); Dataset codes: public item dictionaries and
   # the datasets' code metadata
   emergent_encounter_end:
@@ -3021,51 +2047,17 @@ predicates:
   # Mappings map to it
   erectile_dysfunction_n52:
     code:
-      any:
-        - SNOMED//252036000//start
-        - SNOMED//367441000119103//start
-        - SNOMED//367451000119101//start
-        - SNOMED//473021009//start
-        - SNOMED//8061000119107//start
-        - SNOMED//860914002//start
-        - SNOMED//860915001//start
+      regex: ^SNOMED//(?:16715331000119109|252036000|280111008|367441000119103|367451000119101|367461000119104|473021009|8061000119107|860914002|860915001)(?://start)?$
   # fecal_incontinence: ICD-10-CM R15 and ICD-9-CM 787.6 by their names, and the SNOMED concepts they map to; the
   # cohort's own set resolves to encopresis only
   fecal_incontinence:
     code:
-      any:
-        - SNOMED//225593006//start
-        - SNOMED//72042002//start
+      regex: ^SNOMED//(?:225593006|72042002)(?://start)?$
   # fluoroquinolone: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the source
   # codes that map to them), systemic products; besifloxacin (eye drops only) removed
   fluoroquinolone:
     code:
-      any:
-        - RxNorm//139462//start
-        - RxNorm//1665210//start
-        - RxNorm//1665212//start
-        - RxNorm//1665229//start
-        - RxNorm//1665497//start
-        - RxNorm//1665507//start
-        - RxNorm//1665515//start
-        - RxNorm//1665517//start
-        - RxNorm//197511//start
-        - RxNorm//197512//start
-        - RxNorm//198044//start
-        - RxNorm//199370//start
-        - RxNorm//199884//start
-        - RxNorm//199885//start
-        - RxNorm//2551//start
-        - RxNorm//309308//start
-        - RxNorm//309309//start
-        - RxNorm//309310//start
-        - RxNorm//311296//start
-        - RxNorm//311787//start
-        - RxNorm//351156//start
-        - RxNorm//359383//start
-        - RxNorm//403921//start
-        - RxNorm//477391//start
-        - RxNorm//82122//start
+      regex: ^(?:RxNorm//(?:1047506|105313|105314|105315|115552|138099|139462|141844|153432|153910|153911|153924|1665194|1665196|1665198|1665199|1665209|1665210|1665211|1665212|1665213|1665214|1665215|1665227|1665228|1665229|1665494|1665497|1665502|1665504|1665505|1665506|1665507|1665508|1665515|1665516|1665517|1665518|1665519|1739995|1739999|1797266|18469|1927663|1927664|1927666|1927667|1927669|1927670|1927672|1927673|1927676|1927677|1927678|1927679|1927682|197511|197512|197641|197642|198044|198048|198049|198050|199370|199743|199744|199884|199885|199997|200104|200394|200395|205769|205770|205771|205785|205786|206793|207208|207209|207210|209288|211396|211815|211816|212035|213118|213190|213191|213224|213226|228476|240639|240640|245691|245692|246087|246088|246295|246353|249402|249403|250095|251884|251934|252879|2551|259311|261339|261343|262085|284394|284481|28872|309308|309309|309310|310445|311296|311364|311787|313522|313523|314009|315065|315685|315856|316144|316145|316146|316400|316401|316402|316403|316726|317360|317403|317446|317448|317449|323920|323986|328286|328287|328288|329088|329442|329443|330290|330347|330348|330371|330383|330783|331429|331493|331946|331947|331948|332126|332428|332429|332850|335166|335304|335305|335306|335660|335661|336683|337372|339986|340016|350972|351156|358417|358842|359383|362897|365849|367638|368093|368208|368210|368269|368295|368432|368534|368769|368860|369123|369503|371523|371524|371525|372011|372202|372352|372588|372628|372630|373120|373141|373248|373938|374025|374257|374619|374621|377110|377129|377140|377188|377220|37771|386197|3925|402430|402431|402432|403921|405940|406105|413712|413756|414045|415074|415075|415130|42322|427053|430645|433886|433893|438672|438673|439629|440774|446873|446901|446947|450538|450539|451433|477391|477392|540705|540706|540707|540913|540914|544443|544444|544445|545117|545120|545158|563461|564021|564022|564023|564289|565265|565424|565425|565428|566659|566660|566661|566675|566676|567602|567993|567999|568000|568001|569886|569907|571832|572148|572149|572347|573043|573113|573114|573142|573144|573215|573221|574559|574563|574668|574839|574876|574914|574918|576098|576424|597445|597446|602787|602788|637559|637560|637561|637562|644539|644540|644541|672912|702137|702138|702139|749670|7517|761979|7623|762380|762666|762667|794246|794760|794761|794762|794769|794770|794784|795713|7960|82122|83719|844902|845001|847488|848958|860775|860777|876413|876414|876415|876416|876417|876418|876419|876423|877485|877486|885508|899122|992394|992397|998755)(?://start)?$)
   # glucose_70_or_less: Threshold: Mathioudakis et al.; Wei et al. (Table 1). LOINC codes and dataset codes: Claude,
   # from LOINC and the datasets' code metadata
   glucose_70_or_less:
@@ -3093,12 +2085,53 @@ predicates:
     value_min_inclusive: false
     value_max: 72
     value_max_inclusive: false
-  # glucose_lowering_drug: Claude (ATC A10, drugs used in diabetes; the paper lists no drugs)
+  # glucose_lowering_drug: Claude (ATC A10, drugs used in diabetes; the paper lists no drugs); codes from the
+  # released code summary
   glucose_lowering_drug:
     code:
-      regex: ^(?:(?:RxNorm//(?:1(?:0435(?:63//start|70//start)|100702//start|24(?:2963//start|3(?:020//start|84(?:2//start|6//start)))|3(?:6(?:0172//start|8(?:0(?:06//start|18//start|34//start)|385//start|431//start))|734(?:63//start|71//start))|4885(?:69//start|74//start)|5(?:348(?:00//start|20//start)|4(?:4916//start|5(?:150//start|6(?:58//start|66//start)))|51(?:295//start|304//start)|930(?:58//start|70//start))|6(?:0(?:2118//start|4539//start)|5(?:2(?:239//start|6(?:39//start|44//start))|3(?:196//start|202//start)|4857//start)|6(?:4326//start|5367//start)|700(?:11//start|21//start))|7(?:31315//start|96089//start)|8(?:07(?:8(?:88//start|94//start)|91(?:5//start|7//start))|1(?:0997//start|100(?:2//start|6//start))|6(?:0167//start|2(?:69(?:1//start|5//start)|700//start)))|9(?:26331//start|7(?:495//start|737//start)|9(?:0866//start|1(?:3(?:06//start|16//start)|49//start|50//start)|2(?:4(?:5//start|6//start|7//start)|819//start))))|2(?:00(?:132//start|2(?:419//start|5(?:6//start|7//start|8//start)))|1(?:07520//start|79744//start)|20065(?:2//start|6//start)|3(?:802(?:31//start|54//start)|9(?:57(?:77//start|83//start)|8841//start))|4(?:2120//start|5265//start|9220//start)|5(?:5(?:3(?:601//start|901//start)|4102//start)|63971//start|9(?:111//start|9362//start))|6(?:017(?:43//start|61//start|84//start)|344//start))|3(?:1(?:0(?:4(?:8(?:8//start|9//start)|90//start)|53(?:4//start|6//start|7//start))|1(?:0(?:34//start|4(?:0//start|1//start|8//start))|919//start)|2(?:44(?:0//start|1//start)|8(?:59//start|6(?:0//start|1//start)))|4(?:00(?:0//start|6//start)|142//start)|5107//start|7573//start)|51297//start)|48(?:4322//start|5210//start)|6650(?:3(?:3//start|8//start)|42//start)|8(?:47(?:1(?:87//start|91//start)|2(?:11//start|3(?:0//start|9//start)|5(?:2//start|9//start))|91(?:0//start|5//start))|580(?:36//start|42//start)|6(?:09(?:75//start|81//start)|1(?:0(?:0(?:4//start|7//start)|10//start|25//start|44//start)|7(?:31//start|48//start|53//start|69//start|83//start)|8(?:19//start|22//start)))|97122//start)))$)
+      any:
+        - RxNorm//1100702//start
+        - RxNorm//1488569//start
+        - RxNorm//1545658//start
+        - RxNorm//1545666//start
+        - RxNorm//1551295//start
+        - RxNorm//1551304//start
+        - RxNorm//1652639//start
+        - RxNorm//1652644//start
+        - RxNorm//1653202//start
+        - RxNorm//1670011//start
+        - RxNorm//1991306//start
+        - RxNorm//199245//start
+        - RxNorm//199246//start
+        - RxNorm//199247//start
+        - RxNorm//200257//start
+        - RxNorm//2179744//start
+        - RxNorm//242120//start
+        - RxNorm//310488//start
+        - RxNorm//310489//start
+        - RxNorm//310490//start
+        - RxNorm//310537//start
+        - RxNorm//311034//start
+        - RxNorm//311040//start
+        - RxNorm//311041//start
+        - RxNorm//311048//start
+        - RxNorm//312440//start
+        - RxNorm//312441//start
+        - RxNorm//314006//start
+        - RxNorm//315107//start
+        - RxNorm//317573//start
+        - RxNorm//484322//start
+        - RxNorm//665033//start
+        - RxNorm//665042//start
+        - RxNorm//847230//start
+        - RxNorm//847239//start
+        - RxNorm//860975//start
+        - RxNorm//861004//start
+        - RxNorm//861007//start
+        - RxNorm//861010//start
+        - RxNorm//897122//start
   # hba1c_6_5_percent_or_more: threshold of the cohort; LOINC codes by name (hemoglobin A1c as a share of
-  # hemoglobin)
+  # hemoglobin); codes from the released code summary
   hba1c_6_5_percent_or_more:
     code: LOINC//17856-6
     value_max: 30
@@ -3109,195 +2142,47 @@ predicates:
   # concepts left out because they do not name the disease: Combined systolic and diastolic dysfunction (442304009)
   heart_failure_chronic:
     code:
-      any:
-        - SNOMED//10091002//start
-        - SNOMED//10335000//start
-        - SNOMED//153931000119109//start
-        - SNOMED//153941000119100//start
-        - SNOMED//153951000119103//start
-        - SNOMED//15781000119107//start
-        - SNOMED//16253001//start
-        - SNOMED//16838951000119100//start
-        - SNOMED//194767001//start
-        - SNOMED//194779001//start
-        - SNOMED//194781004//start
-        - SNOMED//359617009//start
-        - SNOMED//367363000//start
-        - SNOMED//417996009//start
-        - SNOMED//418304008//start
-        - SNOMED//42343007//start
-        - SNOMED//441481004//start
-        - SNOMED//441530006//start
-        - SNOMED//44313006//start
-        - SNOMED//443253003//start
-        - SNOMED//443254009//start
-        - SNOMED//443343001//start
-        - SNOMED//443344007//start
-        - SNOMED//46113002//start
-        - SNOMED//5148006//start
-        - SNOMED//84114007//start
-        - SNOMED//85232009//start
-        - SNOMED//88805009//start
-        - SNOMED//92506005//start
+      regex: ^SNOMED//(?:10091002|10335000|153931000119109|153941000119100|153951000119103|15781000119107|16838951000119100|194767001|194779001|194781004|359617009|367363000|417996009|418304008|42343007|441481004|441530006|44313006|443253003|443254009|443343001|443344007|46113002|5148006|84114007|85232009|88805009|92506005)(?://start)?$
   # heart_failure_curiosity: Table 24 of the source (ICD-10-CM); ICD-9-CM equivalents by Claude. SNOMED concepts
   # left out because they do not name the disease: Combined systolic and diastolic dysfunction (442304009)
   heart_failure_curiosity:
     code:
-      any:
-        - SNOMED//10091002//start
-        - SNOMED//10335000//start
-        - SNOMED//153931000119109//start
-        - SNOMED//153941000119100//start
-        - SNOMED//153951000119103//start
-        - SNOMED//15781000119107//start
-        - SNOMED//16253001//start
-        - SNOMED//16838951000119100//start
-        - SNOMED//194767001//start
-        - SNOMED//194779001//start
-        - SNOMED//194781004//start
-        - SNOMED//359617009//start
-        - SNOMED//367363000//start
-        - SNOMED//417996009//start
-        - SNOMED//418304008//start
-        - SNOMED//42343007//start
-        - SNOMED//441481004//start
-        - SNOMED//441530006//start
-        - SNOMED//44313006//start
-        - SNOMED//443253003//start
-        - SNOMED//443254009//start
-        - SNOMED//443343001//start
-        - SNOMED//443344007//start
-        - SNOMED//46113002//start
-        - SNOMED//5148006//start
-        - SNOMED//84114007//start
-        - SNOMED//85232009//start
-        - SNOMED//88805009//start
-        - SNOMED//92506005//start
+      regex: ^SNOMED//(?:10091002|10335000|153931000119109|153941000119100|153951000119103|15781000119107|16838951000119100|194767001|194779001|194781004|359617009|367363000|417996009|418304008|42343007|441481004|441530006|44313006|443253003|443254009|443343001|443344007|46113002|5148006|82523003|83105008|84114007|85232009|88805009|92506005)(?://start)?$
   # heart_failure_exacerbation_acute: ICD-10-CM lists: Waxler et al. (appendix, acute and chronic phenotype tables)
   heart_failure_exacerbation_acute:
     code:
-      any:
-        - SNOMED//153931000119109//start
-        - SNOMED//153951000119103//start
-        - SNOMED//16838951000119100//start
-        - SNOMED//359617009//start
-        - SNOMED//443253003//start
-        - SNOMED//443254009//start
-        - SNOMED//443343001//start
-        - SNOMED//443344007//start
+      regex: ^SNOMED//(?:153931000119109|153951000119103|16838951000119100|359617009|443253003|443254009|443343001|443344007)(?://start)?$
   # heart_failure_i50_any: Claude (from the disease name). SNOMED concepts left out because they do not name the
   # disease: Combined systolic and diastolic dysfunction (442304009)
   heart_failure_i50_any:
     code:
-      any:
-        - SNOMED//10091002//start
-        - SNOMED//10335000//start
-        - SNOMED//153931000119109//start
-        - SNOMED//153941000119100//start
-        - SNOMED//153951000119103//start
-        - SNOMED//16253001//start
-        - SNOMED//16838951000119100//start
-        - SNOMED//194767001//start
-        - SNOMED//359617009//start
-        - SNOMED//367363000//start
-        - SNOMED//417996009//start
-        - SNOMED//418304008//start
-        - SNOMED//42343007//start
-        - SNOMED//441481004//start
-        - SNOMED//441530006//start
-        - SNOMED//44313006//start
-        - SNOMED//443253003//start
-        - SNOMED//443254009//start
-        - SNOMED//443343001//start
-        - SNOMED//443344007//start
-        - SNOMED//84114007//start
-        - SNOMED//85232009//start
-        - SNOMED//88805009//start
-        - SNOMED//92506005//start
+      regex: ^SNOMED//(?:10091002|10335000|153931000119109|153941000119100|153951000119103|16838951000119100|194767001|359617009|367363000|417996009|418304008|42343007|441481004|441530006|44313006|443253003|443254009|443343001|443344007|84114007|85232009|88805009|92506005)(?://start)?$
   # hypertension_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the
   # source codes that map to them); pregnancy and newborn codes removed, hypertensive heart and kidney disease
   # (ICD-10-CM I11 to I13, ICD-9-CM 402 to 404) added by name
   hypertension_diagnosis:
     code:
-      any:
-        - SNOMED//104931000119100//start
-        - SNOMED//1201005//start
-        - SNOMED//123799005//start
-        - SNOMED//129161000119100//start
-        - SNOMED//132721000119104//start
-        - SNOMED//15781000119107//start
-        - SNOMED//194767001//start
-        - SNOMED//194779001//start
-        - SNOMED//194780003//start
-        - SNOMED//194781004//start
-        - SNOMED//194783001//start
-        - SNOMED//194788005//start
-        - SNOMED//198941007//start
-        - SNOMED//199006004//start
-        - SNOMED//28119000//start
-        - SNOMED//285831000119108//start
-        - SNOMED//285841000119104//start
-        - SNOMED//31992008//start
-        - SNOMED//443482000//start
-        - SNOMED//46113002//start
-        - SNOMED//49220004//start
-        - SNOMED//5148006//start
-        - SNOMED//59621000//start
-        - SNOMED//60899001//start
-        - SNOMED//66052004//start
-        - SNOMED//66610008//start
-        - SNOMED//698591006//start
-        - SNOMED//706882009//start
-        - SNOMED//77970009//start
-        - SNOMED//78975002//start
-        - SNOMED//83105008//start
-        - SNOMED//8501000119104//start
-        - SNOMED//86041002//start
+      regex: ^SNOMED//(?:104931000119100|10562009|10725009|10757401000119104|10757441000119102|1078301000112109|111411000119103|111438007|1201005|1204139007|1208839002|1208845005|123799005|123800009|127991000119101|128001000119105|129161000119100|132721000119104|1332436006|1332441003|1332442005|1332464001|1332465000|1332466004|1332467008|1332468003|1356877007|140101000119109|140111000119107|140121000119100|140131000119102|15781000119107|16229371000119106|169465000|18416000|193003|194767001|194779001|194780003|194781004|194783001|194785008|194788005|194791005|19769006|198941007|199006004|199007008|23130000|26078007|28119000|285831000119108|285841000119104|31992008|34694006|36221001|36315003|367390009|371125006|38341003|38481006|39018007|397748008|427889009|428575007|429198000|429457004|434711000124103|443482000|46113002|46481004|472749004|48146000|49220004|5148006|52698002|54225002|5501000119106|56218007|57684003|59621000|59720008|60899001|63287004|64715009|65443008|65518004|66052004|66610008|697929007|697930002|698591006|70272006|704667004|706882009|712832005|71421000119105|71701000119105|71874008|72022006|720568003|73410007|74451002|762463000|766937004|77970009|78975002|79355007|81626002|8218002|83105008|84094009|843821000000102|843841000000109|845891000000103|846371000000103|8501000119104|86041002|86234004|863191000000102|871642009|8762007|89242004|908631000000108|908651000000101)(?://start)?$
   # insulin_drug: Zhang et al. 2026, Extended Data Table 8 (brand and generic names), as ATC A10A and RxNorm
-  # ingredients
+  # ingredients; codes from the released code summary
   insulin_drug:
     code:
       any:
-        - RxNorm//1359936//start
-        - RxNorm//1360172//start
-        - RxNorm//1604539//start
-        - RxNorm//1652239//start
         - RxNorm//1652639//start
         - RxNorm//1652644//start
-        - RxNorm//1653196//start
         - RxNorm//1653202//start
-        - RxNorm//1654857//start
         - RxNorm//1654862//start
         - RxNorm//1670011//start
-        - RxNorm//1670021//start
-        - RxNorm//1731315//start
-        - RxNorm//1860167//start
-        - RxNorm//1926331//start
-        - RxNorm//2002419//start
-        - RxNorm//2107520//start
         - RxNorm//2179744//start
-        - RxNorm//2380231//start
-        - RxNorm//2380254//start
         - RxNorm//242120//start
-        - RxNorm//245265//start
-        - RxNorm//249220//start
-        - RxNorm//2563971//start
-        - RxNorm//259111//start
         - RxNorm//311028//start
         - RxNorm//311034//start
         - RxNorm//311040//start
         - RxNorm//311041//start
         - RxNorm//311048//start
-        - RxNorm//351297//start
         - RxNorm//484322//start
-        - RxNorm//485210//start
-        - RxNorm//847187//start
-        - RxNorm//847191//start
-        - RxNorm//847211//start
         - RxNorm//847230//start
         - RxNorm//847239//start
-        - RxNorm//847252//start
-        - RxNorm//847259//start
   # left_heart_disease_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and
   # the source codes that map to them); I27.22 removed because it is the outcome itself. Congestive heart failure is
   # in as ICD-9-CM 428.0. Heart failure without a type (ICD-10-CM I50.9, ICD-9-CM 428.9) is out: it maps to the
@@ -3306,141 +2191,7 @@ predicates:
   # of the ICD headers
   left_heart_disease_diagnosis:
     code:
-      any:
-        - SNOMED//117051000119103//start
-        - SNOMED//11851006//start
-        - SNOMED//12023003//start
-        - SNOMED//153931000119109//start
-        - SNOMED//153941000119100//start
-        - SNOMED//153951000119103//start
-        - SNOMED//15713081000119108//start
-        - SNOMED//15713121000119105//start
-        - SNOMED//15781000119107//start
-        - SNOMED//15960061000119102//start
-        - SNOMED//15960141000119102//start
-        - SNOMED//16253001//start
-        - SNOMED//16440002//start
-        - SNOMED//16837681000119104//start
-        - SNOMED//16838951000119100//start
-        - SNOMED//1755008//start
-        - SNOMED//17759006//start
-        - SNOMED//18546004//start
-        - SNOMED//194726006//start
-        - SNOMED//194727002//start
-        - SNOMED//194732001//start
-        - SNOMED//194733006//start
-        - SNOMED//194735004//start
-        - SNOMED//194736003//start
-        - SNOMED//194767001//start
-        - SNOMED//194779001//start
-        - SNOMED//194780003//start
-        - SNOMED//194781004//start
-        - SNOMED//194802003//start
-        - SNOMED//194821006//start
-        - SNOMED//194828000//start
-        - SNOMED//194849004//start
-        - SNOMED//194857001//start
-        - SNOMED//194867006//start
-        - SNOMED//194983005//start
-        - SNOMED//194987006//start
-        - SNOMED//194990000//start
-        - SNOMED//195003002//start
-        - SNOMED//195004008//start
-        - SNOMED//195005009//start
-        - SNOMED//195029002//start
-        - SNOMED//195033009//start
-        - SNOMED//204368006//start
-        - SNOMED//204981000119101//start
-        - SNOMED//22298006//start
-        - SNOMED//233823002//start
-        - SNOMED//233873004//start
-        - SNOMED//23687008//start
-        - SNOMED//251002009//start
-        - SNOMED//268185002//start
-        - SNOMED//285141000119106//start
-        - SNOMED//285981000119103//start
-        - SNOMED//28656008//start
-        - SNOMED//29928006//start
-        - SNOMED//31085000//start
-        - SNOMED//315615007//start
-        - SNOMED//33258008//start
-        - SNOMED//398716006//start
-        - SNOMED//399020009//start
-        - SNOMED//401303003//start
-        - SNOMED//401314000//start
-        - SNOMED//409712001//start
-        - SNOMED//413439005//start
-        - SNOMED//413838009//start
-        - SNOMED//414545008//start
-        - SNOMED//415295002//start
-        - SNOMED//417996009//start
-        - SNOMED//418304008//start
-        - SNOMED//42343007//start
-        - SNOMED//429673002//start
-        - SNOMED//441481004//start
-        - SNOMED//441530006//start
-        - SNOMED//441541008//start
-        - SNOMED//442224005//start
-        - SNOMED//442421004//start
-        - SNOMED//44313006//start
-        - SNOMED//443253003//start
-        - SNOMED//443254009//start
-        - SNOMED//443343001//start
-        - SNOMED//443344007//start
-        - SNOMED//443502000//start
-        - SNOMED//444855007//start
-        - SNOMED//451041000124103//start
-        - SNOMED//45227007//start
-        - SNOMED//4557003//start
-        - SNOMED//46113002//start
-        - SNOMED//472790001//start
-        - SNOMED//50570003//start
-        - SNOMED//5148006//start
-        - SNOMED//53741008//start
-        - SNOMED//54329005//start
-        - SNOMED//57054005//start
-        - SNOMED//58612006//start
-        - SNOMED//59021001//start
-        - SNOMED//60899001//start
-        - SNOMED//62377009//start
-        - SNOMED//64077000//start
-        - SNOMED//65340007//start
-        - SNOMED//65457005//start
-        - SNOMED//65547006//start
-        - SNOMED//66052004//start
-        - SNOMED//66610008//start
-        - SNOMED//67696008//start
-        - SNOMED//70211005//start
-        - SNOMED//703211006//start
-        - SNOMED//703320000//start
-        - SNOMED//703360004//start
-        - SNOMED//70422006//start
-        - SNOMED//708121009//start
-        - SNOMED//72011007//start
-        - SNOMED//732230001//start
-        - SNOMED//73660006//start
-        - SNOMED//73795002//start
-        - SNOMED//76593002//start
-        - SNOMED//77970009//start
-        - SNOMED//78031003//start
-        - SNOMED//787001//start
-        - SNOMED//78741000119103//start
-        - SNOMED//792842004//start
-        - SNOMED//79619009//start
-        - SNOMED//82458004//start
-        - SNOMED//82523003//start
-        - SNOMED//83105008//start
-        - SNOMED//83898004//start
-        - SNOMED//84733009//start
-        - SNOMED//8501000119104//start
-        - SNOMED//85232009//start
-        - SNOMED//85898001//start
-        - SNOMED//86466006//start
-        - SNOMED//8722008//start
-        - SNOMED//87343002//start
-        - SNOMED//88805009//start
-        - SNOMED//89461002//start
-        - SNOMED//92506005//start
+      regex: ^SNOMED//(?:101281000119107|10273003|103331000119103|10633002|10743121000119108|10809641000119100|1086051000119107|108701000119102|1089431000000107|1089441000000103|1089451000000100|1089471000000109|109431006|10971000087107|111000119104|11104006|111283005|111285003|111287006|1119299008|1119300000|1137377003|1142308000|1144420008|1149109001|1153452008|1155719000|1155721005|1163440003|117051000119103|1172839002|1173036000|1177176009|1179293006|11851006|1186718008|1186844002|1186849007|1186866009|1187635008|1187642008|119731000146105|1197430005|12023003|1204151009|1204152002|1204154001|1204155000|1204192000|1204194004|1204200007|1204203009|1204204003|1204206001|1204210003|1204222000|1204462004|120851000119104|120861000119102|120881000119106|1208857001|1208872002|1208873007|120891000119109|12238111000119106|12238151000119107|1230303001|1234750000|12563008|1264404009|126732009|1269257006|1279844009|129574000|1365968005|1366348003|13689005|1371148009|1371149001|1373754008|1381430004|1381464000|1386328004|1386329007|1386337004|1386338009|1388461004|153931000119109|153941000119100|153951000119103|15544002|15629541000119106|15629741000119102|15712841000119100|15712881000119105|15712921000119103|15712961000119108|15713001000119100|15713041000119103|15713081000119108|15713121000119105|15713161000119100|15713201000119105|15781000119107|157885051000119102|15960061000119102|15960101000119104|15960141000119102|15960181000119107|15960341000119104|15960381000119109|15960461000119105|15960541000119107|15960581000119102|15960661000119107|15960701000119100|15960741000119103|15960781000119108|15960861000119108|15962541000119106|15990001|16228931000119102|16253001|16440002|165468981000119105|16754391000119100|16837681000119104|16837721000119105|16838951000119100|17531000119105|1755008|17759006|180541341000119102|18546004|186875004|19057007|194726006|194727002|194732001|194733006|194734000|194735004|194736003|194741006|194767001|194779001|194780003|194781004|194802003|194809007|194821006|194823009|194828000|194849004|194856005|194857001|194858006|194867006|194978002|194983005|194984004|194987006|194990000|194992008|195003002|195004008|195005009|195020003|195021004|195025008|195027000|195029002|195030007|195031006|195032004|195033009|195114002|19833008|204319006|204362007|204363002|204368006|204402008|204981000119101|20529002|21430002|21470009|22298006|23063005|23311000119105|23341000119109|233819005|233821000|233823002|233825009|233826005|233827001|233828006|233829003|233830008|233831007|233832000|233833005|233834004|233835003|233836002|233837006|233838001|233839009|233840006|233841005|233842003|233843008|233856001|233858000|233860003|233861004|233862006|233863001|233864007|233865008|233871002|233873004|233875006|233877003|233878008|233885007|23687008|240077004|250973007|250974001|250975000|250976004|250978003|250979006|250982001|250983006|250984000|250985004|250987007|250988002|250989005|250990001|250999000|251001002|251002009|251003004|251004005|25106000|251061000|253393005|253395003|253396002|253397006|253398001|253399009|253400002|253401003|253402005|253403000|253404006|253405007|253406008|253407004|253408009|253409001|253410006|253411005|253412003|253413008|253528005|253578007|253597007|253602000|253603005|253604004|253606002|253607006|253608001|253609009|253610004|253611000|253612007|253641003|253642005|266250003|266252006|268185002|270906004|27097002|276516009|276517000|276518005|276790000|276793003|276795005|278480000|278928000|2816000|285141000119106|285151000119108|285211000119102|285221000119109|285981000119103|286011000119101|286021000119108|286031000119106|28656008|286947004|28869005|292696521000119104|297160003|29928006|300995000|301122000|301184001|301185000|304914007|30496006|307140009|30884007|31085000|311792005|311793000|311796008|314116003|314207007|315025001|315026000|315608004|315615007|32574007|33006007|33258008|35401000087106|35411000087108|35421000087100|35431000087103|35441000087109|35451000087107|35461000087105|35471000087101|35481000087104|35491000087102|35501000087105|35511000087107|35521000087104|35541000087108|35551000087106|35561000087109|35571000087100|35581000087103|35719004|35728003|358501000112100|358849981000119105|35928006|360473004|36221001|36315003|363437005|36471000|370141003|370513009|371806006|371807002|371808007|371809004|371810009|371811008|371812001|371813006|371814000|371815004|371816003|373116009|380001000004106|39041004|394659003|394710008|39693003|398274000|398716006|398754006|399020009|40023000|401303003|401314000|401873901000119109|403298007|40532006|405547004|405550001|405551002|406428006|409712001|41334000|413439005|413444003|41371000119100|413838009|413844008|413994008|413995009|414024009|414545008|414795007|415295002|415509000|417081007|417191003|417996009|418044006|418304008|419097006|42069006|42099002|42343007|42531007|426263006|426300009|426611007|426856002|427515002|428164004|428196007|429347004|429559004|429673002|430065009|430616003|431262007|432992007|43736008|441481004|441530006|441541008|442224005|442240008|442421004|44313006|443253003|443254009|443343001|443344007|443502000|444855007|445270008|445298006|445373007|445607003|445636003|445650008|44630002|446670007|447671002|447681003|447682005|447683000|447696004|447698003|447774002|447822009|447847006|447875008|447934002|447935001|447937009|448061002|448085005|44811000087108|448161000|44821000087100|44831000087103|44841000087109|448415009|448497000|44851000087107|448576004|448618004|448634001|448684008|448743001|448790004|448819009|448820003|448828005|448844001|448871001|448903003|449005003|449110001|449112009|449116007|449123008|449136008|449149003|449270002|449555002|449563001|44993000|451041000124103|45227007|4557003|457622003|457632005|457637004|457682000|457687006|457692008|457697002|457702006|459068007|459152004|459761000124100|460500001|46109009|46113002|466635291000119109|46696008|46939000|471841009|471846004|471858004|471870000|471875005|471885006|471890009|472100003|472315005|472316006|472317002|472318007|472319004|472320005|472323007|472324001|472325000|472326004|472327008|472783006|472790001|472793004|472794005|472795006|472796007|472797003|472832001|472840007|472842004|472843009|472846001|472847005|473372009|473373004|473374005|48724000|50270004|50275009|50570003|50855007|51442005|5148006|52029003|52035003|53043001|53703001|53741008|5375005|54225002|54329005|54830008|56309007|56941009|57054005|577777871000119101|58056005|58612006|58629009|58911001|59021001|59063002|59464004|6022005|60234000|60514000|60573004|60899001|61490001|61612001|62377009|62695002|63183009|63739005|64041007|64077000|64615000|64627002|64715009|64749001|65340007|65457005|65547006|66052004|66595008|66610008|66989003|67431000119105|67441000119101|67696008|67754003|679363171000119109|68602002|69609002|697925001|697926000|697927009|697976003|698296002|698594003|699668009|700065003|70211005|702343002|702424003|703157002|703159004|703160009|703164000|703165004|703167007|703168002|703169005|703170006|703171005|703172003|703173008|703175001|703177009|703179007|703189006|703194006|703209002|703210007|703211006|703212004|703213009|703214003|703222005|703223000|703224006|703225007|703236000|703251009|703252002|703253007|703259006|703272007|703273002|703274008|703275009|703276005|703292000|703296002|703297006|703318003|703319006|703320000|703323003|703324009|703325005|703327002|703328007|703330009|703358001|703359009|703360004|70422006|704241002|708121009|70998009|712866001|713405002|713523008|715535009|715626008|715655000|715865008|7169009|717812000|717821004|71799002|718713000|71892000|719272007|719380003|719451006|719824001|719835006|719839000|72011007|720609003|720610008|720612000|721014007|721841001|72281000119102|72352009|723993005|724173009|72481000119103|725027004|725416005|726499301000119105|726901000000107|72972005|732230001|73660006|7371000175103|73795002|7381000175100|7391000175102|7401000175100|74960003|75372006|759461000000109|759521000000100|759531000000103|759541000000107|759941000000101|759971000000107|760021000000106|760031000000108|760041000000104|760051000000101|762539005|763280005|764955006|76593002|766883006|76931005|770435005|771075004|771478008|771509001|771513008|774148007|775908005|77696009|77970009|78031003|78196008|783096008|78495000|785847000|786040006|787001|78741000119103|788878000|789037005|79009004|791000119109|79152002|792842004|79619009|79754008|80479009|8074002|81552002|8209004|82355002|82458004|82522008|82523003|827164008|83105008|83119008|836293000|836294006|836295007|836480008|836481007|836482000|838333005|838448003|838449006|838450006|838451005|838452003|838453008|838454002|838455001|838456000|838544003|838545002|838546001|83898004|83978005|840309000|840312002|840316004|840609007|840680009|846668006|846683001|847041000000109|84725008|84733009|8501000119104|85232009|85284003|85898001|860837007|860839005|86194008|86234004|863954001|86466006|868214006|868217004|868220007|868224003|868225002|868226001|86995005|8712002|871597006|871623005|871638006|871639003|871646007|871649000|871652008|871654009|871671005|8722008|87343002|879955009|880009005|880014009|880038008|880040003|880042006|88805009|890119003|890120009|890121008|890122001|890220003|890393009|89323001|89461002|896689003|896691006|896696001|896697005|896818001|90539001|90727007|90828009|91604001|91634006|92238001|92506005|927568011000119108|92808004|92888002|92923008|92960007|92969008|93069000|93234006|93237004|93271008|93445007|93914000|94954008|96311000119109|9909003)(?://start)?$
   # lung_resection: ICD-9-CM resection codes of the cohort; ICD-10-PCS excision and resection of lung and lobes by
   # name (the cohort lists whole-lung body parts only); its ablation, plication, volume-reduction and repair codes
   # removed; CPT codes of anatomical resection by name. The CPT list has no wedge resection codes: add your own
@@ -3450,297 +2201,102 @@ predicates:
   # meglitinide_drug: ATC and RxNorm ingredients checked in Athena
   meglitinide_drug:
     code:
-      any:
-        - RxNorm//200256//start
-        - RxNorm//200257//start
-        - RxNorm//200258//start
-        - RxNorm//311919//start
-        - RxNorm//314142//start
-  # mi_emergent_phenotype: ICD-10-CM lists: Waxler et al. (appendix, acute and chronic phenotype tables)
+      regex: ^(?:RxNorm//(?:200256|200257|200258|213218|213219|213220|226911|226912|226913|274332|284529|284530|311919|314142|316630|316631|330385|330386|331433|368289|373759|374648|389139|393408|402944|402959|430491|430492|446631|446632|573136|573137|573138|574042|574043|574044|574957|574958|73044|802742|805670|861787|861788|861789|861790|861791|861792)(?://start)?$)
+  # mi_emergent_phenotype: ICD-10-CM lists: Waxler et al. (appendix, acute and chronic phenotype tables). SNOMED
+  # concepts left out because they do not name the disease: Sequelae of cardiovascular disorders (363294003)
   mi_emergent_phenotype:
     code:
-      any:
-        - SNOMED//15713081000119108//start
-        - SNOMED//15713121000119105//start
-        - SNOMED//16837681000119104//start
-        - SNOMED//194802003//start
-        - SNOMED//194857001//start
-        - SNOMED//194863005//start
-        - SNOMED//194867006//start
-        - SNOMED//194868001//start
-        - SNOMED//22298006//start
-        - SNOMED//233846000//start
-        - SNOMED//285981000119103//start
-        - SNOMED//363294003//start
-        - SNOMED//401303003//start
-        - SNOMED//401314000//start
-        - SNOMED//54329005//start
-        - SNOMED//57054005//start
-        - SNOMED//58612006//start
-        - SNOMED//65547006//start
-        - SNOMED//70211005//start
-        - SNOMED//703211006//start
-        - SNOMED//703360004//start
-        - SNOMED//70422006//start
-        - SNOMED//73795002//start
-        - SNOMED//76593002//start
+      regex: ^SNOMED//(?:15713081000119108|15713121000119105|16837681000119104|194802003|194856005|194862000|194863005|194865003|194866002|194867006|194868001|22298006|233846000|285981000119103|314116003|401303003|401314000|54329005|57054005|58612006|65547006|70211005|703164000|703209002|703210007|703211006|703213009|703360004|70422006|73795002|76593002|896691006)(?://start)?$
   mi_emergent_phenotype_history_code:
     code: { regex: "^SNOMED//1755008(//start)?$" }
   mi_emergent_phenotype_history:
     expr: or(mi_emergent_phenotype, mi_emergent_phenotype_history_code)
   # non_insulin_glucose_lowering_drug: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts,
-  # and the source codes that map to them)
+  # and the source codes that map to them); codes from the released code summary
   non_insulin_glucose_lowering_drug:
     code:
-      regex: ^(?:(?:RxNorm//(?:1(?:0435(?:63//start|70//start)|100702//start|24(?:2963//start|3(?:020//start|84(?:2//start|6//start)))|3(?:68(?:0(?:06//start|18//start|34//start)|385//start|431//start)|734(?:63//start|71//start))|4885(?:69//start|74//start)|5(?:348(?:00//start|20//start)|4(?:4916//start|5(?:150//start|6(?:58//start|66//start)))|51(?:295//start|304//start)|930(?:58//start|70//start))|6(?:02118//start|6(?:4326//start|5367//start))|796089//start|8(?:07(?:8(?:88//start|94//start)|91(?:5//start|7//start))|1(?:0997//start|100(?:2//start|6//start))|6(?:0167//start|2(?:69(?:1//start|5//start)|700//start)))|9(?:7(?:495//start|737//start)|9(?:0866//start|1(?:3(?:06//start|16//start)|49//start|50//start)|2(?:4(?:5//start|6//start|7//start)|819//start))))|2(?:00(?:132//start|25(?:6//start|7//start|8//start))|20065(?:2//start|6//start)|39(?:57(?:77//start|83//start)|8841//start)|5(?:5(?:3(?:601//start|901//start)|4102//start)|99362//start)|6(?:017(?:43//start|61//start|84//start)|344//start))|31(?:0(?:4(?:8(?:8//start|9//start)|90//start)|53(?:4//start|6//start|7//start))|1919//start|2(?:44(?:0//start|1//start)|8(?:59//start|6(?:0//start|1//start)))|4(?:00(?:0//start|6//start)|142//start)|5107//start|7573//start)|6650(?:3(?:3//start|8//start)|42//start)|8(?:4791(?:0//start|5//start)|580(?:36//start|42//start)|6(?:09(?:75//start|81//start)|1(?:0(?:0(?:4//start|7//start)|10//start|25//start|44//start)|7(?:31//start|48//start|53//start|69//start|83//start)|8(?:19//start|22//start)))|97122//start)))$)
+      any:
+        - RxNorm//1100702//start
+        - RxNorm//1488569//start
+        - RxNorm//1545658//start
+        - RxNorm//1545666//start
+        - RxNorm//1551295//start
+        - RxNorm//1551304//start
+        - RxNorm//1991306//start
+        - RxNorm//199245//start
+        - RxNorm//199246//start
+        - RxNorm//199247//start
+        - RxNorm//200257//start
+        - RxNorm//310488//start
+        - RxNorm//310489//start
+        - RxNorm//310490//start
+        - RxNorm//310537//start
+        - RxNorm//312440//start
+        - RxNorm//312441//start
+        - RxNorm//314006//start
+        - RxNorm//315107//start
+        - RxNorm//317573//start
+        - RxNorm//665033//start
+        - RxNorm//665042//start
+        - RxNorm//860975//start
+        - RxNorm//861004//start
+        - RxNorm//861007//start
+        - RxNorm//861010//start
+        - RxNorm//897122//start
   # ovarian_cyst_n832: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
-  # map to it
+  # map to it. SNOMED concepts left out because they do not name the disease: Polycystic ovary (781067001)
   ovarian_cyst_n832:
     code:
-      any:
-        - SNOMED//781067001//start
-        - SNOMED//79883001//start
+      regex: ^SNOMED//(?:79883001)(?://start)?$
   # pleural_effusion_any: Claude (from the disease name)
   pleural_effusion_any:
     code:
-      any:
-        - SNOMED//60046008//start
+      regex: ^SNOMED//(?:60046008|85426002)(?://start)?$
   # pleural_effusion_unspecified: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence
   # Mappings map to it; J90 is added because ICD-10-CM indexes "pleural effusion NOS" there
   pleural_effusion_unspecified:
     code:
-      any:
-        - SNOMED//60046008//start
+      regex: ^SNOMED//(?:60046008)(?://start)?$
   # pneumonia_diagnosis: concept set of PhenotypeLibrary cohort 507 (pneumonia); the cohort's own set returns lung
   # consolidation; its list of non-typical pneumonias removed; completed by the names of the ICD headers
   pneumonia_diagnosis:
     code:
-      any:
-        - SNOMED//124691000119101//start
-        - SNOMED//128711000119106//start
-        - SNOMED//142931000119100//start
-        - SNOMED//195878008//start
-        - SNOMED//195881003//start
-        - SNOMED//195889001//start
-        - SNOMED//196112005//start
-        - SNOMED//22754005//start
-        - SNOMED//233604007//start
-        - SNOMED//233607000//start
-        - SNOMED//233609002//start
-        - SNOMED//278516003//start
-        - SNOMED//31920006//start
-        - SNOMED//34020007//start
-        - SNOMED//396285007//start
-        - SNOMED//41207000//start
-        - SNOMED//41381004//start
-        - SNOMED//429271009//start
-        - SNOMED//430395005//start
-        - SNOMED//441590008//start
-        - SNOMED//445096001//start
-        - SNOMED//44549008//start
-        - SNOMED//46970008//start
-        - SNOMED//51530003//start
-        - SNOMED//53084003//start
-        - SNOMED//64479007//start
-        - SNOMED//64917006//start
-        - SNOMED//70036007//start
-        - SNOMED//75570004//start
-        - SNOMED//7678002//start
-        - SNOMED//772839003//start
-        - SNOMED//882784691000119100//start
+      regex: ^SNOMED//(?:1010634002|1033111000000104|10624991000119103|10625031000119102|10625071000119104|10625111000119106|10625151000119107|10625191000119102|10625231000119106|10625271000119109|10625311000119109|10625351000119105|10625391000119100|10625431000119105|10625471000119108|10625511000119104|10625551000119103|10625591000119108|10625631000119108|10625671000119106|10625711000119105|10625751000119106|1082721000119101|1087061000119106|1092361000119109|1092951000119106|1149093006|1176988004|1187256004|1208602000|123587001|123588006|123589003|123590007|123591006|124691000119101|12571000132104|128711000119106|142931000119100|16311000119108|181007|187196002|191727003|195878008|195881003|195886008|195888009|195889001|195896004|195900001|195902009|195908008|195909000|195911009|196112005|206283000|206284006|206285007|206286008|206287004|206289001|22754005|233604007|233606009|233607000|233608005|233609002|233610007|233617005|233619008|233620002|233621003|233624006|233625007|240635003|2523007|266350000|276692000|276693005|276695003|278516003|300999006|301000005|301001009|301002002|301003007|301004001|308906005|314978007|31561003|31920006|32286006|34020007|35031000119100|371072008|385093006|39172002|396285007|396286008|407671000|408680002|408681003|409664000|409665004|41207000|41269000|41381004|420544002|420787001|421508002|421671002|422588002|425464007|425996009|426696003|429271009|430395005|430969000|438764004|441590008|441658007|441942006|445096001|44549008|45312009|45556008|46970008|47082005|471272001|51530003|53084003|55679008|57702005|58890000|59475000|60485005|61884008|64479007|64703005|64880000|64917006|65141002|66429007|67525007|699014000|70036007|7063008|707503004|707507003|707508008|713084008|713525001|713526000|713544008|724498004|72854003|733051000|75426006|75570004|763888005|7678002|772839003|78895009|81164001|85469005|870082891000119100|882784691000119100)(?://start)?$
   # prostate_cancer_c61: ICD-9-CM code of the source; ICD-10-CM codes that the CMS 2018 General Equivalence Mappings
   # map to it
   prostate_cancer_c61:
     code:
-      any:
-        - SNOMED//93974005//start
+      regex: ^SNOMED//(?:93974005)(?://start)?$
   # pulmonary_hypertension_group_2_or_unspecified: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26
   # (standard concepts, and the source codes that map to them); types with another named cause removed
   pulmonary_hypertension_group_2_or_unspecified:
     code:
-      any:
-        - SNOMED//472790001//start
-        - SNOMED//70995007//start
+      regex: ^SNOMED//(?:1010627004|10964002|233941006|233946001|360573001|472790001|5499009|697925001|697926000|697927009|697928004|70995007|840306007|840307003|840308008|87394009)(?://start)?$
   # sulfonylurea_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm ingredients);
   # ATC checked in Athena
   sulfonylurea_drug:
     code:
-      any:
-        - RxNorm//197495//start
-        - RxNorm//197737//start
-        - RxNorm//199245//start
-        - RxNorm//199246//start
-        - RxNorm//199247//start
-        - RxNorm//310488//start
-        - RxNorm//310489//start
-        - RxNorm//310490//start
-        - RxNorm//310534//start
-        - RxNorm//310536//start
-        - RxNorm//310537//start
-        - RxNorm//314000//start
-        - RxNorm//314006//start
-        - RxNorm//315107//start
-        - RxNorm//861731//start
-        - RxNorm//861748//start
-        - RxNorm//861753//start
+      regex: ^(?:RxNorm//(?:102845|105369|105371|105372|105373|10633|10635|1361492|1361493|1361494|1361495|153591|153842|153843|153844|153845|197495|197496|197737|198291|198292|198293|198294|199245|199246|199247|201056|201057|201058|201059|201060|201061|201062|201063|201064|201919|201921|201922|205828|205830|205872|205873|205875|205876|205879|205880|207953|207954|207955|208012|209204|2404|245266|246391|246522|246523|246524|250919|252259|252960|25789|260286|260287|261351|261974|2737150|2737151|310488|310489|310490|310534|310536|310537|310539|313418|313419|314000|314006|315107|315239|315647|315648|315978|315979|315980|315987|315988|315989|315990|315991|315992|316832|316833|316834|316835|316836|317379|317637|328851|330349|331496|332808|332810|333394|351452|362611|367762|368204|368586|368714|369297|369304|369373|369500|369557|369562|371465|371466|371467|372319|372320|372333|372334|374149|374152|374635|375952|376868|378730|379559|379565|379568|379570|379572|379802|379803|379804|380849|429841|430102|430103|430104|430105|432366|432780|432853|438506|440285|440286|440287|4815|4821|542030|542031|542032|563154|564035|564036|564037|564038|565327|565408|565409|565410|565667|565668|565669|565670|565671|565672|565673|565674|565675|566055|566056|566057|566718|566720|566761|566762|566764|566765|566768|566769|568684|568685|568686|568742|569831|574089|574090|574571|574612|575377|602543|602544|602549|602550|647236|647237|647239|669981|669982|669983|669984|669985|669986|669987|700835|706895|706896|731455|731457|731461|731462|731463|844809|844824|844827|847706|847707|847708|847710|847712|847714|847716|847718|847720|847722|847724|849585|861731|861732|861733|861736|861737|861738|861740|861741|861742|861743|861745|861747|861748|861750|861752|861753|861755|861756|861757|865567|865568|865569|865570|865571|865572|865573|865574|881405|881406|881407|881408|881409|881410|881411|93312)(?://start)?$)
   # tuberculous_or_fungal_lung_infection: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard
   # concepts, and the source codes that map to them); completed by the names of the ICD headers
   tuberculous_or_fungal_lung_infection:
     code:
-      any:
-        - SNOMED//111900000//start
-        - SNOMED//154283005//start
-        - SNOMED//186175002//start
-        - SNOMED//186177005//start
-        - SNOMED//186193001//start
-        - SNOMED//186204008//start
-        - SNOMED//187027001//start
-        - SNOMED//187054003//start
-        - SNOMED//187069002//start
-        - SNOMED//20953001//start
-        - SNOMED//233614003//start
-        - SNOMED//233615002//start
-        - SNOMED//277869007//start
-        - SNOMED//3214003//start
-        - SNOMED//3487004//start
-        - SNOMED//417018008//start
-        - SNOMED//6042001//start
-        - SNOMED//80602006//start
-        - SNOMED//84353005//start
-        - SNOMED//84753008//start
+      regex: ^SNOMED//(?:1010620002|1010622005|1010662009|102361000119104|104041000119108|111900000|1163147006|1163150009|1163523005|1177000004|1177035002|1177059007|12381000132107|1287345003|129211000119108|1365813005|1371424009|154283005|1731000119106|184431000119108|186175002|186177005|186178000|186193001|186194007|186195008|186203002|186204008|186342000|187027001|187052004|187054003|187066009|187069002|187084006|187100003|195904005|206359006|20953001|232404007|232406009|232434002|233613009|233614003|233615002|233616001|233618000|233763009|240704003|240705002|240735009|240741002|240742009|240747003|26427008|277869007|28791000119105|29731002|312149008|3214003|3487004|373435003|38699009|408683000|415125002|417018008|417688002|418122003|421047005|429427008|442094008|443378001|445058002|446543007|446946005|447006007|45263007|58524006|6042001|63741006|64667001|65102004|707509000|715593000|716673006|719522009|721804002|725916003|733170007|733171006|73995006|74387008|76090006|770674007|782761005|788997004|80003002|80602006|81554001|84353005|84753008|90117007|9095002)(?://start)?$
   # type_1_or_secondary_diabetes_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard
   # concepts, and the source codes that map to them); completed by the names of the ICD headers
   type_1_or_secondary_diabetes_diagnosis:
     code:
-      any:
-        - SNOMED//110141000119100//start
-        - SNOMED//138881000119106//start
-        - SNOMED//138891000119109//start
-        - SNOMED//190368000//start
-        - SNOMED//367991000119101//start
-        - SNOMED//420270002//start
-        - SNOMED//420789003//start
-        - SNOMED//420825003//start
-        - SNOMED//420868002//start
-        - SNOMED//421365002//start
-        - SNOMED//421437000//start
-        - SNOMED//421468001//start
-        - SNOMED//421893009//start
-        - SNOMED//421920002//start
-        - SNOMED//444073006//start
-        - SNOMED//46635009//start
-        - SNOMED//5368009//start
-        - SNOMED//609564002//start
-        - SNOMED//60961000119107//start
-        - SNOMED//60971000119101//start
-        - SNOMED//712882000//start
-        - SNOMED//713705003//start
-        - SNOMED//71771000119100//start
-        - SNOMED//72021000119109//start
-        - SNOMED//739681000//start
-        - SNOMED//84371000119108//start
-        - SNOMED//8801005//start
+      regex: ^SNOMED//(?:102781000119107|104941000119109|104951000119106|105401000119101|10656231000119100|1067201000000106|109171000119104|110141000119100|111307005|112991000000101|1142044000|1196923000|1197592001|120711000119108|1217068008|1255271005|127012008|128001000119105|1285518004|1285519007|1290118005|1303868000|1332436006|1332441003|1332442005|1332464001|1332467008|1332468003|1332471006|1332472004|1367802006|137941000119106|138611000119101|138881000119106|138891000119109|138901000119108|1571000119104|164881000119109|16697421000119103|16697471000119102|16697521000119104|16745211000119100|16745411000119104|16745611000119102|16745891000119105|16746661000119106|16746741000119102|16746941000119104|16747101000119101|16747341000119101|16747741000119100|16748741000119101|16749781000119101|16891191000119108|18521000119106|190330002|190368000|190372001|190447002|199229001|199231005|23045005|237600004|237601000|237603002|237604008|237611007|237612000|237617006|237619009|237651005|237652003|24203005|243421000119104|2751001|276560009|28032008|290002008|31211000119101|31321000119102|314893005|33559001|367211000119103|367391000119102|367991000119101|368521000119107|368541000119101|368551000119104|368561000119102|368711000119106|368741000119105|408540003|420270002|420486006|420514000|420789003|420825003|420868002|420918009|421075007|421305000|421365002|421437000|421468001|421893009|421920002|426875007|426907004|427089005|427571000|428896009|42954008|444073006|444074000|445260006|46635009|49817004|51002006|5368009|57886004|59079001|5969009|609561005|609562003|609564002|609565001|609566000|609568004|609569007|609570008|609571007|609572000|609573005|609574004|609575003|609576002|609577006|609578001|609579009|609580007|609581006|60961000119107|60971000119101|60981000119103|60991000119100|691000119103|703137001|706891008|706894000|70694009|712882000|713702000|713705003|716020005|71701000119105|71721000119101|71771000119100|71791000119104|72021000119109|72031000119107|72041000119103|720519003|721088003|721201000124104|721283000|72141000119104|722454003|724067006|734022008|737212004|739681000|75524006|75682002|769219006|770098001|782755007|782825008|783722008|789571005|789572003|816067005|82571000119107|82581000119105|84371000119108|870528001|87471000119106|87491000119107|8801005|90721000119101|90731000119103|90741000119107|90751000119109|90761000119106|90771000119100|91352004|96441000119101)(?://start)?$
   # type_2_diabetes_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts, and the
   # source codes that map to them); ICD codes cut to type 2 by name (ICD-10-CM E11, ICD-9-CM 250 with fifth digit 0
   # or 2), as the set also returned secondary diabetes
   type_2_diabetes_diagnosis:
     code:
-      any:
-        - SNOMED//111556005//start
-        - SNOMED//120731000119103//start
-        - SNOMED//127013003//start
-        - SNOMED//127014009//start
-        - SNOMED//138911000119106//start
-        - SNOMED//138921000119104//start
-        - SNOMED//1501000119109//start
-        - SNOMED//1521000119100//start
-        - SNOMED//1531000119102//start
-        - SNOMED//1551000119108//start
-        - SNOMED//190331003//start
-        - SNOMED//190389009//start
-        - SNOMED//199230006//start
-        - SNOMED//201724008//start
-        - SNOMED//230572002//start
-        - SNOMED//230577008//start
-        - SNOMED//237621004//start
-        - SNOMED//237633009//start
-        - SNOMED//25093002//start
-        - SNOMED//26298008//start
-        - SNOMED//312903003//start
-        - SNOMED//312904009//start
-        - SNOMED//312905005//start
-        - SNOMED//312912001//start
-        - SNOMED//359611005//start
-        - SNOMED//368051000119109//start
-        - SNOMED//371087003//start
-        - SNOMED//390834004//start
-        - SNOMED//399872003//start
-        - SNOMED//399873008//start
-        - SNOMED//420279001//start
-        - SNOMED//420436000//start
-        - SNOMED//420756003//start
-        - SNOMED//421326000//start
-        - SNOMED//421631007//start
-        - SNOMED//421725003//start
-        - SNOMED//421750000//start
-        - SNOMED//421895002//start
-        - SNOMED//422014003//start
-        - SNOMED//422088007//start
-        - SNOMED//422099009//start
-        - SNOMED//422126006//start
-        - SNOMED//422166005//start
-        - SNOMED//422275004//start
-        - SNOMED//427027005//start
-        - SNOMED//43959009//start
-        - SNOMED//44054006//start
-        - SNOMED//443694000//start
-        - SNOMED//4855003//start
-        - SNOMED//49455004//start
-        - SNOMED//50620007//start
-        - SNOMED//59276001//start
-        - SNOMED//712883005//start
-        - SNOMED//713706002//start
-        - SNOMED//719216001//start
-        - SNOMED//724876003//start
-        - SNOMED//73211009//start
-        - SNOMED//74627003//start
-        - SNOMED//769183005//start
-        - SNOMED//769184004//start
-        - SNOMED//769185003//start
-        - SNOMED//769186002//start
-        - SNOMED//770765001//start
-        - SNOMED//770766000//start
-        - SNOMED//771000119108//start
-        - SNOMED//781000119106//start
-        - SNOMED//816961009//start
-        - SNOMED//816962002//start
-        - SNOMED//82541000119100//start
-        - SNOMED//97331000119101//start
+      regex: ^SNOMED//(?:1003605004|102621000119101|103981000119101|104961000119108|10656271000119102|10660471000119109|10661671000119102|110171000119107|110181000119105|111231000119109|111556005|1144894004|1196922005|119831000119106|120731000119103|1217044000|1217674007|123763000|1251386008|1259048007|126534007|126535008|127011001|127013003|127014009|127991000119101|1306699009|1306700005|1332465000|1332466004|1332469006|1332470007|1354552000|1354553005|1354554004|137931000119102|138911000119106|138921000119104|138941000119105|140101000119109|140111000119107|140121000119100|140131000119102|140381000119104|140391000119101|140411000119101|140421000119108|140521000119107|140531000119105|1481000119100|1491000119102|1501000119109|1511000119107|1521000119100|1531000119102|1551000119108|157141000119108|15936501000119100|164971000119101|16745051000119107|16745131000119100|16745531000119108|16745651000119101|16745931000119102|16746131000119105|16746261000119108|16746341000119103|16746901000119101|16747021000119109|16747141000119104|16747661000119109|16747901000119104|16748141000119100|16749661000119102|16891151000119103|170766006|1771691000000102|1771701000000102|1771711000000100|190331003|190389009|193141005|193183000|193184006|193185007|193349004|193350004|193489006|19378003|197605007|198121000000103|198131000000101|199230006|200687002|201000119106|201250006|201251005|201252003|201723002|201724008|217341008|230572002|230574001|230575000|230576004|230577008|230579006|232020009|232021008|232022001|232023006|236499007|236500003|237599002|237620003|237621004|237632004|237633009|237635002|238981002|238982009|238983004|238984005|25093002|25412000|26298008|267604001|280137006|28331000119107|309426007|310387003|310505005|311366001|311782002|312903003|312904009|312905005|312906006|312907002|312908007|312909004|312910009|312912001|314010006|314011005|314014002|314015001|314537004|314902007|314903002|335621000000101|35777006|359611005|359642000|361216007|368051000119109|368101000119109|368581000119106|368591000119109|371087003|38046004|38205001|385041000000108|385051000000106|39058009|390834004|39127005|39181008|395204000|398140007|399862001|399863006|399864000|399865004|399866003|399868002|399869005|399870006|399871005|399872003|399873008|399874002|399875001|399876000|399877009|402864004|405749004|419100001|41911000119107|420279001|420422005|420436000|420662003|420715001|420756003|421326000|421631007|421725003|421750000|421779007|421847006|421895002|421966007|421986006|422014003|422034002|422088007|422099009|422126006|422166005|422183001|422275004|424736006|425455002|427027005|427134009|427943001|428007007|43959009|44054006|441656006|443694000|444110003|445170001|445353002|4855003|48951005|49455004|50620007|530558861000132104|56391002|59276001|60951000119105|62260007|63510008|701000119103|703136005|703138006|704241002|707221002|709147009|711000119100|712883005|713457002|713703005|713704004|713706002|71421000119105|71441000119104|716362006|719216001|72051000119101|72061000119104|721000119107|721284006|722206009|723074006|724136006|724876003|731000119105|73211009|733072002|735200002|735537007|735538002|735539005|741000119101|74627003|751000119104|761000119102|762489000|768792007|768793002|768794008|768797001|768798006|768799003|769181007|769182000|769183005|769184004|769185003|769186002|769187006|769188001|769190000|769191001|769217008|769218003|769220000|769221001|769222008|769244003|769245002|770094004|770095003|770096002|770097006|770323005|770324004|770361008|770362001|770581008|770582001|770599000|770600002|770765001|770766000|771000119108|773001000000103|775841000000109|781000119106|788878000|789562001|789567007|789568002|789569005|789570006|789585000|791000119109|792926007|79554005|81531005|816177009|816178004|816961009|816962002|81830002|822995009|82541000119100|82551000119103|82980005|84361000119102|860721006|860798008|860883001|860977000|860978005|860979002|860980004|870420005|870421009|870529009|871778008|871781003|87441000119104|87461000119100|87921000119104|890171006|894741000000107|90781000119102|90791000119104|97331000119101|97341000119105|97621000119107|9859006)(?://start)?$
   # urinary_tract_infection_diagnosis: concept set of the cohort, OMOP vocabulary v5.0 29-AUG-26 (standard concepts,
   # and the source codes that map to them); childbirth, abortion and chlamydial codes removed; completed by the
   # names of the ICD headers
   urinary_tract_infection_diagnosis:
     code:
-      any:
-        - SNOMED//129128006//start
-        - SNOMED//197768004//start
-        - SNOMED//197845000//start
-        - SNOMED//199110003//start
-        - SNOMED//199111004//start
-        - SNOMED//199112006//start
-        - SNOMED//236379002//start
-        - SNOMED//236620008//start
-        - SNOMED//267204006//start
-        - SNOMED//307534009//start
-        - SNOMED//33655002//start
-        - SNOMED//36689008//start
-        - SNOMED//366941000119107//start
-        - SNOMED//367171000119100//start
-        - SNOMED//368371000119102//start
-        - SNOMED//38822007//start
-        - SNOMED//45816000//start
-        - SNOMED//48631008//start
-        - SNOMED//68226007//start
-        - SNOMED//68566005//start
-        - SNOMED//700372006//start
+      regex: ^SNOMED//(?:10751431000119104|10752111000119109|1078253003|10812041000119103|1084821000119103|1090711000000102|1092371000119103|110081000119109|111409009|1148932007|1149232006|1149233001|1179406007|123611003|123754002|123755001|1255627000|1258958003|1264236000|1264237009|1264505007|129128006|13285005|1335833004|1366183005|145781000119106|1465231000000100|1469007|16271000119108|16697661000119105|16697701000119103|16733121000119100|16751003|16916631000119104|179101003|197761005|197763008|197764002|197768004|197769007|197770008|197782004|197837005|197845000|197849006|197853008|197903003|197926005|197927001|197928006|199110003|199111004|199112006|22352007|22557000|230402000|236373001|236374007|236375008|236376009|236377000|236378005|236379002|236406007|236590008|236600007|236620008|236622000|236630004|236681009|236683007|236690002|236702008|236703003|236721000|23754003|240721007|267204006|274109003|275410008|275412000|27810000|301010001|301011002|301012009|307426000|307534009|312124009|312221005|33655002|36139001|36689008|366941000119107|367171000119100|368371000119102|368971000119101|368991000119100|369001000119100|369011000119102|370368007|371061003|373611003|38822007|4009004|40635000|4181000119109|42231000009109|422747000|423322005|424551004|425562008|426479005|428091000|429671000124101|429728004|43114002|431308006|431309003|431737008|4324001|445918001|45816000|48631008|5093001|51105006|521000119104|52123000|60867007|609491002|62199007|63302006|64956000|65332001|66892003|66993009|67167008|67685000|68226007|68566005|700372006|707208009|707834009|713453003|713886006|72222004|72815004|74445007|7448003|75073007|783184003|788961008|788962001|81125004|838353009|85495007|85884009|87696004|91195006|95889002|96171000119103|99631000119101)(?://start)?$
   # END generated: extended literature tasks
