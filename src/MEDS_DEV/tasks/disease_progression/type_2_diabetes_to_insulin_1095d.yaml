@@ -1,0 +1,60 @@
+metadata:
+  description:
+    "First recorded insulin after a first diagnosis of type 2 diabetes (ICD-10 E11), within 1095 days of that
+    diagnosis, predicted at the diagnosis. Patients with the drug on record before the diagnosis, or given in the 30
+    days after it, are excluded. At least one drug administration of any kind must be on record by the diagnosis, so
+    that the medication record covers the patient (MIMIC-IV has administrations for part of its period only). A record
+    that ends before the target window is over is labelled negative. Differences from the source: The source models
+    the time to the event; here the label is whether it happens in the window. Insulin given for an acute illness in
+    hospital counts, as in the source. Source literature: Zhang et al. (2026). A multimodal and temporal foundation
+    model for virtual patient representations at healthcare system scale."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=67
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPIRE, MOVER, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  type_2_diabetes: ???
+  insulin_drug: ???
+  insulin_drug_history:
+    expr: or(insulin_drug, insulin_drug)
+  drug_documented: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: type_2_diabetes
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      type_2_diabetes: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      insulin_drug_history: (None, 0)
+      death: (None, 0)
+      drug_documented: (1, None)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      insulin_drug: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 1065d
+    start_inclusive: false
+    end_inclusive: true
+    label: insulin_drug

@@ -219,12 +219,20 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I48)" }
   ischemic_stroke:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I63)" }
+  ischemic_stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I693|Z8673))" }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   acute_kidney_failure:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N17)" }
   septicemia:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(A40|A41))" }
   pulmonary_embolism:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//I26)" }
+  pulmonary_embolism_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//Z86711)" }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_history_code)
   end_stage_renal_disease:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//N186)" }
   coronary_artery_disease:
@@ -497,3 +505,810 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(I26|I81|I82))" }
   vitamin_b12_deficiency_anemia:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//D51)" }
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code:
+      any:
+        - LAB//100031//mmol/L
+        - LAB//100031//mMol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # dialysis_recorded: dataset codes: public item dictionaries and the datasets' code metadata
+  dialysis_recorded:
+    code:
+      any:
+        - PROCEDURE//START//704890
+        - PROCEDURE//START//772042
+  # iv_loop_diuretic_dose: injectable products: NDC to RxNorm (Athena); dataset codes: public item dictionaries and
+  # the datasets' code metadata
+  iv_loop_diuretic_dose:
+    code:
+      regex: ^MEDICATION//(?:FUROSEMIDE 10 MG/ML INJ SOLN|BUMETANIDE 0[.]25 MG/ML INJ SOLN)//Applied$
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code:
+      any:
+        - LAB//100031//mmol/L
+        - LAB//100031//mMol/L
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code:
+      any:
+        - LAB//100031//mmol/L
+        - LAB//100031//mMol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # metolazone_or_chlorothiazide_dose: dataset codes: public item dictionaries and the datasets' code metadata
+  metolazone_or_chlorothiazide_dose:
+    code:
+      regex: ^MEDICATION//(?:METOLAZONE +[0-9.]+ MG ORAL TAB|CHLOROTHIAZIDE SODIUM 500 MG IV SOLR)//Applied$
+  # END generated: own tasks
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
+  # abdominal_ultrasound: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  abdominal_ultrasound:
+    code:
+      any:
+        - PROCEDURE//START//730615
+        - PROCEDURE//START//762285
+  # acute_dvt_or_pe: Claude (from "DVT and/or PE"): pulmonary embolism and acute deep vein thrombosis of the limbs
+  acute_dvt_or_pe:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I26|I801|I802|I824|I8262))
+  acute_dvt_or_pe_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(Z86711|Z86718))" }
+  acute_dvt_or_pe_history:
+    expr: or(acute_dvt_or_pe, acute_dvt_or_pe_history_code)
+  # antibacterial_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); imipenem,
+  # sulopenem and quinupristin by name: ATC has them only in combination codes (J01DH51, J01DH56, J01DI55, J01FG02)
+  antibacterial_drug:
+    code:
+      regex:
+        '^(?:(?:MEDICATION//(?:A(?:MOXICILLIN(?: (?:250 MG(?: ORAL CAP//Applied|/5 ML ORAL SUSR//Applied)|500 MG
+        ORAL CAP//Applied)|-POT CLAVULANATE (?:1,000-62[.]5 MG ORAL TB12//Applied|2(?:00-28[.]5 MG/5 ML ORAL SUSR//Applied|50-62[.]5
+        MG/5 ML ORAL SUSR//Applied)|400-57 MG/5 ML ORAL SUSR//Applied|500-125 MG ORAL TAB//Applied|600-42[.]9 MG/5 ML
+        ORAL SUSR//Applied|875-125 MG ORAL TAB//Applied))|ZITHROMYCIN (?:100 MG/5 ML ORAL SUSR//Applied|2(?:00 MG/5
+        ML ORAL SUSR//Applied|50 MG ORAL TAB//Applied)|500 MG ORAL TAB//Applied))|BACITRACIN 500(?: UNIT/GRAM TOP PACK//Applied|00
+        UNITS IM SOLR//Applied)|C(?:E(?:F(?:A(?:DROXIL 500 MG ORAL CAP//Applied|ZOLIN (?:  1 G INJ SOLR//Applied|IN
+        (?:0[.]9% SOD CHLORIDE (?:2 G/100 ML IV SOLN//Applied|3 G/100 ML IV PGBK//Applied)|DEXTROSE (?:\(ISO-OS\) (?:1
+        GRAM/50 ML IV PGBK//Applied|2 G(?:/100 ML IV PGBK//Applied|RAM/50 ML IV PGBK//Applied))|5 % 2 G/100 ML IV SOLN//Applied)|STERILE
+        WATER 2 GRAM/20 ML IV SYRG//Applied)))|DINIR 300 MG ORAL CAP//Applied|EPIME IN DEXTROSE 5 % (?:1 GRAM/50 ML
+        IV PGBK//Applied|2 GRAM/50 ML IV PGBK//Applied)|IXIME (?:100 MG/5 ML ORAL SUSR//Applied|400 MG ORAL CAP//Applied)|PODOXIME
+        200 MG ORAL TAB//Applied|TRIAXONE IN DEXTROSE,ISO-OS (?:1 GRAM/50 ML IV PGBK//Applied|2000 MG/50 ML IV PGBK//Applied)|UROXIME
+        AXETIL (?:250 MG ORAL TAB//Applied|500 MG ORAL TAB//Applied))|PHALEXIN (?:250 MG(?: ORAL CAP//Applied|/5 ML
+        ORAL SUSR//Applied)|500 MG ORAL CAP//Applied))|IPROFLOXACIN (?:500 MG/5 ML ORAL SUMC//Applied|HCL (?:250 MG
+        ORAL TAB//Applied|500 MG ORAL TAB//Applied|750 MG ORAL TAB//Applied)|IN 5 % DEXTROSE 400 MG/200 ML IV PGBK//Applied)|L(?:ARITHROMYCIN
+        500 MG ORAL TAB//Applied|INDAMYCIN (?:HCL (?:150 MG ORAL CAP//Applied|300 MG ORAL CAP//Applied)|IN 5 % DEXTROSE
+        (?:600 MG/50 ML IV PGBK//Applied|900 MG/50 ML IV PGBK//Applied)|PHOSPHATE 1 % TOP LOTN//Applied)))|DOXYCYCLINE
+        (?:CALCIUM 50 MG/5 ML ORAL SYRP//Applied|HYCLATE (?: 50 MG ORAL CAP//Applied|100 MG ORAL (?:CAP//Applied|TAB//Applied))|MONOHYDRATE
+        100 MG ORAL CAP//Applied)|ERYTHROMYCIN ETHYLSUCCINATE 200 MG/5 ML ORAL SUSR//Applied|FOSFOMYCIN TROMETHAMINE
+        3 G ORAL PACK//Applied|G(?:ATIFLOXACIN 0[.]5 % OPHT DROP//Applied|ENTAMICIN (?:0[.]1 % TOP CREA//Applied|350
+        MG/100 ML NS BAG \(PREMIX\)//Applied|40 MG/ML INJ SOLN//Applied|500 MG/100 ML NS BAG \(PREMIX\)//Applied))|L(?:EVOFLOXACIN
+        (?:250 MG(?: ORAL TAB//Applied|/10 ML ORAL SOLN//Applied)|500 MG ORAL TAB//Applied|750 MG ORAL TAB//Applied|IN
+        D5W (?:250 MG/50 ML IV PGBK//Applied|500 MG/100 ML IV PGBK//Applied|750 MG/150 ML IV PGBK//Applied))|INEZOLID
+        (?:100 MG/5 ML ORAL SUSR//Applied|600 MG ORAL TAB//Applied|IN DEXTROSE 5% 600 MG/300 ML IV PGBK//Applied))|M(?:E(?:ROPENEM(?:
+        (?:0[.]5 G/50 ML NACL MINI-BAG PREASSEMBLED//Applied|1 G/(?:100 ML NACL MINI-BAG PREASSEMBLED//Applied|50 ML
+        NACL IV PGBK//Applied))|-0[.]9% SODIUM CHLORIDE 500 MG/50 ML IV PGBK//Applied)|T(?:HENAMINE HIPPURATE 1 G ORAL
+        TAB//Applied|RONIDAZOLE (?:250 MG ORAL TAB//Applied|500 MG ORAL TAB//Applied|IN NACL \(ISO-OS\) 500 MG/100 ML
+        IV PGBK//Applied)))|OXIFLOXACIN 0[.]5 % OPHT DROP//Applied)|N(?:EOMYCIN(?: 500 MG ORAL TAB//Applied|-(?:BACITRACNZN-POLYMYXNB
+        3[.]5-400-5,000 MG-UNIT-UNIT TOP OIPK//Applied|POLYMYXIN B GU 40 MG-200,000 UNIT/ML IRR SOLN//Applied))|ITROFURANTOIN
+        MONOHYD/M-CRYST 100 MG ORAL CAP//Applied)|OFLOXACIN 0[.]3 % OPHT DROP//Applied|P(?:ENICILLIN V POTASSIUM (?:250
+        MG/5 ML ORAL SOLR//Applied|500 MG ORAL TAB//Applied)|IPERACILLIN-TAZOBACTAM-DEXTRS (?:3[.]375 GRAM/50 ML IV
+        PGBK//Applied|4[.]5 G/100 ML IV PGBK//Applied)|OLYMYXIN B SULF(?:-TRIMETHOPRIM 10,000 UNIT- 1 MG/ML OPHT DROP//Applied|ATE
+        500000 UNITS INJ SOLR//Applied))|S(?:ILVER SULFADIAZINE 1 % TOP CREA//Applied|ULFAMETHOXAZOLE-TRIMETHOPRIM (?:200-40
+        MG/5 ML ORAL SUSP//Applied|400-80 MG ORAL TAB//Applied|800-160 MG ORAL TAB//Applied))|T(?:ETRACYCLINE 500 MG
+        ORAL CAP//Applied|OBRAMYCIN (?:IN 0[.]225 % NACL 300 MG/5 ML INH NEBU//Applied|SULFATE 1[.]2 G INJ SOLR//Applied))|VANCOMYCIN(?:
+        (?: (?:125 MG ORAL CAP//Applied|250 MG ORAL CAP//Applied)|1000 MG IV SOLR//Applied|50 MG/ML ORAL SOL(?:R//Applied|UTION(?:
+        //Applied|//Applied))|IN 0[.]9 % SODIUM CHL (?:1(?: GRAM/2(?:00 ML IV PGBK//Applied|50 ML IV SOLN//Applied)|[.](?:25
+        GRAM/250 ML IV SOLN//Applied|5 GRAM/500 ML IV SOLN//Applied|75 GRAM/500 ML IV SOLN//Applied))|2 GRAM/500 ML
+        IV SOLN//Applied))|-DILUENT COMBO NO[.]1 (?:1[.]25 GRAM/250 ML IV PGBK//Applied|500 MG/100 ML IV PGBK//Applied))))$)'
+  # antifungal_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  antifungal_drug:
+    code:
+      any:
+        - MEDICATION//FLUCONAZOLE 100 MG ORAL TAB//Applied
+        - MEDICATION//FLUCONAZOLE 200 MG ORAL TAB//Applied
+        - MEDICATION//FLUCONAZOLE 40 MG/ML ORAL SUSR//Applied
+        - MEDICATION//FLUCONAZOLE IN NACL (ISO-OSM) 200 MG/100 ML IV PGBK//Applied
+        - MEDICATION//FLUCONAZOLE IN NACL (ISO-OSM) 400 MG/200 ML IV PGBK//Applied
+        - MEDICATION//KETOCONAZOLE 2 % TOP CREA//Applied
+        - MEDICATION//MICONAZOLE NITRATE 2 % TOP CREA//Applied
+        - MEDICATION//POSACONAZOLE 100 MG ORAL TBEC//Applied
+        - MEDICATION//POSACONAZOLE 200 MG/5 ML (40 MG/ML) ORAL SUSP//Applied
+        - MEDICATION//VORICONAZOLE 200 MG ORAL TAB//Applied
+        - MEDICATION//VORICONAZOLE 200 MG/5 ML (40 MG/ML) ORAL SUSR//Applied
+  # antineoplastic_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); without
+  # celecoxib, which ATC lists in L01 although it is given as a painkiller
+  antineoplastic_drug:
+    code:
+      any:
+        - MEDICATION//DOXORUBICIN 2 MG/ML IV SOLN//Applied
+        - MEDICATION//HYDROXYUREA  500 MG ORAL CAP//Applied
+        - MEDICATION//METHOTREXATE SODIUM   2.5 MG ORAL TAB//Applied
+        - MEDICATION//RUXOLITINIB  5 MG ORAL TAB//Applied
+        - MEDICATION//SIROLIMUS 0.5 MG ORAL TAB//Applied
+        - MEDICATION//SIROLIMUS 1 MG ORAL TAB//Applied
+        - MEDICATION//VENETOCLAX  50 MG ORAL TAB//Applied
+        - MEDICATION//VENETOCLAX 100 MG ORAL TAB//Applied
+  # antiplatelet_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm ingredients);
+  # ATC checked in Athena
+  antiplatelet_drug:
+    code:
+      any:
+        - MEDICATION//ASPIRIN   81 MG ORAL CHEW//Applied
+        - MEDICATION//ASPIRIN   81 MG ORAL TBEC//Applied
+        - MEDICATION//ASPIRIN  300 MG RECT SUPP//Applied
+        - MEDICATION//ASPIRIN  325 MG ORAL TAB//Applied
+        - MEDICATION//ASPIRIN  325 MG ORAL TBEC//Applied
+        - MEDICATION//ASPIRIN  600 MG RECT SUPP//Applied
+        - MEDICATION//CLOPIDOGREL  75 MG ORAL TAB//Applied
+        - MEDICATION//CLOPIDOGREL 300 MG ORAL TAB//Applied
+        - MEDICATION//PRASUGREL 10 MG ORAL TAB//Applied
+        - MEDICATION//TICAGRELOR 90 MG ORAL TAB//Applied
+  # antiplatelet_drug_history: antiplatelet_drug given or ordered (the task's default counts only what was given)
+  antiplatelet_drug_history:
+    code:
+      any:
+        - MEDICATION//ASPIRIN   81 MG ORAL CHEW//Applied
+        - MEDICATION//ASPIRIN   81 MG ORAL TBEC//Applied
+        - MEDICATION//ASPIRIN  300 MG RECT SUPP//Applied
+        - MEDICATION//ASPIRIN  325 MG ORAL TAB//Applied
+        - MEDICATION//ASPIRIN  325 MG ORAL TBEC//Applied
+        - MEDICATION//ASPIRIN  600 MG RECT SUPP//Applied
+        - MEDICATION//CLOPIDOGREL  75 MG ORAL TAB//Applied
+        - MEDICATION//CLOPIDOGREL 300 MG ORAL TAB//Applied
+        - MEDICATION//PRASUGREL 10 MG ORAL TAB//Applied
+        - MEDICATION//START//ASPIRIN   81 MG ORAL CHEW//Oral//UNK
+        - MEDICATION//START//ASPIRIN   81 MG ORAL CHEW//Oral//mg
+        - MEDICATION//START//ASPIRIN   81 MG ORAL TBEC//Oral//mg
+        - MEDICATION//START//ASPIRIN  325 MG ORAL TAB//Oral//UNK
+        - MEDICATION//START//ASPIRIN  325 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//ASPIRIN  325 MG ORAL TBEC//Oral//mg
+        - MEDICATION//START//ASPIRIN-ACETAMINOPHEN-CAFFEINE 250-250-65 MG ORAL TAB//Oral//tablet
+        - MEDICATION//START//CLOPIDOGREL  75 MG ORAL TAB//Oral//UNK
+        - MEDICATION//START//CLOPIDOGREL  75 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//CLOPIDOGREL 300 MG ORAL TAB//Oral//UNK
+        - MEDICATION//START//CLOPIDOGREL 300 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//PRASUGREL 10 MG ORAL TAB//Oral//UNK
+        - MEDICATION//START//PRASUGREL 10 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//TICAGRELOR 90 MG ORAL TAB//Oral//UNK
+        - MEDICATION//START//TICAGRELOR 90 MG ORAL TAB//Oral//mg
+        - MEDICATION//TICAGRELOR 90 MG ORAL TAB//Applied
+  # any_extubation: MIMIC-IV items 227194, 225468 and 225477; Dataset codes: public item dictionaries and the
+  # datasets' code metadata
+  any_extubation:
+    code: PROCEDURE//START//763189
+  # arterial_embolism: ICD-10 as in Zhang et al. 2026 (stroke/embolism endpoint); ICD-9-CM equivalent
+  arterial_embolism:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I74))
+  # bilirubin_2_or_more: Threshold: GenHPF mimiciv.py bins (<1.2, 1.2-2, 2-6, 6-12, >=12 mg/dL). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_2_or_more:
+    code: LAB//100020//mg/dL
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 200
+    value_max_inclusive: false
+  # bilirubin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_measured:
+    code: LAB//100020//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 200
+    value_max_inclusive: false
+  # broad_spectrum_antibiotic: Drug list: Kim et al. 2020 (J Korean Med Sci 35:e241, Table 2, broad-spectrum
+  # antibacterial agents predominantly used for hospital-onset infections in adults, based on the CDC NHSN group of
+  # that name), because the source names no drugs; ATC codes: Claude; imipenem by name: ATC has it only in
+  # combination codes (J01DH51)
+  broad_spectrum_antibiotic:
+    code:
+      any:
+        - MEDICATION//CEFEPIME IN DEXTROSE 5 % 1 GRAM/50 ML IV PGBK//Applied
+        - MEDICATION//CEFEPIME IN DEXTROSE 5 % 2 GRAM/50 ML IV PGBK//Applied
+        - MEDICATION//MEROPENEM 0.5 G/50 ML NACL MINI-BAG PREASSEMBLED//Applied
+        - MEDICATION//MEROPENEM 1 G/100 ML NACL MINI-BAG PREASSEMBLED//Applied
+        - MEDICATION//MEROPENEM 1 G/50 ML NACL IV PGBK//Applied
+        - MEDICATION//MEROPENEM-0.9% SODIUM CHLORIDE 500 MG/50 ML IV PGBK//Applied
+        - MEDICATION//PIPERACILLIN-TAZOBACTAM-DEXTRS 3.375 GRAM/50 ML IV PGBK//Applied
+        - MEDICATION//PIPERACILLIN-TAZOBACTAM-DEXTRS 4.5 G/100 ML IV PGBK//Applied
+        - MEDICATION//TOBRAMYCIN IN 0.225 % NACL 300 MG/5 ML INH NEBU//Applied
+        - MEDICATION//TOBRAMYCIN SULFATE 1.2 G INJ SOLR//Applied
+  # chest_radiograph: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  chest_radiograph:
+    code:
+      any:
+        - PROCEDURE//START//720910
+        - PROCEDURE//START//757652
+        - PROCEDURE//START//760141
+        - PROCEDURE//START//775985
+        - PROCEDURE//START//744798
+  # copd_exacerbation_j440_j441: Claude (from the disease name)
+  copd_exacerbation_j440_j441:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:J440|J441))
+  # crrt: MIMIC-IV items: Lee et al. (227290, 225802); Dataset codes: public item dictionaries and the datasets'
+  # code metadata; standard codes: Claude (CPT 90945/90947 are dialysis other than hemodialysis and include
+  # peritoneal dialysis; ICD-9-CM has no code for it, 39.95 is any hemodialysis)
+  crrt:
+    code: PROCEDURE//START//740477
+  # ct_abdomen: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_abdomen:
+    code:
+      any:
+        - PROCEDURE//START//765377
+        - PROCEDURE//START//731274
+        - PROCEDURE//START//732825
+        - PROCEDURE//START//712628
+        - PROCEDURE//START//794792
+        - PROCEDURE//START//701036
+        - PROCEDURE//START//796897
+        - PROCEDURE//START//729136
+  # ct_chest: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_chest:
+    code:
+      any:
+        - PROCEDURE//START//778216
+        - PROCEDURE//START//752750
+        - PROCEDURE//START//712628
+        - PROCEDURE//START//794792
+        - PROCEDURE//START//737306
+        - PROCEDURE//START//759851
+        - PROCEDURE//START//729136
+        - PROCEDURE//START//772050
+  # ct_head: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_head:
+    code:
+      any:
+        - PROCEDURE//START//766598
+        - PROCEDURE//START//747945
+  # dexamethasone: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  dexamethasone:
+    code:
+      any:
+        - MEDICATION//DEXAMETHASONE  1 MG ORAL TAB//Applied
+        - MEDICATION//DEXAMETHASONE  2 MG ORAL TAB//Applied
+        - MEDICATION//DEXAMETHASONE  4 MG ORAL TAB//Applied
+        - MEDICATION//DEXAMETHASONE  6 MG ORAL TAB//Applied
+        - MEDICATION//DEXAMETHASONE 0.5 MG ORAL TAB//Applied
+        - MEDICATION//DEXAMETHASONE SODIUM PHOS (PF) 10 MG/ML INJ SOLN//Applied
+        - MEDICATION//DEXAMETHASONE SODIUM PHOSPHATE  4 MG/ML INJ SOLN//Applied
+        - MEDICATION//DEXAMETHASONE SODIUM PHOSPHATE 10 MG/ML INJ SOLN//Applied
+  # diastolic_bp_120: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  diastolic_bp_120:
+    code: LAB//320180//mmHg
+    value_min: 120
+    value_min_inclusive: true
+    value_max: 300
+    value_max_inclusive: false
+  # discharged_home: Classes: GenHPF disch_map_dict (Home); Dataset codes: public item dictionaries and the
+  # datasets' code metadata
+  discharged_home:
+    code:
+      any:
+        - HOSPITAL_DISCHARGE//HOME OR SELF CARE
+        - HOSPITAL_DISCHARGE//HOME WITH HOME HEALTH CARE
+        - HOSPITAL_DISCHARGE//HOME WITH OUTPATIENT SERVICES
+        - HOSPITAL_DISCHARGE//HOME WITH EQUIPMENT OR O2
+  # discharged_to_snf: Classes: GenHPF disch_map_dict (Skilled Nursing Facility); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  discharged_to_snf:
+    code: HOSPITAL_DISCHARGE//SKILLED NURSING FACILITY OR SUBACUTE REHAB CARE
+  # dnr_order: McDermott et al. use the MIMIC-Extract DNR flag (code status); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  dnr_order:
+    code: PROCEDURE//START//772190
+  # drug_documented: Every code of a drug administration; every drug code where the dataset does not tell
+  # administrations apart
+  drug_documented:
+    code:
+      regex: ^MEDICATION//.+//Applied$
+  # echocardiogram: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  echocardiogram:
+    code:
+      any:
+        - PROCEDURE//START//703344
+        - PROCEDURE//START//707141
+        - PROCEDURE//START//755659
+        - PROCEDURE//START//739855
+        - PROCEDURE//START//774411
+        - PROCEDURE//START//711679
+  # ed_arrival: Dataset codes: public item dictionaries and the datasets' code metadata
+  ed_arrival:
+    code: ED_REGISTRATION
+  # fentanyl: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  fentanyl:
+    code:
+      any:
+        - MEDICATION//FENTANYL  12 MCG/HR TRANSDERM PT72//Applied
+        - MEDICATION//FENTANYL  25 MCG/HR TRANSDERM PT72//Applied
+        - MEDICATION//FENTANYL  50 MCG/HR TRANSDERM PT72//Applied
+        - MEDICATION//FENTANYL  75 MCG/HR TRANSDERM PT72//Applied
+        - MEDICATION//FENTANYL (PF)-BUPIVACAINE-NACL 2 MCG/ML- 0.0625 % INJ SOLN//Applied
+        - MEDICATION//FENTANYL 100 MCG/HR TRANSDERM PT72//Applied
+        - MEDICATION//FENTANYL CITRATE (PF) 50 MCG/ML INJ SOLN//Applied
+        - MEDICATION//FENTANYL CITRATE (PF)-0.9%NACL 10 MCG/ML IV SOLN//Applied
+  # gastrointestinal_bleeding_k922: Zhang et al. 2026, Extended Data Table 12; ICD-9-CM equivalent
+  gastrointestinal_bleeding_k922:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:K922))
+  # glucose_70_or_less: Threshold: Mathioudakis et al.; Wei et al. (Table 1). LOINC codes and dataset codes: Claude,
+  # from LOINC and the datasets' code metadata
+  glucose_70_or_less:
+    code:
+      any:
+        - LAB//100001//mg/dL
+        - LAB//100045//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 70
+    value_max_inclusive: true
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code:
+      any:
+        - LAB//100001//mg/dL
+        - LAB//100045//mg/dL
+    value_min: 180
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code:
+      any:
+        - LAB//100001//mg/dL
+        - LAB//100045//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # hba1c_above_6_5: Threshold: Steinberg et al. (Table 1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  hba1c_above_6_5:
+    code:
+      any:
+        - LAB//100079//%
+        - LAB//100079//percent
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # hba1c_result: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hba1c_result:
+    code:
+      any:
+        - LAB//100079//%
+        - LAB//100079//percent
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # heart_failure_or_cardiomyopathy_i42: Dippel et al. (I11.0, I13.0, I13.2, any I42 or I50); ICD-9-CM equivalents
+  # by Claude
+  heart_failure_or_cardiomyopathy_i42:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I110|I130|I132|I42|I50))
+  # heart_rate_130: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_130:
+    code: LAB//320045//bpm
+    value_min: 130
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # heart_rate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_measured:
+    code: LAB//320045//bpm
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # hemodialysis: MIMIC-IV items: Lee et al. (226499, 225441); Dataset codes: public item dictionaries and the
+  # datasets' code metadata; standard codes: Claude (from the procedure name)
+  hemodialysis:
+    code: PROCEDURE//START//704890
+  # hemoglobin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hemoglobin_measured:
+    code:
+      any:
+        - LAB//100007//g/dL
+        - LAB//100007//gm/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # hospital_discharge_home: cehrbert_data last_visit_discharged_home.py (concept 8536); disposition names from the
+  # dataset code metadata
+  hospital_discharge_home:
+    code:
+      any:
+        - HOSPITAL_DISCHARGE//HOME OR SELF CARE
+        - HOSPITAL_DISCHARGE//HOME WITH EQUIPMENT OR O2
+        - HOSPITAL_DISCHARGE//HOME WITH HOME HEALTH CARE
+        - HOSPITAL_DISCHARGE//HOME WITH OUTPATIENT SERVICES
+  # hypoglycemia_e16_e1164: Han et al. (2018): KCD-10 E16.x, E11.63, E13.63, E14.63; ICD-10-CM and ICD-9-CM
+  # equivalents by Claude
+  hypoglycemia_e16_e1164:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:E1064|E1164|E1364|E160|E161|E162))
+  # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  icu_treatment_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # infusion_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event; Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  infusion_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # injury: Claude (injuries, ICD-10-CM S00-T14; burns, poisoning and late effects left out)
+  injury:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:S00|S01|S02|S03|S04|S05|S06|S07|S08|S09|S10|S11|S12|S13|S14|S15|S16|S17|S19|S20|S21|S22|S23|S24|S25|S26|S27|S28|S29|S30|S31|S32|S33|S34|S35|S36|S37|S38|S39|S40|S41|S42|S43|S44|S45|S46|S47|S48|S49|S50|S51|S52|S53|S54|S55|S56|S57|S58|S59|S60|S61|S62|S63|S64|S65|S66|S67|S68|S69|S70|S71|S72|S73|S74|S75|S76|S77|S78|S79|S80|S81|S82|S83|S84|S85|S86|S87|S88|S89|S90|S91|S92|S93|S94|S95|S96|S97|S98|S99|T07|T14))
+  # interventional_radiology_procedure: Claude; Dataset codes: public item dictionaries and the datasets' code
+  # metadata
+  interventional_radiology_procedure:
+    code:
+      any:
+        - PROCEDURE//START//724671
+        - PROCEDURE//START//798351
+        - PROCEDURE//START//786567
+        - PROCEDURE//START//739869
+        - PROCEDURE//START//733690
+        - PROCEDURE//START//759946
+  # invasive_ventilation: MIMIC-IV items: Lee et al. (224385, 225792); HiRID, AUMCdb, eICU: ricu concept
+  # mech_vent/vent_start; Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  invasive_ventilation:
+    code:
+      any:
+        - PROCEDURE//START//787541
+        - PROCEDURE//START//753461
+  # lab_anemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_anemia_severe:
+    code:
+      any:
+        - LAB//100007//g/dL
+        - LAB//100007//gm/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 7
+    value_max_inclusive: false
+  # lab_hypoglycemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hypoglycemia_severe:
+    code:
+      any:
+        - LAB//100001//mg/dL
+        - LAB//100045//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 54
+    value_max_inclusive: false
+  # lab_hyponatremia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyponatremia_severe:
+    code:
+      any:
+        - LAB//100010//mEq/L
+        - LAB//100010//mmol/L
+        - LAB//100010//mmoles/L
+    value_min: 50
+    value_min_inclusive: false
+    value_max: 125
+    value_max_inclusive: false
+  # lab_neutropenia_severe: Threshold: Lemmon et al. (Methods). LOINC codes and dataset codes: Claude, from LOINC
+  # and the datasets' code metadata
+  lab_neutropenia_severe:
+    code:
+      any:
+        - LAB//100038//K/UL
+        - LAB//100038//10ˆ3/µL
+        - LAB//100038//K/µL
+        - LAB//100038//k/cu mm
+        - LAB//100038//k/mcL
+    value_max: 0.5
+    value_max_inclusive: false
+  # lab_thrombocytopenia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_thrombocytopenia_severe:
+    code:
+      any:
+        - LAB//100014//10ˆ3/µL
+        - LAB//100014//K/UL
+        - LAB//100014//K/µL
+        - LAB//100014//k/cu mm
+        - LAB//100014//k/mcL
+        - LAB//100014//x10E3/uL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_2_or_more: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  lactate_2_or_more:
+    code:
+      any:
+        - LAB//100031//mmol/L
+        - LAB//100031//mMol/L
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lactate_measured:
+    code:
+      any:
+        - LAB//100031//mmol/L
+        - LAB//100031//mMol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # maintenance_dialysis_status: Claude (from the disease name)
+  maintenance_dialysis_status:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:Z992))
+  # major_bleeding: Zhang et al. 2026, Extended Data Table 12 (major bleeding), changed by Claude: K92.0 and K92.1
+  # (vomiting blood, black stools) added, N02 (recurrent haematuria, a kidney disease) replaced by R31.0 (visible
+  # blood in urine); ICD-9-CM equivalents by Claude
+  major_bleeding:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D62|I60|I61|I62|I8501|I974|I976|K250|K260|K2901|K920|K921|K922|R042|R0489|R310|R58))
+  major_bleeding_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692))" }
+  major_bleeding_history:
+    expr: or(major_bleeding, major_bleeding_history_code)
+  # major_bleeding_zhang_list: Zhang et al. 2026, Extended Data Table 12 (major bleeding); ICD-9-CM equivalents by
+  # Claude
+  major_bleeding_zhang_list:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:D62|I60|I61|I62|I8501|I974|I976|K250|K260|K2901|K922|N02|R042|R0489|R58))
+  major_bleeding_zhang_list_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692))" }
+  major_bleeding_zhang_list_history:
+    expr: or(major_bleeding_zhang_list, major_bleeding_zhang_list_history_code)
+  # morphine: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  morphine:
+    code:
+      any:
+        - MEDICATION//MORPHINE  15 MG ORAL TAB//Applied
+        - MEDICATION//MORPHINE  15 MG ORAL TBER//Applied
+        - MEDICATION//MORPHINE  2 MG/ML INJ SOLN//Applied
+        - MEDICATION//MORPHINE  2 MG/ML INJ SYRG//Applied
+        - MEDICATION//MORPHINE  2 MG/ML IV SYRG//Applied
+        - MEDICATION//MORPHINE  2 MG/ML ORAL SOLN//Applied
+        - MEDICATION//MORPHINE  30 MG ORAL TBER//Applied
+        - MEDICATION//MORPHINE  4 MG/ML INJ SOLN//Applied
+        - MEDICATION//MORPHINE  4 MG/ML INJ SYRG//Applied
+        - MEDICATION//MORPHINE  4 MG/ML IV SOLN//Applied
+        - MEDICATION//MORPHINE  60 MG ORAL TBER//Applied
+        - MEDICATION//MORPHINE 10 MG/ML IV SOLN//Applied
+        - MEDICATION//MORPHINE 30 MG/30 ML (1 MG/ML) IV SPCA (STANDARD)//Applied
+        - MEDICATION//MORPHINE CONCENTRATE 10 MG/0.5 ML ORAL SYRG//Applied
+        - MEDICATION//OPIUM TINCTURE 10 MG/ML (MORPHINE) ORAL TINC//Applied
+  # mri_brain: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  mri_brain:
+    code:
+      any:
+        - PROCEDURE//START//768605
+        - PROCEDURE//START//749133
+        - PROCEDURE//START//725450
+  # noninvasive_ventilation: MIMIC-IV item 225794 (MDS-ICU, Table 9: Non-invasive Ventilation); Dataset codes:
+  # public item dictionaries and the datasets' code metadata; standard codes: Claude (from the procedure name)
+  noninvasive_ventilation:
+    code: PROCEDURE//START//792843
+  # opioid_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); hydrocodone by
+  # name: N02A has it only in combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-
+  # ingredient, because the task is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A
+  opioid_drug:
+    code:
+      regex:
+        '^(?:(?:MEDICATION//(?:ACETAMINOPHEN-CODEINE 300-30 MG ORAL TAB//Applied|B(?:ELLADONNA ALKALOIDS-OPIUM
+        16[.]2-60 MG RECT SUPP//Applied|UPRENORPHINE-NALOXONE (?:2-0[.]5 MG SL (?:FILM//Applied|SUBL//Applied)|8-2 MG
+        SL (?:FILM//Applied|SUBL//Applied)))|FENTANYL (?: (?:12 MCG/HR TRANSDERM PT72//Applied|25 MCG/HR TRANSDERM PT72//Applied|50
+        MCG/HR TRANSDERM PT72//Applied|75 MCG/HR TRANSDERM PT72//Applied)|\(PF\)-BUPIVACAINE-NACL 2 MCG/ML- 0[.]0625
+        % INJ SOLN//Applied|100 MCG/HR TRANSDERM PT72//Applied|CITRATE \(PF\)(?: 50 MCG/ML INJ SOLN//Applied|-0[.]9%NACL
+        10 MCG/ML IV SOLN//Applied))|HYDRO(?:CODONE-ACETAMINOPHEN (?: 2[.]5-162[.]5 MG ORAL SPLIT TAB//Applied|10-325
+        MG ORAL TAB//Applied|5-325 MG ORAL TAB//Applied|7[.]5-325 MG(?: ORAL TAB//Applied|/15 ML ORAL SOLN//Applied))|MORPHONE
+        (?: (?:1 MG(?: ORAL SPLIT TAB//Applied|/ML (?:INJ S(?:OLN//Applied|YRG//Applied)|ORAL LIQD//Applied))|2 MG(?:
+        ORAL TAB//Applied|/ML INJ S(?:OLN//Applied|YRG//Applied))|4 MG ORAL TAB//Applied)|\(PF\)(?: (?: 1 MG/ML INJ
+        S(?:OLN//Applied|YRG//Applied)|0[.]5 MG/0[.]5 ML INJ SYRG//Applied|IN WATER 10 MG/50 ML \(0[.]2 MG/ML\) IV SPCA//Applied)|-0[.]9
+        % NACL 10 MG/50 ML \(0[.]2 MG/ML\) IV SPCA//Applied)|50 MG/NS 50 ML \(1 MG/ML\) IV INFUSION \(BATCHED\)//Applied|IN
+        0[.]9 % NACL (?:10 MG/50 ML \(0[.]2 MG/ML\) IV SPCA//Applied|30 MG/30 ML \(1 MG/ML\) IV SPCA//Applied)|PCA CLINICIAN
+        BOLUS \(STANDARD\)//Applied))|M(?:E(?:PERIDINE \(PF\)  (?:25 MG/ML INJ S(?:OLN//Applied|YRG//Applied)|50 MG/ML
+        INJ SOLN//Applied)|THADONE (?: (?:1 MG/ML ORAL SOLN//Applied|5 MG ORAL TAB//Applied)|10 MG(?: ORAL TAB//Applied|/ML
+        (?:INJ SOLN//Applied|ORAL CONC//Applied))))|ORPHINE (?: (?:15 MG ORAL T(?:AB//Applied|BER//Applied)|2 MG/ML
+        (?:I(?:NJ S(?:OLN//Applied|YRG//Applied)|V SYRG//Applied)|ORAL SOLN//Applied)|30 MG ORAL TBER//Applied|4 MG/ML
+        I(?:NJ S(?:OLN//Applied|YRG//Applied)|V SOLN//Applied)|60 MG ORAL TBER//Applied)|10 MG/ML IV SOLN//Applied|30
+        MG/30 ML \(1 MG/ML\) IV SPCA \(STANDARD\)//Applied|CONCENTRATE 10 MG/0[.]5 ML ORAL SYRG//Applied))|O(?:PIUM
+        TINCTURE 10 MG/ML \(MORPHINE\) ORAL TINC//Applied|XYCODONE(?: (?: (?: 5 MG ORAL TAB//Applied|1(?:0 MG ORAL T(?:AB//Applied|R12//Applied)|5
+        MG ORAL TAB//Applied)|20 MG ORAL TR12//Applied)|5 MG/5 ML ORAL SOLN//Applied)|-ACETAMINOPHEN (?:10-325 MG ORAL
+        TAB//Applied|5-325 MG ORAL TAB//Applied)))|TRAMADOL  (?:25 MG ORAL SPLIT TAB//Applied|50 MG ORAL TAB//Applied)))$)'
+  # oral_anticoagulant_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm
+  # ingredients); ATC checked in Athena
+  oral_anticoagulant_drug:
+    code:
+      any:
+        - MEDICATION//APIXABAN 2.5 MG ORAL TAB//Applied
+        - MEDICATION//APIXABAN 5 MG ORAL TAB//Applied
+        - MEDICATION//DABIGATRAN ETEXILATE 150 MG ORAL CAP//Applied
+        - MEDICATION//RIVAROXABAN  2.5 MG ORAL TABLET//Applied
+        - MEDICATION//RIVAROXABAN 10 MG ORAL TABLET//Applied
+        - MEDICATION//RIVAROXABAN 15 MG ORAL TABLET//Applied
+        - MEDICATION//RIVAROXABAN 20 MG ORAL TABLET//Applied
+        - MEDICATION//WARFARIN  0.5 MG ORAL SPLIT TAB//Applied
+        - MEDICATION//WARFARIN  1 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  2 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  2.5 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  3 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  4 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  5 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  6 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  7.5 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN 10 MG ORAL TAB//Applied
+  # oral_anticoagulant_drug_history: oral_anticoagulant_drug given or ordered (the task's default counts only what
+  # was given)
+  oral_anticoagulant_drug_history:
+    code:
+      any:
+        - MEDICATION//APIXABAN 2.5 MG ORAL TAB//Applied
+        - MEDICATION//APIXABAN 5 MG ORAL TAB//Applied
+        - MEDICATION//DABIGATRAN ETEXILATE 150 MG ORAL CAP//Applied
+        - MEDICATION//RIVAROXABAN  2.5 MG ORAL TABLET//Applied
+        - MEDICATION//RIVAROXABAN 10 MG ORAL TABLET//Applied
+        - MEDICATION//RIVAROXABAN 15 MG ORAL TABLET//Applied
+        - MEDICATION//RIVAROXABAN 20 MG ORAL TABLET//Applied
+        - MEDICATION//START//APIXABAN 2.5 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//APIXABAN 5 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//DABIGATRAN ETEXILATE 150 MG ORAL CAP//Oral//mg
+        - MEDICATION//START//RIVAROXABAN  2.5 MG ORAL TABLET//Oral//mg
+        - MEDICATION//START//RIVAROXABAN 10 MG ORAL TABLET//Oral//mg
+        - MEDICATION//START//RIVAROXABAN 15 MG ORAL TABLET//Oral//mg
+        - MEDICATION//START//RIVAROXABAN 20 MG ORAL TABLET//Oral//mg
+        - MEDICATION//START//WARFARIN  0.5 MG ORAL SPLIT TAB//Oral//mg
+        - MEDICATION//START//WARFARIN  1 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//WARFARIN  2 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//WARFARIN  2.5 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//WARFARIN  3 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//WARFARIN  4 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//WARFARIN  5 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//WARFARIN  6 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//WARFARIN  7.5 MG ORAL TAB//Oral//mg
+        - MEDICATION//START//WARFARIN 10 MG ORAL TAB//Oral//mg
+        - MEDICATION//WARFARIN  0.5 MG ORAL SPLIT TAB//Applied
+        - MEDICATION//WARFARIN  1 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  2 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  2.5 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  3 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  4 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  5 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  6 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN  7.5 MG ORAL TAB//Applied
+        - MEDICATION//WARFARIN 10 MG ORAL TAB//Applied
+  # planned_extubation: MIMIC-IV item 227194 (Extubation; items 225468 and 225477 are the unplanned ones); Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  planned_extubation:
+    code: PROCEDURE//START//763189
+  # platelet_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  platelet_transfusion:
+    code: PROCEDURE//START//767372
+  # pneumonia_j12_j18: Claude (from the disease name)
+  pneumonia_j12_j18:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:J12|J13|J14|J15|J16|J17|J18))
+  # sedative_infusion: Drug list: the sedation group of the Common Longitudinal ICU data Format (CLIF, mCIDE table
+  # of continuous medications), because the source names no drugs; item ids: Dataset codes: public item dictionaries
+  # and the datasets' code metadata
+  sedative_infusion:
+    code:
+      regex:
+        ^MEDICATION//(PROPOFOL 10 MG/ML IV EMUL|DEXMEDETOMIDINE IN .*IV SOLN|MIDAZOLAM .*(NACL|NS |CHLORID).*|LORAZEPAM
+        .*(INFUSION|100 MG/100 ML).*|PENTOBARBITAL .*INFUSION.*)//(Applied|Confirmed)$
+  # severe_hypernatremia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypernatremia:
+    code:
+      any:
+        - LAB//100010//mEq/L
+        - LAB//100010//mmol/L
+        - LAB//100010//mmoles/L
+    value_min: 160
+    value_min_inclusive: true
+    value_max: 250
+    value_max_inclusive: false
+  # severe_hypokalemia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypokalemia:
+    code:
+      any:
+        - LAB//100011//mEq/L
+        - LAB//100011//mmol/L
+        - LAB//100047//mEq/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2.5
+    value_max_inclusive: false
+  # spo2_85_or_less: Threshold: Lopez Alcaraz et al. (MDS-ICU, Table 9). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  spo2_85_or_less:
+    code: LAB//320277//%
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 85
+    value_max_inclusive: true
+  # stroke_i60_i61_i63: Waxler et al. 2025, Table 23; ICD-9-CM equivalents
+  stroke_i60_i61_i63:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:I60|I61|I63))
+  stroke_i60_i61_i63_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I690|I691|I692|I693|Z8673))" }
+  stroke_i60_i61_i63_history:
+    expr: or(stroke_i60_i61_i63, stroke_i60_i61_i63_history_code)
+  # surgical_icu_admission: Dataset codes: public item dictionaries and the datasets' code metadata
+  surgical_icu_admission:
+    code:
+      any:
+        - ICU_ADMISSION//SICU
+        - ICU_ADMISSION//CTICU
+  # systolic_bp_180: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_180:
+    code: LAB//320179//mmHg
+    value_min: 180
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # systolic_bp_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_measured:
+    code: LAB//320179//mmHg
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # tia_g45: ICD-10 as in Zhang et al. 2026 (stroke/embolism endpoint); ICD-9-CM equivalent
+  tia_g45:
+    code:
+      regex: ^(?:DIAGNOSIS//ICD//10CM//(?:G45))
+  # unplanned_hospital_admission: Claude: admission type in place of the CMS planned-readmission algorithm of the
+  # source; Dataset codes: public item dictionaries and the datasets' code metadata
+  unplanned_hospital_admission:
+    code:
+      regex: ^HOSPITAL_ADMISSION//(EMERGENCY|URGENT)//
+  # vasopressor_infusion: Drug list: Burkhart et al. (coreopsis collation.yaml, LABEL//pressor_init); item ids: ricu
+  # vasopressor concepts; Dataset codes: public item dictionaries and the datasets' code metadata
+  vasopressor_infusion:
+    code:
+      regex:
+        ^MEDICATION//(NOREPINEPHRINE|EPINEPHRINE|PHENYLEPHRINE|VASOPRESSIN|DOPAMINE|ANGIOTENSIN II)[^/]*(MG|MCG|UNIT|UNITS|ML)[^/]*/[^/]*ML.*IV
+        (SOLN|SOLP|PGBK)[^/]*//(Applied|Confirmed)$
+  # END generated: literature tasks

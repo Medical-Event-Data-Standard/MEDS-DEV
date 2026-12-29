@@ -1,0 +1,76 @@
+metadata:
+  description:
+    "Hyperbilirubinemia: a total bilirubin of 2.0 mg/dL or more in hours 24 to 36 after ICU admission, predicted at
+    hour 12. Stays with such a result in the first 12 hours, stays that end in the first 24 hours, and stays without a
+    bilirubin result in hours 24 to 36 are excluded. Patients younger than 18 are excluded, as in the source: a
+    bilirubin of 2 mg/dL is normal in newborns. Differences from the source: The source predicts one of five classes
+    of the mean bilirubin in the window; here the label is any result of 2.0 mg/dL or more, the cut-off between its
+    second and third class. The source keeps the first ICU stay of an admission, and does not exclude stays that
+    already have a high value. Source literature: Hur et al. (2024). GenHPF: General Healthcare Predictive Framework
+    for Multi-Task Multi-Source Learning."
+  links:
+    - https://github.com/hoon9405/GenHPF/blob/07c2068baf771db44f3cabde4a8372c8b80a00c3/src/genhpf/scripts/preprocess/genhpf/ehrs/mimiciv.py#L558-L566
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): AUMCdb, EHRShot-OMOP, HCB-WDD, INSPECT-OMOP, INSPIRE, PICdb, Zigong
+  # Unlisted (the outcome has only a date here and often falls on the day of the prediction, so it can lie before
+  # the prediction): ALOTT
+  supported_datasets:
+    - HIRID
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+    - eICU
+predicates:
+  icu_admission: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  bilirubin_2_or_more: ???
+  bilirubin_measured: ???
+trigger: icu_admission
+windows:
+  age_18:
+    start: end - 6575d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  input:
+    start: null
+    end: trigger + 12h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 12h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+      bilirubin_2_or_more: (None, 0)
+  gap:
+    start: in_stay.end
+    end: start + 12h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 12h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      bilirubin_measured: (1, None)
+    label: bilirubin_2_or_more

@@ -1,0 +1,57 @@
+metadata:
+  description:
+    "Hypoglycaemia within 365 days after an outpatient visit of an adult with type 2 diabetes, predicted at the end of
+    the visit: a glucose result of 60 mg/dL (3.33 mmol/L) or less, or a hypoglycaemia diagnosis. Every visit is a row.
+    A record that ends before the target window is over is labelled negative. Differences from the source: Murata et
+    al. use home glucose meters of people on insulin for up to 52 weeks; here results from health care. The review
+    does not state the prediction time; an outpatient visit is used. The source models use one time point per person.
+    Earlier hypoglycaemia is allowed; the source models use it as a predictor. In ICD-9-CM data the code 250.8, which
+    Karter et al. count under extra conditions, is not used, so part of the older coded events is missed. Source
+    literature: Wei et al. (2026). Hypoglycaemia Risk Prediction Models for Type 2 Diabetes: A Systematic Review and
+    Meta-Analysis."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13125951/#edm270227-tbl-0001
+    - https://pubmed.ncbi.nlm.nih.gov/15249354/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_end: ???
+  type_2_diabetes_e11: ???
+  hypoglycemia_e16_e1164: ???
+  glucose_60_or_less: ???
+  hypoglycemia_60_or_code:
+    expr: or(glucose_60_or_less, hypoglycemia_e16_e1164)
+trigger: outpatient_visit_end
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      type_2_diabetes_e11: (1, None)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: hypoglycemia_60_or_code

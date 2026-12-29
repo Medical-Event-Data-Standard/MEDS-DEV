@@ -1,0 +1,70 @@
+metadata:
+  description:
+    "Ischemic or haemorrhagic stroke or systemic embolism (ICD-10 I60-I63, I74; the ABC stroke score outcome) after a
+    first diagnosis of atrial fibrillation (ICD-10 I48), within 365 days of that diagnosis, predicted at the
+    diagnosis. Patients with the outcome before the diagnosis or in the 30 days after it are excluded, as are patients
+    who died before the diagnosis. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The review states no prediction time; the first diagnosis is a choice made here.
+    Several of the original scores use an earlier stroke as a risk factor; here patients with an earlier outcome event
+    are excluded, so the task asks about the first one. The codes were chosen from the disease names. The 30 days are
+    a choice made here, because a diagnosis is often dated at the discharge of the stay in which the outcome occurred.
+    Source literature: van der Endt et al. (2022). Comprehensive comparison of stroke risk score performance: a
+    systematic review and meta-analysis among 6 267 728 patients with atrial fibrillation."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC9681133/#euac096-T2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, EHRShot-OMOP, INSPIRE, MIMIC-III-CareVue, MOVER, NWICU, PICdb, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  atrial_fibrillation: ???
+  ischemic_stroke: ???
+  intracranial_hemorrhage: ???
+  arterial_embolism: ???
+  any_stroke_or_systemic_embolism:
+    expr: or(ischemic_stroke, intracranial_hemorrhage, arterial_embolism)
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke)
+  intracranial_hemorrhage_history:
+    expr: or(intracranial_hemorrhage, intracranial_hemorrhage)
+  any_stroke_or_systemic_embolism_history:
+    expr: or(ischemic_stroke_history, intracranial_hemorrhage_history, arterial_embolism)
+trigger: atrial_fibrillation
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      atrial_fibrillation: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_stroke_or_systemic_embolism_history: (None, 0)
+      death: (None, 0)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      any_stroke_or_systemic_embolism: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 335d
+    start_inclusive: false
+    end_inclusive: true
+    label: any_stroke_or_systemic_embolism

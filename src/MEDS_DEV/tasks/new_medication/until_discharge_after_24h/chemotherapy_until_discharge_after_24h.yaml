@@ -1,0 +1,56 @@
+metadata:
+  description:
+    "An antineoplastic drug is given between hour 24 of a hospital admission and its end, predicted at hour 24.
+    Admissions with such an event in the first 24 hours, and admissions that end in the first 24 hours, are excluded.
+    Differences from the source: The source predicts at the end of the day of admission, not at hour 24. The source
+    defines its drug categories by AHFS class (stated in its predecessor, Guo et al. 2026, arXiv:2603.15644) without a
+    code list; the ATC class is used. The source keeps children aged 28 days or older at one hospital; all ages are
+    used here. Stays without any drug administration in the first 24 hours are excluded, because the administration
+    record may not cover them. Source literature: Guo et al. (2026). PORTER: Language-Grounded Event Representations
+    for Portable Structured EHR Foundation Models."
+  links:
+    - https://arxiv.org/pdf/2606.24102v1#page=22
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-IV
+    - MOVER
+    - NWICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  antineoplastic_drug: ???
+  drug_documented: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      antineoplastic_drug: (None, 0)
+      drug_documented: (1, None)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: antineoplastic_drug

@@ -268,3 +268,392 @@ predicates:
     code:
       any:
         - "DIAGNOSIS//renal|disorder of kidney|ESRD (end stage renal disease)"
+
+  # BEGIN generated: own tasks (circe2aces lit2aces export)
+  # Predicates of the own tasks this dataset is listed for that no entry above defines.
+  # blood_lactate_result: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  blood_lactate_result:
+    code: LAB//RESULT//lactate//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_4_mmol_l_or_more: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_4_mmol_l_or_more:
+    code: LAB//RESULT//lactate//mmol/L
+    value_min: 4
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_below_2_mmol_l: thresholds: chosen for MEDS-DEV; LOINC codes: Claude; dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  lactate_below_2_mmol_l:
+    code: LAB//RESULT//lactate//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2
+    value_max_inclusive: false
+  # END generated: own tasks
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # antiarrhythmic_drug: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, antiarrhythmics); item ids: Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  antiarrhythmic_drug:
+    code:
+      regex: ^INFUSION_DRUG$
+    text_value:
+      regex: (?i)^(amiodar|esmolol|lidocaine|procainam|verapam|diltiaz|cardizem)
+  # bilirubin_2_or_more: Threshold: GenHPF mimiciv.py bins (<1.2, 1.2-2, 2-6, 6-12, >=12 mg/dL). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_2_or_more:
+    code: LAB//RESULT//total bilirubin//mg/dL
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 200
+    value_max_inclusive: false
+  # bilirubin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  bilirubin_measured:
+    code: LAB//RESULT//total bilirubin//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 200
+    value_max_inclusive: false
+  # cardiac_arrest_event: Claude; Dataset codes: public item dictionaries and the datasets' code metadata
+  cardiac_arrest_event:
+    code:
+      regex: ^DIAGNOSIS//cardiovascular\|cardiac arrest\|cardiac arrest
+  # comfort_measures_only: McDermott et al. use the MIMIC-Extract CMO flag (code status); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  comfort_measures_only:
+    code: CAREPLAN_GENERAL//Care Limitation//Comfort measures only
+  # diastolic_bp_120: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  diastolic_bp_120:
+    code:
+      any:
+        - VITALS//APERIODIC//BP//NONINVASIVE_DIASTOLIC
+        - VITALS//PERIODIC//BP//SYSTEMIC_DIASTOLIC
+    value_min: 120
+    value_min_inclusive: true
+    value_max: 300
+    value_max_inclusive: false
+  # discharged_home: Classes: GenHPF disch_map_dict (Home); Dataset codes: public item dictionaries and the
+  # datasets' code metadata
+  discharged_home:
+    code: HOSPITAL_DISCHARGE//Alive//Home
+  # discharged_to_snf: Classes: GenHPF disch_map_dict (Skilled Nursing Facility); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  discharged_to_snf:
+    code: HOSPITAL_DISCHARGE//Alive//Skilled Nursing Facility
+  # dnr_order: McDermott et al. use the MIMIC-Extract DNR flag (code status); Dataset codes: public item
+  # dictionaries and the datasets' code metadata
+  dnr_order:
+    code:
+      any:
+        - CAREPLAN_GENERAL//Care Limitation//Do not resuscitate
+        - CAREPLAN_GENERAL//Care Limitation//No CPR
+  # gcs_12_or_less: Threshold: Lopez Alcaraz et al. (MDS-ICU, Table 8). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  gcs_12_or_less:
+    code: NURSE_CHARTING//Scores//Glasgow coma score//GCS Total
+    value_min: 2
+    value_min_inclusive: false
+    value_max: 12
+    value_max_inclusive: true
+  # gcs_measured: Lopez Alcaraz et al. (MDS-ICU, Table 8). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  gcs_measured:
+    code: NURSE_CHARTING//Scores//Glasgow coma score//GCS Total
+    value_min: 2
+    value_min_inclusive: false
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code: LAB//RESULT//glucose//mg/dL
+    value_min: 180
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code: LAB//RESULT//glucose//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # heart_rate_130: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_130:
+    code:
+      any:
+        - VITALS//PERIODIC//HEARTRATE
+        - NURSE_CHARTING//Vital Signs//Heart Rate//Heart Rate
+    value_min: 130
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # heart_rate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_measured:
+    code:
+      any:
+        - VITALS//PERIODIC//HEARTRATE
+        - NURSE_CHARTING//Vital Signs//Heart Rate//Heart Rate
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # hemodialysis: MIMIC-IV items: Lee et al. (226499, 225441); Dataset codes: public item dictionaries and the
+  # datasets' code metadata; standard codes: Claude (from the procedure name)
+  hemodialysis:
+    code:
+      regex: ^TREATMENT//ENTERED//renal\|dialysis\|hemodialysis
+  # hemoglobin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hemoglobin_measured:
+    code: LAB//RESULT//Hgb//g/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # hyperkalemia_6_5: Threshold: Lee et al. (Appendix A, Table 1). LOINC codes and dataset codes: Claude, from LOINC
+  # and the datasets' code metadata
+  hyperkalemia_6_5:
+    code: LAB//RESULT//potassium//mmol/L
+    value_min: 6.5
+    value_min_inclusive: true
+    value_max: 20
+    value_max_inclusive: false
+  # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  icu_treatment_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # inotrope_infusion: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, inotropes); item ids: Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  inotrope_infusion:
+    code:
+      regex: ^INFUSION_DRUG$
+    text_value:
+      regex: (?i)^(dobuta|dopa|milrin|primacor|epi( |n)|isoprot|isupr)
+  # invasive_ventilation: MIMIC-IV items: Lee et al. (224385, 225792); HiRID, AUMCdb, eICU: ricu concept
+  # mech_vent/vent_start; Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  invasive_ventilation_1:
+    code: RESPIRATORY_CHARTING//respFlowCareData//RT Vent On/Off
+    text_value:
+      any:
+        - Start
+        - Continued
+  invasive_ventilation_2:
+    code:
+      regex: ^CAREPLAN_GENERAL//Airway//Intubated/
+  invasive_ventilation_3:
+    code:
+      regex: ^TREATMENT//ENTERED//pulmonary\|ventilation and oxygenation\|mechanical ventilation(\|(assist|permissive|pressure|synchronized|tidal|volume)[^|]*)?$
+  invasive_ventilation:
+    expr: or(invasive_ventilation_1, invasive_ventilation_2, invasive_ventilation_3)
+  # lab_anemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_anemia_severe:
+    code: LAB//RESULT//Hgb//g/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 7
+    value_max_inclusive: false
+  # lab_hyperkalemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyperkalemia_severe:
+    code: LAB//RESULT//potassium//mmol/L
+    value_min: 7
+    value_min_inclusive: false
+    value_max: 20
+    value_max_inclusive: false
+  # lab_hypoglycemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hypoglycemia_severe:
+    code: LAB//RESULT//glucose//mg/dL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 54
+    value_max_inclusive: false
+  # lab_hyponatremia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyponatremia_severe:
+    code: LAB//RESULT//sodium//mmol/L
+    value_min: 50
+    value_min_inclusive: false
+    value_max: 125
+    value_max_inclusive: false
+  # lab_thrombocytopenia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_thrombocytopenia_severe:
+    code: LAB//RESULT//platelets x 1000//K/mcL
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_2_or_more: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  lactate_2_or_more:
+    code: LAB//RESULT//lactate//mmol/L
+    value_min: 2
+    value_min_inclusive: true
+    value_max: 50
+    value_max_inclusive: false
+  # lactate_4_or_more: EveryQuery (MIMIC-IV item 50813, >= 4.0 mmol/L); other datasets from their code metadata
+  # (blood lactate in mmol/L)
+  lactate_4_or_more:
+    code: LAB//RESULT//lactate//mmol/L
+    value_min: 4.0
+    value_min_inclusive: true
+  # lactate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lactate_measured:
+    code: LAB//RESULT//lactate//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # map_value: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  map_value:
+    code:
+      any:
+        - VITALS//APERIODIC//BP//NONINVASIVE_MEAN
+        - VITALS//PERIODIC//BP//SYSTEMIC_MEAN
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
+  # mean_bp_below_65: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  mean_bp_below_65:
+    code:
+      any:
+        - VITALS//APERIODIC//BP//NONINVASIVE_MEAN
+        - VITALS//PERIODIC//BP//SYSTEMIC_MEAN
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 65
+    value_max_inclusive: false
+  # noninvasive_ventilation: MIMIC-IV item 225794 (MDS-ICU, Table 9: Non-invasive Ventilation); Dataset codes:
+  # public item dictionaries and the datasets' code metadata; standard codes: Claude (from the procedure name)
+  noninvasive_ventilation_1:
+    code:
+      regex:
+        ^TREATMENT//ENTERED//(pulmonary\|ventilation and oxygenation|surgery\|pulmonary therapies)\|(mechanical
+        ventilation\|)?non-invasive ventilation
+  noninvasive_ventilation_2:
+    code:
+      regex: ^RESPIRATORY_CHARTING//respFlowCareData//NIV Setting
+  noninvasive_ventilation:
+    expr: or(noninvasive_ventilation_1, noninvasive_ventilation_2)
+  # parenteral_nutrition: Drug list: Lopez Alcaraz et al. (MDS-ICU, Table 7, parenteral nutrition); item ids:
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  parenteral_nutrition_1:
+    code:
+      regex: ^TREATMENT//ENTERED//gastrointestinal\|nutrition\|parenteral feeds
+  parenteral_nutrition_2:
+    code:
+      regex: ^INTAKE_OUTPUT//flowsheet\|Flowsheet Cell Labels\|I&O\|Intake \(ml\)\|(Nutrition|Generic Intake) \(ml\)\|TPN
+    value_min: 0
+    value_min_inclusive: false
+  parenteral_nutrition:
+    expr: or(parenteral_nutrition_1, parenteral_nutrition_2)
+  # ph_below_7_30: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  ph_below_7_30:
+    code: LAB//RESULT//pH//UNK
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 7.3
+    value_max_inclusive: false
+  # ph_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  ph_measured:
+    code: LAB//RESULT//pH//UNK
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # potassium_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  potassium_measured:
+    code: LAB//RESULT//potassium//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 20
+    value_max_inclusive: false
+  # profound_hyponatremia: Threshold: Lee et al. (Appendix A, Table 1). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  profound_hyponatremia:
+    code: LAB//RESULT//sodium//mmol/L
+    value_min: 50
+    value_min_inclusive: false
+    value_max: 120
+    value_max_inclusive: false
+  # severe_hypernatremia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypernatremia:
+    code: LAB//RESULT//sodium//mmol/L
+    value_min: 160
+    value_min_inclusive: true
+    value_max: 250
+    value_max_inclusive: false
+  # severe_hypokalemia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypokalemia:
+    code: LAB//RESULT//potassium//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2.5
+    value_max_inclusive: false
+  # sodium_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  sodium_measured:
+    code: LAB//RESULT//sodium//mmol/L
+    value_min: 50
+    value_min_inclusive: false
+    value_max: 250
+    value_max_inclusive: false
+  # spo2_85_or_less: Threshold: Lopez Alcaraz et al. (MDS-ICU, Table 9). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  spo2_85_or_less:
+    code:
+      any:
+        - VITALS//PERIODIC//SAO2
+        - NURSE_CHARTING//Vital Signs//O2 Saturation//O2 Saturation
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 85
+    value_max_inclusive: true
+  # systolic_bp_180: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_180:
+    code:
+      any:
+        - VITALS//APERIODIC//BP//NONINVASIVE_SYSTOLIC
+        - VITALS//PERIODIC//BP//SYSTEMIC_SYSTOLIC
+    value_min: 180
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # systolic_bp_below_90: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_below_90:
+    code:
+      any:
+        - VITALS//APERIODIC//BP//NONINVASIVE_SYSTOLIC
+        - VITALS//PERIODIC//BP//SYSTEMIC_SYSTOLIC
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 90
+    value_max_inclusive: false
+  # systolic_bp_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_measured:
+    code:
+      any:
+        - VITALS//APERIODIC//BP//NONINVASIVE_SYSTOLIC
+        - VITALS//PERIODIC//BP//SYSTEMIC_SYSTOLIC
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # END generated: literature tasks

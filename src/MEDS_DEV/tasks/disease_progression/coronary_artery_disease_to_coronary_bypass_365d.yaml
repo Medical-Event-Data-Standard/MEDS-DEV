@@ -1,0 +1,50 @@
+metadata:
+  description:
+    "Coronary artery bypass grafting within 365 days of a first diagnosis of coronary artery disease (ICD-10 I25),
+    predicted at the diagnosis. Patients with bypass surgery or a percutaneous coronary intervention on record by then
+    are excluded; in datasets that date diagnoses at discharge this includes surgery during the stay of the first
+    diagnosis. There is no gap after the diagnosis, as in the source. A record that ends before the target window is
+    over is labelled negative. Differences from the source: OMOP concept sets of the source mapped to ICD and CPT
+    codes. The graft/stent exclusion of the source is read as bypass surgery or percutaneous coronary intervention.
+    Source literature: Pang et al. (2025). CEHR-XGPT: A Scalable Multi-Task Foundation Model for Electronic Health
+    Records."
+  links:
+    - https://github.com/knatarajan-lab/cehrbert_data/blob/b30df5f279e367bb0b338e18e73cfff9800f74e9/src/cehrbert_data/prediction_cohorts/cad_cabg_cohort.py#L1-L19
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-III-CareVue
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  coronary_artery_disease: ???
+  cabg_procedure: ???
+  pci_procedure: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: coronary_artery_disease
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      coronary_artery_disease: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      cabg_procedure: (None, 0)
+      pci_procedure: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: cabg_procedure

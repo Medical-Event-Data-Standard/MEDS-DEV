@@ -196,6 +196,13 @@ predicates:
       {
         regex: "^(ICD10CM//I63|ICD9CM//(433[.]01|433[.]11|433[.]21|433[.]31|433[.]81|433[.]91|434))[^/]*(//start)?$",
       }
+  ischemic_stroke_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(I69[.]3|Z86[.]73)|ICD9CM//(438|V12[.]54))[^/]*(//start)?$",
+      }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   acute_kidney_failure:
     code: { regex: "^(ICD10CM//N17|ICD9CM//(583[.]6|584))[^/]*(//start)?$" }
   septicemia:
@@ -206,6 +213,13 @@ predicates:
       {
         regex: "^(ICD10CM//I26|ICD9CM//(415[.]0|415[.]11|415[.]12|415[.]13|415[.]19))[^/]*(//start)?$",
       }
+  pulmonary_embolism_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//Z86[.]711|ICD9CM//(V12[.]51|V12[.]55))[^/]*(//start)?$",
+      }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_history_code)
   coronary_artery_disease:
     code: { regex: "^(ICD10CM//I25|ICD9CM//(412|414|429[.]2))[^/]*(//start)?$" }
   type_2_diabetes:
@@ -541,3 +555,1108 @@ predicates:
       }
   vitamin_b12_deficiency_anemia:
     code: { regex: "^(ICD10CM//D51|ICD9CM//(281[.]0|281[.]1))[^/]*(//start)?$" }
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # Administrations, orders and patient-reported drugs share one code here, so the drug predicates below count all
+  # three. A drug list holds every RxNorm product of its ingredients, or the codes from the released code summary
+  # where its comment says so.
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
+  # abdominal_ultrasound: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  abdominal_ultrasound:
+    code:
+      regex: ^CPT4//(76700|76705)(//start)?$
+  # acute_dvt_or_pe: Claude (from "DVT and/or PE"): pulmonary embolism and acute deep vein thrombosis of the limbs
+  acute_dvt_or_pe:
+    code:
+      regex: ^(?:ICD10CM//(?:I26[^/]*|I80[.]1[^/]*|I80[.]2[^/]*|I82[.]4[^/]*|I82[.]62[^/]*)(?://start)?$|ICD9CM//(?:415[.]1[^/]*|451[.]1[^/]*|453[.]4[^/]*|453[.]82[^/]*)(?://start)?$)
+  acute_dvt_or_pe_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(Z86[.]711|Z86[.]718)|ICD9CM//(V12[.]51|V12[.]55))[^/]*(//start)?$",
+      }
+  acute_dvt_or_pe_history:
+    expr: or(acute_dvt_or_pe, acute_dvt_or_pe_history_code)
+  # addison_disease: ICD-10 codes of the source (p. 56); ICD-9-CM equivalents by Claude
+  addison_disease:
+    code:
+      regex: ^(?:ICD10CM//(?:E27[.]1[^/]*)(?://start)?$|ICD9CM//(?:255[.]41[^/]*)(?://start)?$)
+  # alzheimer_disease_g30: Claude (from the disease name)
+  alzheimer_disease_g30:
+    code:
+      regex: ^(?:ICD10CM//(?:G30[^/]*)(?://start)?$|ICD9CM//(?:331[.]0[^/]*)(?://start)?$)
+  # amlodipine_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena
+  amlodipine_drug:
+    code:
+      regex: ^(?:RxNorm//(?:1000000|1000001|1000003|1000005|1009218|1009220|1009247|1009248|1009249|1009251|1009252|1009253|1009315|1009317|1009319|1009320|1009322|1009324|1050796|1050798|1050800|1050801|1050802|1050803|1050804|1050805|1050806|1050807|1050808|1050809|1050810|1050811|1050812|1050813|1050814|1600715|1600716|1600718|1600719|1600722|1600724|1600725|1600726|1600728|1600729|1600730|17767|197361|2047713|2047715|2047716|2047717|2049589|2049590|2049593|212542|212549|212575|2184117|2184119|2184120|2184122|2184123|2184126|2266815|2266816|2266817|2266818|248267|2599172|2599173|2599175|2599178|2599179|2726057|2726058|2726060|2726063|2726064|2726065|2726066|2726067|2726068|2726069|2726070|2727448|2727451|2727452|2727454|2727457|2727458|2727460|2727461|2727462|2727463|2727464|2727465|308135|308136|329526|329527|329528|368359|370573|371002|404011|404013|405788|410587|437439|437440|437441|572719|572722|572746|597967|597971|597974|597977|597980|597984|597987|597990|597993|722125|722126|722131|722134|722137|724877|724879|724885|724887|724889|724891|724893|724894|724895|730860|730861|730866|730869|730872|744622|744623|744624|744626|744628|744630|744632|744634|744636|744885|750197|750199|750201|750203|750205|750207|750209|750211|750213|750215|750217|750218|750219|750221|750223|750225|750227|750229|750231|750233|750235|750237|750239|757673|757674|757675|757676|848130|848131|848132|848134|848135|848137|848139|848140|848142|848144|848145|848147|848148|848149|848151|848153|848155|876513|876514|876516|876517|876518|876519|876521|876523|876524|876526|876528|876529|876531|876533|898342|898343|898344|898346|898347|898348|898350|898351|898352|898353|898354|898355|898356|898357|898358|898359|898360|898361|999966|999967|999969|999970|999971|999986|999988|999990|999991|999993|999995|999996|999998)(?://start)?$)
+  # antibacterial_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); imipenem,
+  # sulopenem and quinupristin by name: ATC has them only in combination codes (J01DH51, J01DH56, J01DI55, J01FG02);
+  # codes from the released code summary
+  antibacterial_drug:
+    code:
+      regex: ^(?:(?:RxNorm//(?:1(?:117522//start|3(?:74569//start|9462//start)|4196(?:2//start|3//start)|5(?:40862//start|96450//start)|6(?:4(?:875(?:5//start|9//start)|9(?:405//start|9(?:88//start|90//start)))|5(?:014(?:2//start|3//start)|9(?:1(?:3(?:1//start|7//start)|49//start)|28(?:3//start|7//start)|59(?:2//start|8//start)))|6(?:2285//start|498(?:1//start|6//start)|5(?:0(?:05//start|21//start|46//start|5(?:0//start|2//start)|60//start|88//start|93//start)|10(?:2//start|7//start)|2(?:1(?:0//start|2//start)|29//start)|497//start|5(?:07//start|1(?:5//start|7//start)))))|7(?:2(?:14(?:58//start|60//start|7(?:5//start|6//start))|293(?:4//start|9//start)|6204//start)|34683//start)|8(?:075(?:08//start|1(?:0//start|1//start|3//start|6//start|8//start))|70685//start)|9(?:7(?:454//start|5(?:1(?:1//start|2//start|7//start|8//start)|9(?:5//start|6//start))|984//start)|8(?:252//start|33(?:2//start|4//start|5//start))|988(?:4//start|5//start)))|2(?:0(?:0346//start|4509//start|5964//start|7364//start)|1(?:1844(?:8//start|9//start)|212//start)|3(?:8707(?:8//start|9//start)|9191//start)|48656//start|84215//start)|3(?:0(?:8(?:1(?:8(?:2//start|9//start)|9(?:1//start|2//start|4//start))|212//start|460//start)|9(?:0(?:49//start|7(?:6//start|7//start|8//start)|9(?:2//start|7//start|8//start))|11(?:0//start|2//start|3//start|4//start|5//start)|3(?:09//start|10//start|3(?:5//start|6//start|9//start))))|1(?:0(?:027//start|155//start|473//start)|1(?:296//start|34(?:5//start|7//start)|68(?:1//start|3//start)|787//start|9(?:89//start|95//start))|3(?:134//start|57(?:0//start|1//start)|996//start)|4106//start)|48719//start|5(?:1156//start|938(?:3//start|5//start)))|4(?:03920//start|77391//start)|5(?:62(?:2(?:51//start|66//start)|411//start|508//start)|81531//start|9(?:7823//start|8006//start))|6(?:17(?:296//start|322//start|430//start|99(?:3//start|5//start))|86400//start)|7(?:23//start|315(?:67//start|70//start))|8(?:08917//start|34(?:061//start|102//start)|6(?:1416//start|6042//start))|9(?:01610//start|92150//start)))$)
+  # antifungal_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  antifungal_drug:
+    code:
+      regex: ^(?:RxNorm//(?:1036820|1036828|1036831|1036853|1036873|1036885|1036889|1039538|105318|105320|105324|105326|105327|105328|1087612|1088742|1089119|1090752|1092207|1092216|1092217|1092589|1092679|1092680|1092681|1116109|121243|1232414|1232415|1232418|1243995|1245241|1247571|1250645|1250727|1297958|1300269|1366801|1367377|140108|1424018|1425349|1425863|1427981|1437790|1439950|1439999|1482653|1482659|1482905|1482907|1482908|1482909|1482910|1482912|1484772|1486843|1487911|1487912|1491559|1492040|1492043|1492044|1492047|1495161|1495166|1495200|152854|153342|1535167|1535168|1537188|1549303|1549311|1549312|1606350|1651392|1720882|1721309|1721310|1721311|1721314|1721315|1722943|1722946|1724193|1724195|1724197|1724198|1727280|1727282|1734690|1734691|1734693|1734694|1734696|1734698|1737431|1737433|1737436|1737442|1737443|1739213|1739987|1739988|1739989|1739990|1739992|1797114|1797508|1797513|1798296|1798297|1804741|1804742|1804743|1804744|1804745|1804746|1804747|1804748|1804749|1804750|1870701|1921776|1921778|1940491|197698|197699|197700|197701|197702|197703|197853|199264|199417|1994333|1994334|1994335|1994337|199470|199745|199746|199747|199748|199950|2001760|2001765|2003554|2003642|2003647|201896|201897|201898|201900|201901|2045887|2045890|207106|207107|207108|207112|207125|207127|2105733|2105739|2106641|2106642|2106644|2106645|2106648|2109104|211273|2121945|2285802|2285809|2285811|239240|242814|248070|250337|251350|251566|2532523|2532524|2532527|2537730|2549743|2549744|2558600|2558602|2558603|2558604|2558605|2558607|2560213|2560216|2560219|2560220|2560222|2560223|2560226|2560251|2560252|2588847|2588848|2588850|2588853|2588854|2602577|2602578|2602581|2602582|2602584|2602587|2602588|2604934|2605802|2605803|2639155|2639157|2639159|2639160|2639162|2639164|2639165|2667649|2667650|2667651|2667652|2667653|2670393|2670395|2670397|2670399|2699329|2701514|2701515|2704863|2704865|2707694|2712236|2713298|2713307|2714704|2721935|2721936|2727398|2727399|2727400|2735131|2737511|2737515|2737517|2737518|28031|282446|308206|310352|310353|311204|311205|311206|315372|315373|315374|315935|315936|315937|315938|315939|315940|315941|316113|317373|317374|317394|317396|323939|325887|328300|328476|329264|330469|331952|335100|335101|335220|335222|336754|339997|341018|343520|348506|349434|349435|350637|350643|351209|352218|352219|352220|358418|360537|363085|365896|366121|366217|368579|368780|368808|370583|370725|370894|372208|372209|372210|372211|372212|372532|372533|372914|372918|373835|374059|374060|374558|374833|375072|377071|377223|378651|378691|385494|385979|386077|402681|402917|402945|403145|403147|409827|410538|411218|421929|422644|427282|427283|433867|437551|437552|439671|440925|440926|440929|440931|441004|441006|4450|4451|446475|446490|446491|465355|477139|477141|545020|545186|545187|545188|546622|546623|546624|564024|564027|564028|564507|565239|566043|566044|566046|566047|566678|567900|567916|567918|571725|575939|575940|604649|608843|6135|646040|646041|664959|665017|665018|665019|665020|665021|665022|672314|672315|672316|6932|705928|729766|732|755760|757207|828539|828541|828755|828757|831390|831392|833162|833163|833164|834787|834789|861379|861381|861383|861385|876411|891145|891151|967385|967388|969071|969075|984078|984082|992412|992413|992415|992416|992417|992762|992764|992767|992769|992773|992776|992779|992782|992788|992790|992814|996218|998427|998428|998431|998432|998449|998453|998455|998457|998459|998462|998464|998468|998470|998473|998474|998475|998476|998479|998484|998491|998498|998500|998508|998510|998512|998517|998527|998529|998530|998534|998542|998545|998547|998548|998549|998550|998556|998559|998560|998562)(?://start)?$)
+  # antihypertensive_drug: Claude (ATC groups of antihypertensives; the paper lists no drugs); codes from the
+  # released code summary
+  antihypertensive_drug:
+    code:
+      regex: ^(?:(?:RxNorm//(?:1(?:2(?:34256//start|51903//start)|442137//start|6(?:0634(?:7//start|9//start)|563(?:4(?:0//start|9//start)|54//start)|65057//start)|7(?:19286//start|3654(?:1//start|6//start)|9(?:02(?:39//start|45//start)|1229//start))|8(?:1201(?:1//start|3//start|5//start)|76368//start)|9(?:7(?:3(?:61//start|79//start|8(?:0//start|1//start))|4(?:1(?:7//start|8//start|9//start)|7(?:5//start|6//start)|99//start)|500//start|62(?:5//start|6//start|7//start|8//start)|7(?:3(?:0//start|1//start|2//start)|45//start|70//start)|88(?:4//start|5//start|6//start|7//start)|9(?:79//start|87//start))|8(?:0(?:06//start|3(?:2//start|3//start|4//start|5//start|6//start|7//start))|1(?:41//start|8(?:8//start|9//start))|22(?:2//start|3//start|4//start)|3(?:16//start|69//start|7(?:0//start|1//start|2//start)))|9903//start))|2(?:0(?:0(?:0(?:3(?:1//start|2//start|3//start)|9(?:4//start|5//start|6//start))|28(?:4//start|5//start))|53(?:0(?:4//start|5//start)|26//start))|61962//start|82(?:486//start|755//start))|3(?:0(?:8(?:13(?:5//start|6//start)|96(?:3//start|4//start))|9198//start)|1(?:0(?:429//start|798//start|81(?:2//start|8//start))|1(?:35(?:3//start|4//start)|671//start)|2(?:59(?:3//start|4//start)|74(?:8//start|9//start))|3(?:096//start|988//start)|4(?:07(?:6//start|7//start)|203//start)|7173//start)|49(?:199//start|20(?:0//start|1//start)|3(?:53//start|73//start)|4(?:0(?:1//start|5//start)|83//start))|5125(?:6//start|7//start)|87013//start)|4(?:0(?:269(?:5//start|6//start|8//start)|385(?:3//start|4//start|5//start))|29503//start|84152//start)|6(?:3604(?:2//start|5//start)|56659//start|86924//start)|7(?:221(?:16//start|22//start)|5161(?:2//start|8//start))|8(?:27073//start|3(?:0(?:795//start|8(?:01//start|37//start|45//start|6(?:1//start|5//start|9//start)|72//start))|1(?:054//start|10(?:2//start|3//start))|3217//start)|49827//start|5(?:4905//start|6(?:4(?:48//start|57//start|60//start)|5(?:19//start|35//start|69//start|78//start)|733//start)|71(?:69//start|8(?:3//start|7//start))|8(?:603//start|8(?:04//start|1(?:0//start|3//start|7//start))))|6(?:051(?:0//start|6//start)|6(?:4(?:1(?:2//start|9//start)|27//start|36//start)|5(?:08//start|1(?:1//start|4//start))|924//start))|84(?:1(?:73//start|8(?:5//start|9//start))|221//start)|9(?:67(?:58//start|6(?:2//start|6//start)|71//start)|7(?:6(?:1(?:2//start|8//start)|24//start|4(?:0//start|9//start)|59//start|66//start|83//start)|722//start)|8(?:3(?:4(?:2//start|6//start)|5(?:3//start|6//start))|6(?:87//start|90//start)|7(?:19//start|23//start))))|9(?:05(?:199//start|22(?:2//start|5//start)|395//start)|66571//start|7(?:7880//start|94(?:32//start|6(?:4//start|8//start)|71//start|8(?:0//start|5//start)|92//start))|9867(?:1//start|5//start|9//start))))$)
+  # antineoplastic_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); without
+  # celecoxib, which ATC lists in L01 although it is given as a painkiller; codes from the released code summary
+  antineoplastic_drug:
+    code:
+      regex: ^(?:(?:RxNorm//(?:1(?:0(?:45456//start|558(?:5//start|6//start))|1(?:19400//start|48504//start|9(?:1138//start|333(?:1//start|9//start)))|243012//start|312402//start|4(?:2(?:4918//start|5116//start)|3(?:045(?:1//start|5//start)|7969//start)|42986//start)|59(?:27(?:42//start|50//start)|7587//start)|6(?:0(?:13(?:8(?:0//start|8//start)|92//start)|3296//start|4348//start)|5(?:5956//start|7(?:658//start|750//start))|7031(?:1//start|6//start))|7(?:2(?:15(?:65//start|81//start)|6673//start|7479//start|9418//start)|4(?:0900//start|75(?:56//start|61//start|74//start))|9(?:0(?:097//start|1(?:6(?:1//start|9//start)|73//start))|1(?:493//start|701//start)))|862584//start|9(?:18236//start|4(?:248(?:2//start|7//start)|6(?:772//start|842//start))|7(?:550//start|687//start|797//start|931//start)|9159//start))|2(?:00(?:0025//start|32(?:7//start|8//start))|169285//start|284105//start|375136//start|40416//start|83510//start)|3(?:09650//start|1(?:0248//start|1487//start|32(?:09//start|1(?:0//start|1//start))|4230//start|7160//start)|49208//start|60110//start)|4(?:0(?:2243//start|387(?:8//start|9//start))|85246//start)|5(?:83214//start|97747//start)|6(?:0320(?:3//start|6//start|8//start)|162(?:79//start|89//start)|4310(?:7//start|9//start)|72149//start|851//start)|7(?:0088(?:3//start|5//start)|99047//start)|8(?:455(?:07//start|15//start)|67502//start)|9(?:05158//start|774(?:27//start|34//start))))$)
+  # any_dementia: Claude (from the disease name)
+  any_dementia:
+    code:
+      regex: ^(?:ICD10CM//(?:F01[^/]*|F02[^/]*|F03[^/]*|G30[^/]*|G31[.]0[^/]*|G31[.]83[^/]*)(?://start)?$|ICD9CM//(?:290[^/]*|294[.]1[^/]*|294[.]2[^/]*|331[.]0[^/]*|331[.]1[^/]*|331[.]82[^/]*)(?://start)?$)
+  # any_diabetes: Claude (from the disease name)
+  any_diabetes:
+    code:
+      regex: ^(?:ICD10CM//(?:E08[^/]*|E09[^/]*|E10[^/]*|E11[^/]*|E13[^/]*)(?://start)?$|ICD9CM//(?:249[^/]*|250[^/]*)(?://start)?$)
+  # any_hypertension: Claude (from the disease name)
+  any_hypertension:
+    code:
+      regex: ^(?:ICD10CM//(?:I10[^/]*|I11[^/]*|I12[^/]*|I13[^/]*|I15[^/]*|I16[^/]*|I1A[^/]*|O10[^/]*|O11[^/]*|O13[^/]*|O14[^/]*|O15[^/]*|O16[^/]*)(?://start)?$|ICD9CM//(?:401[^/]*|402[^/]*|403[^/]*|404[^/]*|405[^/]*|642[^/]*)(?://start)?$)
+  # any_visit_start: OMOP visit_occurrence concepts; Stanford source visit types from the dataset code metadata
+  any_visit_start:
+    code:
+      regex: ^STANFORD_VISIT//.*//start$
+  # arterial_embolism: ICD-10 as in Zhang et al. 2026 (stroke/embolism endpoint); ICD-9-CM equivalent
+  arterial_embolism:
+    code:
+      regex: ^(?:ICD10CM//(?:I74[^/]*)(?://start)?$|ICD9CM//(?:444[^/]*)(?://start)?$)
+  # ascvd_diagnosis: Waxler et al. 2025, Table 23; ICD-9-CM equivalents by Claude
+  ascvd_diagnosis:
+    code:
+      regex: ^(?:ICD10CM//(?:G45[^/]*|I20[.]0[^/]*|I20[.]8[^/]*|I20[.]9[^/]*|I21[^/]*|I22[^/]*|I24[.]9[^/]*|I25[.]11[^/]*|I25[.]7[^/]*|I25[.]810[^/]*|I25[.]812[^/]*|I63[^/]*|I70[.]2[^/]*|I70[.]3[^/]*|I70[.]4[^/]*|I70[.]5[^/]*|I70[.]6[^/]*|I70[.]7[^/]*|I70[.]8[^/]*|I70[.]9[^/]*|I73[.]9[^/]*|I75[.]029[^/]*|I77[.]6[^/]*|Q28[.]8[^/]*|Q87[.]89[^/]*|T82[.]21[^/]*|T82[.]310[^/]*|T82[.]311[^/]*|T82[.]312[^/]*|T82[.]320[^/]*|T82[.]321[^/]*|T82[.]322[^/]*|T82[.]330[^/]*|T82[.]331[^/]*|T82[.]332[^/]*|T82[.]390[^/]*|T82[.]391[^/]*|T82[.]392[^/]*|Z95[.]5[^/]*)(?://start)?$|ICD9CM//(?:410[^/]*|411[.]1[^/]*|413[^/]*|433[.]01[^/]*|433[.]11[^/]*|433[.]21[^/]*|433[.]31[^/]*|433[.]81[^/]*|433[.]91[^/]*|434[^/]*|435[^/]*|440[.]2[^/]*|440[.]3[^/]*|440[.]4[^/]*|440[.]8[^/]*|440[.]9[^/]*|443[.]9[^/]*|447[.]6[^/]*|V45[.]82[^/]*)(?://start)?$)
+  ascvd_diagnosis_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(I25[.]2|I69[.]3|Z86[.]73)|ICD9CM//(412|438|V12[.]54))[^/]*(//start)?$",
+      }
+  ascvd_diagnosis_history:
+    expr: or(ascvd_diagnosis, ascvd_diagnosis_history_code)
+  # aspirin_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena;
+  # codes from the released code summary
+  aspirin_drug:
+    code:
+      any:
+        - RxNorm//1722689//start
+        - RxNorm//198467//start
+        - RxNorm//212033//start
+        - RxNorm//238134//start
+        - RxNorm//243670//start
+        - RxNorm//259081//start
+        - RxNorm//308297//start
+        - RxNorm//308416//start
+        - RxNorm//318272//start
+  # atorvastatin_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in
+  # Athena
+  atorvastatin_drug:
+    code:
+      regex: ^(?:RxNorm//(?:1422084|1422086|1422088|1422089|1422092|1422093|1422094|1422095|1422096|1422097|1422098|1422099|1422100|1422101|259255|2611244|2611247|2611248|2611249|2611250|2611251|2611252|2611253|2611254|262095|2630757|2630759|2630760|2631863|2631866|2631867|329299|367665|370621|404011|404013|405788|410701|437783|574676|597966|597967|597970|597971|597974|597977|597980|597983|597984|597987|597990|597993|617310|617311|617312|617313|617314|617317|617318|617319|617320|750197|750199|750201|750203|750205|750207|750209|750211|750213|750215|750217|750218|750219|750221|750223|750225|750227|750229|750231|750233|750235|750237|750239|83367)(?://start)?$)
+  # atrial_fibrillation_or_flutter: Claude (from the disease name)
+  atrial_fibrillation_or_flutter:
+    code:
+      regex: ^(?:ICD10CM//(?:I48[^/]*)(?://start)?$|ICD9CM//(?:427[.]3[^/]*)(?://start)?$)
+  # atypical_antipsychotic_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm
+  # ingredients); ATC checked in Athena; codes from the released code summary
+  atypical_antipsychotic_drug:
+    code:
+      any:
+        - RxNorm//1040031//start
+        - RxNorm//1040041//start
+        - RxNorm//1235247//start
+        - RxNorm//1431235//start
+        - RxNorm//199387//start
+        - RxNorm//200034//start
+        - RxNorm//283639//start
+        - RxNorm//312076//start
+        - RxNorm//312077//start
+        - RxNorm//312078//start
+        - RxNorm//312079//start
+        - RxNorm//312743//start
+        - RxNorm//312744//start
+        - RxNorm//312745//start
+        - RxNorm//312828//start
+        - RxNorm//312829//start
+        - RxNorm//312830//start
+        - RxNorm//312831//start
+        - RxNorm//312832//start
+        - RxNorm//313776//start
+        - RxNorm//313778//start
+        - RxNorm//314154//start
+        - RxNorm//314155//start
+        - RxNorm//314211//start
+        - RxNorm//314286//start
+        - RxNorm//317174//start
+        - RxNorm//349490//start
+        - RxNorm//349545//start
+        - RxNorm//349547//start
+        - RxNorm//349553//start
+        - RxNorm//351107//start
+        - RxNorm//351108//start
+        - RxNorm//401953//start
+        - RxNorm//401954//start
+        - RxNorm//402131//start
+        - RxNorm//403825//start
+        - RxNorm//485496//start
+        - RxNorm//485968//start
+        - RxNorm//602964//start
+        - RxNorm//616483//start
+        - RxNorm//616487//start
+        - RxNorm//721794//start
+        - RxNorm//853201//start
+  # broad_spectrum_antibiotic: Drug list: Kim et al. 2020 (J Korean Med Sci 35:e241, Table 2, broad-spectrum
+  # antibacterial agents predominantly used for hospital-onset infections in adults, based on the CDC NHSN group of
+  # that name), because the source names no drugs; ATC codes: Claude; imipenem by name: ATC has it only in
+  # combination codes (J01DH51)
+  broad_spectrum_antibiotic:
+    code:
+      regex: ^(?:RxNorm//(?:1011079|1039654|1039657|105139|105245|10627|108910|1114499|1114500|119771|1249627|1314762|1314763|1314765|1314768|1374567|1374569|1374570|1374571|1374573|1374574|1595465|1596027|1596030|1598046|1598047|1598048|1598050|1603840|1603845|1659128|1659130|1659131|1659132|1659133|1659134|1659135|1659137|1659138|1659139|1659148|1659149|1659150|1659151|1659276|1659277|1659278|1659279|1659280|1659281|1659282|1659283|1659284|1659285|1659286|1659287|1659288|1659289|1659290|1659291|1659292|1659293|1659294|1661466|1661559|1661560|1661567|1665086|1665087|1665088|1665089|1665090|1665091|1665092|1665093|1665094|1665095|1665096|1665097|1665098|1665099|1718938|1718940|1718941|1722932|1722933|1722934|1722935|1722936|1722937|1722938|1722939|1722940|1722941|1723155|1723156|1723157|1723160|1726202|1726203|1726204|1726205|1726206|1726207|1726213|1726214|1726215|1726216|1727173|1727174|1727175|1739535|1739536|1739538|1739539|1739541|1739543|1740474|1740476|1740480|1945216|1945218|1946648|1946649|1946651|198288|199445|20481|2058951|2058952|2058953|2059181|2059184|2059186|2059189|206404|206407|206422|206423|206424|207882|208180|208199|2108548|2108550|2108552|2108555|2108575|2108578|213194|2184140|2184142|2184144|2184145|2184147|2191|2285803|2285804|239186|240447|241514|242800|242824|242825|245246|249926|252661|252662|2664893|2664894|2675989|2675990|2675992|2675994|2675995|27130|29561|309293|312442|312444|312447|313416|315066|315178|315208|315209|316830|323975|328612|328620|328622|328636|330127|330129|330277|330500|330502|330755|331028|331030|333393|334366|336212|336320|342891|346219|346234|346271|346428|348719|349223|358706|362755|362802|362804|362909|362950|362977|363353|363515|370563|371337|373467|374147|376669|376858|377081|378280|389025|389026|393376|393377|393482|413807|415060|415080|415815|415816|415858|415859|415860|415861|415862|415863|415864|415865|415866|437023|437557|437558|437559|437560|437561|437562|437563|437564|437565|437566|437567|438402|452839|485574|485575|540728|540729|545257|562056|563941|563994|564501|564644|567242|567245|567260|567261|567262|568576|568579|568583|568615|568621|568901|568920|5690|569462|569470|573117|575086|597823|603086|641|744808|744812|748084|8339|849601|849603|849604|884252|884254|905147|905148|905149|905150|905151|905152|905153|905154|905155|905156|92113|94251)(?://start)?$)
+  # cardiac_arrest_event: Claude; Dataset codes: public item dictionaries and the datasets' code metadata
+  cardiac_arrest_event:
+    code:
+      regex: ^CPT4//92950(//start)?$
+  # chest_radiograph: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  chest_radiograph:
+    code:
+      regex: ^CPT4//(71010|71015|71020|71021|71022|71030|71035|71045|71046|71047|71048)(//start)?$
+  # ckd_stage_3_or_4: Claude (CKD stages 3-4 named by the source)
+  ckd_stage_3_or_4:
+    code:
+      regex: ^(?:ICD10CM//(?:N18[.]3[^/]*|N18[.]4[^/]*)(?://start)?$|ICD9CM//(?:585[.]3[^/]*|585[.]4[^/]*)(?://start)?$)
+  # ckd_stage_3_to_5: Claude (CKD stages 3-5 named by the source)
+  ckd_stage_3_to_5:
+    code:
+      regex: ^(?:ICD10CM//(?:N18[.]3[^/]*|N18[.]4[^/]*|N18[.]5[^/]*)(?://start)?$|ICD9CM//(?:585[.]3[^/]*|585[.]4[^/]*|585[.]5[^/]*)(?://start)?$)
+  # clopidogrel_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena
+  clopidogrel_drug:
+    code:
+      regex: ^(?:RxNorm//(?:213169|309362|329449|32968|368301|374583|573094|749195|749196|749197|749198)(?://start)?$)
+  # clostridioides_difficile_a047: Zhang et al. 2026, Extended Data Table 12; ICD-9-CM equivalent
+  clostridioides_difficile_a047:
+    code:
+      regex: ^(?:ICD10CM//(?:A04[.]7[^/]*)(?://start)?$|ICD9CM//(?:008[.]45[^/]*)(?://start)?$)
+  # colon_cancer_c18: Claude (from the disease name)
+  colon_cancer_c18:
+    code:
+      regex: ^(?:ICD10CM//(?:C18[^/]*)(?://start)?$|ICD9CM//(?:153[^/]*)(?://start)?$)
+  # colorectal_cancer_c18_c20: Claude (from the disease name)
+  colorectal_cancer_c18_c20:
+    code:
+      regex: ^(?:ICD10CM//(?:C18[^/]*|C19[^/]*|C20[^/]*)(?://start)?$|ICD9CM//(?:153[^/]*|154[.]0[^/]*|154[.]1[^/]*)(?://start)?$)
+  colorectal_cancer_c18_c20_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(Z85[.]03|Z85[.]04)|ICD9CM//(V10[.]05|V10[.]06))[^/]*(//start)?$",
+      }
+  colorectal_cancer_c18_c20_history:
+    expr: or(colorectal_cancer_c18_c20, colorectal_cancer_c18_c20_history_code)
+  # copd_exacerbation_j440_j441: Claude (from the disease name)
+  copd_exacerbation_j440_j441:
+    code:
+      regex: ^(?:ICD10CM//(?:J44[.]0[^/]*|J44[.]1[^/]*)(?://start)?$|ICD9CM//(?:491[.]21[^/]*|491[.]22[^/]*|493[.]22[^/]*)(?://start)?$)
+  # copd_raven: Supplementary Table S1 of the source; ICD-9-CM equivalents by Claude
+  copd_raven:
+    code:
+      regex: ^(?:ICD10CM//(?:J40[^/]*|J41[^/]*|J42[^/]*|J43[^/]*|J44[^/]*|J47[^/]*|J98[.]2[^/]*)(?://start)?$|ICD9CM//(?:490[^/]*|491[^/]*|492[^/]*|493[.]2[^/]*|494[^/]*|496[^/]*|518[.]1[^/]*)(?://start)?$)
+  # coronary_or_cerebral_or_leg_artery_disease: Claude (from the disease name)
+  coronary_or_cerebral_or_leg_artery_disease:
+    code:
+      regex: ^(?:ICD10CM//(?:G45[.]0[^/]*|G45[.]1[^/]*|G45[.]2[^/]*|G45[.]3[^/]*|G45[.]8[^/]*|G45[.]9[^/]*|I20[^/]*|I21[^/]*|I22[^/]*|I23[^/]*|I24[^/]*|I25[^/]*|I63[^/]*|I69[.]3[^/]*|I70[.]2[^/]*|I70[.]3[^/]*|I70[.]4[^/]*|I70[.]5[^/]*|I70[.]6[^/]*|I70[.]7[^/]*|I73[.]9[^/]*|Z86[.]73[^/]*|Z95[.]1[^/]*|Z95[.]5[^/]*)(?://start)?$|ICD9CM//(?:410[^/]*|411[^/]*|412[^/]*|413[^/]*|414[^/]*|433[^/]*|434[^/]*|435[^/]*|438[^/]*|440[.]2[^/]*|440[.]3[^/]*|443[.]9[^/]*|V12[.]54[^/]*|V45[.]81[^/]*|V45[.]82[^/]*)(?://start)?$)
+  # crrt: MIMIC-IV items: Lee et al. (227290, 225802); Dataset codes: public item dictionaries and the datasets'
+  # code metadata; standard codes: Claude (CPT 90945/90947 are dialysis other than hemodialysis and include
+  # peritoneal dialysis; ICD-9-CM has no code for it, 39.95 is any hemodialysis)
+  crrt:
+    code:
+      regex: ^(CPT4//(90945|90947)|ICD10PCS//5A1D90Z)(//start)?$
+  # ct_abdomen: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_abdomen:
+    code:
+      regex: ^CPT4//(74150|74160|74170|74174|74175|74176|74177|74178)(//start)?$
+  # ct_chest: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_chest:
+    code:
+      regex: ^CPT4//(71250|71260|71270|71275)(//start)?$
+  # ct_head: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  ct_head:
+    code:
+      regex: ^CPT4//(70450|70460|70470)(//start)?$
+  # dementia_drug: Appendix B Table 2 of Rajamohan et al.
+  dementia_drug:
+    code:
+      regex: ^(?:RxNorm//(?:1100184|1100187|1308568|1308569|1308570|1308571|135447|1359577|1359895|1360107|1360122|1360267|1360423|1599802|1599803|1599804|1599805|1599806|1602584|1602585|1602588|1602589|1602593|1602594|1602595|1805420|1805421|1805422|1805423|1805424|1805425|1805426|1805427|1805428|1805429|1805978|1805980|183379|1858970|1858971|226665|226666|226667|226668|2597442|2597445|2597446|2597447|2597449|2597452|2597453|2597454|2597455|2597456|2597457|2597458|2597459|2597460|285017|310436|310437|312834|312835|312836|314214|314215|330343|330344|330345|331507|331508|331509|331510|331511|364562|366553|367663|371957|372757|373797|374628|384641|384642|406108|413274|429251|439822|446277|446278|4637|483068|483071|491128|574012|574013|574014|574015|575067|577156|579148|583097|583101|583133|602732|602733|602734|602735|602736|602737|607609|607623|6719|702120|725019|725021|725022|725023|725104|725105|751301|751302|860694|860695|860696|860697|860698|860699|860706|860707|860708|860709|860710|860711|860714|860715|860716|860717|860718|860719|860900|860901|860902|860903|996560|996561|996562|996563|996570|996571|996572|996573|996574|996592|996593|996594|996595|996596|996597|996598|996599|996602|996603|996604|996605|996606|996607|996608|996609|996610|996611|996612|996613|996614|996615|996616|996617|996618|996619|996624|996633|996634|996739|996740|996741|996742|996747|996748|996749|996750|996751|996752|996753|996754|997215|997216|997217|997218|997219|997220|997221|997222|997223|997224|997225|997226|997227|997228|997229|997230|998579|998580|998581|998582|998583|998584|998585|998586)(?://start)?$)
+  # dementia_or_mci_diagnosis: Appendix B Table 2 of Rajamohan et al. (ICD-10-CM); ICD-9-CM equivalents by Claude
+  dementia_or_mci_diagnosis:
+    code:
+      regex: ^(?:ICD10CM//(?:F01[^/]*|F02[^/]*|F03[^/]*|F04[^/]*|G23[.]1[^/]*|G30[^/]*|G31[.]0[^/]*|G31[.]1[^/]*|G31[.]83[^/]*|G31[.]84[^/]*|G31[.]85[^/]*|G31[.]9[^/]*)(?://start)?$|ICD9CM//(?:290[^/]*|294[.]0[^/]*|294[.]1[^/]*|294[.]2[^/]*|331[.]0[^/]*|331[.]1[^/]*|331[.]2[^/]*|331[.]6[^/]*|331[.]82[^/]*|331[.]83[^/]*|331[.]9[^/]*)(?://start)?$)
+  # depression_f32_f33: Claude (from the disease name)
+  depression_f32_f33:
+    code:
+      regex: ^(?:ICD10CM//(?:F32[^/]*|F33[^/]*)(?://start)?$|ICD9CM//(?:296[.]2[^/]*|296[.]3[^/]*|311[^/]*)(?://start)?$)
+  # dexamethasone: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  dexamethasone:
+    code:
+      regex: ^(?:RxNorm//(?:1006791|1009390|1011079|1012133|1012256|1012257|1049384|1049385|1049386|1049399|1049400|1049548|1049549|105392|105394|1086699|1086700|1086701|1087756|1087757|1087918|1087919|108882|1089819|1116926|1116927|1145623|1249709|1249710|1249711|1249712|1374371|1374372|1374384|1374385|1374386|1374387|1374388|1374389|1374390|1374391|1374392|1374407|1374408|1374409|1374410|1375104|1375105|1375107|1375114|1375115|1376054|1376056|1376060|1376067|1376068|1376069|1376070|1534288|1534289|1534331|1534398|1812073|1812078|1812079|1812080|1812094|1812095|1812096|1812192|1812194|1869595|1869605|1943549|1943550|1943551|1945071|1945072|197576|197577|197579|197580|197581|197582|197583|197585|1998481|1998482|2045403|2045404|2045406|2045407|2045409|2045410|2045411|205595|205596|205598|205683|205702|205710|205712|205714|205717|208647|2099700|2099701|2108015|2108017|2108018|2108020|2108345|2108348|2118829|2118835|2121587|2121735|2261801|2261802|2265528|2265530|2265532|2265534|2265536|2265538|2265540|2265542|2265544|2286257|2286258|2286261|2387355|2387356|242882|247293|249034|249225|249731|250818|250828|251598|251647|251976|251978|252035|252361|252621|2691147|309684|309686|309696|309699|315061|315773|315774|315775|315776|315777|315778|315779|317346|317629|323884|3264|328266|328743|328765|329677|329678|329679|330437|330802|331791|332981|332982|332983|332984|333672|333673|335018|335274|335766|339981|343033|343040|343643|345816|350217|358548|363170|363216|363482|363486|364896|365689|365691|365692|369461|369516|371720|371721|371724|371725|371728|371729|371730|371735|371736|371737|372476|376210|387080|393267|411225|411549|415363|422009|429196|432822|433622|435681|436510|438141|438688|438701|438872|438882|438883|438885|438889|440457|440625|446662|447036|451789|451790|451961|451974|452064|452194|452195|452787|541473|541474|545158|564044|566561|566574|566581|566582|566593|566601|566603|566605|566608|569236|569239|569259|569260|569261|569262|569263|569264|569269|569270|569271|569272|569273|569312|569314|569340|569462|569470|574173|574624|574679|575233|575411|575412|575413|597006|604028|748083|755976|755977|757087|757088|759481|759696|759697|790877|795716|797022|797023|828344|844882|846192|847225|854175|854176|854177|854179|854180|854181|880649|880655|880656|880657|881354|881355|895521|895525|895526|901647|901648|901649)(?://start)?$)
+  # diabetic_neuropathy_e08_e13: Waxler et al. 2025, Table 23; ICD-9-CM equivalents
+  diabetic_neuropathy_e08_e13:
+    code:
+      regex: ^(?:ICD10CM//(?:E08[.]4[^/]*|E10[.]4[^/]*|E11[.]4[^/]*|E13[.]4[^/]*)(?://start)?$|ICD9CM//(?:249[.]6[^/]*|250[.]6[^/]*)(?://start)?$)
+  # dialysis_status_or_procedure: Claude (from the outcome name in the source)
+  dialysis_status_or_procedure:
+    code:
+      regex: ^(?:ICD10CM//(?:Z49[^/]*|Z99[.]2[^/]*)(?://start)?$|ICD9CM//(?:V45[.]1[^/]*|V56[^/]*)(?://start)?$|ICD10PCS//(?:3E1M39Z|5A1D00Z|5A1D60Z|5A1D70Z|5A1D80Z|5A1D90Z)(?://start)?$|ICD9Proc//(?:39[.]95[^/]*|54[.]98[^/]*)(?://start)?$|CPT4//(?:90935|90937|90945|90947|90951|90952|90953|90954|90955|90956|90957|90958|90959|90960|90961|90962|90963|90964|90965|90966|90967|90968|90969|90970)(?://start)?$)
+  # diastolic_bp_120: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  diastolic_bp_120:
+    code:
+      regex: ^LOINC//(8462-4)(//start)?$
+    value_min: 120
+    value_min_inclusive: true
+    value_max: 300
+    value_max_inclusive: false
+  # drug_documented: Every code of a drug administration; every drug code where the dataset does not tell
+  # administrations apart
+  drug_documented:
+    code:
+      regex: ^(?:RxNorm|RxNorm Extension)//
+  # echocardiogram: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  echocardiogram:
+    code:
+      regex: ^CPT4//(93303|93304|93306|93307|93308|93312|93313|93314|93315|93317|93318)(//start)?$
+  # ed_arrival: Dataset codes: public item dictionaries and the datasets' code metadata
+  ed_arrival:
+    code:
+      regex: ^STANFORD_VISIT//Emergency Services[|][^|]*[|]Hospital Encounter//start$
+  # ed_departure: Dataset codes: public item dictionaries and the datasets' code metadata
+  ed_departure:
+    code:
+      regex: ^STANFORD_VISIT//Emergency Services[|][^|]*[|]Hospital Encounter//end$
+  # ed_visit_start: OMOP visit_occurrence concepts; Stanford source visit types from the dataset code metadata
+  ed_visit_start:
+    code:
+      regex:
+        ^STANFORD_VISIT//((Emergency Services|Emergency)[|][^|]*[|](Hospital Encounter|SHC ED Visit)|Inpatient[|]Emergency[|]Hospital
+        Encounter)//start$
+  # egfr_15_to_30: thresholds: Razavian et al. 2016; LOINC 33914-3, 48642-3 and 48643-1 from Table 3 of the paper,
+  # other LOINC codes of reported eGFR per 1.73 m2 added by Claude (names checked in Athena); codes from the
+  # released code summary
+  egfr_15_to_30:
+    code:
+      any:
+        - LOINC//33914-3
+        - LOINC//48643-1
+        - LOINC//62238-1
+        - LOINC//88293-6
+        - LOINC//98979-8
+    value_max: 30
+    value_min: 15
+    value_min_inclusive: true
+    value_max_inclusive: true
+  # egfr_any: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD); codes from the released code
+  # summary
+  egfr_any:
+    code:
+      any:
+        - LOINC//33914-3
+        - LOINC//62238-1
+        - LOINC//98979-8
+  # egfr_below_15: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD); codes from the released
+  # code summary
+  egfr_below_15:
+    code:
+      any:
+        - LOINC//33914-3
+        - LOINC//62238-1
+        - LOINC//98979-8
+    value_max: 15
+  # egfr_below_45: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD); codes from the released
+  # code summary
+  egfr_below_45:
+    code:
+      any:
+        - LOINC//33914-3
+        - LOINC//62238-1
+        - LOINC//98979-8
+    value_max: 45
+  # egfr_below_60: Claude (LOINC terms for creatinine-based eGFR; the review names MDRD); codes from the released
+  # code summary
+  egfr_below_60:
+    code:
+      any:
+        - LOINC//33914-3
+        - LOINC//62238-1
+        - LOINC//98979-8
+    value_max: 60
+  # ever_smoker: Claude (tobacco use codes; pack-years are not coded)
+  ever_smoker:
+    code:
+      regex: ^(?:ICD10CM//(?:F17[^/]*|Z72[.]0[^/]*|Z87[.]891[^/]*)(?://start)?$|ICD9CM//(?:305[.]1[^/]*|V15[.]82[^/]*)(?://start)?$)
+  # fall_initial_encounter: ICD-10-CM W00-W19 with 7th character A, ICD-9-CM E880-E888 without E887; Claude (from
+  # the outcome name)
+  fall_initial_encounter:
+    code:
+      regex: ^(?:ICD10CM//(?:W00[.]0XXA[^/]*|W00[.]1XXA[^/]*|W00[.]2XXA[^/]*|W00[.]9XXA[^/]*|W01[.]0XXA[^/]*|W01[.]10XA[^/]*|W01[.]110A[^/]*|W01[.]111A[^/]*|W01[.]118A[^/]*|W01[.]119A[^/]*|W01[.]190A[^/]*|W01[.]198A[^/]*|W03[.]XXXA[^/]*|W04[.]XXXA[^/]*|W05[.]0XXA[^/]*|W05[.]1XXA[^/]*|W05[.]2XXA[^/]*|W06[.]XXXA[^/]*|W07[.]XXXA[^/]*|W08[.]XXXA[^/]*|W09[.]0XXA[^/]*|W09[.]1XXA[^/]*|W09[.]2XXA[^/]*|W09[.]8XXA[^/]*|W10[.]0XXA[^/]*|W10[.]1XXA[^/]*|W10[.]2XXA[^/]*|W10[.]8XXA[^/]*|W10[.]9XXA[^/]*|W11[.]XXXA[^/]*|W12[.]XXXA[^/]*|W13[.]0XXA[^/]*|W13[.]1XXA[^/]*|W13[.]2XXA[^/]*|W13[.]3XXA[^/]*|W13[.]4XXA[^/]*|W13[.]8XXA[^/]*|W13[.]9XXA[^/]*|W14[.]XXXA[^/]*|W15[.]XXXA[^/]*|W16[.]011A[^/]*|W16[.]012A[^/]*|W16[.]021A[^/]*|W16[.]022A[^/]*|W16[.]031A[^/]*|W16[.]032A[^/]*|W16[.]111A[^/]*|W16[.]112A[^/]*|W16[.]121A[^/]*|W16[.]122A[^/]*|W16[.]131A[^/]*|W16[.]132A[^/]*|W16[.]211A[^/]*|W16[.]212A[^/]*|W16[.]221A[^/]*|W16[.]222A[^/]*|W16[.]311A[^/]*|W16[.]312A[^/]*|W16[.]321A[^/]*|W16[.]322A[^/]*|W16[.]331A[^/]*|W16[.]332A[^/]*|W16[.]41XA[^/]*|W16[.]42XA[^/]*|W16[.]511A[^/]*|W16[.]512A[^/]*|W16[.]521A[^/]*|W16[.]522A[^/]*|W16[.]531A[^/]*|W16[.]532A[^/]*|W16[.]611A[^/]*|W16[.]612A[^/]*|W16[.]621A[^/]*|W16[.]622A[^/]*|W16[.]711A[^/]*|W16[.]712A[^/]*|W16[.]721A[^/]*|W16[.]722A[^/]*|W16[.]811A[^/]*|W16[.]812A[^/]*|W16[.]821A[^/]*|W16[.]822A[^/]*|W16[.]831A[^/]*|W16[.]832A[^/]*|W16[.]91XA[^/]*|W16[.]92XA[^/]*|W17[.]0XXA[^/]*|W17[.]1XXA[^/]*|W17[.]2XXA[^/]*|W17[.]3XXA[^/]*|W17[.]4XXA[^/]*|W17[.]81XA[^/]*|W17[.]82XA[^/]*|W17[.]89XA[^/]*|W18[.]00XA[^/]*|W18[.]01XA[^/]*|W18[.]02XA[^/]*|W18[.]09XA[^/]*|W18[.]11XA[^/]*|W18[.]12XA[^/]*|W18[.]2XXA[^/]*|W18[.]30XA[^/]*|W18[.]31XA[^/]*|W18[.]39XA[^/]*|W18[.]40XA[^/]*|W18[.]41XA[^/]*|W18[.]42XA[^/]*|W18[.]43XA[^/]*|W18[.]49XA[^/]*|W19[.]XXXA[^/]*)(?://start)?$|ICD9CM//(?:E880[^/]*|E881[^/]*|E882[^/]*|E883[^/]*|E884[^/]*|E885[^/]*|E886[^/]*|E888[^/]*)(?://start)?$)
+  # fentanyl: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  fentanyl:
+    code:
+      regex: ^(?:RxNorm//(?:1053646|1053647|1053649|1053650|1053651|1053652|1053653|1053654|1053655|1053656|1053657|1053658|1053659|1053660|1053661|1053662|1053663|1053664|1053665|1053666|1115544|1115548|1115576|1115578|1233685|1233686|1233687|1237049|1237050|1237052|1237053|1237055|1237056|1237057|1237058|1237059|1237060|1237061|1237062|1237063|1237064|1237065|1237066|1237067|1237068|1237069|1237070|1249593|1249594|1359517|1359673|1359845|1359882|1359916|1359953|1360071|1360194|1360332|1360341|1360489|1487609|1487613|1603494|1603495|1603496|1603497|1603498|1603499|1603500|1603501|1603502|1666831|1666837|1729319|1729321|1734964|1735002|1735003|1735004|1735006|1735007|1735008|1735013|1735056|1735057|1735058|1735060|1735062|1735065|1740007|1740008|1740009|1740010|1806273|1806275|1806414|197696|198402|198403|1992288|1992290|1992292|1992293|205674|2168270|243774|245134|245135|245136|2474266|2474267|2474268|2474269|261106|261107|261108|261109|261110|261184|261185|261186|262071|262219|2629337|2635081|310292|310293|310294|310295|310296|310297|313992|313993|328183|328184|328186|328187|328264|328382|328383|328385|328387|328388|329756|330335|330336|330337|330860|331918|331919|360444|367214|372159|372160|372161|379186|4337|486672|566565|574121|574353|574354|574355|574356|574357|574418|574419|574420|574656|574688|577056|577057|578168|578170|578171|578172|583489|583490|668362|668363|668364|668365|668366|668367|668620|668621|668622|668623|668624|668625|668626|668627|668628|668629|668630|706898|706899|706900|727759|729846|846362|846363|846365|846366|847127|858086|858087|858089|858090|858091|858092|858093|858094|858095|858096|858097|858098|858099|858100|858101|858102|858103|92970)(?://start)?$)
+  # foot_ulcer_in_diabetes: Claude (from the disease name)
+  foot_ulcer_in_diabetes:
+    code:
+      regex: ^(?:ICD10CM//(?:E08[.]621[^/]*|E09[.]621[^/]*|E10[.]621[^/]*|E11[.]621[^/]*|E13[.]621[^/]*|L97[.]4[^/]*|L97[.]5[^/]*)(?://start)?$|ICD9CM//(?:707[.]14[^/]*|707[.]15[^/]*)(?://start)?$)
+  foot_ulcer_in_diabetes_history_code:
+    code: { regex: "^(ICD10CM//Z86[.]31)[^/]*(//start)?$" }
+  foot_ulcer_in_diabetes_history:
+    expr: or(foot_ulcer_in_diabetes, foot_ulcer_in_diabetes_history_code)
+  # gastrostomy_tube_placement: Claude (CPT codes from the procedure name, the source publishes no code list);
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  gastrostomy_tube_placement:
+    code:
+      regex: ^CPT4//(43246|49440|43830|43653)(//start)?$
+  # gcs_12_or_less: Threshold: Lopez Alcaraz et al. (MDS-ICU, Table 8). LOINC codes and dataset codes: Claude, from
+  # LOINC and the datasets' code metadata
+  gcs_12_or_less:
+    code:
+      regex: ^LOINC//(9269-2|35088-4)(//start)?$
+    value_min: 2
+    value_min_inclusive: false
+    value_max: 12
+    value_max_inclusive: true
+  # gcs_measured: Lopez Alcaraz et al. (MDS-ICU, Table 8). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  gcs_measured:
+    code:
+      regex: ^LOINC//(9269-2|35088-4)(//start)?$
+    value_min: 2
+    value_min_inclusive: false
+  # glucose_60_or_less: Threshold: Murata et al. as quoted by Wei et al. (Table 1). LOINC codes and dataset codes:
+  # Claude, from LOINC and the datasets' code metadata
+  glucose_60_or_less:
+    code:
+      regex: ^LOINC//(2345-7|2339-0)(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 60
+    value_max_inclusive: true
+  # glucose_70_or_less: Threshold: Mathioudakis et al.; Wei et al. (Table 1). LOINC codes and dataset codes: Claude,
+  # from LOINC and the datasets' code metadata
+  glucose_70_or_less:
+    code:
+      regex: ^LOINC//(2345-7|2339-0)(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 70
+    value_max_inclusive: true
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code:
+      regex: ^LOINC//(2345-7|2339-0)(//start)?$
+    value_min: 180
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # glucose_lowering_drug: Claude (ATC A10, drugs used in diabetes; the paper lists no drugs); codes from the
+  # released code summary
+  glucose_lowering_drug:
+    code:
+      regex: ^(?:(?:RxNorm//(?:1(?:100702//start|3734(?:63//start|71//start)|4885(?:69//start|74//start)|5(?:4(?:4916//start|56(?:58//start|66//start))|51(?:295//start|304//start))|6(?:04539//start|5(?:2(?:239//start|6(?:39//start|44//start))|3(?:196//start|202//start))|700(?:11//start|21//start))|731315//start|807(?:8(?:88//start|94//start)|91(?:5//start|7//start))|99(?:13(?:06//start|16//start)|24(?:5//start|6//start|7//start)))|2(?:00(?:132//start|2(?:419//start|5(?:6//start|7//start|8//start)))|179744//start|20065(?:2//start|6//start)|39(?:57(?:77//start|83//start)|8841//start)|4(?:2120//start|9220//start)|553501//start|601761//start)|3(?:1(?:0(?:4(?:8(?:8//start|9//start)|90//start)|53(?:4//start|7//start))|10(?:34//start|4(?:0//start|1//start|8//start))|244(?:0//start|1//start)|4(?:006//start|142//start)|5107//start|7573//start)|51297//start)|484322//start|6650(?:3(?:3//start|8//start)|42//start)|8(?:47(?:1(?:87//start|91//start)|2(?:3(?:0//start|9//start)|52//start)|915//start)|6(?:09(?:75//start|81//start)|1(?:0(?:0(?:4//start|7//start)|10//start)|769//start))|97122//start)))$)
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code:
+      regex: ^LOINC//(2345-7|2339-0)(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 3000
+    value_max_inclusive: false
+  # hba1c_above_6_5: Threshold: Steinberg et al. (Table 1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  hba1c_above_6_5:
+    code:
+      regex: ^LOINC//(4548-4|17856-6)(//start)?$
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # hba1c_result: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hba1c_result:
+    code:
+      regex: ^LOINC//(4548-4|17856-6)(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  # heart_failure_or_cardiomyopathy_i42: Dippel et al. (I11.0, I13.0, I13.2, any I42 or I50); ICD-9-CM equivalents
+  # by Claude
+  heart_failure_or_cardiomyopathy_i42:
+    code:
+      regex: ^(?:ICD10CM//(?:I11[.]0[^/]*|I13[.]0[^/]*|I13[.]2[^/]*|I42[^/]*|I50[^/]*)(?://start)?$|ICD9CM//(?:402[.]01[^/]*|402[.]11[^/]*|402[.]91[^/]*|404[.]01[^/]*|404[.]03[^/]*|404[.]11[^/]*|404[.]13[^/]*|404[.]91[^/]*|404[.]93[^/]*|425[^/]*|428[^/]*)(?://start)?$)
+  # heart_failure_or_hypertensive_hf: Claude (ICD-10 I11.0, I13.0, I13.2 and I50 for heart failure, hypertensive
+  # heart failure included)
+  heart_failure_or_hypertensive_hf:
+    code:
+      regex: ^(?:ICD10CM//(?:I11[.]0[^/]*|I13[.]0[^/]*|I13[.]2[^/]*|I50[^/]*)(?://start)?$|ICD9CM//(?:402[.]01[^/]*|402[.]11[^/]*|402[.]91[^/]*|404[.]01[^/]*|404[.]03[^/]*|404[.]11[^/]*|404[.]13[^/]*|404[.]91[^/]*|404[.]93[^/]*|428[^/]*)(?://start)?$)
+  # heart_failure_raven: Supplementary Table S1 of the source; ICD-9-CM equivalents by Claude
+  heart_failure_raven:
+    code:
+      regex: ^(?:ICD10CM//(?:I09[.]81[^/]*|I11[.]0[^/]*|I13[.]0[^/]*|I13[.]2[^/]*|I50[^/]*)(?://start)?$|ICD9CM//(?:398[.]91[^/]*|402[.]01[^/]*|402[.]11[^/]*|402[.]91[^/]*|404[.]01[^/]*|404[.]03[^/]*|404[.]11[^/]*|404[.]13[^/]*|404[.]91[^/]*|404[.]93[^/]*|428[^/]*)(?://start)?$)
+  # heart_rate_130: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_130:
+    code:
+      regex: ^LOINC//(8867-4)(//start)?$
+    value_min: 130
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # heart_rate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_measured:
+    code:
+      regex: ^LOINC//(8867-4)(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # hemoglobin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  hemoglobin_measured_1:
+    code:
+      regex: ^LOINC//718-7(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  hemoglobin_measured_2:
+    code:
+      regex: ^LOINC//30313-1(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 30
+    value_max_inclusive: false
+  hemoglobin_measured:
+    expr: or(hemoglobin_measured_1, hemoglobin_measured_2)
+  # hepatic_decompensation: Claude (from "ascites, hepatic encephalopathy, variceal bleeding"); K72.9 because
+  # hepatic encephalopathy was indexed to it before K76.82 (October 2022)
+  hepatic_decompensation:
+    code:
+      regex: ^(?:ICD10CM//(?:I85[.]01[^/]*|I85[.]11[^/]*|K70[.]11[^/]*|K70[.]31[^/]*|K70[.]41[^/]*|K71[.]51[^/]*|K72[.]11[^/]*|K72[.]9[^/]*|K76[.]82[^/]*|R18[.]8[^/]*)(?://start)?$|ICD9CM//(?:456[.]0[^/]*|456[.]20[^/]*|572[.]2[^/]*|789[.]5(?:|[^1/][^/]*))(?://start)?$)
+  # hip_fracture_active_treatment: Claude: ICD-10-CM codes of the named sites with a 7th character for active
+  # treatment (listed from Athena); ICD-9-CM has no such character
+  hip_fracture_active_treatment:
+    code:
+      regex: ^(?:ICD10CM//(?:M80[.]051A[^/]*|M80[.]052A[^/]*|M80[.]059A[^/]*|M80[.]851A[^/]*|M80[.]852A[^/]*|M80[.]859A[^/]*|S72[.]001A[^/]*|S72[.]001B[^/]*|S72[.]001C[^/]*|S72[.]002A[^/]*|S72[.]002B[^/]*|S72[.]002C[^/]*|S72[.]009A[^/]*|S72[.]009B[^/]*|S72[.]009C[^/]*|S72[.]011A[^/]*|S72[.]011B[^/]*|S72[.]011C[^/]*|S72[.]012A[^/]*|S72[.]012B[^/]*|S72[.]012C[^/]*|S72[.]019A[^/]*|S72[.]019B[^/]*|S72[.]019C[^/]*|S72[.]021A[^/]*|S72[.]021B[^/]*|S72[.]021C[^/]*|S72[.]022A[^/]*|S72[.]022B[^/]*|S72[.]022C[^/]*|S72[.]023A[^/]*|S72[.]023B[^/]*|S72[.]023C[^/]*|S72[.]024A[^/]*|S72[.]024B[^/]*|S72[.]024C[^/]*|S72[.]025A[^/]*|S72[.]025B[^/]*|S72[.]025C[^/]*|S72[.]026A[^/]*|S72[.]026B[^/]*|S72[.]026C[^/]*|S72[.]031A[^/]*|S72[.]031B[^/]*|S72[.]031C[^/]*|S72[.]032A[^/]*|S72[.]032B[^/]*|S72[.]032C[^/]*|S72[.]033A[^/]*|S72[.]033B[^/]*|S72[.]033C[^/]*|S72[.]034A[^/]*|S72[.]034B[^/]*|S72[.]034C[^/]*|S72[.]035A[^/]*|S72[.]035B[^/]*|S72[.]035C[^/]*|S72[.]036A[^/]*|S72[.]036B[^/]*|S72[.]036C[^/]*|S72[.]041A[^/]*|S72[.]041B[^/]*|S72[.]041C[^/]*|S72[.]042A[^/]*|S72[.]042B[^/]*|S72[.]042C[^/]*|S72[.]043A[^/]*|S72[.]043B[^/]*|S72[.]043C[^/]*|S72[.]044A[^/]*|S72[.]044B[^/]*|S72[.]044C[^/]*|S72[.]045A[^/]*|S72[.]045B[^/]*|S72[.]045C[^/]*|S72[.]046A[^/]*|S72[.]046B[^/]*|S72[.]046C[^/]*|S72[.]051A[^/]*|S72[.]051B[^/]*|S72[.]051C[^/]*|S72[.]052A[^/]*|S72[.]052B[^/]*|S72[.]052C[^/]*|S72[.]059A[^/]*|S72[.]059B[^/]*|S72[.]059C[^/]*|S72[.]061A[^/]*|S72[.]061B[^/]*|S72[.]061C[^/]*|S72[.]062A[^/]*|S72[.]062B[^/]*|S72[.]062C[^/]*|S72[.]063A[^/]*|S72[.]063B[^/]*|S72[.]063C[^/]*|S72[.]064A[^/]*|S72[.]064B[^/]*|S72[.]064C[^/]*|S72[.]065A[^/]*|S72[.]065B[^/]*|S72[.]065C[^/]*|S72[.]066A[^/]*|S72[.]066B[^/]*|S72[.]066C[^/]*|S72[.]091A[^/]*|S72[.]091B[^/]*|S72[.]091C[^/]*|S72[.]092A[^/]*|S72[.]092B[^/]*|S72[.]092C[^/]*|S72[.]099A[^/]*|S72[.]099B[^/]*|S72[.]099C[^/]*|S72[.]101A[^/]*|S72[.]101B[^/]*|S72[.]101C[^/]*|S72[.]102A[^/]*|S72[.]102B[^/]*|S72[.]102C[^/]*|S72[.]109A[^/]*|S72[.]109B[^/]*|S72[.]109C[^/]*|S72[.]111A[^/]*|S72[.]111B[^/]*|S72[.]111C[^/]*|S72[.]112A[^/]*|S72[.]112B[^/]*|S72[.]112C[^/]*|S72[.]113A[^/]*|S72[.]113B[^/]*|S72[.]113C[^/]*|S72[.]114A[^/]*|S72[.]114B[^/]*|S72[.]114C[^/]*|S72[.]115A[^/]*|S72[.]115B[^/]*|S72[.]115C[^/]*|S72[.]116A[^/]*|S72[.]116B[^/]*|S72[.]116C[^/]*|S72[.]121A[^/]*|S72[.]121B[^/]*|S72[.]121C[^/]*|S72[.]122A[^/]*|S72[.]122B[^/]*|S72[.]122C[^/]*|S72[.]123A[^/]*|S72[.]123B[^/]*|S72[.]123C[^/]*|S72[.]124A[^/]*|S72[.]124B[^/]*|S72[.]124C[^/]*|S72[.]125A[^/]*|S72[.]125B[^/]*|S72[.]125C[^/]*|S72[.]126A[^/]*|S72[.]126B[^/]*|S72[.]126C[^/]*|S72[.]131A[^/]*|S72[.]131B[^/]*|S72[.]131C[^/]*|S72[.]132A[^/]*|S72[.]132B[^/]*|S72[.]132C[^/]*|S72[.]133A[^/]*|S72[.]133B[^/]*|S72[.]133C[^/]*|S72[.]134A[^/]*|S72[.]134B[^/]*|S72[.]134C[^/]*|S72[.]135A[^/]*|S72[.]135B[^/]*|S72[.]135C[^/]*|S72[.]136A[^/]*|S72[.]136B[^/]*|S72[.]136C[^/]*|S72[.]141A[^/]*|S72[.]141B[^/]*|S72[.]141C[^/]*|S72[.]142A[^/]*|S72[.]142B[^/]*|S72[.]142C[^/]*|S72[.]143A[^/]*|S72[.]143B[^/]*|S72[.]143C[^/]*|S72[.]144A[^/]*|S72[.]144B[^/]*|S72[.]144C[^/]*|S72[.]145A[^/]*|S72[.]145B[^/]*|S72[.]145C[^/]*|S72[.]146A[^/]*|S72[.]146B[^/]*|S72[.]146C[^/]*|S72[.]21XA[^/]*|S72[.]21XB[^/]*|S72[.]21XC[^/]*|S72[.]22XA[^/]*|S72[.]22XB[^/]*|S72[.]22XC[^/]*|S72[.]23XA[^/]*|S72[.]23XB[^/]*|S72[.]23XC[^/]*|S72[.]24XA[^/]*|S72[.]24XB[^/]*|S72[.]24XC[^/]*|S72[.]25XA[^/]*|S72[.]25XB[^/]*|S72[.]25XC[^/]*|S72[.]26XA[^/]*|S72[.]26XB[^/]*|S72[.]26XC[^/]*)(?://start)?$|ICD9CM//(?:733[.]14[^/]*|820[^/]*)(?://start)?$)
+  # hyperprolactinemia: ICD-10 codes of the source (p. 56); ICD-9-CM equivalents by Claude
+  hyperprolactinemia:
+    code:
+      regex: ^(?:ICD10CM//(?:E22[.]1[^/]*)(?://start)?$|ICD9CM//(?:253[.]1[^/]*)(?://start)?$)
+  # hypoglycemia_e16_e1164: Han et al. (2018): KCD-10 E16.x, E11.63, E13.63, E14.63; ICD-10-CM and ICD-9-CM
+  # equivalents by Claude
+  hypoglycemia_e16_e1164:
+    code:
+      regex: ^(?:ICD10CM//(?:E10[.]64[^/]*|E11[.]64[^/]*|E13[.]64[^/]*|E16[.]0[^/]*|E16[.]1[^/]*|E16[.]2[^/]*)(?://start)?$|ICD9CM//(?:251[.]0[^/]*|251[.]1[^/]*|251[.]2[^/]*)(?://start)?$)
+  # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  icu_treatment_record:
+    code:
+      regex: ^(STANFORD_VISIT|Visit|VISIT_DETAIL)//.*//start$
+  # infusion_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event; Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  infusion_record:
+    code:
+      regex: ^(STANFORD_VISIT|Visit|VISIT_DETAIL)//.*//start$
+  # injury: Claude (injuries, ICD-10-CM S00-T14; burns, poisoning and late effects left out)
+  injury:
+    code:
+      regex: ^(?:ICD10CM//(?:S00[^/]*|S01[^/]*|S02[^/]*|S03[^/]*|S04[^/]*|S05[^/]*|S06[^/]*|S07[^/]*|S08[^/]*|S09[^/]*|S10[^/]*|S11[^/]*|S12[^/]*|S13[^/]*|S14[^/]*|S15[^/]*|S16[^/]*|S17[^/]*|S19[^/]*|S20[^/]*|S21[^/]*|S22[^/]*|S23[^/]*|S24[^/]*|S25[^/]*|S26[^/]*|S27[^/]*|S28[^/]*|S29[^/]*|S30[^/]*|S31[^/]*|S32[^/]*|S33[^/]*|S34[^/]*|S35[^/]*|S36[^/]*|S37[^/]*|S38[^/]*|S39[^/]*|S40[^/]*|S41[^/]*|S42[^/]*|S43[^/]*|S44[^/]*|S45[^/]*|S46[^/]*|S47[^/]*|S48[^/]*|S49[^/]*|S50[^/]*|S51[^/]*|S52[^/]*|S53[^/]*|S54[^/]*|S55[^/]*|S56[^/]*|S57[^/]*|S58[^/]*|S59[^/]*|S60[^/]*|S61[^/]*|S62[^/]*|S63[^/]*|S64[^/]*|S65[^/]*|S66[^/]*|S67[^/]*|S68[^/]*|S69[^/]*|S70[^/]*|S71[^/]*|S72[^/]*|S73[^/]*|S74[^/]*|S75[^/]*|S76[^/]*|S77[^/]*|S78[^/]*|S79[^/]*|S80[^/]*|S81[^/]*|S82[^/]*|S83[^/]*|S84[^/]*|S85[^/]*|S86[^/]*|S87[^/]*|S88[^/]*|S89[^/]*|S90[^/]*|S91[^/]*|S92[^/]*|S93[^/]*|S94[^/]*|S95[^/]*|S96[^/]*|S97[^/]*|S98[^/]*|S99[^/]*|T07[^/]*|T14[^/]*)(?://start)?$|ICD9CM//(?:800[^/]*|801[^/]*|802[^/]*|803[^/]*|804[^/]*|805[^/]*|806[^/]*|807[^/]*|808[^/]*|809[^/]*|810[^/]*|811[^/]*|812[^/]*|813[^/]*|814[^/]*|815[^/]*|816[^/]*|817[^/]*|818[^/]*|819[^/]*|820[^/]*|821[^/]*|822[^/]*|823[^/]*|824[^/]*|825[^/]*|826[^/]*|827[^/]*|828[^/]*|829[^/]*|830[^/]*|831[^/]*|832[^/]*|833[^/]*|834[^/]*|835[^/]*|836[^/]*|837[^/]*|838[^/]*|839[^/]*|840[^/]*|841[^/]*|842[^/]*|843[^/]*|844[^/]*|845[^/]*|846[^/]*|847[^/]*|848[^/]*|850[^/]*|851[^/]*|852[^/]*|853[^/]*|854[^/]*|860[^/]*|861[^/]*|862[^/]*|863[^/]*|864[^/]*|865[^/]*|866[^/]*|867[^/]*|868[^/]*|869[^/]*|870[^/]*|871[^/]*|872[^/]*|873[^/]*|874[^/]*|875[^/]*|876[^/]*|877[^/]*|878[^/]*|879[^/]*|880[^/]*|881[^/]*|882[^/]*|883[^/]*|884[^/]*|885[^/]*|886[^/]*|887[^/]*|890[^/]*|891[^/]*|892[^/]*|893[^/]*|894[^/]*|895[^/]*|896[^/]*|897[^/]*|900[^/]*|901[^/]*|902[^/]*|903[^/]*|904[^/]*|910[^/]*|911[^/]*|912[^/]*|913[^/]*|914[^/]*|915[^/]*|916[^/]*|917[^/]*|918[^/]*|919[^/]*|920[^/]*|921[^/]*|922[^/]*|923[^/]*|924[^/]*|925[^/]*|926[^/]*|927[^/]*|928[^/]*|929[^/]*|950[^/]*|951[^/]*|952[^/]*|953[^/]*|954[^/]*|955[^/]*|956[^/]*|957[^/]*|958[^/]*|959[^/]*)(?://start)?$)
+  # insulin_drug: Zhang et al. 2026, Extended Data Table 8 (brand and generic names), as ATC A10A and RxNorm
+  # ingredients; codes from the released code summary
+  insulin_drug:
+    code:
+      any:
+        - RxNorm//1604539//start
+        - RxNorm//1652239//start
+        - RxNorm//1652639//start
+        - RxNorm//1652644//start
+        - RxNorm//1653196//start
+        - RxNorm//1653202//start
+        - RxNorm//1654862//start
+        - RxNorm//1670011//start
+        - RxNorm//1670021//start
+        - RxNorm//1731315//start
+        - RxNorm//2002419//start
+        - RxNorm//2179744//start
+        - RxNorm//242120//start
+        - RxNorm//249220//start
+        - RxNorm//311028//start
+        - RxNorm//311034//start
+        - RxNorm//311040//start
+        - RxNorm//311041//start
+        - RxNorm//311048//start
+        - RxNorm//351297//start
+        - RxNorm//484322//start
+        - RxNorm//847187//start
+        - RxNorm//847191//start
+        - RxNorm//847230//start
+        - RxNorm//847239//start
+        - RxNorm//847252//start
+  # invasive_breast_cancer: Claude (from the disease name)
+  invasive_breast_cancer:
+    code:
+      regex: ^(?:ICD10CM//(?:C50[^/]*)(?://start)?$|ICD9CM//(?:174[^/]*|175[^/]*)(?://start)?$)
+  invasive_breast_cancer_history_code:
+    code: { regex: "^(ICD10CM//Z85[.]3|ICD9CM//V10[.]3)[^/]*(//start)?$" }
+  invasive_breast_cancer_history:
+    expr: or(invasive_breast_cancer, invasive_breast_cancer_history_code)
+  # invasive_ventilation: MIMIC-IV items: Lee et al. (224385, 225792); HiRID, AUMCdb, eICU: ricu concept
+  # mech_vent/vent_start; Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  invasive_ventilation:
+    code:
+      regex: ^(CPT4//(31500|94002|94003)|ICD10PCS//(0BH17EZ|0BH18EZ|5A1935Z|5A1945Z|5A1955Z)|ICD9Proc//(96[.]04|96[.]70|96[.]71|96[.]72))(//start)?$
+  # kidney_failure_with_replacement_therapy: Claude (from "renal replacement therapy / ESRD"): end-stage renal
+  # disease, dialysis dependence or care, kidney transplant status
+  kidney_failure_with_replacement_therapy:
+    code:
+      regex: ^(?:ICD10CM//(?:N18[.]6[^/]*|Z49[^/]*|Z94[.]0[^/]*|Z99[.]2[^/]*)(?://start)?$|ICD9CM//(?:585[.]6[^/]*|V42[.]0[^/]*|V45[.]1[^/]*|V56[^/]*)(?://start)?$)
+  # kidney_transplant_status_or_procedure: Claude (from the outcome name in the source)
+  kidney_transplant_status_or_procedure:
+    code:
+      regex: ^(?:ICD10CM//(?:T86[.]1[^/]*|Z94[.]0[^/]*)(?://start)?$|ICD9CM//(?:996[.]81[^/]*|V42[.]0[^/]*)(?://start)?$|ICD10PCS//(?:0TY00Z0|0TY00Z1|0TY00Z2|0TY10Z0|0TY10Z1|0TY10Z2)(?://start)?$|ICD9Proc//(?:55[.]69[^/]*)(?://start)?$|CPT4//(?:50360|50365)(?://start)?$)
+  # knee_osteoarthritis_m17: ICD-10 list in Supplementary Table 1 of the source (M17); ICD-9-CM equivalents by
+  # Claude
+  knee_osteoarthritis_m17:
+    code:
+      regex: ^(?:ICD10CM//(?:M17[^/]*)(?://start)?$|ICD9CM//(?:715[.]16[^/]*|715[.]26[^/]*|715[.]36[^/]*|715[.]96[^/]*)(?://start)?$)
+  # lab_anemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC codes and
+  # dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_anemia_severe_1:
+    code:
+      regex: ^LOINC//718-7(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 7
+    value_max_inclusive: false
+  lab_anemia_severe_2:
+    code:
+      regex: ^LOINC//30313-1(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 7
+    value_max_inclusive: false
+  lab_anemia_severe:
+    expr: or(lab_anemia_severe_1, lab_anemia_severe_2)
+  # lab_hyperkalemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyperkalemia_severe:
+    code:
+      regex: ^LOINC//(2823-3|6298-4)(//start)?$
+    value_min: 7
+    value_min_inclusive: false
+    value_max: 20
+    value_max_inclusive: false
+  # lab_hypoglycemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hypoglycemia_severe:
+    code:
+      regex: ^LOINC//(2345-7|2339-0)(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 54
+    value_max_inclusive: false
+  # lab_hyponatremia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_hyponatremia_severe_1:
+    code:
+      regex: ^LOINC//2951-2(//start)?$
+    value_min: 50
+    value_min_inclusive: false
+    value_max: 125
+    value_max_inclusive: false
+  lab_hyponatremia_severe_2:
+    code:
+      regex: ^LOINC//2947-0(//start)?$
+    value_min: 50
+    value_min_inclusive: false
+    value_max: 125
+    value_max_inclusive: false
+  lab_hyponatremia_severe:
+    expr: or(lab_hyponatremia_severe_1, lab_hyponatremia_severe_2)
+  # lab_neutropenia_severe: Threshold: Lemmon et al. (Methods). LOINC codes and dataset codes: Claude, from LOINC
+  # and the datasets' code metadata
+  lab_neutropenia_severe:
+    code:
+      regex: ^LOINC//(751-8)(//start)?$
+    value_max: 0.5
+    value_max_inclusive: false
+  # lab_thrombocytopenia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  lab_thrombocytopenia_severe:
+    code:
+      regex: ^LOINC//777-3(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 50
+    value_max_inclusive: false
+  # lipid_lowering_drug: Claude (ATC C10, lipid modifying agents; the paper lists no drugs); codes from the released
+  # code summary
+  lipid_lowering_drug:
+    code:
+      any:
+        - RxNorm//1048445//start
+        - RxNorm//1098134//start
+        - RxNorm//1098141//start
+        - RxNorm//1665895//start
+        - RxNorm//1801279//start
+        - RxNorm//197903//start
+        - RxNorm//197904//start
+        - RxNorm//197905//start
+        - RxNorm//198024//start
+        - RxNorm//198211//start
+        - RxNorm//200345//start
+        - RxNorm//259255//start
+        - RxNorm//310459//start
+        - RxNorm//312961//start
+        - RxNorm//312962//start
+        - RxNorm//314231//start
+        - RxNorm//349287//start
+        - RxNorm//349556//start
+        - RxNorm//351133//start
+        - RxNorm//476349//start
+        - RxNorm//476350//start
+        - RxNorm//477560//start
+        - RxNorm//477562//start
+        - RxNorm//617310//start
+        - RxNorm//617311//start
+        - RxNorm//617312//start
+        - RxNorm//73//start
+        - RxNorm//848943//start
+        - RxNorm//849080//start
+        - RxNorm//859419//start
+        - RxNorm//859424//start
+        - RxNorm//859747//start
+        - RxNorm//859751//start
+        - RxNorm//866910//start
+        - RxNorm//904458//start
+        - RxNorm//904467//start
+        - RxNorm//904475//start
+        - RxNorm//904481//start
+  # lisinopril_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena
+  lisinopril_drug:
+    code:
+      regex: ^(?:RxNorm//(?:103966|104375|104376|104377|104378|1806881|1806883|1806884|1806886|1806887|1806890|197884|197885|197886|197887|201379|201380|201381|201382|205326|206763|206764|206765|206766|206770|206771|207961|207963|207965|213482|29046|311353|311354|314076|314077|316151|316152|316153|316154|316155|316156|368248|368484|368865|369303|369397|372613|372614|541944|541945|541946|563471|563609|563610|563611|563612|565844|565845|565846|565847|567574|567575|567576|567577|567581|567582|568692|568694|568696|573370|823969|823970|823971|823980|823982|823984|823986)(?://start)?$)
+  # liver_transplant_status: Claude (from "liver transplantation")
+  liver_transplant_status:
+    code:
+      regex: ^(?:ICD10CM//(?:Z94[.]4[^/]*)(?://start)?$|ICD9CM//(?:V42[.]7[^/]*)(?://start)?$)
+  # losartan_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena
+  losartan_drug:
+    code:
+      regex: ^(?:RxNorm//(?:252576|2709034|2709036|2709039|2709041|2709044|2709046|335174|368240|372650|372651|379504|52175|823962|979463|979464|979465|979466|979467|979468|979469|979470|979471|979472|979473|979480|979481|979482|979484|979485|979486|979487|979492|979493|979494|979496|979497)(?://start)?$)
+  # low_molecular_weight_heparin: ATC and RxNorm ingredients checked in Athena
+  low_molecular_weight_heparin:
+    code:
+      regex: ^(?:RxNorm//(?:1036855|1233976|1245458|1359477|1359510|1359549|1359604|1359696|1359740|1359781|1359854|1359868|1359890|1360007|1360019|1360029|1360182|1360220|1360465|201488|249819|251272|2618838|2618839|2618840|2618841|2618842|2618843|321208|342799|342872|362788|363000|363135|371679|372012|374638|376834|413228|413808|413809|415269|415320|415379|438891|439030|451380|451808|452215|452792|452838|545075|67031|67108|67109|69646|727382|727559|727561|727722|727880|753110|759594|802055|802056|854227|854228|854231|854232|854235|854236|854238|854239|854241|854242|854244|854245|854246|854247|854248|854249|854252|854253|854255|854256|861356|861357|861358|861359|861360|861361|861362|861363|861364|861365|861366|978712|978713|978714|978715|978716|978717|978718|978719|978720|978721|978722|978723|978724|978725|978726|978727|978732|978733|978734|978735|978736|978737|978738|978739|978740|978741|978744|978745|978746|978747|978754|978755|978756|978757|978759|978760|978773|978774|978775|978776|978777|978778)(?://start)?$)
+  # lower_limb_amputation: Claude (from the procedure name); names checked in Athena
+  lower_limb_amputation:
+    code:
+      regex: ^(?:ICD10PCS//(?:0Y6[^/]*)(?://start)?$|ICD9Proc//(?:84[.]10[^/]*|84[.]11[^/]*|84[.]12[^/]*|84[.]13[^/]*|84[.]14[^/]*|84[.]15[^/]*|84[.]16[^/]*|84[.]17[^/]*|84[.]18[^/]*|84[.]19[^/]*)(?://start)?$|CPT4//(?:27290|27295|27590|27591|27592|27596|27598|27880|27881|27882|27886|27888|27889|28800|28805|28810|28820|28825)(?://start)?$)
+  lower_limb_amputation_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(Z89[.]4|Z89[.]5|Z89[.]6)|ICD9CM//V49[.]7)[^/]*(//start)?$",
+      }
+  lower_limb_amputation_history:
+    expr: or(lower_limb_amputation, lower_limb_amputation_history_code)
+  # lumbar_puncture: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
+  # public item dictionaries and the datasets' code metadata
+  lumbar_puncture:
+    code:
+      regex: ^CPT4//(62270|62272|62328|62329)(//start)?$
+  # lung_cancer_c34: Claude (from the disease name)
+  lung_cancer_c34:
+    code:
+      regex: ^(?:ICD10CM//(?:C34[^/]*)(?://start)?$|ICD9CM//(?:162[.]2[^/]*|162[.]3[^/]*|162[.]4[^/]*|162[.]5[^/]*|162[.]8[^/]*|162[.]9[^/]*)(?://start)?$)
+  lung_cancer_c34_history_code:
+    code: { regex: "^(ICD10CM//Z85[.]11|ICD9CM//V10[.]11)[^/]*(//start)?$" }
+  lung_cancer_c34_history:
+    expr: or(lung_cancer_c34, lung_cancer_c34_history_code)
+  # mace_diagnosis: Zhang et al. 2026, Extended Data Table 10; ICD-9-CM as the dev stroke and infarction predicates
+  mace_diagnosis:
+    code:
+      regex: ^(?:ICD10CM//(?:I21[^/]*|I22[^/]*|I60[^/]*|I61[^/]*|I62[^/]*|I63[^/]*)(?://start)?$|ICD9CM//(?:410[^/]*|430[^/]*|431[^/]*|432[^/]*|433[.]01[^/]*|433[.]11[^/]*|433[.]21[^/]*|433[.]31[^/]*|433[.]81[^/]*|433[.]91[^/]*|434[^/]*)(?://start)?$)
+  mace_diagnosis_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(I25[.]2|I69[.]0|I69[.]1|I69[.]2|I69[.]3|Z86[.]73)|ICD9CM//(412|438|V12[.]54))[^/]*(//start)?$",
+      }
+  mace_diagnosis_history:
+    expr: or(mace_diagnosis, mace_diagnosis_history_code)
+  # major_bleeding: Zhang et al. 2026, Extended Data Table 12 (major bleeding), changed by Claude: K92.0 and K92.1
+  # (vomiting blood, black stools) added, N02 (recurrent haematuria, a kidney disease) replaced by R31.0 (visible
+  # blood in urine); ICD-9-CM equivalents by Claude
+  major_bleeding:
+    code:
+      regex: ^(?:ICD10CM//(?:D62[^/]*|I60[^/]*|I61[^/]*|I62[^/]*|I85[.]01[^/]*|I97[.]4[^/]*|I97[.]6[^/]*|K25[.]0[^/]*|K26[.]0[^/]*|K29[.]01[^/]*|K92[.]0[^/]*|K92[.]1[^/]*|K92[.]2[^/]*|R04[.]2[^/]*|R04[.]89[^/]*|R31[.]0[^/]*|R58[^/]*)(?://start)?$|ICD9CM//(?:285[.]1[^/]*|430[^/]*|431[^/]*|432[^/]*|456[.]0[^/]*|459[.]0[^/]*|531[.]0[^/]*|532[.]0[^/]*|535[.]01[^/]*|578[^/]*|599[.]71[^/]*|786[.]3[^/]*)(?://start)?$)
+  major_bleeding_history_code:
+    code: { regex: "^(ICD10CM//(I69[.]0|I69[.]1|I69[.]2))[^/]*(//start)?$" }
+  major_bleeding_history:
+    expr: or(major_bleeding, major_bleeding_history_code)
+  # major_bleeding_zhang_list: Zhang et al. 2026, Extended Data Table 12 (major bleeding); ICD-9-CM equivalents by
+  # Claude
+  major_bleeding_zhang_list:
+    code:
+      regex: ^(?:ICD10CM//(?:D62[^/]*|I60[^/]*|I61[^/]*|I62[^/]*|I85[.]01[^/]*|I97[.]4[^/]*|I97[.]6[^/]*|K25[.]0[^/]*|K26[.]0[^/]*|K29[.]01[^/]*|K92[.]2[^/]*|N02[^/]*|R04[.]2[^/]*|R04[.]89[^/]*|R58[^/]*)(?://start)?$|ICD9CM//(?:285[.]1[^/]*|430[^/]*|431[^/]*|432[^/]*|456[.]0[^/]*|459[.]0[^/]*|531[.]0[^/]*|532[.]0[^/]*|535[.]01[^/]*|578[.]9[^/]*|599[.]7[^/]*|786[.]3[^/]*)(?://start)?$)
+  major_bleeding_zhang_list_history_code:
+    code: { regex: "^(ICD10CM//(I69[.]0|I69[.]1|I69[.]2))[^/]*(//start)?$" }
+  major_bleeding_zhang_list_history:
+    expr: or(major_bleeding_zhang_list, major_bleeding_zhang_list_history_code)
+  # major_osteoporotic_fracture_active_treatment: Claude: ICD-10-CM codes of the named sites with a 7th character
+  # for active treatment (listed from Athena); ICD-9-CM has no such character
+  major_osteoporotic_fracture_active_treatment:
+    code:
+      regex: ^(?:ICD10CM//(?:M48[.]50XA[^/]*|M48[.]51XA[^/]*|M48[.]52XA[^/]*|M48[.]53XA[^/]*|M48[.]54XA[^/]*|M48[.]55XA[^/]*|M48[.]56XA[^/]*|M48[.]57XA[^/]*|M48[.]58XA[^/]*|M80[.]021A[^/]*|M80[.]022A[^/]*|M80[.]029A[^/]*|M80[.]031A[^/]*|M80[.]032A[^/]*|M80[.]039A[^/]*|M80[.]051A[^/]*|M80[.]052A[^/]*|M80[.]059A[^/]*|M80[.]08XA[^/]*|M80[.]821A[^/]*|M80[.]822A[^/]*|M80[.]829A[^/]*|M80[.]831A[^/]*|M80[.]832A[^/]*|M80[.]839A[^/]*|M80[.]851A[^/]*|M80[.]852A[^/]*|M80[.]859A[^/]*|M80[.]88XA[^/]*|S22[.]000A[^/]*|S22[.]000B[^/]*|S22[.]001A[^/]*|S22[.]001B[^/]*|S22[.]002A[^/]*|S22[.]002B[^/]*|S22[.]008A[^/]*|S22[.]008B[^/]*|S22[.]009A[^/]*|S22[.]009B[^/]*|S22[.]010A[^/]*|S22[.]010B[^/]*|S22[.]011A[^/]*|S22[.]011B[^/]*|S22[.]012A[^/]*|S22[.]012B[^/]*|S22[.]018A[^/]*|S22[.]018B[^/]*|S22[.]019A[^/]*|S22[.]019B[^/]*|S22[.]020A[^/]*|S22[.]020B[^/]*|S22[.]021A[^/]*|S22[.]021B[^/]*|S22[.]022A[^/]*|S22[.]022B[^/]*|S22[.]028A[^/]*|S22[.]028B[^/]*|S22[.]029A[^/]*|S22[.]029B[^/]*|S22[.]030A[^/]*|S22[.]030B[^/]*|S22[.]031A[^/]*|S22[.]031B[^/]*|S22[.]032A[^/]*|S22[.]032B[^/]*|S22[.]038A[^/]*|S22[.]038B[^/]*|S22[.]039A[^/]*|S22[.]039B[^/]*|S22[.]040A[^/]*|S22[.]040B[^/]*|S22[.]041A[^/]*|S22[.]041B[^/]*|S22[.]042A[^/]*|S22[.]042B[^/]*|S22[.]048A[^/]*|S22[.]048B[^/]*|S22[.]049A[^/]*|S22[.]049B[^/]*|S22[.]050A[^/]*|S22[.]050B[^/]*|S22[.]051A[^/]*|S22[.]051B[^/]*|S22[.]052A[^/]*|S22[.]052B[^/]*|S22[.]058A[^/]*|S22[.]058B[^/]*|S22[.]059A[^/]*|S22[.]059B[^/]*|S22[.]060A[^/]*|S22[.]060B[^/]*|S22[.]061A[^/]*|S22[.]061B[^/]*|S22[.]062A[^/]*|S22[.]062B[^/]*|S22[.]068A[^/]*|S22[.]068B[^/]*|S22[.]069A[^/]*|S22[.]069B[^/]*|S22[.]070A[^/]*|S22[.]070B[^/]*|S22[.]071A[^/]*|S22[.]071B[^/]*|S22[.]072A[^/]*|S22[.]072B[^/]*|S22[.]078A[^/]*|S22[.]078B[^/]*|S22[.]079A[^/]*|S22[.]079B[^/]*|S22[.]080A[^/]*|S22[.]080B[^/]*|S22[.]081A[^/]*|S22[.]081B[^/]*|S22[.]082A[^/]*|S22[.]082B[^/]*|S22[.]088A[^/]*|S22[.]088B[^/]*|S22[.]089A[^/]*|S22[.]089B[^/]*|S32[.]000A[^/]*|S32[.]000B[^/]*|S32[.]001A[^/]*|S32[.]001B[^/]*|S32[.]002A[^/]*|S32[.]002B[^/]*|S32[.]008A[^/]*|S32[.]008B[^/]*|S32[.]009A[^/]*|S32[.]009B[^/]*|S32[.]010A[^/]*|S32[.]010B[^/]*|S32[.]011A[^/]*|S32[.]011B[^/]*|S32[.]012A[^/]*|S32[.]012B[^/]*|S32[.]018A[^/]*|S32[.]018B[^/]*|S32[.]019A[^/]*|S32[.]019B[^/]*|S32[.]020A[^/]*|S32[.]020B[^/]*|S32[.]021A[^/]*|S32[.]021B[^/]*|S32[.]022A[^/]*|S32[.]022B[^/]*|S32[.]028A[^/]*|S32[.]028B[^/]*|S32[.]029A[^/]*|S32[.]029B[^/]*|S32[.]030A[^/]*|S32[.]030B[^/]*|S32[.]031A[^/]*|S32[.]031B[^/]*|S32[.]032A[^/]*|S32[.]032B[^/]*|S32[.]038A[^/]*|S32[.]038B[^/]*|S32[.]039A[^/]*|S32[.]039B[^/]*|S32[.]040A[^/]*|S32[.]040B[^/]*|S32[.]041A[^/]*|S32[.]041B[^/]*|S32[.]042A[^/]*|S32[.]042B[^/]*|S32[.]048A[^/]*|S32[.]048B[^/]*|S32[.]049A[^/]*|S32[.]049B[^/]*|S32[.]050A[^/]*|S32[.]050B[^/]*|S32[.]051A[^/]*|S32[.]051B[^/]*|S32[.]052A[^/]*|S32[.]052B[^/]*|S32[.]058A[^/]*|S32[.]058B[^/]*|S32[.]059A[^/]*|S32[.]059B[^/]*|S42[.]201A[^/]*|S42[.]201B[^/]*|S42[.]202A[^/]*|S42[.]202B[^/]*|S42[.]209A[^/]*|S42[.]209B[^/]*|S42[.]211A[^/]*|S42[.]211B[^/]*|S42[.]212A[^/]*|S42[.]212B[^/]*|S42[.]213A[^/]*|S42[.]213B[^/]*|S42[.]214A[^/]*|S42[.]214B[^/]*|S42[.]215A[^/]*|S42[.]215B[^/]*|S42[.]216A[^/]*|S42[.]216B[^/]*|S42[.]221A[^/]*|S42[.]221B[^/]*|S42[.]222A[^/]*|S42[.]222B[^/]*|S42[.]223A[^/]*|S42[.]223B[^/]*|S42[.]224A[^/]*|S42[.]224B[^/]*|S42[.]225A[^/]*|S42[.]225B[^/]*|S42[.]226A[^/]*|S42[.]226B[^/]*|S42[.]231A[^/]*|S42[.]231B[^/]*|S42[.]232A[^/]*|S42[.]232B[^/]*|S42[.]239A[^/]*|S42[.]239B[^/]*|S42[.]241A[^/]*|S42[.]241B[^/]*|S42[.]242A[^/]*|S42[.]242B[^/]*|S42[.]249A[^/]*|S42[.]249B[^/]*|S42[.]251A[^/]*|S42[.]251B[^/]*|S42[.]252A[^/]*|S42[.]252B[^/]*|S42[.]253A[^/]*|S42[.]253B[^/]*|S42[.]254A[^/]*|S42[.]254B[^/]*|S42[.]255A[^/]*|S42[.]255B[^/]*|S42[.]256A[^/]*|S42[.]256B[^/]*|S42[.]261A[^/]*|S42[.]261B[^/]*|S42[.]262A[^/]*|S42[.]262B[^/]*|S42[.]263A[^/]*|S42[.]263B[^/]*|S42[.]264A[^/]*|S42[.]264B[^/]*|S42[.]265A[^/]*|S42[.]265B[^/]*|S42[.]266A[^/]*|S42[.]266B[^/]*|S42[.]271A[^/]*|S42[.]272A[^/]*|S42[.]279A[^/]*|S42[.]291A[^/]*|S42[.]291B[^/]*|S42[.]292A[^/]*|S42[.]292B[^/]*|S42[.]293A[^/]*|S42[.]293B[^/]*|S42[.]294A[^/]*|S42[.]294B[^/]*|S42[.]295A[^/]*|S42[.]295B[^/]*|S42[.]296A[^/]*|S42[.]296B[^/]*|S52[.]501A[^/]*|S52[.]501B[^/]*|S52[.]501C[^/]*|S52[.]502A[^/]*|S52[.]502B[^/]*|S52[.]502C[^/]*|S52[.]509A[^/]*|S52[.]509B[^/]*|S52[.]509C[^/]*|S52[.]511A[^/]*|S52[.]511B[^/]*|S52[.]511C[^/]*|S52[.]512A[^/]*|S52[.]512B[^/]*|S52[.]512C[^/]*|S52[.]513A[^/]*|S52[.]513B[^/]*|S52[.]513C[^/]*|S52[.]514A[^/]*|S52[.]514B[^/]*|S52[.]514C[^/]*|S52[.]515A[^/]*|S52[.]515B[^/]*|S52[.]515C[^/]*|S52[.]516A[^/]*|S52[.]516B[^/]*|S52[.]516C[^/]*|S52[.]521A[^/]*|S52[.]522A[^/]*|S52[.]529A[^/]*|S52[.]531A[^/]*|S52[.]531B[^/]*|S52[.]531C[^/]*|S52[.]532A[^/]*|S52[.]532B[^/]*|S52[.]532C[^/]*|S52[.]539A[^/]*|S52[.]539B[^/]*|S52[.]539C[^/]*|S52[.]541A[^/]*|S52[.]541B[^/]*|S52[.]541C[^/]*|S52[.]542A[^/]*|S52[.]542B[^/]*|S52[.]542C[^/]*|S52[.]549A[^/]*|S52[.]549B[^/]*|S52[.]549C[^/]*|S52[.]551A[^/]*|S52[.]551B[^/]*|S52[.]551C[^/]*|S52[.]552A[^/]*|S52[.]552B[^/]*|S52[.]552C[^/]*|S52[.]559A[^/]*|S52[.]559B[^/]*|S52[.]559C[^/]*|S52[.]561A[^/]*|S52[.]561B[^/]*|S52[.]561C[^/]*|S52[.]562A[^/]*|S52[.]562B[^/]*|S52[.]562C[^/]*|S52[.]569A[^/]*|S52[.]569B[^/]*|S52[.]569C[^/]*|S52[.]571A[^/]*|S52[.]571B[^/]*|S52[.]571C[^/]*|S52[.]572A[^/]*|S52[.]572B[^/]*|S52[.]572C[^/]*|S52[.]579A[^/]*|S52[.]579B[^/]*|S52[.]579C[^/]*|S52[.]591A[^/]*|S52[.]591B[^/]*|S52[.]591C[^/]*|S52[.]592A[^/]*|S52[.]592B[^/]*|S52[.]592C[^/]*|S52[.]599A[^/]*|S52[.]599B[^/]*|S52[.]599C[^/]*|S52[.]601A[^/]*|S52[.]601B[^/]*|S52[.]601C[^/]*|S52[.]602A[^/]*|S52[.]602B[^/]*|S52[.]602C[^/]*|S52[.]609A[^/]*|S52[.]609B[^/]*|S52[.]609C[^/]*|S52[.]611A[^/]*|S52[.]611B[^/]*|S52[.]611C[^/]*|S52[.]612A[^/]*|S52[.]612B[^/]*|S52[.]612C[^/]*|S52[.]613A[^/]*|S52[.]613B[^/]*|S52[.]613C[^/]*|S52[.]614A[^/]*|S52[.]614B[^/]*|S52[.]614C[^/]*|S52[.]615A[^/]*|S52[.]615B[^/]*|S52[.]615C[^/]*|S52[.]616A[^/]*|S52[.]616B[^/]*|S52[.]616C[^/]*|S52[.]621A[^/]*|S52[.]622A[^/]*|S52[.]629A[^/]*|S52[.]691A[^/]*|S52[.]691B[^/]*|S52[.]691C[^/]*|S52[.]692A[^/]*|S52[.]692B[^/]*|S52[.]692C[^/]*|S52[.]699A[^/]*|S52[.]699B[^/]*|S52[.]699C[^/]*|S72[.]001A[^/]*|S72[.]001B[^/]*|S72[.]001C[^/]*|S72[.]002A[^/]*|S72[.]002B[^/]*|S72[.]002C[^/]*|S72[.]009A[^/]*|S72[.]009B[^/]*|S72[.]009C[^/]*|S72[.]011A[^/]*|S72[.]011B[^/]*|S72[.]011C[^/]*|S72[.]012A[^/]*|S72[.]012B[^/]*|S72[.]012C[^/]*|S72[.]019A[^/]*|S72[.]019B[^/]*|S72[.]019C[^/]*|S72[.]021A[^/]*|S72[.]021B[^/]*|S72[.]021C[^/]*|S72[.]022A[^/]*|S72[.]022B[^/]*|S72[.]022C[^/]*|S72[.]023A[^/]*|S72[.]023B[^/]*|S72[.]023C[^/]*|S72[.]024A[^/]*|S72[.]024B[^/]*|S72[.]024C[^/]*|S72[.]025A[^/]*|S72[.]025B[^/]*|S72[.]025C[^/]*|S72[.]026A[^/]*|S72[.]026B[^/]*|S72[.]026C[^/]*|S72[.]031A[^/]*|S72[.]031B[^/]*|S72[.]031C[^/]*|S72[.]032A[^/]*|S72[.]032B[^/]*|S72[.]032C[^/]*|S72[.]033A[^/]*|S72[.]033B[^/]*|S72[.]033C[^/]*|S72[.]034A[^/]*|S72[.]034B[^/]*|S72[.]034C[^/]*|S72[.]035A[^/]*|S72[.]035B[^/]*|S72[.]035C[^/]*|S72[.]036A[^/]*|S72[.]036B[^/]*|S72[.]036C[^/]*|S72[.]041A[^/]*|S72[.]041B[^/]*|S72[.]041C[^/]*|S72[.]042A[^/]*|S72[.]042B[^/]*|S72[.]042C[^/]*|S72[.]043A[^/]*|S72[.]043B[^/]*|S72[.]043C[^/]*|S72[.]044A[^/]*|S72[.]044B[^/]*|S72[.]044C[^/]*|S72[.]045A[^/]*|S72[.]045B[^/]*|S72[.]045C[^/]*|S72[.]046A[^/]*|S72[.]046B[^/]*|S72[.]046C[^/]*|S72[.]051A[^/]*|S72[.]051B[^/]*|S72[.]051C[^/]*|S72[.]052A[^/]*|S72[.]052B[^/]*|S72[.]052C[^/]*|S72[.]059A[^/]*|S72[.]059B[^/]*|S72[.]059C[^/]*|S72[.]061A[^/]*|S72[.]061B[^/]*|S72[.]061C[^/]*|S72[.]062A[^/]*|S72[.]062B[^/]*|S72[.]062C[^/]*|S72[.]063A[^/]*|S72[.]063B[^/]*|S72[.]063C[^/]*|S72[.]064A[^/]*|S72[.]064B[^/]*|S72[.]064C[^/]*|S72[.]065A[^/]*|S72[.]065B[^/]*|S72[.]065C[^/]*|S72[.]066A[^/]*|S72[.]066B[^/]*|S72[.]066C[^/]*|S72[.]091A[^/]*|S72[.]091B[^/]*|S72[.]091C[^/]*|S72[.]092A[^/]*|S72[.]092B[^/]*|S72[.]092C[^/]*|S72[.]099A[^/]*|S72[.]099B[^/]*|S72[.]099C[^/]*|S72[.]101A[^/]*|S72[.]101B[^/]*|S72[.]101C[^/]*|S72[.]102A[^/]*|S72[.]102B[^/]*|S72[.]102C[^/]*|S72[.]109A[^/]*|S72[.]109B[^/]*|S72[.]109C[^/]*|S72[.]111A[^/]*|S72[.]111B[^/]*|S72[.]111C[^/]*|S72[.]112A[^/]*|S72[.]112B[^/]*|S72[.]112C[^/]*|S72[.]113A[^/]*|S72[.]113B[^/]*|S72[.]113C[^/]*|S72[.]114A[^/]*|S72[.]114B[^/]*|S72[.]114C[^/]*|S72[.]115A[^/]*|S72[.]115B[^/]*|S72[.]115C[^/]*|S72[.]116A[^/]*|S72[.]116B[^/]*|S72[.]116C[^/]*|S72[.]121A[^/]*|S72[.]121B[^/]*|S72[.]121C[^/]*|S72[.]122A[^/]*|S72[.]122B[^/]*|S72[.]122C[^/]*|S72[.]123A[^/]*|S72[.]123B[^/]*|S72[.]123C[^/]*|S72[.]124A[^/]*|S72[.]124B[^/]*|S72[.]124C[^/]*|S72[.]125A[^/]*|S72[.]125B[^/]*|S72[.]125C[^/]*|S72[.]126A[^/]*|S72[.]126B[^/]*|S72[.]126C[^/]*|S72[.]131A[^/]*|S72[.]131B[^/]*|S72[.]131C[^/]*|S72[.]132A[^/]*|S72[.]132B[^/]*|S72[.]132C[^/]*|S72[.]133A[^/]*|S72[.]133B[^/]*|S72[.]133C[^/]*|S72[.]134A[^/]*|S72[.]134B[^/]*|S72[.]134C[^/]*|S72[.]135A[^/]*|S72[.]135B[^/]*|S72[.]135C[^/]*|S72[.]136A[^/]*|S72[.]136B[^/]*|S72[.]136C[^/]*|S72[.]141A[^/]*|S72[.]141B[^/]*|S72[.]141C[^/]*|S72[.]142A[^/]*|S72[.]142B[^/]*|S72[.]142C[^/]*|S72[.]143A[^/]*|S72[.]143B[^/]*|S72[.]143C[^/]*|S72[.]144A[^/]*|S72[.]144B[^/]*|S72[.]144C[^/]*|S72[.]145A[^/]*|S72[.]145B[^/]*|S72[.]145C[^/]*|S72[.]146A[^/]*|S72[.]146B[^/]*|S72[.]146C[^/]*|S72[.]21XA[^/]*|S72[.]21XB[^/]*|S72[.]21XC[^/]*|S72[.]22XA[^/]*|S72[.]22XB[^/]*|S72[.]22XC[^/]*|S72[.]23XA[^/]*|S72[.]23XB[^/]*|S72[.]23XC[^/]*|S72[.]24XA[^/]*|S72[.]24XB[^/]*|S72[.]24XC[^/]*|S72[.]25XA[^/]*|S72[.]25XB[^/]*|S72[.]25XC[^/]*|S72[.]26XA[^/]*|S72[.]26XB[^/]*|S72[.]26XC[^/]*)(?://start)?$|ICD9CM//(?:733[.]11[^/]*|733[.]12[^/]*|733[.]13[^/]*|733[.]14[^/]*|805[.]2[^/]*|805[.]4[^/]*|805[.]8[^/]*|812[.]0[^/]*|812[.]1[^/]*|813[.]4[^/]*|813[.]5[^/]*|820[^/]*)(?://start)?$)
+  # malignant_neoplasm_not_skin: Claude (malignant neoplasms C00-C96 without non-melanoma skin cancer)
+  malignant_neoplasm_not_skin:
+    code:
+      regex: ^(?:ICD10CM//(?:C00[^/]*|C01[^/]*|C02[^/]*|C03[^/]*|C04[^/]*|C05[^/]*|C06[^/]*|C07[^/]*|C08[^/]*|C09[^/]*|C10[^/]*|C11[^/]*|C12[^/]*|C13[^/]*|C14[^/]*|C15[^/]*|C16[^/]*|C17[^/]*|C18[^/]*|C19[^/]*|C20[^/]*|C21[^/]*|C22[^/]*|C23[^/]*|C24[^/]*|C25[^/]*|C26[^/]*|C30[^/]*|C31[^/]*|C32[^/]*|C33[^/]*|C34[^/]*|C37[^/]*|C38[^/]*|C39[^/]*|C40[^/]*|C41[^/]*|C43[^/]*|C45[^/]*|C46[^/]*|C47[^/]*|C48[^/]*|C49[^/]*|C4A[^/]*|C50[^/]*|C51[^/]*|C52[^/]*|C53[^/]*|C54[^/]*|C55[^/]*|C56[^/]*|C57[^/]*|C58[^/]*|C60[^/]*|C61[^/]*|C62[^/]*|C63[^/]*|C64[^/]*|C65[^/]*|C66[^/]*|C67[^/]*|C68[^/]*|C69[^/]*|C70[^/]*|C71[^/]*|C72[^/]*|C73[^/]*|C74[^/]*|C75[^/]*|C76[^/]*|C77[^/]*|C78[^/]*|C79[^/]*|C7A[^/]*|C7B[^/]*|C80[^/]*|C81[^/]*|C82[^/]*|C83[^/]*|C84[^/]*|C85[^/]*|C86[^/]*|C88[^/]*|C90[^/]*|C91[^/]*|C92[^/]*|C93[^/]*|C94[^/]*|C95[^/]*|C96[^/]*)(?://start)?$|ICD9CM//(?:140[^/]*|141[^/]*|142[^/]*|143[^/]*|144[^/]*|145[^/]*|146[^/]*|147[^/]*|148[^/]*|149[^/]*|150[^/]*|151[^/]*|152[^/]*|153[^/]*|154[^/]*|155[^/]*|156[^/]*|157[^/]*|158[^/]*|159[^/]*|160[^/]*|161[^/]*|162[^/]*|163[^/]*|164[^/]*|165[^/]*|170[^/]*|171[^/]*|172[^/]*|174[^/]*|175[^/]*|176[^/]*|179[^/]*|180[^/]*|181[^/]*|182[^/]*|183[^/]*|184[^/]*|185[^/]*|186[^/]*|187[^/]*|188[^/]*|189[^/]*|190[^/]*|191[^/]*|192[^/]*|193[^/]*|194[^/]*|195[^/]*|196[^/]*|197[^/]*|198[^/]*|199[^/]*|200[^/]*|201[^/]*|202[^/]*|203[^/]*|204[^/]*|205[^/]*|206[^/]*|207[^/]*|208[^/]*|209[.]0[^/]*|209[.]1[^/]*|209[.]2[^/]*|209[.]3[^/]*|209[.]7[^/]*)(?://start)?$)
+  # map_value: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  map_value:
+    code:
+      regex: ^LOINC//8478-0(//start)?$
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 300
+    value_max_inclusive: false
+  # mean_bp_below_65: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  mean_bp_below_65:
+    code:
+      regex: ^LOINC//8478-0(//start)?$
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 65
+    value_max_inclusive: false
+  # memory_complaint: Claude (from the disease name)
+  memory_complaint:
+    code:
+      regex: ^(?:ICD10CM//(?:R41[.]1[^/]*|R41[.]2[^/]*|R41[.]3[^/]*)(?://start)?$|ICD9CM//(?:780[.]93[^/]*)(?://start)?$)
+  # menopause_record: Claude (from the disease name)
+  menopause_record:
+    code:
+      regex: ^(?:ICD10CM//(?:N95[.]1[^/]*|Z78[.]0[^/]*)(?://start)?$|ICD9CM//(?:627[.]2[^/]*|V49[.]81[^/]*)(?://start)?$)
+  # metoprolol_drug: Zhang et al. 2026, Extended Data Table 10 (ingredient RxCUI); ATC equivalent checked in Athena
+  metoprolol_drug:
+    code:
+      regex: ^(?:RxNorm//(?:102314|102315|104332|1111439|1370474|1370476|1370483|1370485|1370489|1370491|1370496|1370500|1370502|1370507|1370512|141833|141834|1606346|1606347|1606348|1606349|1740909|1740911|1740913|1740914|1744258|1744259|1744260|1999027|1999031|1999032|1999033|1999034|1999035|1999036|1999037|1999038|201331|201332|201333|201334|201335|201336|2047762|2047763|2047766|2047767|2047768|2047769|2047770|2047771|2047772|2047773|2047774|2047775|2047776|246267|250082|2712142|2712144|2712147|2712148|2712150|2712152|2723024|2723025|2723026|2723027|323895|328469|328470|331561|335209|361782|361785|368483|368639|368651|368757|369580|372889|372890|372891|376261|378660|379254|411867|431608|431674|432659|433855|433891|434380|439559|439560|440425|446468|446677|562971|562972|687068|687069|6918|865577|866411|866412|866414|866415|866416|866418|866419|866421|866422|866423|866426|866427|866429|866430|866431|866435|866436|866438|866439|866440|866452|866455|866456|866457|866461|866463|866464|866465|866466|866472|866475|866476|866477|866479|866482|866491|866496|866497|866498|866500|866502|866504|866506|866507|866508|866509|866510|866511|866512|866513|866514|866515|866516|866846|866924|977351|977357|977358|977361|977362|977394)(?://start)?$)
+  # morphine: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  morphine:
+    code:
+      regex: ^(?:RxNorm//(?:102639|103927|104932|104934|104935|104937|104938|104940|104941|104942|104944|104945|104946|104952|104954|104955|104956|106841|1086310|1190284|1190775|1190785|1190921|1232113|1303728|1303729|1303730|1303731|1303732|1303733|1303735|1303736|1303737|1303738|1303739|1303740|1303741|1303742|1359519|1359521|1359852|1359980|1360048|1360106|1360180|1442790|151107|151108|151109|151110|152585|153659|153660|153661|153662|153663|1728776|1728779|1728783|1728784|1728785|1728786|1728789|1728791|1728792|1728794|1728796|1728800|1728801|1728802|1728803|1728805|1728806|1728999|1729023|1729196|1729197|1729198|1731517|1731518|1731520|1731522|1731523|1731526|1731530|1731531|1731537|1731538|1731545|1731577|1731986|1731987|1731988|1731989|1731990|1731991|1731993|1731994|1731995|1731996|1731998|1731999|1732000|1732003|1732004|1732006|1732007|1732011|1732012|1732014|1732015|1732136|1732137|1732138|1732878|1733080|1745877|1745878|1745881|1745882|1745885|1745886|1745887|1745888|1745889|1745890|1745891|1745892|1745893|1855384|1871434|1871436|1871437|1871440|1871441|1871442|1871443|1871444|1871445|1871446|1872234|2003714|2003715|2055304|2055305|2055307|2055308|2055310|2055311|2055312|2358230|250304|250305|251801|328697|328781|331140|335250|353617|362743|363067|364086|364766|366218|366919|367140|367971|369896|372956|372959|372960|372961|372965|372966|374654|375568|375882|376173|384590|384592|385938|386099|446545|561993|563067|563827|563829|7052|746938|795791|795792|828712|828713|828714|828715|828716|828717|828718|828719|844445|844446|844447|844448|844449|859955|859960|859963|859966|859968|859971|863539|863542|863546|863549|863551|863554|863844|863845|863846|863847|863848|863849|863850|863851|863852|863853|863854|863855|863856|863857|891872|891874|891875|891876|891877|891878|891879|891881|891882|891883|891885|891886|891888|891889|891890|891891|891893|891894|892296|892297|892298|892299|892300|892301|892342|892343|892344|892345|892346|892349|892350|892351|892352|892353|892354|892355|892356|892357|892358|892359|892364|892366|892471|892473|892476|892478|892488|892489|892493|892494|892495|892496|892521|892524|892530|892531|892532|892554|892555|892556|892559|892560|892573|892574|892579|892580|892581|892582|892583|892588|892589|892590|892591|892596|892597|892598|892608|892614|892624|892625|892626|892627|892636|892637|892642|892643|892644|892645|892646|892647|892648|892649|892651|892652|892657|892658|892659|892660|892669|892670|892671|892672|892673|892683|894773|894779|894780|894781|894782|894787|894788|894789|894790|894801|894802|894803|894804|894805|894806|894808|894810|894812|894813|894814|894815|894816|894910|894911|894912|894913|894914|894918|894926|894930|894931|894932|894933|894938|894941|894942|894969|894970|894971|894972|894975|894976|894983|894984|894985|894986|894997|895003|895012|895014|895016|895027|895194|895199|895201|895202|895206|895207|895208|895209|895212|895213|895214|895217|895218|895219|895221|895228|895232|895233|895237|895238|895239|895240|895247|895824|895836|895837|895838|895839|895842|895843|895844|895845|895846|895847|895848|895849|895850|895851|895852|895854|895855|895857|895858|895860|895861|895864|895866|895867|895869|895870|895871|895888|895925|895930|895931|895932|895933|895973|895975|895978|93199|977279|977280|977281|977282|977283|977284|977292|977293|977294|977295|977296|977297|977298|977299|977301|977304|977317|977319|977329|977332|977333|977402|977403|977404|977405|977406|998212|998213)(?://start)?$)
+  # mri_brain: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  mri_brain:
+    code:
+      regex: ^CPT4//(70551|70552|70553)(//start)?$
+  # myocardial_infarction_i21_i23: Supplementary Table S1 of the source; ICD-9-CM equivalents by Claude
+  myocardial_infarction_i21_i23:
+    code:
+      regex: ^(?:ICD10CM//(?:I21[^/]*|I22[^/]*|I23[^/]*)(?://start)?$|ICD9CM//(?:410[^/]*)(?://start)?$)
+  myocardial_infarction_i21_i23_history_code:
+    code: { regex: "^(ICD10CM//I25[.]2|ICD9CM//412)[^/]*(//start)?$" }
+  myocardial_infarction_i21_i23_history:
+    expr: or(myocardial_infarction_i21_i23, myocardial_infarction_i21_i23_history_code)
+  # nephropathy_diagnosis: Claude (the source names "diagnosis of nephropathy"; its Read codes are not published)
+  nephropathy_diagnosis:
+    code:
+      regex: ^(?:ICD10CM//(?:E10[.]2[^/]*|E11[.]2[^/]*|E13[.]2[^/]*|I12[^/]*|I13[^/]*|N00[^/]*|N01[^/]*|N02[^/]*|N03[^/]*|N04[^/]*|N05[^/]*|N06[^/]*|N07[^/]*|N08[^/]*|N14[^/]*)(?://start)?$|ICD9CM//(?:250[.]4[^/]*|403[^/]*|404[^/]*|580[^/]*|581[^/]*|582[^/]*|583[^/]*)(?://start)?$)
+  # operation_end: Dataset codes: public item dictionaries and the datasets' code metadata; CPT anaesthesia range:
+  # Claude
+  operation_end:
+    code:
+      regex: ^CPT4//(0010[0-35-9]|001[1-9][0-9]|00[2-4][0-9]{2}|005[0-5][0-9]|006[0-9]{2}|007[0-24-9][0-9]|00730|0080[0-9]|008[2-9][0-9]|009[0-9]{2}|01[0-7][0-9]{2}|018[0-6][0-9])(//start)?$
+  # opioid_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); hydrocodone by
+  # name: N02A has it only in combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-
+  # ingredient, because the task is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A;
+  # codes from the released code summary
+  opioid_drug:
+    code:
+      regex: ^(?:(?:RxNorm//(?:1(?:0(?:1060(?:0//start|4//start)|49(?:2(?:14//start|2(?:1//start|5//start))|5(?:02//start|43//start|63//start|74//start|84//start|9(?:3//start|9//start))|6(?:04//start|1(?:1//start|5//start|8//start)|21//start|8(?:3//start|6//start)|96//start)))|43(?:2969//start|3251//start)|6(?:03495//start|6569(?:2//start|9//start))|7(?:2(?:3206//start|4(?:276//start|338//start)|8(?:783//start|80(?:0//start|2//start)|999//start)|95(?:78//start|84//start))|3(?:1993//start|2006//start|5003//start))|8(?:09097//start|601(?:2(?:7//start|9//start)|37//start|48//start|5(?:1//start|4//start|7//start)))|97696//start)|24513(?:4//start|5//start|6//start)|3(?:10295//start|5126(?:4//start|5//start|6//start|7//start))|5(?:489//start|77057//start)|7(?:052//start|27759//start)|8(?:3(?:0196//start|3(?:036//start|709//start)|5603//start|6395//start)|5(?:69(?:03//start|40//start|87//start|99//start)|7(?:0(?:0(?:2//start|5//start)|99//start)|1(?:07//start|18//start))|8798//start)|6(?:14(?:7(?:3//start|6//start)|94//start)|47(?:06//start|1(?:4//start|8//start)|6(?:1//start|9//start)))|9(?:18(?:74//start|8(?:1//start|8//start)|93//start)|2(?:345//start|494//start|58(?:2//start|9//start)|6(?:25//start|72//start))|4(?:780//start|912//start)|7(?:6(?:5(?:3//start|7//start)|96//start)|7(?:02//start|10//start|45//start|5(?:3//start|6//start|7//start)))))|9(?:04(?:415//start|8(?:7(?:0//start|6//start)|80//start))|9(?:1147//start|3(?:7(?:55//start|70//start|81//start)|890//start|943//start)|7(?:170//start|287//start)|821(?:2//start|3//start)))))$)
+  # opioid_prescription: ATC class: Claude (the review names no drug list); hydrocodone by name: N02A has it only in
+  # combination codes (N02AJ22, N02AJ23); cough and cold medicines are left out by co-ingredient, because the task
+  # is about opioid analgesics and ATC keeps cough suppressants in R05D, outside N02A; codes from the released code
+  # summary
+  opioid_prescription:
+    code:
+      regex: ^(?:(?:RxNorm//(?:1(?:0(?:1060(?:0//start|4//start)|49(?:2(?:14//start|2(?:1//start|5//start))|5(?:02//start|43//start|63//start|74//start|84//start|9(?:3//start|9//start))|6(?:04//start|1(?:1//start|5//start|8//start)|21//start|8(?:3//start|6//start)|96//start)))|43(?:2969//start|3251//start)|6(?:03495//start|6569(?:2//start|9//start))|7(?:2(?:4(?:276//start|338//start)|8(?:783//start|80(?:0//start|2//start)|999//start))|3(?:1993//start|2006//start|5003//start))|8601(?:2(?:7//start|9//start)|37//start|48//start|5(?:1//start|4//start|7//start))|97696//start)|24513(?:4//start|5//start|6//start)|3(?:10295//start|5126(?:4//start|5//start|6//start|7//start))|5(?:489//start|77057//start)|7(?:052//start|27759//start)|8(?:3(?:0196//start|3(?:036//start|709//start)|5603//start|6395//start)|5(?:69(?:03//start|40//start|87//start|99//start)|7(?:0(?:0(?:2//start|5//start)|99//start)|1(?:07//start|18//start))|8798//start)|6(?:14(?:7(?:3//start|6//start)|94//start)|47(?:06//start|1(?:4//start|8//start)|6(?:1//start|9//start)))|9(?:18(?:74//start|8(?:1//start|8//start)|93//start)|2(?:345//start|494//start|58(?:2//start|9//start)|6(?:25//start|72//start))|4(?:780//start|912//start)|7(?:6(?:5(?:3//start|7//start)|96//start)|7(?:02//start|10//start|45//start|5(?:3//start|6//start|7//start)))))|9(?:04(?:415//start|8(?:7(?:0//start|6//start)|80//start))|9(?:1147//start|3(?:7(?:55//start|70//start|81//start)|890//start|943//start)|7(?:170//start|287//start)|821(?:2//start|3//start)))))$)
+  # opioid_use_disorder_or_overdose: Claude (from the component names in Ramirez Medina et al.)
+  opioid_use_disorder_or_overdose:
+    code:
+      regex: ^(?:ICD10CM//(?:F11[.]1[^/]*|F11[.]2[^/]*|T40[.]0X1[^/]*|T40[.]0X2[^/]*|T40[.]0X3[^/]*|T40[.]0X4[^/]*|T40[.]1X1[^/]*|T40[.]1X2[^/]*|T40[.]1X3[^/]*|T40[.]1X4[^/]*|T40[.]2X1[^/]*|T40[.]2X2[^/]*|T40[.]2X3[^/]*|T40[.]2X4[^/]*|T40[.]3X1[^/]*|T40[.]3X2[^/]*|T40[.]3X3[^/]*|T40[.]3X4[^/]*|T40[.]411[^/]*|T40[.]412[^/]*|T40[.]413[^/]*|T40[.]414[^/]*|T40[.]421[^/]*|T40[.]422[^/]*|T40[.]423[^/]*|T40[.]424[^/]*|T40[.]491[^/]*|T40[.]492[^/]*|T40[.]493[^/]*|T40[.]494[^/]*|T40[.]4X1[^/]*|T40[.]4X2[^/]*|T40[.]4X3[^/]*|T40[.]4X4[^/]*|T40[.]601[^/]*|T40[.]602[^/]*|T40[.]603[^/]*|T40[.]604[^/]*|T40[.]691[^/]*|T40[.]692[^/]*|T40[.]693[^/]*|T40[.]694[^/]*)(?://start)?$|ICD9CM//(?:304[.]0[^/]*|304[.]7[^/]*|305[.]5[^/]*|965[.]0[^/]*)(?://start)?$)
+  # oral_anticoagulant_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm
+  # ingredients); ATC checked in Athena
+  oral_anticoagulant_drug:
+    code:
+      regex: ^(?:RxNorm//(?:1037042|1037043|1037044|1037045|1037047|1037048|1037049|1037178|1037179|1037180|1037181|1114195|1114196|1114197|1114198|1114200|1114201|1114202|11289|1232081|1232082|1232083|1232084|1232085|1232086|1232087|1232088|1364430|1364431|1364434|1364435|1364437|1364438|1364441|1364444|1364445|1364446|1364447|1549682|1549683|1599538|1599539|1599542|1599543|1599545|1599546|1599549|1599550|1599551|1599552|1599553|1599554|1599555|1599556|1599557|1723475|1723476|1723477|1723478|1992427|1992428|2059014|2059015|2059016|2059017|2588062|2588066|2589624|2589626|2589628|2589630|2590615|2590616|2590618|2590619|2590620|2590621|2590622|2590623|2590624|2590625|2590626|2590627|2590628|2590629|2590630|2590631|2590632|2590633|2590634|2590635|2590636|2590637|368417|374319|374320|406078|540207|540228|855287|855288|855289|855290|855291|855292|855293|855294|855295|855296|855297|855298|855299|855300|855301|855302|855303|855304|855305|855306|855307|855308|855309|855310|855311|855312|855313|855314|855315|855316|855317|855318|855319|855320|855321|855322|855323|855324|855325|855326|855327|855328|855329|855330|855331|855332|855333|855334|855335|855336|855337|855338|855339|855340|855341|855342|855343|855344|855345|855346|855347|855348|855349|855350|92279)(?://start)?$)
+  # osteoporosis_m80_m81: ICD-10 list in Supplementary Table 1 of the source (M80-M82); M82 is not an ICD-10-CM
+  # code; ICD-9-CM equivalents by Claude
+  osteoporosis_m80_m81:
+    code:
+      regex: ^(?:ICD10CM//(?:M80[^/]*|M81[^/]*)(?://start)?$|ICD9CM//(?:733[.]0[^/]*)(?://start)?$)
+  osteoporosis_m80_m81_history_code:
+    code: { regex: "^(ICD10CM//Z87[.]310)[^/]*(//start)?$" }
+  osteoporosis_m80_m81_history:
+    expr: or(osteoporosis_m80_m81, osteoporosis_m80_m81_history_code)
+  # osteoporosis_treatment: ATC and RxNorm ingredients checked in Athena
+  osteoporosis_treatment:
+    code:
+      regex: ^(?:RxNorm//(?:1020063|1020064|1020065|1020066|1046397|1046398|1046400|1046402|1114084|1114085|1114086|1114087|11473|11476|115264|1248077|1248083|1359680|1360143|1360371|1360384|1435114|1435115|1435116|1435117|1435118|1435119|1490064|1490065|1490066|1490067|1536440|1537103|1537104|1540045|1540047|1540048|1540049|1540050|1540051|1655915|1655917|1655919|1655920|1659716|1659718|1659758|1659760|1737448|1737449|1737450|1737451|1737452|1737453|1737454|1737456|1737457|1737458|1737459|1737460|1737461|1865663|1865664|1865665|1865671|1865673|1865674|1865677|1865678|1865680|1865682|1865683|199711|199712|2123126|2123181|2123183|2123184|2123185|2123187|2123188|2123190|2123191|2123192|2123193|248086|248661|249550|250136|251233|252238|2693636|2693637|2693638|2693640|2693642|2693643|2693644|2693645|2693646|2693647|2693648|2715383|2715386|2715387|2715389|2715391|2715393|2715394|2715511|2715513|2715514|2715516|2715518|2715520|2715521|2716405|2716407|2716408|2716409|2717528|2717531|2717532|2717534|2717536|2717538|2717539|2717540|2717542|2717543|2717545|2717547|2717549|2717550|2717551|2717552|2717553|2717555|2717556|2717852|2717855|2717856|2717858|2717860|2717862|2717863|2717864|2717866|2717867|2717869|2717871|2717873|2717874|2723335|2723338|2723339|2723341|2723343|2723345|2723346|2723348|2723350|2723351|2723353|2723355|2723357|2723358|2725499|2725502|2725503|2725505|2725507|2725509|2725510|2725563|2725566|2725567|2725569|2725571|2725573|2725574|2725588|2725590|2725591|2725593|2725595|2725597|2725598|2725905|2725906|2725907|2725909|2725910|2725925|2725928|2725929|2725931|2725933|2725935|2725936|2725937|2725939|2725940|2725942|2725944|2725946|2725947|2726032|2726034|2726035|2726037|2726039|2726041|2726042|2729309|2729312|2729313|2729315|2729317|2729319|2729320|2729321|2729323|2729324|2729326|2729328|2729330|2729331|32915|331729|331730|332889|332890|333651|334718|3350|337405|351114|351945|358826|368299|368859|372120|373215|373747|374987|376349|377101|377193|42682|452852|46041|575698|579527|608376|617278|617289|617290|705823|705824|705873|705875|72143|727807|728000|73056|753145|77655|876405|904394|904395|904396|904397|904398|904399|904404|904405|904406|904407|904418|904419|904420|904421|904424|904425|904426|904427|904430|904431|904432|904433|904445|904446|904447|904448|904449|904450|904461|904462|904463|904464|904465|904492|904493|904495|904534|904535|904536|904537|904546|904547|904548|904549|904574|904575|904576|904577|904918|904922|904926|904931|904932|904933|904934|904935|904936|904937|904938|904945|904946|904951|904952|904953|904954|904955|905006|905007|905008|905009|905010|905011|905023|905024|905025|905026|905027|905028|905029|905030|905031|905032|905033|905034|905040|905041|905042|905043|905082|905083|905084|905085|905086|905087|905092|905093|905094|905095|905100|905101|993449|993450|993451|993452|993454|993455|993456|993457|993458|993459|993460)(?://start)?$)
+  # outpatient_encounter_end: Dataset codes: public item dictionaries and the datasets' code metadata
+  outpatient_encounter_end:
+    code:
+      regex: ^STANFORD_VISIT//Outpatient[|][^|]*[|](Office Visit|Hospital Encounter|Appointment)//end$
+  # outpatient_visit_end: OMOP visit_occurrence concepts; Stanford source visit types from the dataset code metadata
+  outpatient_visit_end:
+    code:
+      regex: ^STANFORD_VISIT//[^|]*[|][^|]*[|]Office Visit//end$
+  # outpatient_visit_start: OMOP visit_occurrence concepts; Stanford source visit types from the dataset code
+  # metadata
+  outpatient_visit_start:
+    code:
+      regex: ^STANFORD_VISIT//[^|]*[|][^|]*[|]Office Visit//start$
+  # pancreatic_cancer_c25: Gao et al., Supplementary Table S1 (C25.0 to C25.3, C25.7 to C25.9; the category also
+  # holds C25.4); ICD-9-CM equivalent by Claude
+  pancreatic_cancer_c25:
+    code:
+      regex: ^(?:ICD10CM//(?:C25[^/]*)(?://start)?$|ICD9CM//(?:157[^/]*)(?://start)?$)
+  pancreatic_cancer_c25_history_code:
+    code: { regex: "^(ICD10CM//Z85[.]07|ICD9CM//V10[.]09)[^/]*(//start)?$" }
+  pancreatic_cancer_c25_history:
+    expr: or(pancreatic_cancer_c25, pancreatic_cancer_c25_history_code)
+  # pet_scan: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
+  # item dictionaries and the datasets' code metadata
+  pet_scan:
+    code:
+      regex: ^CPT4//(78811|78812|78813|78814|78815|78816)(//start)?$
+  # ph_below_7_30: Threshold: Lyu et al. (TWICE, Table 5). LOINC codes and dataset codes: Claude, from LOINC and the
+  # datasets' code metadata
+  ph_below_7_30:
+    code:
+      regex: ^LOINC//(2744-1|2746-6|11558-4|2753-2|49701-6)(//start)?$
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 7.3
+    value_max_inclusive: false
+  # ph_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  ph_measured:
+    code:
+      regex: ^LOINC//(2744-1|2746-6|11558-4|2753-2|49701-6)(//start)?$
+    value_min: 6.5
+    value_min_inclusive: false
+    value_max: 8
+    value_max_inclusive: false
+  # platelet_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  platelet_transfusion:
+    code:
+      regex: ^(?:ICD10PCS//(?:30233R1|30243R1)(?://start)?$|ICD9Proc//(?:99[.]05[^/]*)(?://start)?$|HCPCS//(?:P9019|P9034|P9035|P9036|P9037)(?://start)?$)
+  # pneumonia_j12_j18: Claude (from the disease name)
+  pneumonia_j12_j18:
+    code:
+      regex: ^(?:ICD10CM//(?:J12[^/]*|J13[^/]*|J14[^/]*|J15[^/]*|J16[^/]*|J17[^/]*|J18[^/]*)(?://start)?$|ICD9CM//(?:480[^/]*|481[^/]*|482[^/]*|483[^/]*|484[^/]*|485[^/]*|486[^/]*)(?://start)?$)
+  # prediabetes_r730: Claude (from the disease name)
+  prediabetes_r730:
+    code:
+      regex: ^(?:ICD10CM//(?:R73[.]0[^/]*)(?://start)?$|ICD9CM//(?:790[.]21[^/]*|790[.]22[^/]*|790[.]29[^/]*)(?://start)?$)
+  # prostate_cancer_raven: Supplementary Table S1 of the source without the personal history code; ICD-9-CM
+  # equivalents by Claude
+  prostate_cancer_raven:
+    code:
+      regex: ^(?:ICD10CM//(?:C61[^/]*|D07[.]5[^/]*)(?://start)?$|ICD9CM//(?:185[^/]*|233[.]4[^/]*)(?://start)?$)
+  prostate_cancer_raven_history_code:
+    code: { regex: "^(ICD10CM//Z85[.]46|ICD9CM//V10[.]46)[^/]*(//start)?$" }
+  prostate_cancer_raven_history:
+    expr: or(prostate_cancer_raven, prostate_cancer_raven_history_code)
+  # proteinuria_diagnosis: Claude (the source names "recorded diagnosis of proteinuria"; its Read codes are not
+  # published)
+  proteinuria_diagnosis:
+    code:
+      regex: ^(?:ICD10CM//(?:R80[^/]*)(?://start)?$|ICD9CM//(?:791[.]0[^/]*)(?://start)?$)
+  # proton_pump_inhibitor_drug: Zhang et al. 2026, Extended Data Table 12 (generic and brand names as RxNorm
+  # ingredients); ATC checked in Athena
+  proton_pump_inhibitor_drug:
+    code:
+      regex: ^(?:RxNorm//(?:104099|108397|108421|114979|1291986|1291987|1297658|1297660|1297761|1297763|1437485|1437487|1437489|1437490|1437492|1483318|1483319|151263|153044|17128|1728037|1728039|1736030|1736031|1736032|1736034|1737587|1737589|1743278|1743279|1796429|1796431|1805431|1805432|1805435|1810786|1810787|1810788|1810789|1811629|1811631|1811632|1811912|1811913|1811916|1811917|1811918|1855310|1855312|1855314|1855315|1855320|1855322|1855326|1855328|1855332|1855336|1855340|1855342|1855343|1855347|1855362|1855364|1944639|1944641|198051|199119|199493|200329|2003655|2003656|201200|201231|206205|206206|207212|211691|213295|2262024|2262026|2262028|2262029|2262032|226870|226871|226904|249405|251872|2625141|2625143|2625144|2625146|2625149|2625150|2675780|2675781|2675782|2675783|2675784|2675785|2675786|2679448|2679449|2733831|2733835|2733836|2740925|2740929|2740930|283669|283742|284400|311277|314200|316407|316408|317451|330396|331599|332271|336764|343086|343108|343355|351181|351260|351261|352125|353363|353364|362774|366460|366804|369821|373145|373222|375193|375256|378236|378648|379584|379606|379703|379705|379708|379710|388762|389171|389172|389173|389174|389175|391873|391874|392965|393435|393436|393463|402013|402014|402015|402424|40790|433733|433787|434114|439356|477260|477261|477263|486499|486501|541182|541184|541185|541187|541188|541189|541190|541191|541192|541245|541247|541248|542443|542446|542447|542448|545784|545785|545786|562810|563520|564527|564533|564961|565152|565730|565749|574041|574982|574983|575890|575891|576648|576650|576652|576653|596843|596918|596921|596922|596923|603534|603536|606725|606726|606727|606728|606730|606731|608795|608796|616538|616539|616541|645294|645295|645296|646342|646343|646344|646351|646352|692576|692578|695928|695929|695930|695931|695932|706089|706238|753329|753330|753331|753557|753562|753601|753603|757968|757969|758486|758487|758497|758498|762828|762829|763305|763306|763307|763308|7646|791878|791879|791880|791881|797058|797061|797063|797065|810014|810015|816346|833202|833203|833204|833212|833213|844263|844359|844360|854862|854865|854868|854869|854870|854871|854872|861568|861570|861576|861583|866152|876006|876007|885257|902622|902623|902624|902625|902626|967523|967524|967525|977953|977957|994005|994006|994007|994008|994009|994010|994508|994510|994512|994514)(?://start)?$)
+  # pulmonary_function_test: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset
+  # codes: public item dictionaries and the datasets' code metadata
+  pulmonary_function_test:
+    code:
+      regex: ^CPT4//(94010|94060|94726|94727|94729)(//start)?$
+  # rectal_cancer_c19_c20: ICD-10 codes of Shin et al. (2014): rectum C19-C20; ICD-9-CM equivalents by Claude
+  rectal_cancer_c19_c20:
+    code:
+      regex: ^(?:ICD10CM//(?:C19[^/]*|C20[^/]*)(?://start)?$|ICD9CM//(?:154[.]0[^/]*|154[.]1[^/]*)(?://start)?$)
+  # sedative_infusion: Drug list: the sedation group of the Common Longitudinal ICU data Format (CLIF, mCIDE table
+  # of continuous medications), because the source names no drugs; item ids: Dataset codes: public item dictionaries
+  # and the datasets' code metadata
+  sedative_infusion:
+    code:
+      regex: ^(?:RxNorm//(?:104719|104720|1050096|1050097|1050098|106515|106516|106517|1087924|1087925|1087926|1099882|1099885|1099886|1100446|1100447|1100449|1100451|1100452|1100453|1119534|1188475|1188476|1188478|1247287|1247288|1247289|1247290|1249585|1249586|1249587|1249588|1249680|1250091|1294207|1294209|1294210|1294213|1294218|1294227|1294386|1301256|1301257|1301259|1359475|1359986|1360009|1360032|1360104|1360277|1368271|1368272|1368274|1373736|1426154|1426155|1426157|1486682|1486836|1486837|153475|153476|1535223|1535224|1535225|1535226|1535227|1535228|1535229|1535230|1549829|1549830|1549832|1551393|1551394|1551395|1598996|1598997|1598999|1602559|1602561|1603488|1603489|1603490|1605770|1605771|1605773|1664995|1665187|1665188|1665189|1665190|1665191|1665192|1665326|1665327|1665328|1665329|1666776|1666777|1666778|1666797|1666798|1666799|1666800|1666814|1666815|1666821|1666822|1666823|1666951|1666952|1666954|1673872|1673873|1673875|1718899|1718900|1718901|1718902|1718903|1718904|1718906|1718907|1718909|1718910|1719792|1719793|1732664|1732670|1788947|1797253|1797255|1797256|1797259|1797261|1797263|1797279|1797281|1797285|1797287|1797289|1797291|1797293|1797296|1797298|1797300|1797302|1797304|1797306|1797307|1797311|1797313|1808216|1808217|1808218|1808219|1808220|1808221|1808222|1808223|1808224|1808225|1808234|1808235|1862107|1862108|1862110|197900|197901|197902|199275|199775|199981|200943|200944|2050122|2050123|2050125|2057961|2057962|2057964|206819|206820|206821|206828|206967|206970|206972|207339|207341|207456|207457|207468|2119365|2119377|2119383|2173490|2173496|2268607|2268608|2268610|235760|2370234|2370235|2370236|2370237|2370238|238082|238083|238084|238090|238100|238101|2396891|2396892|248630|249396|2532529|2532530|2532532|2535253|2535254|2535256|2541170|2541171|2559908|2559909|2559910|2561285|2561287|2561291|2561292|2569564|2569565|2569567|2569570|2569571|2569572|2569573|2569574|2569575|2569576|2569577|2569578|2569579|2569580|2569581|2594599|2594600|2594601|2594602|2594603|2594604|2601115|2601118|2601119|2601121|2601125|2601126|2601128|2601129|2601130|2601131|2608696|2608697|2608698|2608699|2626482|2626484|2626485|2626491|2626493|2626494|2626642|2626644|2626645|2665894|2665896|2665898|2723912|2723913|2723914|284397|309710|311376|311700|311702|312294|312298|312674|315167|316169|316170|316171|316465|317407|317408|317703|317704|317775|328379|328485|328519|330316|330380|330467|330468|330480|330809|332128|332227|335170|336755|336980|345859|362689|363076|365648|372528|372644|372645|372646|372647|372922|373281|373282|375206|376426|377219|377483|379133|379605|385578|392262|393509|411111|412192|422410|446181|446182|446503|48937|545224|545225|545226|562643|562645|563720|563721|564341|564342|565285|565590|565591|567626|567627|567628|567636|567768|567770|567772|568115|568117|568533|573318|574840|6130|631199|631200|631201|631203|631204|631205|631280|631281|631282|6470|6960|755483|756217|756322|756323|756981|757115|763025|763026|763027|763028|763029|763259|763260|8004|8782|884674|884675|897076|91878|91879|94517|998210|998211)(?://start)?$)
+  # severe_hypernatremia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypernatremia_1:
+    code:
+      regex: ^LOINC//2951-2(//start)?$
+    value_min: 160
+    value_min_inclusive: true
+    value_max: 250
+    value_max_inclusive: false
+  severe_hypernatremia_2:
+    code:
+      regex: ^LOINC//2947-0(//start)?$
+    value_min: 160
+    value_min_inclusive: true
+    value_max: 250
+    value_max_inclusive: false
+  severe_hypernatremia:
+    expr: or(severe_hypernatremia_1, severe_hypernatremia_2)
+  # severe_hypokalemia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypokalemia:
+    code:
+      regex: ^LOINC//(2823-3|6298-4)(//start)?$
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 2.5
+    value_max_inclusive: false
+  # sle_diagnosis: Claude (from the disease name)
+  sle_diagnosis:
+    code:
+      regex: ^(?:ICD10CM//(?:M32[^/]*)(?://start)?$|ICD9CM//(?:710[.]0[^/]*)(?://start)?$)
+  # stroke_i60_i61_i63: Waxler et al. 2025, Table 23; ICD-9-CM equivalents
+  stroke_i60_i61_i63:
+    code:
+      regex: ^(?:ICD10CM//(?:I60[^/]*|I61[^/]*|I63[^/]*)(?://start)?$|ICD9CM//(?:430[^/]*|431[^/]*|433[.]01[^/]*|433[.]11[^/]*|433[.]21[^/]*|433[.]31[^/]*|433[.]81[^/]*|433[.]91[^/]*|434[^/]*)(?://start)?$)
+  stroke_i60_i61_i63_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(I69[.]0|I69[.]1|I69[.]2|I69[.]3|Z86[.]73)|ICD9CM//(438|V12[.]54))[^/]*(//start)?$",
+      }
+  stroke_i60_i61_i63_history:
+    expr: or(stroke_i60_i61_i63, stroke_i60_i61_i63_history_code)
+  # systemic_glucocorticoid: ATC H02AB (systemic glucocorticoids); codes from the released code summary
+  systemic_glucocorticoid:
+    code:
+      any:
+        - RxNorm//1085728//start
+        - RxNorm//1085750//start
+        - RxNorm//1085754//start
+        - RxNorm//1116927//start
+        - RxNorm//1358610//start
+        - RxNorm//1358617//start
+        - RxNorm//1743704//start
+        - RxNorm//1743720//start
+        - RxNorm//1812079//start
+        - RxNorm//197577//start
+        - RxNorm//197579//start
+        - RxNorm//197580//start
+        - RxNorm//197581//start
+        - RxNorm//197582//start
+        - RxNorm//197583//start
+        - RxNorm//197782//start
+        - RxNorm//197783//start
+        - RxNorm//197787//start
+        - RxNorm//197973//start
+        - RxNorm//198142//start
+        - RxNorm//198144//start
+        - RxNorm//198145//start
+        - RxNorm//198146//start
+        - RxNorm//198148//start
+        - RxNorm//238755//start
+        - RxNorm//259966//start
+        - RxNorm//283077//start
+        - RxNorm//309684//start
+        - RxNorm//309686//start
+        - RxNorm//309696//start
+        - RxNorm//310878//start
+        - RxNorm//311659//start
+        - RxNorm//312615//start
+        - RxNorm//312617//start
+        - RxNorm//315187//start
+        - RxNorm//328161//start
+        - RxNorm//343033//start
+        - RxNorm//578803//start
+        - RxNorm//6902//start
+  # systolic_bp_180: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_180:
+    code:
+      regex: ^LOINC//(8480-6)(//start)?$
+    value_min: 180
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # systolic_bp_below_90: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_below_90:
+    code:
+      regex: ^LOINC//(8480-6)(//start)?$
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 90
+    value_max_inclusive: false
+  # systolic_bp_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_measured:
+    code:
+      regex: ^LOINC//(8480-6)(//start)?$
+    value_min: 20
+    value_min_inclusive: false
+    value_max: 350
+    value_max_inclusive: false
+  # tia_g45: ICD-10 as in Zhang et al. 2026 (stroke/embolism endpoint); ICD-9-CM equivalent
+  tia_g45:
+    code:
+      regex: ^(?:ICD10CM//(?:G45[^/]*)(?://start)?$|ICD9CM//(?:435[^/]*)(?://start)?$)
+  # type_2_diabetes_e11: Claude (from the disease name)
+  type_2_diabetes_e11:
+    code:
+      regex: ^(?:ICD10CM//(?:E11[^/]*)(?://start)?$|ICD9CM//(?:250[.]00[^/]*|250[.]02[^/]*|250[.]10[^/]*|250[.]12[^/]*|250[.]20[^/]*|250[.]22[^/]*|250[.]30[^/]*|250[.]32[^/]*|250[.]40[^/]*|250[.]42[^/]*|250[.]50[^/]*|250[.]52[^/]*|250[.]60[^/]*|250[.]62[^/]*|250[.]70[^/]*|250[.]72[^/]*|250[.]80[^/]*|250[.]82[^/]*|250[.]90[^/]*|250[.]92[^/]*)(?://start)?$)
+  # unplanned_hospital_admission: Claude: admission type in place of the CMS planned-readmission algorithm of the
+  # source; Dataset codes: public item dictionaries and the datasets' code metadata
+  unplanned_hospital_admission:
+    code:
+      regex:
+        ^STANFORD_VISIT//(Inpatient|Private [(]Gen/Acute[)] [(]I[)]|Ward [(]Gen/Acute[)] [(]I[)]|Intensive Care
+        [(]IC[)]|Surgery Admit)[|](Emergency|Emergent|Urgent)[|]Hospital Encounter//start$
+  # vasopressor_infusion: Drug list: Burkhart et al. (coreopsis collation.yaml, LABEL//pressor_init); item ids: ricu
+  # vasopressor concepts; Dataset codes: public item dictionaries and the datasets' code metadata; codes from the
+  # released code summary
+  vasopressor_infusion:
+    code:
+      any:
+        - RxNorm//1232651//start
+        - RxNorm//1292887//start
+        - RxNorm//1660014//start
+        - RxNorm//1743877//start
+        - RxNorm//1870205//start
+        - RxNorm//1870207//start
+        - RxNorm//2399907//start
+        - RxNorm//2475337//start
+        - RxNorm//310132//start
+        - RxNorm//313578//start
+        - RxNorm//3628//start
+        - RxNorm//3992//start
+        - RxNorm//727373//start
+        - RxNorm//8163//start
+  # END generated: literature tasks

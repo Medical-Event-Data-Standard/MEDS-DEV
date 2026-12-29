@@ -1,0 +1,68 @@
+metadata:
+  description:
+    "First diagnosis of type 2 diabetes within 1825 days after an outpatient visit, predicted at the end of the visit,
+    in patients aged 18 or older whose record starts at least 365 days before the visit (required here, so that an
+    earlier diagnosis would be on record). Patients with any earlier diabetes diagnosis, or a type 2 diabetes
+    diagnosis on the first day after the visit, are excluded. The source models predict once per person, from a
+    baseline assessment; here every outpatient visit is a row. A record that ends before the target window is over is
+    labelled negative. Many negatives can be short records, because the window is long. Differences from the source:
+    The source models the time to the event; here the label is whether it happens in the window. The source studies
+    diagnose the disease by examination or registry; here a recorded code or laboratory value counts. Follow-up of the
+    covered models is 3 to 7 years; their occupational and primary-care populations are not separated. Source
+    literature: Noble et al. (2011). Risk models and scores for type 2 diabetes: systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3225074/#tbl1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  type_2_diabetes_e11: ???
+  any_diabetes: ???
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_diabetes: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      type_2_diabetes_e11: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: type_2_diabetes_e11

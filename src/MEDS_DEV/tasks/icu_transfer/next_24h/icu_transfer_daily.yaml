@@ -1,0 +1,73 @@
+metadata:
+  description:
+    "First ICU admission of a hospital stay in the next 24 hours, predicted every 24 hours of the stay, starting at
+    hospital admission and stopping at discharge. Days after the first ICU admission of the stay give no sample. One
+    row per day. Hospital stays without a recorded discharge of their own are left out. Stays with an ICU admission in
+    the 3 days before the hospital admission are left out, because the patient may be in the ICU already. Differences
+    from the source: The source predicts for the following calendar day; here for the next 24 hours. The source also
+    counts a return to the ICU; only the first transfer of a stay is used, because ACES cannot test whether the
+    patient is in the ICU at a time on the grid. Source literature: Steinberg et al. (2021). Language models are an
+    effective representation learning technique for electronic health record data."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7863633/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): HCB-WDD
+  # Unlisted (drugs, diagnoses, deaths and most laboratory results have a date but no time of day, so events of the
+  # next 24 hours can stand before the prediction): CDSL
+  # Unlisted (99.2 % of its hospital stays have an ICU stay, so there is hardly an ICU admission to predict,
+  # MEDS-DEV pull request 724): MIMIC-III-CareVue
+  supported_datasets:
+    - ALOTT
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  icu_admission: ???
+trigger:
+  predicate: hospital_admission
+  every: 24h
+  until: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  before_admission:
+    start: end - 3d
+    end: stay_so_far.start
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
+  rest_of_stay:
+    start: trigger
+    end: start -> hospital_discharge
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      hospital_admission: (None, 0)
+  stay_so_far:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_admission: (None, 0)
+  target:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    label: icu_admission

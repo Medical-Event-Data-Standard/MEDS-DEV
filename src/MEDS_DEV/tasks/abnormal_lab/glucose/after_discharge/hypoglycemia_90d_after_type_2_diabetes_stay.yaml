@@ -1,0 +1,65 @@
+metadata:
+  description:
+    "Hypoglycaemia within 90 days after a hospital stay with a type 2 diabetes diagnosis, predicted at discharge: a
+    glucose result of 70 mg/dL (3.9 mmol/L) or less, or a hypoglycaemia diagnosis. Discharges followed by
+    hypoglycaemia within a day are excluded. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The review does not state when the 3 months start; the discharge is a choice made
+    here. Xu et al. ask patients by telephone about hypoglycaemia at home; here only values and diagnoses recorded in
+    health care count, and the diagnosis code is an addition made here. In ICD-9-CM data the code 250.8, which Karter
+    et al. count under extra conditions, is not used, so part of the older coded events is missed. Symptoms without a
+    low value are not recorded, and low values measured at home are not seen; only results from a later encounter
+    count. Source literature: Wei et al. (2026). Hypoglycaemia Risk Prediction Models for Type 2 Diabetes: A
+    Systematic Review and Meta-Analysis."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13125951/#edm270227-tbl-0001
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC10981142/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, HCB-WDD, MC-MED, MOVER, PICdb, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  type_2_diabetes: ???
+  hypoglycemia_e16_e1164: ???
+  glucose_70_or_less: ???
+  hypoglycemia_70_or_code:
+    expr: or(glucose_70_or_less, hypoglycemia_e16_e1164)
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      type_2_diabetes: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hypoglycemia_70_or_code: (None, 0)
+  target:
+    start: gap.end
+    end: start + 89d
+    start_inclusive: false
+    end_inclusive: true
+    label: hypoglycemia_70_or_code

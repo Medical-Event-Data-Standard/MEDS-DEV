@@ -1,0 +1,56 @@
+metadata:
+  description:
+    "At least one further outpatient visit within 365 days after an outpatient visit, predicted at the end of the
+    visit, in patients aged 18 or older. Every outpatient visit is a row. Visits without any event after the target
+    window are excluded, as in the source. Differences from the source: The source predicts the number of visits; here
+    the label is whether there is at least one. The source asks for at least one earlier encounter; here any
+    outpatient visit counts, also the first. The source starts at the last encounter before 2022; here every
+    outpatient visit is a row. Source literature: Waxler et al. (2025). Generative Medical Event Models Improve with
+    Scale."
+  links:
+    - https://arxiv.org/pdf/2508.12104v3#page=41
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_start: ???
+trigger: outpatient_visit_end
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: outpatient_visit_start
+  followup:
+    start: target.end
+    end: null
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)

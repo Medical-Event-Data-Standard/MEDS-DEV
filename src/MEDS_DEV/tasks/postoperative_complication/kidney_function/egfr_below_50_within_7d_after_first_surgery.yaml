@@ -1,0 +1,65 @@
+metadata:
+  description:
+    "Postoperative loss of kidney function: a reported estimated glomerular filtration rate below 50 mL/min/1.73 m2
+    within 7 days of leaving the operating room, after the first surgery of a hospital stay, predicted at that time.
+    Patients with such a value in the 365 days before are excluded. Differences from the source: The review calls the
+    outcome eGFR below 50 and the setting general surgery. The model behind it (Kheterpal et al. 2007) uses a
+    creatinine clearance of 50 mL/min or less, calculated from creatinine, in adults with a clearance of 80 mL/min or
+    more before major non-cardiac surgery; here the reported eGFR is used, all operations are kept, and only patients
+    already below 50 are excluded. Source literature: Hodgson et al. (2017). Systematic review of prognostic
+    prediction models for acute kidney injury (AKI) in general hospital populations."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC5623486/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MOVER
+predicates:
+  surgery_end: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  surgery_start: ???
+  surgery: ???
+  hospital_admission: ???
+  egfr_below_50: ???
+trigger: surgery_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  this_surgery:
+    start: end <- surgery_start
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  stay_before_surgery:
+    start: end <- hospital_admission
+    end: this_surgery.start
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      surgery: (None, 0)
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  past_year:
+    start: end - 365d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      egfr_below_50: (None, 0)
+  target:
+    start: trigger
+    end: start + 7d
+    start_inclusive: false
+    end_inclusive: true
+    label: egfr_below_50

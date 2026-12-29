@@ -1,0 +1,52 @@
+metadata:
+  description:
+    "Hospital length of stay below 7 days, predicted at hospital admission from all data up to then. The label is a
+    hospital discharge within 7 days. The short stay is the positive class. Differences from the source: The source
+    calls a stay of exactly 7 days long; here a discharge exactly 7 days after admission counts as short. Source
+    literature: Steinberg et al. (2021). Language models are an effective representation learning technique for
+    electronic health record data."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7863633/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - AUMCdb
+    - BRATECA
+    - CDSL
+    - HCB-WDD
+    - HIRID
+    - INSPECT-OMOP
+    - INSPIRE
+    - MC-MED
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - MOVER
+    - NWICU
+    - PICdb
+    - SICdb
+    - Zigong
+    - eICU
+predicates:
+  hospital_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_discharge: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 7d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_discharge
