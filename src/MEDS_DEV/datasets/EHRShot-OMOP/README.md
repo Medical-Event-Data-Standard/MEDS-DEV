@@ -109,6 +109,11 @@ ACES 0.8.2 cohort has at least 10 positive and 10 negative labels (the rule of #
 Fewer than 10 positives or negatives in a split, so not listed: the other 24 `disease_progression` tasks that
 `EHRShot` supports, and `mortality/fixed_horizon/{1d,2d,3d,7d}_after_first_24h_of_icu`.
 
+The diagnosis groups are those of `EHRShot`: every SNOMED concept that the ICD codes of the disease map to, as condition
+onsets (`tests/ehrshot_snomed_groups.csv`). They were completed in December 2026. The tasks that read them were
+extracted again and the listing stayed the same. Results of
+`disease_progression/hypertension_to_atrial_fibrillation_1825d` from before are not comparable.
+
 | ICU task (ACES 0.8.2)                                 | Positive rate |
 | ----------------------------------------------------- | ------------: |
 | `length_of_stay/icu/discharge_in_2h_to_24h_hourly`    |         28.8% |
