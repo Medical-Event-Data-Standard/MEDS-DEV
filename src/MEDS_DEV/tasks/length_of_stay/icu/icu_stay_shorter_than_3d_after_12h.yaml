@@ -1,0 +1,60 @@
+metadata:
+  description:
+    "ICU length of stay below 3 days, predicted 12 hours after ICU admission. The label is an ICU discharge between
+    hour 12 and hour 72. Stays that end in the first 12 hours are excluded. The short stay is the positive class.
+    Differences from the source: GenHPF keeps only stays of 24 hours or more; that needs knowledge of the next 12
+    hours and is not required here. NOAH probes several positions counted from the hospital admission; hour 12 of the
+    ICU stay is used. Source literature: Hur et al. (2024). GenHPF: General Healthcare Predictive Framework for
+    Multi-Task Multi-Source Learning. Susetzky et al. (2025). A Holistic Time-Aware Classification Model for
+    Multimodal Longitudinal Patient Data. Susetzky et al. (2026). NOAH: Learning the Full Patient Journey. A
+    Longitudinal Multimodal Time-Aware Model for Representation and Forecasting."
+  links:
+    - https://github.com/hoon9405/GenHPF/blob/07c2068baf771db44f3cabde4a8372c8b80a00c3/src/genhpf/scripts/preprocess/genhpf/ehrs/ehr.py#L259-L262
+    - https://github.com/go31glX57/tamme/blob/cde3f1728bb57dc2c563a2795cf363e79894ba1e/src/data/dataset.py#L192-L195
+    - https://arxiv.org/pdf/2609.09140v1#page=41
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): HCB-WDD
+  supported_datasets:
+    - ALOTT
+    - AUMCdb
+    - EHRShot-OMOP
+    - HIRID
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - PICdb
+    - SICdb
+    - Zigong
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 12h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 12h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 60h
+    start_inclusive: false
+    end_inclusive: true
+    label: icu_discharge

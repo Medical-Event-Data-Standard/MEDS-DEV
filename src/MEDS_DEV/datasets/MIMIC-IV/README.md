@@ -86,6 +86,13 @@ LOINC mappings. Notable properties of the conversion:
 
 The item labels are those of the open demo's `d_labitems` and `d_items`.
 
+## Notes for the literature tasks
+
+Deaths are recorded only up to one year after a discharge. Tasks that predict death alone over more than a
+year are therefore not listed here. In tasks that combine death with another outcome over more than a year,
+later deaths are missing and count as negatives. A drug that starts a task counts only as an eMAR
+administration; doses recorded outside the admission and discharge times count too (cause not checked).
+
 ## Sources
 
 1. [MIMIC-IV 3.1 on PhysioNet](https://physionet.org/content/mimiciv/3.1/)

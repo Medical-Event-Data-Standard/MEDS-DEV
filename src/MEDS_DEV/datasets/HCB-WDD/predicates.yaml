@@ -195,3 +195,46 @@ predicates:
     value_min: null
     value_max: 65 # mmHg
     value_max_inclusive: False
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # diastolic_bp_120: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  diastolic_bp_120:
+    code: VITAL//P_ART_D
+    value_max: 300
+    value_min: 120
+    value_min_inclusive: true
+  # heart_rate_130: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_130:
+    code: VITAL//FC
+    value_max: 350
+    value_min: 130
+    value_min_inclusive: true
+  # heart_rate_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_measured:
+    code: VITAL//FC
+    value_max: 350
+    value_min: 0
+  # lab_neutropenia_severe: Threshold: Lemmon et al. (Methods). LOINC codes and dataset codes: Claude, from LOINC
+  # and the datasets' code metadata
+  lab_neutropenia_severe:
+    code:
+      any:
+        - LAB//LAB1307
+        - LAB//LABNEUTAM
+    value_max: 0.5
+  # systolic_bp_180: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_180:
+    code: VITAL//P_ART_S
+    value_max: 350
+    value_min: 180
+    value_min_inclusive: true
+  # systolic_bp_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_measured:
+    code: VITAL//P_ART_S
+    value_max: 350
+    value_min: 20
+  # END generated: literature tasks

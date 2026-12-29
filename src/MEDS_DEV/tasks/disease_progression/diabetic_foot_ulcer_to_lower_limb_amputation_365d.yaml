@@ -1,0 +1,54 @@
+metadata:
+  description:
+    "Amputation of any part of a leg within 365 days after the first record of a foot ulcer in a patient with
+    diabetes, predicted at that record. A record that ends before the target window is over is labelled negative.
+    Differences from the source: Pickwell et al. study infected foot ulcers at specialised clinics and Beaney et al.
+    patients of a foot clinic; infection is not required here. Where codes are dated at discharge, an amputation in
+    the stay of the first ulcer record comes before the prediction time and does not count. Earlier amputations are
+    allowed, as in the sources. Source literature: Beulens et al. (2021). Prognostic models for predicting the risk of
+    foot ulcer or amputation in people with type 2 diabetes: a systematic review and external validation study."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8075833/#Tab1
+    - https://pubmed.ncbi.nlm.nih.gov/25665817/
+    - https://pubmed.ncbi.nlm.nih.gov/27103372/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-III-CareVue
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  any_diabetes: ???
+  foot_ulcer_in_diabetes: ???
+  lower_limb_amputation: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  foot_ulcer_in_diabetes_history:
+    expr: or(foot_ulcer_in_diabetes, foot_ulcer_in_diabetes)
+trigger: foot_ulcer_in_diabetes
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      foot_ulcer_in_diabetes_history: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_diabetes: (1, None)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: lower_limb_amputation

@@ -230,3 +230,28 @@ predicates:
     value_max_inclusive: False
   lab_thrombocytopenia_severe:
     expr: or(lab_thrombocytopenia_severe_per_ul, lab_thrombocytopenia_severe_k_per_ul)
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # severe_hypernatremia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypernatremia:
+    code:
+      any:
+        - LAB//Sódio//UNK
+        - LAB//Sódio//mEq/L
+        - LAB//Sódio//mmol/L
+    value_max: 250
+    value_min: 160
+    value_min_inclusive: true
+  # severe_hypokalemia: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  severe_hypokalemia:
+    code:
+      any:
+        - LAB//Potássio//UNK
+        - LAB//Potássio//mEq/L
+        - LAB//Potássio//mmol/L
+    value_max: 2.5
+    value_min: 0
+  # END generated: literature tasks

@@ -1,0 +1,80 @@
+metadata:
+  description:
+    "New lung cancer, confirmed by a second lung cancer code 1 to 60 days after the first, within 1095 days after an
+    outpatient visit, predicted at the end of the visit, in patients aged 45 to 65 with at least 365 days of earlier
+    record and no earlier cancer other than skin cancer. Every visit is a row. A record that ends before the target
+    window is over is labelled negative. Differences from the source: The source takes the first outpatient visit of
+    one calendar year (2013 in the cohort definition, 2017 in the problem text); here every visit is a row. The source
+    also excludes earlier chest imaging, biopsy, chest surgery, chemotherapy, radiation and haemoptysis; that is not
+    done here. Source literature: Reps et al. (2025). PLPBenchmarks: Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/ProblemSpecification.csv
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): EHRShot-OMOP
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_end: ???
+  lung_cancer_c34: ???
+  malignant_neoplasm_not_skin: ???
+  lung_cancer_again_within_60d:
+    within:
+      of: lung_cancer_c34
+      start: 1d
+      end: 60d
+      truncate: 1d
+  lung_cancer_two_records:
+    expr: and(lung_cancer_c34, lung_cancer_again_within_60d)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  malignant_neoplasm_not_skin_history:
+    expr: or(malignant_neoplasm_not_skin, malignant_neoplasm_not_skin)
+  lung_cancer_c34_history:
+    expr: or(lung_cancer_c34, lung_cancer_c34)
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 16436d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  maximum_age:
+    start: end - 24106d
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      malignant_neoplasm_not_skin_history: (None, 0)
+      lung_cancer_c34_history: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 1095d
+    start_inclusive: false
+    end_inclusive: true
+    label: lung_cancer_two_records

@@ -1,0 +1,50 @@
+metadata:
+  description:
+    "Death within 365 days after a hospital discharge to home, predicted at discharge. Discharge with home health care
+    counts as home (a choice made here). The source uses only the last such discharge of each patient, which can be
+    known only afterwards; here every discharge to home is a row. Discharges followed by a death within the first day
+    are left out, because some datasets record a death only with its date, and a stay can be split in two at a
+    transfer; the target window runs from day 1 to day 365. A record that ends before the target window is over is
+    labelled negative. Differences from the source: Last discharge per patient replaced by every discharge to home,
+    because the choice of the last one uses the future and is tied to death. Patients with a do-not-resuscitate record
+    are not removed; the source removes them only when they die. Deaths in the first day after the discharge are left
+    out here; the source counts from the discharge. Source literature: Pang et al. (2025). CEHR-XGPT: A Scalable
+    Multi-Task Foundation Model for Electronic Health Records."
+  links:
+    - https://arxiv.org/pdf/2509.03643v2#page=7
+    - https://github.com/knatarajan-lab/cehrbert_data/blob/b30df5f279e367bb0b338e18e73cfff9800f74e9/src/cehrbert_data/cohorts/last_visit_discharged_home.py#L4-L33
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_discharge_home: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: hospital_discharge_home
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

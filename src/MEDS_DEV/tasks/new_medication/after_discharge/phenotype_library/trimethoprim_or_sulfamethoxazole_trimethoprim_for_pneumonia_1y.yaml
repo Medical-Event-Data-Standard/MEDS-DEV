@@ -1,0 +1,83 @@
+metadata:
+  description:
+    "A record of systemic trimethoprim, alone or with sulfamethoxazole, for pneumonia, first recorded more than 1 day
+    and at most 365 days after a hospital discharge, predicted at discharge. The drug counts only if a diagnosis of
+    pneumonia is recorded on its day or in the 30 days before, with no tuberculous or fungal lung infection in that
+    time, and the patient has at least 365 days of earlier records. Only the first use in the record counts, so this
+    is not every treated infection. Datasets that date diagnoses at the discharge of the stay are not used, because
+    the diagnosis would come after the drug. Discharges with an earlier record of the outcome (the discharging stay
+    included), with one in the first day after the discharge, or of patients who have died are excluded. A record that
+    ends before the window is over is labelled negative. Definition: cohort 1065 of the OHDSI PhenotypeLibrary, with
+    the changes named here. Method and dataset notes: new_medication/after_discharge/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1065.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): MC-MED, SICdb
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  hospital_discharge: ???
+  trimethoprim_or_sulfamethoxazole_trimethoprim: ???
+  pneumonia_diagnosis: ???
+  tuberculous_or_fungal_lung_infection: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  trimethoprim_or_sulfamethoxazole_trimethoprim_for_pneumonia_history:
+    expr: or(trimethoprim_or_sulfamethoxazole_trimethoprim, trimethoprim_or_sulfamethoxazole_trimethoprim)
+  diagnosis_within_30d:
+    within:
+      of: pneumonia_diagnosis
+      start: -30d
+      end: 0d
+      truncate: 1d
+  record_a_year_before:
+    within:
+      of: _ANY_EVENT
+      start: null
+      end: -365d
+      truncate: 1d
+  first_use:
+    within:
+      of: trimethoprim_or_sulfamethoxazole_trimethoprim
+      start: null
+      end: 0d
+      end_inclusive: false
+      max: 0
+      truncate: 1d
+  no_tuberculous_or_fungal_30d:
+    within:
+      of: tuberculous_or_fungal_lung_infection
+      start: -30d
+      end: 0d
+      max: 0
+      truncate: 1d
+  trimethoprim_or_sulfamethoxazole_trimethoprim_for_pneumonia:
+    expr: and(trimethoprim_or_sulfamethoxazole_trimethoprim, diagnosis_within_30d, record_a_year_before, first_use, no_tuberculous_or_fungal_30d)
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      trimethoprim_or_sulfamethoxazole_trimethoprim_for_pneumonia_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      trimethoprim_or_sulfamethoxazole_trimethoprim: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: trimethoprim_or_sulfamethoxazole_trimethoprim_for_pneumonia

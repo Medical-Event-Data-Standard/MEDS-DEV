@@ -1,0 +1,70 @@
+metadata:
+  description:
+    "Emergency care for alcohol withdrawal or intoxication within 2 years in patients with alcohol use disorder,
+    predicted at the end of an outpatient visit. The label is the diagnosis recorded during an inpatient or emergency
+    department encounter. The condition is established by a diagnosis on two different days, or by one during an
+    inpatient or emergency encounter, up to the day before the visit. Patients with an earlier acute event stay in.
+    Every visit is a prediction time. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The source draws one outpatient encounter per patient from 2020 to 2022; every
+    outpatient visit is used here. The source needs two encounters in the two years before the visit and age 18 or
+    older; those filters are not applied. Urgent care counts as emergency care in the source; it is included only
+    where a dataset codes it as an emergency encounter. Source literature: Waxler et al. (2025). Generative Medical
+    Event Models Improve with Scale."
+  links:
+    - https://arxiv.org/pdf/2508.12104v3#page=51
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): EHRShot-OMOP
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  outpatient_encounter_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  alcohol_use_disorder_chronic_established:
+    expr: or(alcohol_use_disorder_chronic_repeated, alcohol_use_disorder_chronic_in_emergent_encounter)
+  alcohol_withdrawal_acute_in_emergent_encounter:
+    expr: and(alcohol_withdrawal_acute, in_emergent_encounter)
+  alcohol_use_disorder_chronic_repeated:
+    expr: and(alcohol_use_disorder_chronic, alcohol_use_disorder_chronic_before)
+  alcohol_use_disorder_chronic_in_emergent_encounter:
+    expr: and(alcohol_use_disorder_chronic, in_emergent_encounter)
+  alcohol_withdrawal_acute: ???
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  alcohol_use_disorder_chronic: ???
+  alcohol_use_disorder_chronic_before:
+    within:
+      of: alcohol_use_disorder_chronic
+      end: -1d
+      truncate: 1d
+  emergent_encounter_start: ???
+  emergent_encounter_end: ???
+trigger: outpatient_encounter_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  history:
+    start: null
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      alcohol_use_disorder_chronic_established: (1, None)
+  target:
+    start: trigger
+    end: start + 730d
+    start_inclusive: false
+    end_inclusive: true
+    label: alcohol_withdrawal_acute_in_emergent_encounter

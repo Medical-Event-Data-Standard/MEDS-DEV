@@ -1,0 +1,87 @@
+metadata:
+  description:
+    "A new hospital stay of at least 48 hours that begins within 365 days after the first hospital stay with a
+    diagnosis of heart failure or cardiomyopathy (ICD-10 I11.0, I13.0, I13.2, I42 or I50, any position), predicted at
+    discharge, in adults. Patients with such a diagnosis before the stay are excluded. Discharges followed by such a
+    stay within a day are excluded, because it is mostly a transfer. A record that ends before the target window is
+    over is labelled negative. Differences from the source: The source counts stays on listed medical wards, or on
+    others with a listed procedure; these lists are local, so every stay of 48 hours or more counts. The paper says at
+    least 48 hours; the authors' code keeps stays of more than 2 completed days, which is 72 hours or more. A stay
+    that ends in death within 48 hours does not count. Source literature: Dippel et al. (2026). Trajectory-guided
+    discharge stratification for heart failure using short-context electronic health record sequence modeling."
+  links:
+    - https://arxiv.org/abs/2511.16839
+    - https://github.com/dipfa/tgds-hf/blob/f5f0100bc1ed4ffda459eaa3e430c1dc32c67230/src/odyssey/data/seq/labels/generate_task_labels.py
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): MOVER, PICdb, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  heart_failure_or_cardiomyopathy_i42: ???
+  no_discharge_within_48h:
+    within:
+      of: hospital_discharge
+      start: 0h
+      start_inclusive: false
+      end: 48h
+      end_inclusive: false
+      max: 0
+  stay_of_48h_or_more:
+    expr: and(hospital_admission, no_discharge_within_48h)
+trigger: hospital_discharge
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      heart_failure_or_cardiomyopathy_i42: (1, None)
+  before_stay:
+    start: null
+    end: stay.start
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      heart_failure_or_cardiomyopathy_i42: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      stay_of_48h_or_more: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: stay_of_48h_or_more

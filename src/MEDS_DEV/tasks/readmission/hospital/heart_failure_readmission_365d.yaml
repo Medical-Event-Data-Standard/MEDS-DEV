@@ -1,0 +1,61 @@
+metadata:
+  description:
+    "Readmission for heart failure within a year of the discharge from a hospital stay with a heart failure diagnosis,
+    predicted at that discharge. A readmission counts when a heart failure diagnosis is recorded during it; diagnosis
+    codes are stamped at discharge in most datasets, so the readmission must also end within the year. Patients who
+    die in the index stay, and discharges followed by a new admission within one day (mostly transfers), are excluded.
+    A record that ends before the target window is over is labelled negative. Differences from the source: The source
+    counts readmissions in the same calendar year; here within 365 days. The source needs heart failure as the main
+    diagnosis; here it can be a secondary one in both stays, because datasets do not agree on the main diagnosis. The
+    one-day rule for transfers is ours. Source literature: Kansagara et al. (2011). Risk Prediction Models for
+    Hospital Readmission: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3603349/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPIRE, MOVER
+  supported_datasets:
+    - ALOTT
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_discharge: ???
+  heart_failure: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  heart_failure_in_stay:
+    expr: and(heart_failure, in_hospital)
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      heart_failure: (1, None)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_admission: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: heart_failure_in_stay

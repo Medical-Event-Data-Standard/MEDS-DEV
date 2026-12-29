@@ -7,3 +7,6 @@ the complications of one surgery of a stay from those of the next, and a later p
 surgeries' complications in its label but not in its input. A stay whose first surgery has no operating-room times gives
 no sample: the dataset's `surgery` predicate marks every surgery at its time, and the stay before the predicted surgery
 must hold none.
+
+`icu_stay_longer_than_48h_after_first_surgery` differs: it predicts when an adult enters the operating room, and its
+outcome is an ICU stay of more than 48 hours that begins before the stay ends.

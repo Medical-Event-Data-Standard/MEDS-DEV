@@ -1,0 +1,93 @@
+metadata:
+  description:
+    "Persistently abnormal glucose in hospital: a glucose below 72 mg/dL (4 mmol/L) or above 270 mg/dL (15 mmol/L) on
+    at least two days, predicted 24 hours after hospital admission in adults with a type 2 diabetes diagnosis from
+    before, or a glucose-lowering drug by then. Stays that meet the rule in the first 24 hours are excluded.
+    Differences from the source: The review calls the outcome persistent hypoglycaemia; the paper of Kyi et al.
+    defines persistent adverse glycaemia, at least 2 days with a capillary glucose below 4 or above 15 mmol/L. The
+    review does not state the prediction time; the paper uses factors known early in the stay, and 24 hours are a
+    choice made here. The earlier day can be up to 30 days before, so a value from a stay shortly before can count.
+    Laboratory and bedside values count, not only capillary ones. Diabetes coded only at the end of the stay cannot be
+    used. The source includes type 2 diabetes only; taking a glucose-lowering drug as a sign of diabetes is a choice
+    made here and lets in type 1 diabetes and insulin given for other reasons. Source literature: Wei et al. (2026).
+    Hypoglycaemia Risk Prediction Models for Type 2 Diabetes: A Systematic Review and Meta-Analysis."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13125951/#edm270227-tbl-0001
+    - https://pubmed.ncbi.nlm.nih.gov/33011129/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-IV
+    - MOVER
+    - NWICU
+    - SICdb
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  type_2_diabetes: ???
+  glucose_lowering_drug: ???
+  glucose_below_72: ???
+  glucose_above_270: ???
+  adverse_glycemia:
+    expr: or(glucose_below_72, glucose_above_270)
+  adverse_glycemia_on_an_earlier_day:
+    within:
+      of: adverse_glycemia
+      start: -30d
+      end: -1d
+      truncate: 1d
+  adverse_glycemia_second_day:
+    expr: and(adverse_glycemia, adverse_glycemia_on_an_earlier_day)
+  known_or_treated_diabetes:
+    expr: or(type_2_diabetes, glucose_lowering_drug)
+trigger: hospital_admission
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  before:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  input:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      hospital_discharge: (None, 0)
+      adverse_glycemia_second_day: (None, 0)
+  diabetes_known:
+    start: null
+    end: input.end
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      known_or_treated_diabetes: (1, None)
+  target:
+    start: input.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: adverse_glycemia_second_day

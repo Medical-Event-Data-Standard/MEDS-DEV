@@ -1,0 +1,136 @@
+metadata:
+  description:
+    "Vasopressors needed again: the start of a continuous infusion of any vasopressor (norepinephrine, epinephrine,
+    vasopressin, phenylephrine, dopamine, angiotensin II or terlipressin) 1 to 24 hours after all of them were
+    stopped, in adults in intensive care. The prediction is made 1 hour after the stop, if none was started in that
+    hour. One row per stop, so a patient can have several. A change of the rate is written as an end and a start at
+    the same time and does not count as a stop; neither does an end while another of these drugs is still running.
+    Dobutamine and milrinone are not vasopressors here and may still run. In SICdb phenylephrine is not counted,
+    because it is mostly given as single doses. Leaving the ICU before the horizon counts as no restart, and so does a
+    death without a restart. The label is a treatment decision. Defined by the MEDS-DEV contributors; not taken from a
+    publication. Closest paper found: Wu et al. (2017), Understanding vasopressor intervention and weaning: risk
+    prediction in a public heterogeneous clinical time series database. It predicts that vasopressors can be stopped;
+    here the question starts after the stop, and the outcome is a restart."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6455107/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+    - SICdb
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  norepinephrine_infusion_running_or_new_rate: ???
+  norepinephrine_infusion_or_rate_ended: ???
+  norepinephrine_start_or_birth:
+    expr: or(norepinephrine_infusion_running_or_new_rate, birth)
+  norepinephrine_end_or_icu_admission:
+    expr: or(norepinephrine_infusion_or_rate_ended, icu_admission)
+  epinephrine_infusion_running_or_new_rate: ???
+  epinephrine_infusion_or_rate_ended: ???
+  epinephrine_start_or_birth:
+    expr: or(epinephrine_infusion_running_or_new_rate, birth)
+  epinephrine_end_or_icu_admission:
+    expr: or(epinephrine_infusion_or_rate_ended, icu_admission)
+  vasopressin_infusion_running_or_new_rate: ???
+  vasopressin_infusion_or_rate_ended: ???
+  vasopressin_start_or_birth:
+    expr: or(vasopressin_infusion_running_or_new_rate, birth)
+  vasopressin_end_or_icu_admission:
+    expr: or(vasopressin_infusion_or_rate_ended, icu_admission)
+  phenylephrine_or_dopamine_infusion_running_or_new_rate: ???
+  phenylephrine_or_dopamine_infusion_or_rate_ended: ???
+  phenylephrine_or_dopamine_start_or_birth:
+    expr: or(phenylephrine_or_dopamine_infusion_running_or_new_rate, birth)
+  phenylephrine_or_dopamine_end_or_icu_admission:
+    expr: or(phenylephrine_or_dopamine_infusion_or_rate_ended, icu_admission)
+  any_vasopressor_start:
+    expr:
+      or(norepinephrine_infusion_running_or_new_rate, epinephrine_infusion_running_or_new_rate, vasopressin_infusion_running_or_new_rate,
+      phenylephrine_or_dopamine_infusion_running_or_new_rate)
+  any_vasopressor_end:
+    expr:
+      or(norepinephrine_infusion_or_rate_ended, epinephrine_infusion_or_rate_ended, vasopressin_infusion_or_rate_ended,
+      phenylephrine_or_dopamine_infusion_or_rate_ended)
+trigger: any_vasopressor_end
+windows:
+  input:
+    start: null
+    end: trigger + 1h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap_no_start:
+    start: trigger
+    end: start + 1h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      any_vasopressor_start: (None, 0)
+      icu_discharge: (None, 0)
+  gap_no_end:
+    start: trigger
+    end: start + 1h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      any_vasopressor_end: (None, 0)
+  this_icu_stay:
+    start: end <- icu_admission
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  norepinephrine_off:
+    start: end <- norepinephrine_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      norepinephrine_end_or_icu_admission: (1, None)
+  epinephrine_off:
+    start: end <- epinephrine_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      epinephrine_end_or_icu_admission: (1, None)
+  vasopressin_off:
+    start: end <- vasopressin_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      vasopressin_end_or_icu_admission: (1, None)
+  phenylephrine_or_dopamine_off:
+    start: end <- phenylephrine_or_dopamine_start_or_birth
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      phenylephrine_or_dopamine_end_or_icu_admission: (1, None)
+  target:
+    start: input.end
+    end: start + 23h
+    start_inclusive: false
+    end_inclusive: true
+    label: any_vasopressor_start

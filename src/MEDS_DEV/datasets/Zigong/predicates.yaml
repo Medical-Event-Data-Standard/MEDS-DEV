@@ -181,3 +181,173 @@ predicates:
     expr: or(platelets_1, platelets_2)
   abnormally_low_platelets:
     expr: or(abnormally_low_platelets_1, abnormally_low_platelets_2)
+
+  # BEGIN generated: literature tasks (circe2aces lit2aces export)
+  # Predicates of the literature tasks this dataset is listed for that no entry above defines.
+  # diastolic_bp_120: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  diastolic_bp_120:
+    code:
+      any:
+        - NURSING//DIASTOLIC_BLOOD_PRESSURE
+        - NURSING//INVASIVE_DIASTOLIC_BLOOD_PRESSURE
+    value_min: 120
+    value_min_inclusive: true
+    value_max: 300
+    value_max_inclusive: false
+  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
+  # the datasets' code metadata
+  glucose_above_180:
+    code:
+      any:
+        - LAB//blood sugar//Glucose (Glu)//mmol/L
+        - LAB//Biochemistry 2//Glucose (Glu)//mmol/L
+        - LAB//Biochemical 1//Glucose (Glu)//mmol/L
+        - LAB//Blood gas analysis combination//Glucose (Glu)//mmol/L
+        - LAB//EICU blood gas analysis//Glucose concentration (cglu)//mmol/L
+        - LAB//Blood gas analysis in emergency department//Glucose concentration (cglu)//mmol/L
+    value_min: 9.991
+    value_min_inclusive: false
+    value_max: 166.5
+    value_max_inclusive: false
+  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  glucose_measured:
+    code:
+      any:
+        - LAB//blood sugar//Glucose (Glu)//mmol/L
+        - LAB//Biochemistry 2//Glucose (Glu)//mmol/L
+        - LAB//Biochemical 1//Glucose (Glu)//mmol/L
+        - LAB//Blood gas analysis combination//Glucose (Glu)//mmol/L
+        - LAB//EICU blood gas analysis//Glucose concentration (cglu)//mmol/L
+        - LAB//Blood gas analysis in emergency department//Glucose concentration (cglu)//mmol/L
+    value_min: 0
+    value_min_inclusive: false
+    value_max: 166.5
+    value_max_inclusive: false
+  # heart_rate_130: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints). LOINC
+  # codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  heart_rate_130:
+    code: NURSING//HEART_RATE
+    value_min: 130
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
+  # Dataset codes: public item dictionaries and the datasets' code metadata
+  icu_treatment_record:
+    code:
+      regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
+  # invasive_ventilation: MIMIC-IV items: Lee et al. (224385, 225792); HiRID, AUMCdb, eICU: ricu concept
+  # mech_vent/vent_start; Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
+  # Claude (from the procedure name)
+  invasive_ventilation:
+    code: NURSING//ENDOTRACHEAL_INTUBATION_DEPTH
+  # systolic_bp_180: Threshold: Burkhart et al. (coreopsis collation.yaml) and Lee et al. (Table of endpoints).
+  # LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
+  systolic_bp_180:
+    code:
+      any:
+        - NURSING//SYSTOLIC_BLOOD_PRESSURE
+        - NURSING//INVASIVE_SYSTOLIC_BLOOD_PRESSURE
+    value_min: 180
+    value_min_inclusive: true
+    value_max: 350
+    value_max_inclusive: false
+  # END generated: literature tasks
+
+  # BEGIN generated: extended literature tasks (circe2aces lit2aces export)
+  # Predicates of the extended literature tasks this dataset is listed for that no entry above defines.
+  # arterial_oxygen_pressure_below_reference_range: Claude: LOINC from the test name (the source uses site-specific
+  # reference ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed
+  # reference_range
+  arterial_oxygen_pressure_below_reference_range:
+    code:
+      any:
+        - LAB//Blood gas analysis combination//Oxygen partial pressure (PO2)//mmHg
+        - LAB//EICU blood gas analysis//Arterial oxygen partial pressure (PO2)//mmHg
+        - LAB//Blood gas analysis in emergency department//Arterial oxygen partial pressure (PO2)//mmHg
+    where: $numeric_value < (extract group 1 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # c_reactive_protein_above_reference_range: Claude: LOINC from the test name (the source uses site-specific
+  # reference ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed
+  # reference_range
+  c_reactive_protein_above_reference_range:
+    code:
+      any:
+        - LAB//Biochemistry 2//C-reactive protein (CRP)//mg/L
+        - LAB//Blood analysis + CRP//C-reactive protein (CRP)//mg/L
+    where: $numeric_value > (extract group 2 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # creatine_kinase_above_reference_range: Claude: LOINC from the test name (the source uses site-specific reference
+  # ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed reference_range
+  creatine_kinase_above_reference_range:
+    code: LAB//Myocardial zymogram//Creatine kinase (CK)//U/L
+    where: $numeric_value > (extract group 2 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # fibrinogen_below_reference_range: Claude: LOINC from the test name (the source uses site-specific reference
+  # ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed reference_range
+  fibrinogen_below_reference_range:
+    code: LAB//Coagulation routine//Fibrinogen (FIB)//g/L
+    where: $numeric_value < (extract group 1 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # lactate_dehydrogenase_above_reference_range: Claude: LOINC from the test name (the source uses site-specific
+  # reference ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed
+  # reference_range
+  lactate_dehydrogenase_above_reference_range:
+    code: LAB//Myocardial zymogram//Lactate dehydrogenase (LDH)//U/L
+    where: $numeric_value > (extract group 2 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # lymphocyte_count_below_reference_range: Claude: LOINC from the test name (the source uses site-specific
+  # reference ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed
+  # reference_range
+  lymphocyte_count_below_reference_range:
+    code:
+      any:
+        - LAB//Blood analysis (five categories)//Number of lymphocytes (lym#)//10^9/L
+        - LAB//Blood analysis + CRP//Number of lymphocytes (lym#)//10^9/L
+    where: $numeric_value < (extract group 1 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # partial_thromboplastin_time_above_reference_range: Claude: LOINC from the test name (the source uses site-
+  # specific reference ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed
+  # reference_range
+  partial_thromboplastin_time_above_reference_range:
+    code: LAB//Coagulation routine//Activated partial thromboplastin time (APTT)//sec
+    where: $numeric_value > (extract group 2 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # potassium_above_reference_range: Claude: LOINC from the test name (the source uses site-specific reference
+  # ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed reference_range
+  potassium_above_reference_range:
+    code:
+      any:
+        - LAB//Electrolyte 1//Potassium (k)//mmol/L
+        - LAB//Electrolyte 2//Potassium (k)//mmol/L
+    where: $numeric_value > (extract group 2 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # potassium_below_reference_range: Claude: LOINC from the test name (the source uses site-specific reference
+  # ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed reference_range
+  potassium_below_reference_range:
+    code:
+      any:
+        - LAB//Electrolyte 1//Potassium (k)//mmol/L
+        - LAB//Electrolyte 2//Potassium (k)//mmol/L
+    where: $numeric_value < (extract group 1 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # sodium_above_reference_range: Claude: LOINC from the test name (the source uses site-specific reference ranges
+  # and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed reference_range
+  sodium_above_reference_range:
+    code:
+      any:
+        - LAB//Electrolyte 1//Sodium (NA)//mmol/L
+        - LAB//Electrolyte 2//Sodium (NA)//mmol/L
+    where: $numeric_value > (extract group 2 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # total_bilirubin_above_reference_range: Claude: LOINC from the test name (the source uses site-specific reference
+  # ranges and publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed reference_range
+  total_bilirubin_above_reference_range:
+    code:
+      any:
+        - LAB//Liver function 1//Total bilirubin (TBIL)//umol/L
+        - LAB//Liver function 2//Total bilirubin (TBIL)//umol/L
+        - LAB//Biochemistry 2//Total bilirubin (TBIL)//umol/L
+        - LAB//Biochemical 1//Total bilirubin (TBIL)//umol/L
+    where: $numeric_value > (extract group 2 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # urea_above_reference_range: Claude: LOINC from the test name (the source uses site-specific reference ranges and
+  # publishes no codes); PICdb: the laboratory's own high/low flag; Zigong: parsed reference_range
+  urea_above_reference_range:
+    code:
+      any:
+        - LAB//Renal function (hospitalized)//Urea (urea)//mmol/L
+        - LAB//Biochemistry 2//Urea (urea)//mmol/L
+        - LAB//Biochemical 1//Urea (urea)//mmol/L
+    where: $numeric_value > (extract group 2 of /^([0-9.]+) ?(?:--|～) ?([0-9.]+)$/ from $reference_range)::float
+  # END generated: extended literature tasks

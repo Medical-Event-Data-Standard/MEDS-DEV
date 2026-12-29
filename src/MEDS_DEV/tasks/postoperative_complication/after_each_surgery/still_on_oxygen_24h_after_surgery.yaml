@@ -1,0 +1,78 @@
+metadata:
+  description:
+    "Still on oxygen a day after surgery: any oxygen device (nasal cannula, mask, high flow, CPAP, BiPAP, tube)
+    charted 20 to 28 hours after the patient left the operating room, predicted when they leave it. Adults without an
+    oxygen device in the 24 hours before the operation and without an earlier tracheostomy or CPAP. A device entry,
+    room air included, 20 to 28 hours after the operation is required, so only patients who are still in hospital and
+    charted then are scored. One row per operation, so a patient can have several. Defined by the MEDS-DEV
+    contributors; not taken from a publication. Closest paper found: Sungworawongpana et al. (2025), The WHO2SAFE
+    score: a predictive tool for postoperative oxygen requirement after PACU recovery. It looks at the oxygen need
+    when leaving the recovery room; here it is the need a day after surgery. A preprint on oxygen after surgery in
+    Rwanda (10.21203/rs.3.rs-11525699/v1) does not state the time."
+  links:
+    - https://doi.org/10.3390/jcm14082603
+    - https://doi.org/10.21203/rs.3.rs-11525699/v1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MOVER
+predicates:
+  operating_room_entry: ???
+  operating_room_exit: ???
+  hospital_discharge: ???
+  oxygen_device: ???
+  oxygen_device_or_room_air: ???
+  tracheostomy_or_mask_ventilation: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: operating_room_exit
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  this_operation:
+    start: end <- operating_room_entry
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+  day_before:
+    start: end - 24h
+    end: this_operation.start
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      oxygen_device: (None, 0)
+  history:
+    start: null
+    end: this_operation.start
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      tracheostomy_or_mask_ventilation: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: trigger + 20h
+    end: start + 8h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      oxygen_device_or_room_air: (1, None)
+    label: oxygen_device

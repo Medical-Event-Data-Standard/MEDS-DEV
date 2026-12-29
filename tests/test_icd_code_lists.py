@@ -23,18 +23,21 @@ INSPECT_ONLY = (
     "counted at INSPECT only: embolism after a procedure (415.11), fibrosis before October 2011 (516.3)"
 )
 ABSENT = "the dataset has no such code"
+WHO_ONLY = "a WHO ICD-10 category that ICD-10-CM does not have (INSPIRE records WHO ICD-10)"
 
 # (edition, code) that the same predicate names at another dataset and this one leaves out, with the reason.
 EXCEPTIONS = {
     **{
         ds: {
             "cirrhosis": {("9", "5719"): NOT_THE_DISEASE},
+            "diabetes_mellitus": {("10", "E14"): WHO_ONLY},
             "hypothyroidism": {("9", "2468"): NOT_THE_DISEASE},
             "pneumonia": {("9", "514"): NOT_THE_DISEASE},
         }
         for ds in ("INSPECT", "INSPECT-OMOP")
     },
     "MIMIC-IV": {
+        "diabetes_mellitus": {("10", "E14"): WHO_ONLY},
         "pulmonary_embolism": {("9", "41511"): INSPECT_ONLY},
         "venous_thromboembolism_i26_i81_i82": {("9", "41511"): INSPECT_ONLY},
         "pulmonary_fibrosis": {("9", "5163"): INSPECT_ONLY},

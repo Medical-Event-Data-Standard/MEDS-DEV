@@ -1,0 +1,62 @@
+metadata:
+  description:
+    "Postoperative delirium: a positive bedside delirium screen (CAM-ICU or equivalent) before hospital discharge,
+    predicted when a patient aged 60 or older arrives in the ICU from the operating room. Patients with a positive
+    screen earlier in the hospital stay are excluded. Differences from the source: The reviewed models for surgical
+    patients predict before the operation or within 48 hours of admission, one in the first day after the operation;
+    here on arrival in the ICU after the operation, so the course of the operation is known. The question is who
+    becomes delirious among patients already in the ICU, not whom to prepare before surgery. The studies look for
+    delirium with a planned assessment, in some only once after surgery; here charted screens count, and patients who
+    are never screened are negatives. Only patients who go to the ICU after surgery are included, and the type of
+    surgery (cardiac, orthopaedic, general, cancer) is not separated. Source literature: Lindroth et al. (2018).
+    Systematic review of prediction models for delirium in the older adult inpatient."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC5931306/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  postoperative_icu_arrival: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  positive_delirium_screen: ???
+  hospital_admission: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  hospital_discharge: ???
+trigger: postoperative_icu_arrival
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  age_60:
+    start: end - 21915d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  stay_so_far:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      positive_delirium_screen: (None, 0)
+  target:
+    start: trigger
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: positive_delirium_screen

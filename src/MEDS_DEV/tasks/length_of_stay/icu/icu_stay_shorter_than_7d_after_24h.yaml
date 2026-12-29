@@ -1,0 +1,55 @@
+metadata:
+  description:
+    "ICU length of stay below 7 days, predicted 24 hours after ICU admission. The label is an ICU discharge between
+    hour 24 and day 7. Stays that end in the first 24 hours are excluded. The short stay is the positive class.
+    Differences from the source: The source leaves a 6-hour gap after the first 24 hours; there is none here. Source
+    literature: Wang et al. (2020). MIMIC-Extract: A Data Extraction, Preprocessing, and Representation Pipeline for
+    MIMIC-III."
+  links:
+    - https://github.com/MLforHealth/MIMIC_Extract/blob/master/notebooks/Baselines%20for%20Mortality%20and%20LOS%20prediction%20-%20Sklearn.ipynb
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, HCB-WDD
+  # Unlisted (the same task as length_of_stay/hospital/shorter_than_7d_after_24h here, because a hospital stay is an
+  # ICU stay): AUMCdb, HIRID
+  supported_datasets:
+    - ALOTT
+    - CDSL
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - PICdb
+    - SICdb
+    - Zigong
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 6d
+    start_inclusive: false
+    end_inclusive: true
+    label: icu_discharge

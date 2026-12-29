@@ -1,0 +1,41 @@
+metadata:
+  description:
+    "A hemoglobin A1c result above 6.5% in a patient without a diabetes diagnosis, predicted one minute before the
+    result is recorded. Every A1c result with a numeric value of a patient without an earlier diabetes diagnosis is a
+    prediction time. Differences from the source: The source does not say how it defines a non-diabetic patient; here
+    it is a patient without a diabetes diagnosis code up to the prediction time. Source literature: Steinberg et al.
+    (2021). Language models are an effective representation learning technique for electronic health record data."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7863633/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): CDSL, PICdb
+  supported_datasets:
+    - ALOTT
+    - INSPECT-OMOP
+    - INSPIRE
+    - MC-MED
+    - MIMIC-IV
+    - MOVER
+    - NWICU
+predicates:
+  hba1c_result: ???
+  hba1c_above_6_5: ???
+  diabetes_mellitus: ???
+trigger: hba1c_result
+windows:
+  target:
+    start: end - 1m
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    label: hba1c_above_6_5
+    index_timestamp: start
+  history:
+    start: null
+    end: target.start
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      diabetes_mellitus: (None, 0)

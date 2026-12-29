@@ -1,0 +1,68 @@
+metadata:
+  description:
+    "Major bleeding within 90 days after a hospital stay with a pulmonary embolism or deep vein thrombosis in which an
+    anticoagulant was given (an oral anticoagulant, a low-molecular-weight heparin or fondaparinux), predicted at
+    discharge. Drug exposure means a recorded dose or order in the stay. Stays with a major bleeding, and bleedings
+    coded within a day of the discharge, are excluded. A record that ends before the target window is over is labelled
+    negative. Differences from the source: The source counts from the start of anticoagulation, includes bleeding in
+    the first stay and keeps patients with recent bleeding, a predictor of its score. Here time starts at discharge,
+    because the first stay is coded then, and stays with a major bleeding are excluded, because their codes would
+    repeat (a choice made here). The source has newly diagnosed thromboses; here any stay with an acute code counts,
+    also as a secondary diagnosis or a repeat. Major bleeding is a list of diagnoses; the source score uses clinically
+    overt bleeding with transfusion, or at a critical site. Patients treated only as outpatients are not included. Low
+    preventive doses also count as an anticoagulant. Source literature: de Winter et al. (2021). Prediction models for
+    recurrence and bleeding in patients with venous thromboembolism: A systematic review and critical appraisal."
+  links:
+    - https://dspace.library.uu.nl/bitstreams/fe363f67-1d90-4aca-b3b7-8ed97cc588c5/download
+    - https://pubmed.ncbi.nlm.nih.gov/18612534/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, MC-MED, MOVER, NWICU, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  acute_dvt_or_pe: ???
+  major_bleeding: ???
+  oral_anticoagulant_drug: ???
+  low_molecular_weight_heparin: ???
+  anticoagulant_for_vte:
+    expr: or(oral_anticoagulant_drug, low_molecular_weight_heparin)
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      acute_dvt_or_pe: (1, None)
+      anticoagulant_for_vte: (1, None)
+      major_bleeding: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      major_bleeding: (None, 0)
+  target:
+    start: gap.end
+    end: start + 89d
+    start_inclusive: false
+    end_inclusive: true
+    label: major_bleeding

@@ -1,0 +1,84 @@
+metadata:
+  description:
+    "New onset of type 2 diabetes in a 12 month window, predicted at a time point that slides through the record in 30
+    day steps from its start (the birth date, where the record has one). The window runs from month 3 to month 15
+    after the time point, and the diagnosis must be recorded in at least two different calendar months of the window.
+    Time points need an event in the 365 days before them and start after the first year of life (a choice made here).
+    Time points with an earlier diagnosis up to month 3 are excluded, and so are time points whose 15 months are not
+    fully observed (a choice made here). One row per patient and time point. Differences from the source: A month is
+    taken as 30 days, and the 12 month window as 365 days. The source cohort has a laboratory test in each of 3
+    consecutive years; here any event in the 365 days before the time point is enough. The source excludes only
+    patients with an earlier record of the same code; here any earlier code of the disease does. A first diagnosis
+    under another code of the disease does not count as the outcome. The source has one task per ICD-9-CM code (250.00
+    and 250.02); type 2 diabetes is one task here. Source literature: Razavian et al. (2016). Multi-task Prediction of
+    Disease Onsets from Longitudinal Laboratory Tests."
+  links:
+    - http://proceedings.mlr.press/v56/Razavian16.pdf#page=8
+    - http://proceedings.mlr.press/v56/Razavian16.pdf#page=2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): MIMIC-III-CareVue, MOVER, PICdb, SICdb
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-IV
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  type_2_diabetes_e11: ???
+  any_diabetes: ???
+  type_2_diabetes_e11_in_an_earlier_month:
+    within:
+      of: type_2_diabetes_e11
+      start: null
+      end: 0d
+      end_inclusive: false
+      truncate: 1mo
+  type_2_diabetes_e11_second_month:
+    expr: and(type_2_diabetes_e11, type_2_diabetes_e11_in_an_earlier_month)
+trigger:
+  predicate: _RECORD_START
+  every: 30d
+windows:
+  recent_record:
+    start: end - 365d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+      birth: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  no_prior:
+    start: null
+    end: trigger + 90d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      any_diabetes: (None, 0)
+  target:
+    start: no_prior.end
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: type_2_diabetes_e11_second_month
+  followup:
+    start: target.end
+    end: null
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)

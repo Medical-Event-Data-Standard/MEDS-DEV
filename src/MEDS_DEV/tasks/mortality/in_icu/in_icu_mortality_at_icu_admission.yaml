@@ -1,0 +1,48 @@
+metadata:
+  description:
+    "In-ICU mortality, predicted at ICU admission from all data up to then. The label is death before the ICU
+    discharge that ends the stay. It differs from the other in-ICU mortality tasks in the prediction time: no ICU data
+    are known yet. Source literature: Renc et al. (2024). Zero shot health trajectory prediction using transformer."
+  links:
+    - https://github.com/ipolharvard/ethos-paper/blob/f14ccc4253248b9f4bfdaa620da97afa0086abd3/ethos/datasets/mimic.py#L87-L130
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, HCB-WDD, INSPECT-OMOP
+  supported_datasets:
+    - ALOTT
+    - AUMCdb
+    - CDSL
+    - HIRID
+    - INSPIRE
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - PICdb
+    - SICdb
+    - Zigong
+    - eICU
+predicates:
+  icu_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  icu_discharge_or_death:
+    expr: or(icu_discharge, death)
+  icu_discharge: ???
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start -> icu_discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: death

@@ -1,0 +1,47 @@
+metadata:
+  description:
+    "First continuous renal replacement therapy in hours 24 to 48 of a hospital admission, predicted at hour 24.
+    Admissions with such an event in the first 24 hours, and admissions that end in the first 24 hours, are excluded.
+    An admission without the event in the window is a negative. Differences from the source: The source keeps adults;
+    all ages are used here. Source literature: Lee et al. (2026). Representation Before Training: A Practical
+    Benchmark for Generative Medical Event Model Tokenization."
+  links:
+    - https://arxiv.org/html/2604.16775v3#A1.T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, INSPECT-OMOP, MIMIC-III-CareVue, NWICU
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+    - SICdb
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  crrt: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      crrt: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    label: crrt

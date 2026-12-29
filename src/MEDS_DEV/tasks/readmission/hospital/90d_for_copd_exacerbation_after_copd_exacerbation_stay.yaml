@@ -1,0 +1,70 @@
+metadata:
+  description:
+    "Hospital readmission with a new exacerbation of chronic obstructive pulmonary disease within 90 days after a
+    hospital stay for an exacerbation of chronic obstructive pulmonary disease (ICD-10-CM J44.0 or J44.1 coded in the
+    stay), predicted at discharge. Discharges followed by an exacerbation code within a day are excluded. Codes are
+    dated at discharge, so the readmission has to end within the 90 days; death without a readmission is labelled
+    negative. A record that ends before the target window is over is labelled negative. Differences from the source:
+    The exacerbation is taken from the diagnosis codes of the stay in any position; the source studies selected
+    admissions for an exacerbation. Diagnosis codes are dated at the discharge of the readmission in most datasets, so
+    the readmission has to end within the 90 days as well. Bernabeu-Mora et al. predict a readmission due to a new
+    exacerbation, Liu et al. any new exacerbation in 90 days; exacerbations treated outside the hospital are not seen
+    here. Bernabeu-Mora et al. count only readmissions from day 30 to day 90; here they count from the second day.
+    Source literature: Bellou et al. (2019). Prognostic models for outcome prediction in patients with chronic
+    obstructive pulmonary disease: systematic review and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6776831/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC5933665/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4494178/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): ALOTT, HCB-WDD, MC-MED, MIMIC-III-CareVue, MOVER, PICdb, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - NWICU
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+  copd_exacerbation_j440_j441: ???
+  copd_exacerbation_in_hospital:
+    expr: and(copd_exacerbation_j440_j441, in_hospital)
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      copd_exacerbation_j440_j441: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      copd_exacerbation_in_hospital: (None, 0)
+  target:
+    start: gap.end
+    end: start + 89d
+    start_inclusive: false
+    end_inclusive: true
+    label: copd_exacerbation_in_hospital

@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "First myocardial infarction treated in an inpatient or emergency department encounter within 2 years, predicted
+    at the end of an outpatient visit. Patients with any myocardial infarction diagnosis up to the visit are excluded.
+    Every visit is a prediction time. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The source draws one outpatient encounter per patient from 2020 to 2022; every
+    outpatient visit is used here. The source needs two encounters in the two years before the visit and age 18 or
+    older; those filters are not applied. Source literature: Waxler et al. (2025). Generative Medical Event Models
+    Improve with Scale."
+  links:
+    - https://arxiv.org/pdf/2508.12104v3#page=51
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  outpatient_encounter_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  mi_emergent_phenotype: ???
+  mi_in_emergent_encounter:
+    expr: and(mi_emergent_phenotype, in_emergent_encounter)
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  emergent_encounter_start: ???
+  emergent_encounter_end: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  mi_emergent_phenotype_history:
+    expr: or(mi_emergent_phenotype, mi_emergent_phenotype)
+trigger: outpatient_encounter_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      mi_emergent_phenotype_history: (None, 0)
+  target:
+    start: trigger
+    end: start + 730d
+    start_inclusive: false
+    end_inclusive: true
+    label: mi_in_emergent_encounter

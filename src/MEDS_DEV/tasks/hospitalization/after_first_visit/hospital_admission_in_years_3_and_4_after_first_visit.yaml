@@ -1,0 +1,59 @@
+metadata:
+  description:
+    "Hospital admission in a 720 day window that starts 720 days after the first visit in the record, predicted 540
+    days after that visit; the 180 days in between are left out. Only patients with 2 to 30 visits in the first 540
+    days. One row per patient. A record that ends before the target window is over is labelled negative. Differences
+    from the source: Window lengths (540, 180 and 720 days) come from the CEHR-BERT and CEHR-GPT papers; CEHR-XGPT
+    does not state them. The 2 to 30 visits are counted up to the prediction time, as the CEHR-BERT paper says; the
+    published code counts them up to the end of the 180 day hold-off. The source needs observation up to the end of
+    the hold-off; here an early record end counts as negative. Source literature: Pang et al. (2025). CEHR-XGPT: A
+    Scalable Multi-Task Foundation Model for Electronic Health Records."
+  links:
+    - https://arxiv.org/pdf/2509.03643v2#page=7
+    - https://github.com/knatarajan-lab/cehrbert_data/blob/b30df5f279e367bb0b338e18e73cfff9800f74e9/src/cehrbert_data/prediction_cohorts/hospitalization.py#L12-L54
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  any_visit_start: ???
+  hospital_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: any_visit_start
+windows:
+  first_visit:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      any_visit_start: (None, 0)
+  input:
+    start: null
+    end: trigger + 540d
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  visits:
+    start: trigger
+    end: start + 540d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      any_visit_start: (2, 30)
+  gap:
+    start: visits.end
+    end: start + 180d
+    start_inclusive: false
+    end_inclusive: true
+  target:
+    start: gap.end
+    end: start + 720d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission
