@@ -23,6 +23,18 @@ predicates:
       {
         regex: "^(ADMISSION_DIAGNOSIS//ICD//10CN//I10|DIAGNOSIS//ICD//10CN//I10)",
       }
+
+  # Codes that show the same disease under another code (a wider one, a form or stage of it, or its treatment), so
+  # that a later first code of its own is no new case. They extend the exclusion only, never the label; MIMIC-IV
+  # explains the choice of codes.
+  essential_hypertension_history_code:
+    code:
+      {
+        regex: "^(ADMISSION_DIAGNOSIS//ICD//10CN//(I11|I12|I13)|DIAGNOSIS//ICD//10CN//(I11|I12|I13))",
+      }
+  essential_hypertension_history:
+    expr: or(essential_hypertension, essential_hypertension_history_code)
+
   acute_lymphocytic_leukemia:
     code:
       {

@@ -542,6 +542,47 @@ predicates:
   vitamin_b12_deficiency_anemia:
     code: { regex: "^(ICD10CM//D51|ICD9CM//(281[.]0|281[.]1))[^/]*(//start)?$" }
 
+  # Codes that show the same disease under another code (a wider one, a form or stage of it, or its treatment), so
+  # that a later first code of its own is no new case. They extend the exclusion only, never the label; MIMIC-IV
+  # explains the choice of codes.
+  alzheimer_disease_history_code:
+    code: { regex: "^(ICD10CM//F03|ICD9CM//294[.]2)[^/]*(//start)?$" }
+  alzheimer_disease_history:
+    expr: or(alzheimer_disease, alzheimer_disease_history_code)
+  asthma_history_code:
+    code: { regex: "^(ICD9CM//493[.]2)[^/]*(//start)?$" }
+  asthma_history:
+    expr: or(asthma, asthma_history_code)
+  chronic_respiratory_failure_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(J96[.]2|Z99[.]81)|ICD9CM//(518[.]84|V46[.]2))[^/]*(//start)?$",
+      }
+  chronic_respiratory_failure_history:
+    expr: or(chronic_respiratory_failure, chronic_respiratory_failure_history_code)
+  essential_hypertension_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(I11|I12|I13)|ICD9CM//(402|403|404))[^/]*(//start)?$",
+      }
+  essential_hypertension_history:
+    expr: or(essential_hypertension, essential_hypertension_history_code)
+  hypothyroidism_history_code:
+    code: { regex: "^(ICD10CM//E89[.]0|ICD9CM//244[.]0)[^/]*(//start)?$" }
+  hypothyroidism_history:
+    expr: or(hypothyroidism, hypothyroidism_history_code)
+  peripheral_artery_disease_history_code:
+    code:
+      {
+        regex: "^(ICD10CM//(E11[.]51|I70[.]9)|ICD9CM//250[.]7)[^/]*(//start)?$",
+      }
+  peripheral_artery_disease_history:
+    expr: or(peripheral_artery_disease, peripheral_artery_disease_history_code)
+  pyelonephritis_history_code:
+    code: { regex: "^(ICD10CM//N12|ICD9CM//590[.]8)[^/]*(//start)?$" }
+  pyelonephritis_history:
+    expr: or(pyelonephritis, pyelonephritis_history_code)
+
   # Codes that say the person had the disease before (ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM V10, V12, V54.13,
   # 412, 438).
   # Without them a patient known only by such a code counts as a new case. They extend the 'new' exclusion only, never

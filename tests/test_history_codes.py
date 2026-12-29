@@ -3,7 +3,8 @@
 These tasks exclude patients with an earlier record of the disease, through a `<disease>_history` predicate
 that defaults to the disease's own codes. ICD has separate codes for a disease in the past (Z85.3, personal
 history of breast cancer), so a dataset with ICD codes has to name them, or known patients count as new cases:
-at MIMIC-IV that was half of the breast cancer positives.
+at MIMIC-IV that was half of the breast cancer positives. Other codes show the same disease under a wider
+code, or name a form, a stage or the treatment of it (Z99.2, dialysis, before end-stage renal disease).
 """
 
 import re
@@ -44,9 +45,23 @@ def _editions(dataset: str, name: str) -> set[str]:
     return set(re.findall(r"(?<!\d)(10|9)CM/", str(predicate.get("code", ""))))
 
 
+# the same disease under another code, by ICD edition
+SAME_DISEASE = {
+    "alzheimer_disease": {"10": ["F03"], "9": ["294.2"]},
+    "aortic_stenosis": {"9": ["424.1"]},
+    "asthma": {"9": ["493.2"]},
+    "chronic_respiratory_failure": {"10": ["J96.2", "Z99.81"], "9": ["518.84", "V46.2"]},
+    "end_stage_renal_disease": {"10": ["Z94.0", "Z99.2"], "9": ["V42.0", "V45.1"]},
+    "essential_hypertension": {"10": ["I11", "I12", "I13"], "9": ["402", "403", "404"]},
+    "hypothyroidism": {"10": ["E89.0"], "9": ["244.0"]},
+    "peripheral_artery_disease": {"10": ["E11.51", "I70.9"], "9": ["250.7"]},
+    "pyelonephritis": {"10": ["N12"], "9": ["590.8"]},
+}
+
+
 # the editions that have a code for the disease in the past
 HAS_CODE = {}
-for _ds in FILLED:
+for _ds in sorted(set(FILLED) - CATEGORIES_ONLY):
     for _disease in NAMED[_ds]:
         HAS_CODE.setdefault(_disease, set()).update(_editions(_ds, _disease + SUFFIX))
 
@@ -76,6 +91,22 @@ def test_a_dataset_names_every_history_code_it_can(dataset):
         if lacks := (own & HAS_CODE[disease]) - _editions(dataset, disease + SUFFIX):
             missing[disease] = sorted(lacks)
     assert not missing
+
+
+@pytest.mark.parametrize("dataset", sorted(set(FILLED) - CATEGORIES_ONLY))
+def test_other_codes_of_the_same_disease_exclude_and_are_no_label(dataset):
+    wrong = []
+    for disease in sorted(set(SAME_DISEASE) & set(PREDICATES[dataset])):
+        own = str(PREDICATES[dataset][disease].get("code"))
+        for prefix, edition in set(re.findall(r"((?:\w+/+)*\w*?(10|9)CM/+)", own)):
+            for code in SAME_DISEASE[disease].get(edition, []):
+                spelled = [prefix + code, prefix + code.replace(".", "")]
+                extra = PREDICATES[dataset][disease + SUFFIX]["code"]["regex"]
+                if not any(re.search(extra, s) for s in spelled):
+                    wrong.append(f"{disease}: {code} does not exclude")
+                if any(re.search(PREDICATES[dataset][disease]["code"]["regex"], s) for s in spelled):
+                    wrong.append(f"{disease}: {code} is a label")
+    assert not wrong
 
 
 def test_the_tasks_read_the_history_predicates():

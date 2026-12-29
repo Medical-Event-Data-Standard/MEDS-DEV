@@ -116,6 +116,40 @@ predicates:
         - "SNOMED/1201005"
         - "SNOMED/78975002"
 
+  # Concepts that show the same disease under another name (hypertension with heart or kidney disease), so that a
+  # later first code of its own is no new case. They extend the exclusion only, never the label.
+  essential_hypertension_history_code:
+    code:
+      any:
+        - SNOMED/104931000119100
+        - SNOMED/129161000119100
+        - SNOMED/15781000119107
+        - SNOMED/193003
+        - SNOMED/194767001
+        - SNOMED/194779001
+        - SNOMED/194780003
+        - SNOMED/194781004
+        - SNOMED/285831000119108
+        - SNOMED/285841000119104
+        - SNOMED/36221001
+        - SNOMED/36315003
+        - SNOMED/38481006
+        - SNOMED/46113002
+        - SNOMED/5148006
+        - SNOMED/54225002
+        - SNOMED/60899001
+        - SNOMED/64715009
+        - SNOMED/65443008
+        - SNOMED/66052004
+        - SNOMED/66610008
+        - SNOMED/698591006
+        - SNOMED/77970009
+        - SNOMED/83105008
+        - SNOMED/8501000119104
+        - SNOMED/86234004
+  essential_hypertension_history:
+    expr: or(essential_hypertension, essential_hypertension_history_code)
+
   # SNOMED 55822004 (hyperlipidemia)
   hyperlipidemia:
     code:

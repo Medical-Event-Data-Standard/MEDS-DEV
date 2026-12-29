@@ -764,6 +764,65 @@ predicates:
   # `MIMIC-IV` predicate; KCD-7 N11.0.
   pyelonephritis:
     code: "SNOMED//197764002//start"
+
+  # Concepts that show the same disease under another name (such as hypertension with heart or kidney disease), so
+  # that a later first code of its own is no new case. They extend the exclusion only, never the label.
+  chronic_respiratory_failure_history_code:
+    code:
+      any:
+        - SNOMED//10672271000119100//start
+        - SNOMED//67905004//start
+        - SNOMED//7361000175106//start
+        - SNOMED//931000119107//start
+  chronic_respiratory_failure_history:
+    expr: or(chronic_respiratory_failure, chronic_respiratory_failure_history_code)
+  essential_hypertension_history_code:
+    code:
+      any:
+        - SNOMED//104931000119100//start
+        - SNOMED//129161000119100//start
+        - SNOMED//15781000119107//start
+        - SNOMED//193003//start
+        - SNOMED//194767001//start
+        - SNOMED//194779001//start
+        - SNOMED//194780003//start
+        - SNOMED//194781004//start
+        - SNOMED//285831000119108//start
+        - SNOMED//285841000119104//start
+        - SNOMED//36221001//start
+        - SNOMED//36315003//start
+        - SNOMED//38481006//start
+        - SNOMED//46113002//start
+        - SNOMED//5148006//start
+        - SNOMED//54225002//start
+        - SNOMED//60899001//start
+        - SNOMED//64715009//start
+        - SNOMED//65443008//start
+        - SNOMED//66052004//start
+        - SNOMED//66610008//start
+        - SNOMED//698591006//start
+        - SNOMED//77970009//start
+        - SNOMED//83105008//start
+        - SNOMED//8501000119104//start
+        - SNOMED//86234004//start
+  essential_hypertension_history:
+    expr: or(essential_hypertension, essential_hypertension_history_code)
+  hypothyroidism_history_code:
+    code: SNOMED//27059002//start
+  hypothyroidism_history:
+    expr: or(hypothyroidism, hypothyroidism_history_code)
+  peripheral_artery_disease_history_code:
+    code:
+      any:
+        - SNOMED//422166005//start
+        - SNOMED//698816006//start
+  peripheral_artery_disease_history:
+    expr: or(peripheral_artery_disease, peripheral_artery_disease_history_code)
+  pyelonephritis_history_code:
+    code: SNOMED//45816000//start
+  pyelonephritis_history:
+    expr: or(pyelonephritis, pyelonephritis_history_code)
+
   # `NWICU` predicate; KCD-7 H33.0.
   retinal_detachment:
     code: "SNOMED//19620000//start"

@@ -560,6 +560,46 @@ predicates:
         regex: '^DIAGNOSIS//ICD//9CM//(250\.00|250\.10|250\.20|250\.30|250\.32|250\.40|250\.42|250\.50|250\.52|250\.80|250\.90)',
       }
 
+  # Codes that show the same disease under another code (a wider one, a form or stage of it, or its treatment), so
+  # that a later first code of its own is no new case. They extend the exclusion only, never the label; MIMIC-IV
+  # explains the choice of codes.
+  alzheimer_disease_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//294[.]2)" }
+  alzheimer_disease_history:
+    expr: or(alzheimer_disease, alzheimer_disease_history_code)
+  aortic_stenosis_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//424[.]1)" }
+  aortic_stenosis_history:
+    expr: or(aortic_stenosis, aortic_stenosis_history_code)
+  asthma_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//493[.]2)" }
+  asthma_history:
+    expr: or(asthma, asthma_history_code)
+  chronic_respiratory_failure_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(518[.]84|V46[.]2))" }
+  chronic_respiratory_failure_history:
+    expr: or(chronic_respiratory_failure, chronic_respiratory_failure_history_code)
+  end_stage_renal_disease_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(V42[.]0|V45[.]1))" }
+  end_stage_renal_disease_history:
+    expr: or(end_stage_renal_disease, end_stage_renal_disease_history_code)
+  essential_hypertension_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(402|403|404))" }
+  essential_hypertension_history:
+    expr: or(essential_hypertension, essential_hypertension_history_code)
+  hypothyroidism_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//244[.]0)" }
+  hypothyroidism_history:
+    expr: or(hypothyroidism, hypothyroidism_history_code)
+  peripheral_artery_disease_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//250[.]7)" }
+  peripheral_artery_disease_history:
+    expr: or(peripheral_artery_disease, peripheral_artery_disease_history_code)
+  pyelonephritis_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//590[.]8)" }
+  pyelonephritis_history:
+    expr: or(pyelonephritis, pyelonephritis_history_code)
+
   # Codes that say the person had the disease before (ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM V10, V12, V54.13,
   # 412, 438).
   # Without them a patient known only by such a code counts as a new case. They extend the 'new' exclusion only, never
