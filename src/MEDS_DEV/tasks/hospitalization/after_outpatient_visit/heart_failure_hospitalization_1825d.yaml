@@ -1,0 +1,59 @@
+metadata:
+  description:
+    "First hospital stay with heart failure within 1825 days after an outpatient visit in adults aged 65 or older
+    without earlier heart failure, predicted at the end of the visit. Every outpatient visit is a prediction time. The
+    label is a heart failure diagnosis recorded in a hospital stay. A record that ends before the target window is
+    over is labelled negative. Differences from the source: The review does not state the prediction time; an
+    outpatient visit is a choice made here. Five years follows Butler et al. 2008 (5-year risk score); its follow-up
+    was 6.5 years on average. The cohorts are aged 65 to 100 and 70 to 79; 65 or older is used. The heart failure
+    diagnosis can be a secondary one of the stay. Source literature: Thaitirarot et al. (2026). Risk prediction models
+    for detecting a new diagnosis of heart failure within 5 years in the community: a systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12829386/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  outpatient_encounter_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  heart_failure: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+  heart_failure_in_stay:
+    expr: and(heart_failure, in_hospital)
+trigger: outpatient_encounter_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      heart_failure: (None, 0)
+  age:
+    start: end - 23741d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: trigger
+    end: start + 1825d
+    start_inclusive: false
+    end_inclusive: true
+    label: heart_failure_in_stay

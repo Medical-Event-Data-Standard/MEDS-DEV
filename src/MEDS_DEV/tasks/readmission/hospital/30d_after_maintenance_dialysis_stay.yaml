@@ -1,0 +1,67 @@
+metadata:
+  description:
+    "All-cause hospital readmission within 30 days after a hospital stay of a patient on maintenance dialysis
+    (ICD-10-CM Z99.2), predicted at discharge, in adults. Any later admission counts, planned or not. Discharges
+    followed by an admission within the first day are excluded. A record that ends before the target window is over is
+    labelled negative. Differences from the source: The source includes haemodialysis patients only; the code Z99.2
+    also covers peritoneal dialysis. The source has one model at admission and one at discharge; the diagnosis code is
+    known only at discharge. Flythe et al. leave out planned readmissions and require haemodialysis during the stay
+    and end-stage disease before it; not checked here. Source literature: Mahmoudi et al. (2020). Use of electronic
+    medical records in development and validation of risk prediction models of hospital readmission: systematic
+    review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7249246/#tbl2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): HCB-WDD, INSPECT-OMOP, MC-MED, MIMIC-III-CareVue, MOVER, PICdb, SICdb
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  maintenance_dialysis_status: ???
+trigger: hospital_discharge
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      maintenance_dialysis_status: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_admission: (None, 0)
+  target:
+    start: gap.end
+    end: start + 29d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission

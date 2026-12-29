@@ -1,0 +1,89 @@
+metadata:
+  description:
+    "A haemoglobin below 8 g/dL within 30 days of an infusion of a cytotoxic drug with a high risk of low blood counts
+    (docetaxel, cabazitaxel, cisplatin, carboplatin, topotecan, irinotecan, etoposide, bendamustine, sacituzumab
+    govitecan, or cyclophosphamide with doxorubicin and vincristine), predicted at the infusion. Drug exposure means
+    the administered infusion; where infusions are not recorded, the order. Every infusion day is a row; infusions
+    after a first event of the same kind are excluded. A record that ends before the target window is over is labelled
+    negative. Differences from the source: The source ends the window at the next infusion if that comes before 30
+    days; ACES cannot end a window at the earlier of two times, so the full 30 days count. Infusions within 12 hours
+    of an earlier one are not prediction times, so that a day of treatment is one row (a choice made here). Blood
+    counts are read only when a test is done; no test in the window counts as negative. The source keeps cancer
+    patients with at least one measurement of each of its routine tests and vital signs; here every patient with such
+    an infusion is kept. A low value that is already there at the infusion excludes it only if an earlier such
+    infusion was given in the 30 days before that value. Source literature: Fu et al. (2026). Longitudinal AI Models
+    Predict Cancer Adverse Events."
+  links:
+    - https://www.medrxiv.org/content/10.64898/2026.10.22.26364879v2.full#sec-18
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): EHRShot-OMOP, INSPIRE
+  supported_datasets:
+    - ALOTT
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  cytotoxic_drug: ???
+  doxorubicin_dose: ???
+  doxorubicin_in_last_day:
+    within:
+      of: doxorubicin_dose
+      start: -1d
+      end: 0d
+  cyclophosphamide_dose: ???
+  cyclophosphamide_in_last_day:
+    within:
+      of: cyclophosphamide_dose
+      start: -1d
+      end: 0d
+  vincristine_dose: ???
+  vincristine_in_last_day:
+    within:
+      of: vincristine_dose
+      start: -1d
+      end: 0d
+  any_cav_drug:
+    expr: or(doxorubicin_dose, cyclophosphamide_dose, vincristine_dose)
+  cav_combination:
+    expr: and(any_cav_drug, doxorubicin_in_last_day, cyclophosphamide_in_last_day, vincristine_in_last_day)
+  high_risk_chemotherapy:
+    expr: or(cytotoxic_drug, cav_combination)
+  no_chemotherapy_in_12h_before:
+    within:
+      of: high_risk_chemotherapy
+      start: -12h
+      end: 0h
+      end_inclusive: false
+      max: 0
+  chemotherapy_infusion_day:
+    expr: and(high_risk_chemotherapy, no_chemotherapy_in_12h_before)
+  chemotherapy_in_30d_before:
+    within:
+      of: high_risk_chemotherapy
+      start: -30d
+      end: 0d
+      end_inclusive: false
+  hemoglobin_below_8: ???
+  anemia_after_chemotherapy:
+    expr: and(hemoglobin_below_8, chemotherapy_in_30d_before)
+trigger: chemotherapy_infusion_day
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      anemia_after_chemotherapy: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: anemia_after_chemotherapy

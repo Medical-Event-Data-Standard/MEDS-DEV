@@ -1,0 +1,68 @@
+metadata:
+  description:
+    "Emergency care for a sickle-cell crisis within 2 years in patients with sickle-cell disease, predicted at the end
+    of an outpatient visit. The label is the diagnosis recorded during an inpatient or emergency department encounter.
+    The condition is established by a diagnosis on two different days, or by one during an inpatient or emergency
+    encounter, up to the day before the visit. Patients with an earlier acute event stay in. Every visit is a
+    prediction time. A record that ends before the target window is over is labelled negative. Differences from the
+    source: The source draws one outpatient encounter per patient from 2020 to 2022; every outpatient visit is used
+    here. The source needs two encounters in the two years before the visit and age 18 or older; those filters are not
+    applied. Urgent care counts as emergency care in the source; it is included only where a dataset codes it as an
+    emergency encounter. Source literature: Waxler et al. (2025). Generative Medical Event Models Improve with Scale."
+  links:
+    - https://arxiv.org/pdf/2508.12104v3#page=51
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  outpatient_encounter_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  sickle_cell_disease_chronic_established:
+    expr: or(sickle_cell_disease_chronic_repeated, sickle_cell_disease_chronic_in_emergent_encounter)
+  sickle_cell_crisis_acute_in_emergent_encounter:
+    expr: and(sickle_cell_crisis_acute, in_emergent_encounter)
+  sickle_cell_disease_chronic_repeated:
+    expr: and(sickle_cell_disease_chronic, sickle_cell_disease_chronic_before)
+  sickle_cell_disease_chronic_in_emergent_encounter:
+    expr: and(sickle_cell_disease_chronic, in_emergent_encounter)
+  sickle_cell_crisis_acute: ???
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  sickle_cell_disease_chronic: ???
+  sickle_cell_disease_chronic_before:
+    within:
+      of: sickle_cell_disease_chronic
+      end: -1d
+      truncate: 1d
+  emergent_encounter_start: ???
+  emergent_encounter_end: ???
+trigger: outpatient_encounter_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  history:
+    start: null
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      sickle_cell_disease_chronic_established: (1, None)
+  target:
+    start: trigger
+    end: start + 730d
+    start_inclusive: false
+    end_inclusive: true
+    label: sickle_cell_crisis_acute_in_emergent_encounter

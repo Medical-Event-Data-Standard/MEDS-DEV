@@ -1,0 +1,80 @@
+metadata:
+  description:
+    "Gastrointestinal bleeding (ICD-10 K92.2) within 90 days of the first recorded non-steroidal anti-inflammatory
+    drug, for a first use outside a hospital stay, predicted at that drug start. Patients with an earlier record of
+    the drug are excluded; use before the record began is unknown. Patients with the outcome before the start or in
+    the first 7 days after it are excluded, as are patients who died before the start. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The source models the time to the event;
+    here the label is whether it happens in the window. The source takes every first use; here only a first use
+    outside the hospital, because the diagnoses of a hospital stay are mostly dated at its discharge and would count
+    events from before the start. The source gives a gap of 30 days for horizons above 90 days and 7 days for 60 to
+    under 90 days, and none for exactly 90 days; 7 days are used, because these events often come early. Source
+    literature: Zhang et al. (2026). A multimodal and temporal foundation model for virtual patient representations at
+    healthcare system scale."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=85
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): ALOTT, INSPECT-OMOP, MIMIC-IV, MOVER, NWICU, SICdb
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  nsaid_drug: ???
+  nsaid_drug_history:
+    expr: or(nsaid_drug, nsaid_drug)
+  inside_hospital_stay:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+  outside_hospital_stay:
+    within:
+      of: inside_hospital_stay
+      start: 0d
+      end: 0d
+      max: 0
+  nsaid_drug_outside_hospital:
+    expr: and(nsaid_drug, outside_hospital_stay)
+  gastrointestinal_bleeding_k922: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: nsaid_drug_outside_hospital
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      nsaid_drug: (None, 0)
+  prior_use:
+    start: end - 45000d
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      nsaid_drug_history: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      gastrointestinal_bleeding_k922: (None, 0)
+      death: (None, 0)
+  blackout:
+    start: trigger
+    end: start + 7d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      gastrointestinal_bleeding_k922: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 83d
+    start_inclusive: false
+    end_inclusive: true
+    label: gastrointestinal_bleeding_k922

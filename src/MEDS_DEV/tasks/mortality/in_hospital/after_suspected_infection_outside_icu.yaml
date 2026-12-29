@@ -1,0 +1,89 @@
+metadata:
+  description:
+    "Death before hospital discharge after the first suspected infection of a hospital stay, for patients outside the
+    ICU at that time. Suspected infection is a body-fluid culture and a systemic antibiotic close together: an
+    antibiotic within 72 hours after a culture, or a culture within 24 hours after an antibiotic. The prediction time
+    is the second of the two, when the suspicion is known; the source takes the first and looks ahead. Patients aged
+    18 or over. Only the first suspected infection of the stay counts. Differences from the source: Antibiotics are
+    taken from their ATC group. Source literature: Seymour et al. (2016). Assessment of Clinical Criteria for Sepsis:
+    For the Third International Consensus Definitions for Sepsis and Septic Shock (Sepsis-3)."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC5433435/#S13
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  icu_admission: ???
+  icu_discharge: ???
+  body_fluid_culture: ???
+  systemic_antibiotic: ???
+  culture_in_72h_before:
+    within:
+      of: body_fluid_culture
+      start: -72h
+      end: 0h
+  antibiotic_in_24h_before:
+    within:
+      of: systemic_antibiotic
+      start: -24h
+      end: 0h
+  antibiotic_after_culture:
+    expr: and(systemic_antibiotic, culture_in_72h_before)
+  culture_after_antibiotic:
+    expr: and(body_fluid_culture, antibiotic_in_24h_before)
+  suspected_infection:
+    expr: or(antibiotic_after_culture, culture_after_antibiotic)
+  in_icu:
+    during:
+      opens: icu_admission
+      closes: icu_discharge
+  not_in_icu:
+    within:
+      of: in_icu
+      start: 0d
+      end: 0d
+      max: 0
+  suspected_infection_outside_icu:
+    expr: and(suspected_infection, not_in_icu)
+  birth:
+    code: MEDS_BIRTH
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: suspected_infection_outside_icu
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  first_in_stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      suspected_infection: (None, 0)
+      hospital_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: trigger
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: death

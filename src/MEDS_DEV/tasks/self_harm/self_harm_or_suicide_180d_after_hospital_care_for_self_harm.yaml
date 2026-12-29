@@ -1,0 +1,57 @@
+metadata:
+  description:
+    "Repeated self-harm or death by suicide within 180 days after hospital care (an emergency visit or an inpatient
+    stay) for self-harm, predicted at the end of that care. A record that ends before the target window is over is
+    labelled negative. Differences from the source: Spittal et al. 2014, one of the reviewed models, predicts at the
+    discharge from hospital, Bilen et al. 2013 at the emergency visit; taking the end of either kind of care is a
+    choice made here. Six months is taken as 180 days. An emergency visit that leads to an admission within a day is
+    not a prediction time; the inpatient discharge is. Repeated self-harm counts when it is coded in a new emergency
+    or inpatient encounter. Source literature: Seyedsalehi et al. (2025). Prediction models for self-harm and suicide:
+    a systematic review and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12513157/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  emergent_encounter_end: ???
+  self_harm_active_treatment: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  emergent_encounter_start: ???
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  self_harm_in_emergent_encounter:
+    expr: and(self_harm_active_treatment, in_emergent_encounter)
+  suicide_death: ???
+  self_harm_or_suicide:
+    expr: or(self_harm_in_emergent_encounter, suicide_death)
+trigger: emergent_encounter_end
+windows:
+  visit:
+    start: end <- emergent_encounter_start
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      self_harm_active_treatment: (1, None)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      emergent_encounter_start: (None, 0)
+  target:
+    start: gap.end
+    end: start + 179d
+    start_inclusive: false
+    end_inclusive: true
+    label: self_harm_or_suicide

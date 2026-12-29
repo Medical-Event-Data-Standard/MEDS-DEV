@@ -1,0 +1,63 @@
+metadata:
+  description:
+    'A hospital stay of 12 days or more that begins within 365 days after an outpatient visit of an adult, predicted
+    at the end of the visit. A stay that ends in death within 12 days does not count; one without a recorded end
+    counts. Every visit is a row. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The review says "extended inpatient care for 12 days or more" and does not say
+    whether the days of several stays are added up; one stay is meant here. The review does not state the prediction
+    time; Lemke et al. use one year of claims of insurance members of all ages to predict the next. The outpatient
+    visit of an adult is a choice made here. Source literature: Wallace et al. (2014). Risk Prediction Models to
+    Predict Emergency Hospital Admission in Community-dwelling Adults: A Systematic Review.'
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4219489/#T2
+    - https://pubmed.ncbi.nlm.nih.gov/22002640/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  outpatient_visit_end: ???
+  no_discharge_within_12d:
+    within:
+      of: discharge_or_death
+      start: 0d
+      start_inclusive: false
+      end: 12d
+      end_inclusive: false
+      max: 0
+  stay_of_12d_or_more:
+    expr: and(hospital_admission, no_discharge_within_12d)
+trigger: outpatient_visit_end
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: stay_of_12d_or_more

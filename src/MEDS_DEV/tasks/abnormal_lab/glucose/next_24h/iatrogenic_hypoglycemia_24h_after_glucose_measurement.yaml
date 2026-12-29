@@ -1,0 +1,91 @@
+metadata:
+  description:
+    "Hypoglycaemia caused by treatment within 24 hours after each glucose result on a ward: a glucose of 70 mg/dL (3.9
+    mmol/L) or less within 24 hours after a dose of insulin, a sulfonylurea or a meglitinide. Predicted at every
+    glucose result outside the ICU in adults who have had insulin in this stay. Drug exposure means a recorded dose.
+    Differences from the source: The source lets insulin act for as long as its type does; 24 hours are used for every
+    insulin. The source selects patients with at least 4 glucose results and some subcutaneous insulin at any time of
+    the stay, which needs the future; here insulin before the prediction time is required. Insulin infusions and pumps
+    are not excluded. The first and last results of a stay are not left out. Only the time of prediction has to be
+    outside the ICU; the source also removes glucose results from the ICU as outcomes. Results that are already low
+    are kept as prediction times; the source does not say what it does with them. Source literature: Mathioudakis et
+    al. (2021). Development and Validation of a Machine Learning Model to Predict Near-Term Risk of Iatrogenic
+    Hypoglycemia in Hospitalized Patients."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7794667/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPIRE
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  icu_admission: ???
+  icu_discharge: ???
+  in_icu:
+    during:
+      opens: icu_admission
+      closes: icu_discharge
+  not_in_icu:
+    within:
+      of: in_icu
+      start: 0d
+      end: 0d
+      max: 0
+  insulin_drug: ???
+  sulfonylurea_drug: ???
+  glucose_measured: ???
+  glucose_70_or_less: ???
+  meglitinide_drug: ???
+  hypoglycemia_causing_drug:
+    expr: or(insulin_drug, sulfonylurea_drug, meglitinide_drug)
+  hypoglycemia_causing_drug_in_24h_before:
+    within:
+      of: hypoglycemia_causing_drug
+      start: -24h
+      end: 0h
+  iatrogenic_hypoglycemia:
+    expr: and(glucose_70_or_less, hypoglycemia_causing_drug_in_24h_before)
+  ward_glucose_measurement:
+    expr: and(glucose_measured, not_in_icu)
+trigger: ward_glucose_measurement
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  stay_so_far:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      insulin_drug: (1, None)
+      hospital_discharge: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    label: iatrogenic_hypoglycemia

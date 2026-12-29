@@ -1,0 +1,59 @@
+metadata:
+  description:
+    "Kidney failure (end-stage renal disease, dependence on dialysis, or a kidney transplant; ICD-10 N18.6, Z99.2,
+    Z49, Z94.0) in the year that starts 90 days after an eGFR result of 15 to 30 mL/min/1.73 m2, predicted at that
+    result, in patients with another such result at least 90 days earlier (chronic kidney disease stage 4 by
+    laboratory). Every such result is a row. Patients with kidney failure on record by the prediction time or in the
+    90-day gap are excluded, as are patients who died by the prediction time. A record that ends before the target
+    window is over is labelled negative. Differences from the source: In the source every eGFR result starts a year of
+    input data, which needs a result every 4 months, and the prediction is made at the end of that year; here it is
+    made at the eGFR result itself, with everything recorded before it, so a patient can be scored as soon as stage 4
+    is confirmed. 3-month gap of the source kept as 90 days. Replacement therapy from chronic-dialysis and transplant
+    diagnosis codes, not from dialysis procedure codes. Source literature: Razavian et al. (2016). Multi-task
+    Prediction of Disease Onsets from Longitudinal Laboratory Tests."
+  links:
+    - http://proceedings.mlr.press/v56/Razavian16.pdf#page=7
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MOVER
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  egfr_15_to_30: ???
+  kidney_failure_with_replacement_therapy: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: egfr_15_to_30
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      kidney_failure_with_replacement_therapy: (None, 0)
+      death: (None, 0)
+  confirmed:
+    start: null
+    end: trigger - 90d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      egfr_15_to_30: (1, None)
+  gap:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      kidney_failure_with_replacement_therapy: (None, 0)
+  target:
+    start: gap.end
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: kidney_failure_with_replacement_therapy

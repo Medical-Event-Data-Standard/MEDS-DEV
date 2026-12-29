@@ -1,0 +1,81 @@
+metadata:
+  description:
+    "Hospital stay with a bleeding diagnosis within 365 days after the first dialysis record outside a hospital stay,
+    predicted at that record, in adults without an earlier kidney transplant. A record that ends before the target
+    window is over is labelled negative. Differences from the source: The review is about atrial fibrillation, but the
+    cohort behind this task (Ocak et al. 2019) is 1745 new dialysis patients of any kind, so atrial fibrillation is
+    not required. The source also counts fatal bleeding outside hospital; it is left out, because the cause of death
+    is not recorded. The review does not state the prediction time; the original study follows new dialysis patients,
+    so the first record of dialysis is used. A dialysis record outside a hospital stay stands for maintenance
+    dialysis; dialysis for acute kidney failure in hospital is left out. Patients already on dialysis when their
+    record starts are included. The source counts bleeding that led to the hospital stay; here any bleeding code of a
+    stay counts, also a secondary one or bleeding that began in hospital. Source literature: Langenhuijsen et al.
+    (2026). Systematic Review and Meta-analysis of the Predictive Performance of Stroke and Bleeding Prediction Models
+    in Atrial Fibrillation Patients With Kidney Disease."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12861232/#tbl2
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  dialysis_status_or_procedure: ???
+  hospital_admission: ???
+  hospital_discharge: ???
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+  dialysis_in_stay:
+    expr: and(dialysis_status_or_procedure, in_hospital)
+  not_dialysis_in_stay:
+    within:
+      of: dialysis_in_stay
+      start: 0d
+      end: 0d
+      max: 0
+  outpatient_dialysis:
+    expr: and(dialysis_status_or_procedure, not_dialysis_in_stay)
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  kidney_transplant_history: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  bleeding_any_site: ???
+  bleeding_in_stay:
+    expr: and(bleeding_any_site, in_hospital)
+trigger: outpatient_dialysis
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      kidney_transplant_history: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  no_earlier:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      outpatient_dialysis: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: bleeding_in_stay

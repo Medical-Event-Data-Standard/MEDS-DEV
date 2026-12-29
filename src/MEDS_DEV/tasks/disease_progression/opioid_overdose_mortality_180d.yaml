@@ -1,0 +1,66 @@
+metadata:
+  description:
+    "Death from any cause within 180 days of the first emergency visit or hospital stay for a non-fatal opioid
+    overdose, predicted when the overdose is recorded, in adults. A record that ends before the target window is over
+    is labelled negative. Differences from the source: The review gives no horizon; the paper of Guo et al. states
+    180-day all-cause mortality. Where codes are dated at discharge, deaths in the first stay are not predicted.
+    Overdoses of any intent count. The source leaves out patients who die within 7 days, which is known only later;
+    here they count, so some deaths from the overdose itself can be included. The source includes Medicaid members
+    aged 18 to 65 without cancer or hospice care, and wants the overdose as main diagnosis or next to a substance use
+    disorder; here adults of any age and any position. Source literature: Ramírez Medina et al. (2025). A systematic
+    review of machine learning applications in predicting opioid associated adverse events."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11739375/#Sec11
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8041978/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  emergent_encounter_start: ???
+  emergent_encounter_end: ???
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  opioid_poisoning_active_treatment: ???
+  opioid_overdose_encounter:
+    expr: and(opioid_poisoning_active_treatment, in_emergent_encounter)
+trigger: opioid_overdose_encounter
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      opioid_overdose_encounter: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 180d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

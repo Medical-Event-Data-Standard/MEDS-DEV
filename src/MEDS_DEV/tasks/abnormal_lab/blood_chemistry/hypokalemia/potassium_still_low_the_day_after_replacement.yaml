@@ -1,0 +1,84 @@
+metadata:
+  description:
+    "Potassium still low the day after a replacement: a potassium below 3.5 mmol/L 6 to 30 hours after the first
+    potassium chloride dose of the hospital stay that was given in the 12 hours after a potassium below 3.5 mmol/L.
+    The prediction is made 6 hours after the dose. Adults still in hospital. At least one potassium in the target
+    window is required, so only patients who are measured again are scored. Further doses in between are not looked
+    at. Leaving hospital before the horizon counts as no event if a value was recorded before. Defined by the MEDS-DEV
+    contributors; not taken from a publication. Closest paper found: Hammond et al. (2019), Effectiveness and safety
+    of potassium replacement in critically ill patients. It tests a dosing rule in one medical ICU with a goal of 4.0
+    mEq/L; here all inpatients are kept and the outcome is a value that is still low."
+  links:
+    - https://doi.org/10.4037/ccn2019705
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  potassium_below_3_5: ???
+  potassium_result: ???
+  potassium_chloride_dose: ???
+  low_potassium_in_last_12h:
+    within:
+      of: potassium_below_3_5
+      start: -12h
+      end: 0d
+      min: 1
+  replacement_for_low_potassium:
+    expr: and(potassium_chloride_dose, low_potassium_in_last_12h)
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: replacement_for_low_potassium
+windows:
+  input:
+    start: null
+    end: trigger + 6h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  stay_before:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      replacement_for_low_potassium: (None, 0)
+  stay_so_far:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+  first_6h:
+    start: trigger
+    end: start + 6h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: input.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      potassium_result: (1, None)
+    label: potassium_below_3_5

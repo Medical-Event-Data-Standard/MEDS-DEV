@@ -1,0 +1,83 @@
+metadata:
+  description:
+    "Repeated hospital admission, at least two inpatient admissions, within 1460 days after a baseline outpatient
+    visit, predicted at the end of the visit. The baseline is the first outpatient visit at age 70 or older with at
+    least 365 days of earlier record (required here), so each patient has one row. Admissions before or on the day of
+    the visit do not count. A record that ends before the target window is over is labelled negative. The original
+    study (Boult et al. 1993) starts from a survey of people living in the community, not from a visit; the review
+    lists its outcome as 4 year readmissions. Differences from the source: The review lists the outcome as 4 year
+    readmissions; the original study (Boult et al. 1993) predicts repeated hospital admission within 4 years of a
+    community survey, without an index stay. Community survey baseline of Medicare patients replaced by the first
+    eligible outpatient visit. Living in an institution is not coded and not excluded. Source literature: Kansagara et
+    al. (2011). Risk Prediction Models for Hospital Readmission: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3603349/
+    - https://pubmed.ncbi.nlm.nih.gov/8340558/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  aged_70_or_older:
+    within:
+      of: birth
+      start: null
+      end: -25568d
+  observed_365d:
+    within:
+      of: _ANY_EVENT
+      start: null
+      end: -365d
+  eligible_visit_70:
+    expr: and(outpatient_visit_end, aged_70_or_older, observed_365d)
+  no_earlier_eligible_visit:
+    within:
+      of: eligible_visit_70
+      start: null
+      end: 0d
+      end_inclusive: false
+      max: 0
+  baseline_visit:
+    expr: and(eligible_visit_70, no_earlier_eligible_visit)
+  after_baseline_day:
+    within:
+      of: baseline_visit
+      start: null
+      end: 0d
+      end_inclusive: false
+      truncate: 1d
+  admission_after_baseline:
+    expr: and(hospital_admission, after_baseline_day)
+  earlier_admission_after_baseline:
+    within:
+      of: admission_after_baseline
+      start: null
+      end: 0d
+      end_inclusive: false
+  second_admission:
+    expr: and(admission_after_baseline, earlier_admission_after_baseline)
+trigger: baseline_visit
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 1460d
+    start_inclusive: false
+    end_inclusive: true
+    label: second_admission

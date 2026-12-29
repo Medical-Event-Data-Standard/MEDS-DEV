@@ -1,0 +1,58 @@
+metadata:
+  description:
+    "Death 3 to 12 months after the prediction time, which is 24 hours after hospital admission: a target for early
+    palliative care referral. Patients who die within the first 90 days are excluded, because the source leaves too
+    little time for a referral there. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The source picks each patient's prediction date from the known date of death or the
+    last encounter; here every admission is scored. The source also moves the prediction date of admitted patients to
+    the second day of the admission. The source also needs 12 months of earlier records; that is not required here.
+    Source literature: Avati et al. (2018). Improving palliative care with deep learning."
+  links:
+    - https://europepmc.org/article/PMC/PMC6290509
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): Zigong
+  supported_datasets:
+    - AUMCdb
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  gap:
+    start: in_stay.end
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 275d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

@@ -1,0 +1,39 @@
+metadata:
+  description:
+    "Death within 30 days of an admission to the ICU or recovery unit after emergency or urgent surgery, predicted at
+    that admission. A record that ends before the target window is over is labelled negative. Differences from the
+    source: The review does not state a prediction time; its scores use data from before the operation, or from before
+    and during it (P-POSSUM), and the days run from the operation (Neary et al. 2007). Here the prediction is made,
+    and the days start, on arrival on the unit after the operation. Only patients who go to an intensive or
+    intermediate care unit after the operation are included. Source literature: Moonesinghe et al. (2013). Risk
+    Stratification Tools for Predicting Morbidity and Mortality in Adult Patients Undergoing Major Surgery:
+    Qualitative Systematic Review."
+  links:
+    - https://journals.lww.com/anesthesiology/fulltext/10.1097/aln.0b013e3182a4e94d~risk-stratification-tools-for-predicting-morbidity-and
+    - https://doi.org/10.1002/bjs.5809
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - SICdb
+predicates:
+  emergency_surgery_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: emergency_surgery_admission
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

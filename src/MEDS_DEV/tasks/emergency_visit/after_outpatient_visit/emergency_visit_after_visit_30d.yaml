@@ -1,0 +1,38 @@
+metadata:
+  description:
+    "An emergency department visit within 30 days of an outpatient visit, predicted at the end of the visit. Every
+    outpatient visit is a row. Visits after a recorded death are excluded. A record that ends before the target window
+    is over is labelled negative. Differences from the source: The source keeps only patients who are alive and
+    followed to the end of the window; that is not known at the prediction time and is not required here. Source
+    literature: Chandak et al. (2026). EveryQuery: A Promptable Foundation Model for Clinical Prediction Tasks over
+    Electronic Health Records."
+  links:
+    - https://arxiv.org/html/2603.07900v3#A3.T4
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  ed_visit_start: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: outpatient_visit_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: ed_visit_start

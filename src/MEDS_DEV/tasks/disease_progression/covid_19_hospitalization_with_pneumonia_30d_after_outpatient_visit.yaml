@@ -1,0 +1,79 @@
+metadata:
+  description:
+    "Hospital stay with pneumonia within 30 days after a COVID-19 diagnosis outside hospital, predicted at that
+    diagnosis, in adults without COVID-19 or pneumonia in the 60 days before and without an earlier event of the kind
+    predicted. A record that ends before the target window is over is labelled negative. Differences from the source:
+    The source also drops patients with a record of influenza, cough, fever, breathlessness, muscle pain or malaise in
+    the 60 days before, and asks for a year of earlier records; that is not applied. Only the COVID-19 diagnosis code
+    sets the prediction time; the source also uses positive tests. The source starts counting on the day after the
+    diagnosis; here events later on the same day count too. The source dates the outcome at the admission; here it is
+    dated at the diagnosis or treatment within the stay, so a stay that begins within 30 days but gets its diagnosis
+    later is a negative. Source literature: Reps et al. (2025). PLPBenchmarks: Benchmarks of clinical prediction
+    models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/ProblemSpecification.csv#L9
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  covid_19_u071: ???
+  hospital_admission: ???
+  hospital_discharge: ???
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+  covid_in_stay:
+    expr: and(covid_19_u071, in_hospital)
+  not_covid_in_stay:
+    within:
+      of: covid_in_stay
+      start: 0d
+      end: 0d
+      max: 0
+  outpatient_covid_19:
+    expr: and(covid_19_u071, not_covid_in_stay)
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  pneumonia_j12_j18: ???
+  pneumonia_in_stay:
+    expr: and(pneumonia_j12_j18, in_hospital)
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+trigger: outpatient_covid_19
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      pneumonia_in_stay: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  before:
+    start: end - 60d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      covid_19_u071: (None, 0)
+      pneumonia_j12_j18: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: pneumonia_in_stay

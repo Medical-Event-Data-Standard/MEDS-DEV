@@ -1,0 +1,49 @@
+metadata:
+  description:
+    "First hemodialysis session in hours 24 to 48 of a hospital admission, predicted at hour 24. Admissions with such
+    an event in the first 24 hours, and admissions that end in the first 24 hours, are excluded. An admission without
+    the event in the window is a negative. Differences from the source: The source keeps adults; all ages are used
+    here. Patients on long-term dialysis are kept, as in the source. Source literature: Lee et al. (2026).
+    Representation Before Training: A Practical Benchmark for Generative Medical Event Model Tokenization."
+  links:
+    - https://arxiv.org/html/2604.16775v3#A1.T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPECT-OMOP
+  # Unlisted (the outcome has only a date here and often falls on the day of the prediction, so it can lie before
+  # the prediction): ALOTT
+  supported_datasets:
+    - MIMIC-IV
+    - NWICU
+    - eICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hemodialysis: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      hemodialysis: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    label: hemodialysis

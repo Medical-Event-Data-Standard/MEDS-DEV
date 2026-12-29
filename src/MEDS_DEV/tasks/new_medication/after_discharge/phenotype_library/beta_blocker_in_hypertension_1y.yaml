@@ -1,0 +1,60 @@
+metadata:
+  description:
+    "A first record of a systemic beta blocker (products with one active ingredient; a combination product counts as
+    earlier use) more than 1 day and at most 365 days after a hospital discharge, predicted at discharge, in patients
+    with a diagnosis of hypertension at or before the discharge. The cohort defines a new user as someone with a first
+    record of the drug after 365 days of earlier records; the 365 days are not applied. Discharges with an earlier
+    record of the outcome (the discharging stay included), with one in the first day after the discharge, or of
+    patients who have died are excluded. A record that ends before the window is over is labelled negative. On
+    MIMIC-IV, a discharge is a row only if an administration of any drug is recorded in its stay, because the
+    administration record covers only part of the period. Definition: cohort 1049 of the OHDSI PhenotypeLibrary, with
+    the changes named here. Method and dataset notes: new_medication/after_discharge/phenotype_library/README.md."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1049.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): ALOTT, INSPIRE, MC-MED, MOVER, SICdb
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_discharge: ???
+  beta_blocker: ???
+  hypertension_diagnosis: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  beta_blocker_history:
+    expr: or(beta_blocker, beta_blocker)
+  index_discharge:
+    expr: or(hospital_discharge, hospital_discharge)
+  medication_index_discharge:
+    expr: or(index_discharge, index_discharge)
+trigger: medication_index_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      beta_blocker_history: (None, 0)
+      death: (None, 0)
+      hypertension_diagnosis: (1, None)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      beta_blocker: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: beta_blocker

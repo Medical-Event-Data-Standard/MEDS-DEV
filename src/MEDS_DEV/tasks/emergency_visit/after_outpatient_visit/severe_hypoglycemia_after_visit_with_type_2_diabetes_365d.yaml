@@ -1,0 +1,66 @@
+metadata:
+  description:
+    "Severe hypoglycaemia within 365 days after an outpatient visit of an adult with type 2 diabetes, predicted at the
+    end of the visit: a hypoglycaemia diagnosis recorded in an emergency, urgent care or inpatient encounter. Every
+    visit is a row. A record that ends before the target window is over is labelled negative. Differences from the
+    source: The review does not state the prediction time; an outpatient visit is used. The source models use one time
+    point per person. Help from another person is not recorded; a hypoglycaemia code in an emergency or inpatient
+    encounter stands for a severe event. Any coded hypoglycaemia of the encounter counts, also one that arose during a
+    hospital stay for another reason; Karter et al. count principal diagnoses only. In ICD-9-CM data the code 250.8,
+    which Karter et al. count under extra conditions, is not used, so part of the older coded events is missed. Han et
+    al. also count codes from clinic visits; Karter et al. count emergency and hospital use only. Source literature:
+    Wei et al. (2026). Hypoglycaemia Risk Prediction Models for Type 2 Diabetes: A Systematic Review and
+    Meta-Analysis."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13125951/#edm270227-tbl-0001
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6203120/
+    - https://pubmed.ncbi.nlm.nih.gov/28828479/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_end: ???
+  emergent_encounter_start: ???
+  emergent_encounter_end: ???
+  in_emergent_encounter:
+    during:
+      opens: emergent_encounter_start
+      closes: emergent_encounter_end
+      truncate: 1d
+  type_2_diabetes_e11: ???
+  hypoglycemia_e16_e1164: ???
+  hypoglycemia_in_emergent_encounter:
+    expr: and(hypoglycemia_e16_e1164, in_emergent_encounter)
+trigger: outpatient_visit_end
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      type_2_diabetes_e11: (1, None)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: hypoglycemia_in_emergent_encounter

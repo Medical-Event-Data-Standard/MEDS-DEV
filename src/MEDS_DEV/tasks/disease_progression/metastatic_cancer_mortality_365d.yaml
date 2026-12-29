@@ -1,0 +1,49 @@
+metadata:
+  description:
+    "Death within one year of the first recorded diagnosis of metastatic cancer (secondary malignant neoplasm),
+    predicted 24 hours after the diagnosis. Patients who die within those 24 hours are excluded. A record that ends
+    before the target window is over is labelled negative. Differences from the source: The source predicts at several
+    decision points (new systemic therapy, progression, curative surgery, metastatic diagnosis, performance decline);
+    only the metastatic diagnosis can be found from codes in most datasets. The source predicts at the diagnosis and
+    ignores the next 24 hours; here the data of those 24 hours are used and the year starts after them. The source
+    drops data within 7 days of death; that needs the future and is not done here. Source literature: Adam et al.
+    (2026). The Patient is not a Moving Document: A World Model Training Paradigm for Longitudinal EHR."
+  links:
+    - https://arxiv.org/html/2601.22128v1#A1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT
+  supported_datasets:
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-IV
+    - NWICU
+predicates:
+  secondary_malignant_neoplasm: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: secondary_malignant_neoplasm
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  no_prior:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      secondary_malignant_neoplasm: (None, 0)
+  target:
+    start: input.end
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

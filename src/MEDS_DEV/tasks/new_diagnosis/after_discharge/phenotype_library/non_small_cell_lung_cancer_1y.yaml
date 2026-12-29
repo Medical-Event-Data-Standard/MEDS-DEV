@@ -1,0 +1,47 @@
+metadata:
+  description:
+    "A diagnosis of non-small cell lung cancer first recorded more than 1 day and at most 365 days after
+    a hospital discharge, predicted at discharge. Diagnosis billing codes cannot tell this cancer from others, so
+    the task needs a site that records histology. The cohort asks for 365 days of earlier records, which is not
+    applied here. Every discharge is a row. Excluded: discharges with an earlier record of the outcome (including
+    the discharging stay), with one in the first day after discharge, or with a death recorded at or before the
+    discharge. No follow-up is required: a patient who dies, is treated elsewhere or whose record ends in the window
+    is labelled negative. Listed on no dataset yet."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1266.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_discharge: ???
+  non_small_cell_lung_cancer: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  non_small_cell_lung_cancer_history:
+    expr: "or(non_small_cell_lung_cancer, non_small_cell_lung_cancer)"
+trigger: hospital_discharge
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      non_small_cell_lung_cancer_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      non_small_cell_lung_cancer: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: non_small_cell_lung_cancer

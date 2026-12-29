@@ -1,0 +1,88 @@
+metadata:
+  description:
+    "New onset of heart failure within 730 days after an outpatient visit, predicted at the end of the visit. The
+    disease counts when it is coded on at least two different days, or once during an inpatient or emergency visit.
+    Patients aged 18 or older with at least two encounters in the 730 days before the visit; patients with an earlier
+    code, or one on the first day after the visit, are excluded. The source draws one visit per patient at random;
+    here every outpatient visit is a row. A record that ends before the target window is over is labelled negative.
+    Differences from the source: A code on the day of an inpatient or emergency visit counts as recorded in it. A code
+    on the first day after the visit excludes the row, because date-only codes of the visit itself fall there. The
+    source uses ICD-10-CM only; ICD-9-CM equivalents are added so that older cases are not taken for new ones. Source
+    literature: Waxler et al. (2025). Generative Medical Event Models Improve with Scale."
+  links:
+    - https://arxiv.org/pdf/2508.12104v3#page=51
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  outpatient_visit_end: ???
+  emergent_visit_start: ???
+  emergent_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  heart_failure_curiosity: ???
+  any_encounter_end:
+    expr: or(outpatient_visit_end, emergent_visit_end)
+  heart_failure_curiosity_on_an_earlier_day:
+    within:
+      of: heart_failure_curiosity
+      start: null
+      end: 0d
+      end_inclusive: false
+      truncate: 1d
+  in_emergent_visit:
+    during:
+      opens: emergent_visit_start
+      closes: emergent_visit_end
+      truncate: 1d
+  heart_failure_curiosity_repeated:
+    expr: and(heart_failure_curiosity, heart_failure_curiosity_on_an_earlier_day)
+  heart_failure_curiosity_emergent:
+    expr: and(heart_failure_curiosity, in_emergent_visit)
+  heart_failure_curiosity_confirmed:
+    expr: or(heart_failure_curiosity_repeated, heart_failure_curiosity_emergent)
+trigger: outpatient_visit_end
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  recent_encounters:
+    start: end - 730d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      any_encounter_end: (2, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      heart_failure_curiosity: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      heart_failure_curiosity: (None, 0)
+  target:
+    start: gap.end
+    end: start + 729d
+    start_inclusive: false
+    end_inclusive: true
+    label: heart_failure_curiosity_confirmed

@@ -1,0 +1,52 @@
+metadata:
+  description:
+    "An administration of a systemic JAK inhibitor first recorded after hour 24 of a hospital admission
+    and at or before the end of that stay (its discharge or death), predicted at hour 24. Only administrations label;
+    orders, prescriptions and home medications count as history only. At least one administration of any drug must
+    be recorded in the first 24 hours. Every admission is a row. Excluded: admissions with an earlier record of
+    the drug, at an earlier stay or in the first 24 hours of this one, and stays that end, or deaths, in the first
+    24 hours. Records dated after the discharge never count. The label runs to the end of the stay, so the remaining
+    length of stay alone predicts part of it. Listed on no dataset yet."
+  links:
+    - https://github.com/OHDSI/PhenotypeLibrary/blob/40106e4e2892d883c208b9df10ad56711da3e21d/inst/cohorts/1041.json
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  jak_inhibitor: ???
+  drug_documented: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  stay_end:
+    expr: "or(hospital_discharge, death)"
+  jak_inhibitor_history:
+    expr: "or(jak_inhibitor, jak_inhibitor)"
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      jak_inhibitor_history: (None, 0)
+      death: (None, 0)
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      stay_end: (None, 0)
+      drug_documented: (1, None)
+  target:
+    start: in_stay.end
+    end: start -> stay_end
+    start_inclusive: false
+    end_inclusive: true
+    label: jak_inhibitor

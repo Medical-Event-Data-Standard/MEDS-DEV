@@ -1,0 +1,62 @@
+metadata:
+  description:
+    'Cardiovascular death within 90 days of the first diagnosis of chronic obstructive pulmonary disease (emphysema
+    included), predicted at that diagnosis, in patients with at least 365 days of earlier record. A death counts as
+    cardiovascular when myocardial infarction, stroke, cardiac arrest or heart failure is coded from 30 days before to
+    7 days after it. Other deaths are negatives. A record that ends before the target window is over is labelled
+    negative. Differences from the source: The problem text says "cardiovascular event and death"; the outcome
+    cohort is a death with a cardiovascular condition near it, which is used. The source counts heart failure only
+    when recorded in an inpatient or emergency visit; here any heart failure code counts. In the source the time at
+    risk starts the next day; here events later on the same day count too. OMOP concept sets mapped to ICD codes.
+    Source literature: Reps et al. (2025). PLPBenchmarks: Benchmarks of clinical prediction models.'
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/ProblemSpecification.csv
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): ALOTT, EHRShot-OMOP, HCB-WDD, INSPECT-OMOP, INSPIRE, MIMIC-III-CareVue, NWICU, SICdb
+  supported_datasets:
+    - MIMIC-IV
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  copd_or_emphysema: ???
+  cardiovascular_condition_at_death: ???
+  cardiovascular_condition_near_death:
+    within:
+      of: cardiovascular_condition_at_death
+      start: -30d
+      end: 7d
+  cardiovascular_death:
+    expr: and(death, cardiovascular_condition_near_death)
+trigger: copd_or_emphysema
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      copd_or_emphysema: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    label: cardiovascular_death

@@ -1,0 +1,58 @@
+metadata:
+  description:
+    "Invasive ventilation or death before hospital discharge after the first start of non-invasive ventilation in a
+    hospital stay, predicted at that start. Patients who were ventilated invasively earlier in the stay are excluded,
+    so mask ventilation after an extubation is not a prediction time. Differences from the source: The review reports
+    'failure of non-invasive ventilation' in patients admitted for a COPD exacerbation and gives no definition of
+    failure; the task is named after what it measures. All patients are kept: the diagnosis is coded at discharge in
+    most datasets. The prediction time (start of ventilation) follows Confalonieri et al. 2005, one of the reviewed
+    models, which scores at admission and after 2 hours of ventilation. Source literature: Bellou et al. (2019).
+    Prognostic models for outcome prediction in patients with chronic obstructive pulmonary disease: systematic review
+    and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6776831/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MIMIC-III-CareVue
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+    - NWICU
+predicates:
+  noninvasive_ventilation: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  invasive_ventilation: ???
+  hospital_discharge: ???
+  hospital_admission: ???
+  invasive_ventilation_or_death:
+    expr: or(invasive_ventilation, death)
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: noninvasive_ventilation
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  stay_before:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      noninvasive_ventilation: (None, 0)
+      invasive_ventilation: (None, 0)
+      hospital_discharge: (None, 0)
+  target:
+    start: trigger
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: invasive_ventilation_or_death

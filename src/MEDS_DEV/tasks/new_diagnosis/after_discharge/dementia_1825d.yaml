@@ -1,0 +1,58 @@
+metadata:
+  description:
+    "First diagnosis of dementia of any cause within 1825 days after a hospital discharge, predicted at discharge, in
+    adults. Patients with a dementia diagnosis by the discharge or in the first day after it are excluded. A record
+    that ends before the target window is over is labelled negative. Differences from the source: The main analysis of
+    the source follows patients up to 8 years; the 5-year classification is used. The source takes one stay per
+    patient; here every discharge is a row. The source models the time to the event; here the label is whether it
+    happens in the window. Source literature: Lu et al. (2026). Electronic health record-based prediction models for
+    dementia detection: a systematic review of model performance and quality."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13197185/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7067642/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_discharge: ???
+  any_dementia: ???
+trigger: hospital_discharge
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_dementia: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      any_dementia: (None, 0)
+  target:
+    start: gap.end
+    end: start + 1824d
+    start_inclusive: false
+    end_inclusive: true
+    label: any_dementia

@@ -1,0 +1,67 @@
+metadata:
+  description:
+    "Hypoxemia, a peripheral oxygen saturation below 93%, in the next 5 minutes, predicted every 5 minutes of a
+    surgery from entry to the operating room to exit. Times with such a value in the last 10 minutes, and times
+    without a measurement in the last 10 or the next 5 minutes, are excluded. One row per 5 minutes in the operating
+    room. Surgeries without a recorded end of their own are left out. At INSPIRE, vital signs are medians on a
+    5-minute grid, and it is not documented whether a value stands for the minutes before or after its time; the
+    target window holds one value, the one stamped 5 minutes after the prediction. INSPIRE also releases vital signs
+    in coarse steps: below 93% is only the lowest step, 85%, and the next one is 95%, so the threshold is harder there
+    than in the source. Differences from the source: The source uses every minute of a surgery and samples from them;
+    a 5-minute grid is used here. The source drops negatives whose value crosses the threshold in minutes 6 to 10,
+    which needs the future; they are kept as negatives. Leaving out times with such a value in the last 10 minutes,
+    and what is said here about minutes 6 to 10, follow the TaskWiki entry of this task; the supplement of the source,
+    which gives its rules on earlier and missing values, could not be opened. Source literature: Chen et al. (2021).
+    Forecasting adverse surgical events using self-supervised transfer learning for physiological signals."
+  links:
+    - https://www.nature.com/articles/s41746-021-00536-y
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPIRE
+    - MOVER
+predicates:
+  surgery_start: ???
+  surgery_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  spo2_below_93: ???
+  spo2_measured: ???
+trigger:
+  predicate: surgery_start
+  every: 5m
+  until: surgery_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  rest_of_surgery:
+    start: trigger
+    end: start -> surgery_end
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      surgery_start: (None, 0)
+  last_10min:
+    start: end - 10m
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      spo2_below_93: (None, 0)
+      spo2_measured: (1, None)
+  target:
+    start: trigger
+    end: start + 5m
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      spo2_measured: (1, None)
+    label: spo2_below_93

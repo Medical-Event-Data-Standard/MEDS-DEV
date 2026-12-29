@@ -1,0 +1,81 @@
+metadata:
+  description:
+    "Recurrent falls, at least two recorded falls on different days, within 365 days after a baseline outpatient
+    visit, predicted at the end of the visit. The baseline is the first outpatient visit at age 60 or older with at
+    least 365 days of earlier record (required here), so each patient has one row. Falls before or on the day of the
+    visit do not count. Only falls that led to coded care are seen; the source studies mostly ask patients about
+    falls. A record that ends before the target window is over is labelled negative. Differences from the source: Two
+    falls on one day count as one. Baseline assessment replaced by the first eligible outpatient visit. Source
+    literature: Gade et al. (2021). Predicting falls in community-dwelling older adults: a systematic review of
+    prognostic models."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8098967/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): EHRShot-OMOP, INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  outpatient_visit_end: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  fall_initial_encounter: ???
+  aged_60_or_older:
+    within:
+      of: birth
+      start: null
+      end: -21915d
+  observed_365d:
+    within:
+      of: _ANY_EVENT
+      start: null
+      end: -365d
+  eligible_visit_60:
+    expr: and(outpatient_visit_end, aged_60_or_older, observed_365d)
+  no_earlier_eligible_visit:
+    within:
+      of: eligible_visit_60
+      start: null
+      end: 0d
+      end_inclusive: false
+      max: 0
+  baseline_visit:
+    expr: and(eligible_visit_60, no_earlier_eligible_visit)
+  after_baseline_day:
+    within:
+      of: baseline_visit
+      start: null
+      end: 0d
+      end_inclusive: false
+      truncate: 1d
+  fall_after_baseline:
+    expr: and(fall_initial_encounter, after_baseline_day)
+  earlier_fall_after_baseline:
+    within:
+      of: fall_after_baseline
+      start: null
+      end: 0d
+      end_inclusive: false
+      truncate: 1d
+  second_fall:
+    expr: and(fall_after_baseline, earlier_fall_after_baseline)
+trigger: baseline_visit
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: second_fall

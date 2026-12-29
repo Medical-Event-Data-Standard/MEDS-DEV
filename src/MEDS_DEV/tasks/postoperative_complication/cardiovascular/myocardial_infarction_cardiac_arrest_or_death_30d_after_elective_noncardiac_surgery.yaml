@@ -1,0 +1,108 @@
+metadata:
+  description:
+    "Myocardial infarction or cardiac arrest in a hospital stay, or death, within 30 days after the first recorded
+    elective noncardiac operation, predicted at the end of the operation, in patients aged 45 or older. Elective means
+    admitted on the day of the operation or the day before, without an emergency visit in the two days before the
+    admission or since. Patients with an earlier myocardial infarction or cardiac arrest are excluded. A record that
+    ends before the target window is over is labelled negative. Differences from the source: The source lists 35
+    groups of major noncardiac operations; here any noncardiac operation under anaesthesia during a hospital stay
+    counts, so smaller operations are included. The source counts a death only when it falls in a hospital stay; here
+    any death counts. The source asks for a year of earlier records; that is not applied. Events on the day of surgery
+    before the end of the operation are outcomes in the source; here they exclude the patient. Complications coded
+    after an infarction (ICD-10-CM I23) count in the source, not here. Only datasets that date diagnoses when they are
+    made can be used: codes of the surgical stay that are stamped at discharge would mix events before and after the
+    operation. Source literature: Reps et al. (2025). PLPBenchmarks: Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/ProblemSpecification.csv#L8
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, the pinned ACES fork): INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  operation_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  acute_myocardial_infarction: ???
+  cardiac_arrest_i46: ???
+  mi_or_arrest:
+    expr: or(acute_myocardial_infarction, cardiac_arrest_i46)
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  hospital_discharge: ???
+  hospital_admission: ???
+  ed_arrival: ???
+  cardiac_operation: ???
+  in_hospital:
+    during:
+      opens: hospital_admission
+      closes: hospital_discharge
+      truncate: 1d
+  mi_or_arrest_in_stay:
+    expr: and(mi_or_arrest, in_hospital)
+  mi_arrest_in_stay_or_death:
+    expr: or(mi_or_arrest_in_stay, death)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  acute_myocardial_infarction_history:
+    expr: or(acute_myocardial_infarction, acute_myocardial_infarction)
+  cardiac_arrest_i46_history:
+    expr: or(cardiac_arrest_i46, cardiac_arrest_i46)
+  mi_or_arrest_history:
+    expr: or(acute_myocardial_infarction_history, cardiac_arrest_i46_history)
+trigger: operation_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      mi_or_arrest_history: (None, 0)
+  age_45:
+    start: end - 16437d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      operation_end: (None, 0)
+  in_stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+  elective:
+    start: end - 2d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_admission: (1, None)
+      ed_arrival: (None, 0)
+      cardiac_operation: (None, 0)
+  before_admission:
+    start: end - 2d
+    end: in_stay.start
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      ed_arrival: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: mi_arrest_in_stay_or_death

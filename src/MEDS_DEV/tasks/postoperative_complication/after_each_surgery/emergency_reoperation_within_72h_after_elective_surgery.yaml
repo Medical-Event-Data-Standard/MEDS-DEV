@@ -1,0 +1,69 @@
+metadata:
+  description:
+    "Emergency second operation: an operation flagged as an emergency 12 to 72 hours after an elective operation,
+    predicted 12 hours after the patient left the operating room. Adults. Patients who had an emergency operation in
+    these 12 hours are excluded, as are those who left hospital or died. Leaving hospital before the horizon counts as
+    no event unless the patient is operated on again in the same hospital, and a death without a second operation is
+    no event. The outcome is rare. One row per operation, so a patient can have several. Defined by the MEDS-DEV
+    contributors; not taken from a publication. Closest paper found: Barker et al. (2024), Machine learning predicts
+    unplanned care escalations for post-anesthesia care unit patients during the perioperative period. It predicts
+    care escalation in general; papers on reoperation cover one operation type and 30 days. Here all elective
+    operations are kept and the outcome is an operation flagged as an emergency."
+  links:
+    - https://doi.org/10.1007/s10916-024-02085-9
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPIRE
+predicates:
+  operating_room_entry: ???
+  operating_room_exit: ???
+  hospital_discharge: ???
+  emergency_operation: ???
+  elective_operation: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: operating_room_exit
+windows:
+  input:
+    start: null
+    end: trigger + 12h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  this_operation:
+    start: end <- operating_room_entry
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      elective_operation: (1, None)
+      emergency_operation: (None, 0)
+  first_12h:
+    start: trigger
+    end: start + 12h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      emergency_operation: (None, 0)
+      hospital_discharge: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: input.end
+    end: start + 60h
+    start_inclusive: false
+    end_inclusive: true
+    label: emergency_operation
