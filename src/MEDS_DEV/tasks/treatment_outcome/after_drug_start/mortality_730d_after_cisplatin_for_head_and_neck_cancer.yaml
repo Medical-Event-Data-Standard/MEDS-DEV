@@ -1,0 +1,63 @@
+metadata:
+  description:
+    "Death within 730 days of the first recorded cisplatin in a patient with head and neck cancer (ICD-10 C00 to C14,
+    C30 to C32) on record, predicted at that drug start. Patients with an earlier record of the drug are excluded; use
+    before the record began is unknown. Patients who died in the first 30 days are excluded. The source leaves out the
+    same 30 days. A record that ends before the target window is over is labelled negative. Differences from the
+    source: The source models the time to the event; here the label is whether it happens in the window. The source
+    gives no codes for the disease; here a diagnosis must be on record by the drug start, so a patient first diagnosed
+    in that same stay is left out where diagnoses are dated at discharge. Source literature: Zhang et al. (2026). A
+    multimodal and temporal foundation model for virtual patient representations at healthcare system scale."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=77
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, INSPIRE
+  supported_datasets: []
+predicates:
+  cisplatin_drug: ???
+  cisplatin_drug_history:
+    expr: or(cisplatin_drug, cisplatin_drug)
+  head_and_neck_cancer: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: cisplatin_drug
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      cisplatin_drug: (None, 0)
+  prior_use:
+    start: end - 45000d
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      cisplatin_drug_history: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      head_and_neck_cancer: (1, None)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 700d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

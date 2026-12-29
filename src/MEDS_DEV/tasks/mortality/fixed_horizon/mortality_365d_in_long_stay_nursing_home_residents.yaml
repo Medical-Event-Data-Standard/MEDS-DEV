@@ -1,0 +1,61 @@
+metadata:
+  description:
+    "Death within one year of a full assessment in nursing home residents older than 65 who have lived there for more
+    than a year, predicted at the assessment. Every assessment is a prediction time. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The review does not state the prediction
+    time; the original paper (Flacker and Kiely 2003) uses full Minimum Data Set assessments. Source literature:
+    Yourman et al. (2012). Prognostic Indices for Older Adults: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3792853/#T3
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  nursing_home_assessment: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  nursing_home_admission: ???
+  nursing_home_discharge: ???
+trigger: nursing_home_assessment
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  age_65:
+    start: end - 23741d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  past_year:
+    start: end - 365d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      nursing_home_admission: (None, 0)
+      nursing_home_discharge: (None, 0)
+  residence:
+    start: end <- nursing_home_admission
+    end: past_year.start
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      nursing_home_discharge: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

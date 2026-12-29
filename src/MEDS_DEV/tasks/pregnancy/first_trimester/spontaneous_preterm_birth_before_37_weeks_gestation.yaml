@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "Spontaneous preterm birth before 37 weeks of gestation, predicted in early pregnancy: at the first antenatal
+    visit or dating scan between 8 weeks 0 days and 15 weeks 6 days of gestation. One row per pregnancy. A record that
+    ends before the target window is over is labelled negative. Differences from the source: The start of pregnancy is
+    seldom dated, so the anchor is the first antenatal contact with a known gestational age of 8 weeks 0 days to 15
+    weeks 6 days; women who come later are not included. The target is 252 days long, which reaches at least 2 weeks
+    past 42 weeks of gestation for every start; pregnancies that end early are negatives, unless a new pregnancy soon
+    after an early loss brings the outcome within the same window. A second record of the same pregnancy is recognised
+    by an earlier one in the 56 days before (the length of the period from week 8 to week 15). The birth, the way
+    labour began and the week of gestation must be recorded at the same time, as the codes of one delivery stay are; a
+    site that dates them apart maps the combination itself. Preterm births on medical grounds are negatives, as in the
+    source. Source literature: van Eekhout et al. (2024). First-Trimester Prediction Models Based on Maternal
+    Characteristics for Adverse Pregnancy Outcomes: A Systematic Review and Meta-Analysis."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11704081/#bjo17983-tbl-0002
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  dated_antenatal_visit_week_8_to_15: ???
+  birth_outcome: ???
+  gestation_20_to_36_weeks: ???
+  spontaneous_preterm_onset: ???
+  spontaneous_preterm_birth_before_37_weeks:
+    expr: and(birth_outcome, spontaneous_preterm_onset, gestation_20_to_36_weeks)
+trigger: dated_antenatal_visit_week_8_to_15
+windows:
+  first_of_pregnancy:
+    start: end - 56d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      dated_antenatal_visit_week_8_to_15: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 252d
+    start_inclusive: false
+    end_inclusive: true
+    label: spontaneous_preterm_birth_before_37_weeks

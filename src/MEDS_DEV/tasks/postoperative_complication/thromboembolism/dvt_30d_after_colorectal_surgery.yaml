@@ -1,0 +1,46 @@
+metadata:
+  description:
+    "Deep vein thrombosis of the leg within 30 days of colorectal resection, predicted at the end of the day of
+    surgery. Patients with an earlier deep vein thrombosis diagnosis are excluded. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The review does not state a prediction
+    time; the original model (Bilimoria et al. 2013) uses preoperative risk factors, so it predicts before the
+    operation. Here the prediction is made at the end of the day of surgery, when the operation is known; the 30 days
+    run from the operation in both. The review does not say how deep vein thrombosis was found; diagnosis codes are
+    used, and patients with an earlier diagnosis are excluded. Source literature: Pandor et al. (2021). Risk
+    assessment models for venous thromboembolism in hospitalised adult patients: a systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8323381/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  colorectal_resection:
+    expr: or(colectomy_operation, rectal_resection)
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  deep_vein_thrombosis: ???
+  colectomy_operation: ???
+  rectal_resection: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  deep_vein_thrombosis_history:
+    expr: or(deep_vein_thrombosis, deep_vein_thrombosis)
+trigger: colorectal_resection
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      deep_vein_thrombosis_history: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: deep_vein_thrombosis

@@ -1,0 +1,62 @@
+metadata:
+  description:
+    "New abnormal vital signs within 60 minutes in emergency department patients with normal vital signs so far: a
+    heart rate above 110 beats per minute, a mean arterial pressure below 65 mmHg or an oxygen saturation below 90%.
+    Predicted 15 minutes after the patient is placed in a treatment room; visits with such a value between arrival and
+    that time are excluded. Differences from the source: The source averages continuous monitoring over one minute;
+    here a single abnormal value counts. Visits without a heart rate in the window are excluded. Source literature:
+    Chen et al. (2023). Multimodal Clinical Benchmark for Emergency Care (MC-BEC): A Comprehensive Benchmark for
+    Evaluating Foundation Models in Emergency Medicine."
+  links:
+    - https://arxiv.org/pdf/2311.04937v1#page=5
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - MC-MED
+predicates:
+  ed_roomed: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  ed_vital_abnormal:
+    expr: or(hr_above_110, mean_bp_below_65, spo2_below_90)
+  ed_arrival: ???
+  ed_departure: ???
+  heart_rate_measured: ???
+  hr_above_110: ???
+  mean_bp_below_65: ???
+  spo2_below_90: ???
+trigger: ed_roomed
+windows:
+  input:
+    start: null
+    end: trigger + 15m
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  visit_so_far:
+    start: end <- ed_arrival
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      ed_vital_abnormal: (None, 0)
+  assessment:
+    start: trigger
+    end: start + 15m
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      ed_vital_abnormal: (None, 0)
+      ed_departure: (None, 0)
+  target:
+    start: input.end
+    end: start + 60m
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      heart_rate_measured: (1, None)
+    label: ed_vital_abnormal

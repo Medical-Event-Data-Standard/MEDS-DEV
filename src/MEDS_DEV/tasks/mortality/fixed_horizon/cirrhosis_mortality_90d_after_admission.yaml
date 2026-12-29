@@ -1,0 +1,41 @@
+metadata:
+  description:
+    "Death within 90 days of a hospital admission in patients with a cirrhosis diagnosis recorded before the
+    admission, predicted at admission. A record that ends before the target window is over is labelled negative.
+    Differences from the source: The source enrolled patients hospitalised for hepatic decompensation; here any
+    admission of a patient with known cirrhosis counts, because the reason for admission is only coded at discharge.
+    The source's outpatient, primary biliary cirrhosis and historical cohorts are not separate tasks. Source
+    literature: Kamath et al. (2001). A Model to Predict Survival in Patients With End-Stage Liver Disease."
+  links:
+    - https://pubmed.ncbi.nlm.nih.gov/11172350/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  cirrhosis: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      cirrhosis: (1, None)
+  target:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

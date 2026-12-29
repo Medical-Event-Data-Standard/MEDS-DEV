@@ -1,0 +1,70 @@
+metadata:
+  description:
+    "Heart failure within 365 days of the first second-line glucose-lowering drug (sulfonylurea, thiazolidinedione,
+    DPP-4 inhibitor, GLP-1 receptor agonist or SGLT2 inhibitor) in patients with type 2 diabetes who have been on
+    metformin for at least 30 days, predicted at that drug start. Drug exposure is any record of the drug: a dose, or
+    else an order, prescription or dispensing. Patients with heart failure, type 1 diabetes, insulin or another
+    glucose-lowering drug before the start are excluded. A record that ends before the target window is over is
+    labelled negative. Differences from the source: In the source the time at risk starts the next day; here events
+    later on the same day count too. OMOP concept sets mapped to ATC and ICD codes; the source uses drug eras, here
+    single records. Source literature: Reps et al. (2025). PLPBenchmarks: Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/ProblemSpecification.csv
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV, MOVER, NWICU, SICdb
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  type_2_diabetes_e11: ???
+  type_1_diabetes_any: ???
+  heart_failure_or_hypertensive_hf: ???
+  insulin_drug: ???
+  metformin_drug: ???
+  second_line_glucose_lowering_drug: ???
+  other_glucose_lowering_drug: ???
+trigger: second_line_glucose_lowering_drug
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      second_line_glucose_lowering_drug: (None, 0)
+      other_glucose_lowering_drug: (None, 0)
+  on_metformin:
+    start: null
+    end: trigger - 30d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      metformin_drug: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      type_2_diabetes_e11: (1, None)
+      heart_failure_or_hypertensive_hf: (None, 0)
+      type_1_diabetes_any: (None, 0)
+      insulin_drug: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: heart_failure_or_hypertensive_hf

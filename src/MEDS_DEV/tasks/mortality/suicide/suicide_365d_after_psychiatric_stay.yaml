@@ -1,0 +1,48 @@
+metadata:
+  description:
+    "Suicide within 365 days after a hospital stay with time on a psychiatric unit, predicted at discharge. Deaths
+    from other causes are negatives. A record that ends before the target window is over is labelled negative.
+    Differences from the source: Fazel et al. study severe mental illness and also start at the end of outpatient
+    episodes; here only hospital stays, as in the army and veteran studies of the same review. Fazel et al. also count
+    deaths of undetermined intent and include people aged 15 to 65; here only registered suicides, at any age. Source
+    literature: Seyedsalehi et al. (2025). Prediction models for self-harm and suicide: a systematic review and
+    critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12513157/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6389890/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7219514/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  psychiatric_unit: ???
+  suicide_death: ???
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      psychiatric_unit: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: suicide_death

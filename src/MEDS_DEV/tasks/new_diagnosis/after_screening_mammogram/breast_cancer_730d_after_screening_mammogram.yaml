@@ -1,0 +1,73 @@
+metadata:
+  description:
+    'First diagnosis of invasive breast cancer or carcinoma in situ within 730 days after a screening mammogram,
+    predicted at the mammogram, in women aged 40 to 74. Women with an earlier diagnosis are excluded, and so are women
+    diagnosed within 90 days after the mammogram, because that cancer was probably found by the mammogram itself.
+    Every screening mammogram is a row. A record that ends before the target window is over is labelled negative.
+    Differences from the source: "Within 3 months" of the original study is 90 days. The mammogram result is not
+    checked; cancers found by it fall in the excluded 90 days. The covered model for invasive or in situ cancer in the
+    general population states no time window. Source literature: Louro et al. (2019). A systematic review and quality
+    assessment of individualised breast cancer risk prediction models.'
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6738106/#Tab1
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC5348894/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-III-CareVue
+  supported_datasets: []
+predicates:
+  screening_mammogram: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  breast_carcinoma_invasive_or_in_situ: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  breast_carcinoma_invasive_or_in_situ_history:
+    expr: or(breast_carcinoma_invasive_or_in_situ, breast_carcinoma_invasive_or_in_situ)
+patient_demographics:
+  female:
+    code:
+      regex: ^(?:GENDER|SEX)//(?:F|FEMALE|Female|female|Vrouw)$
+trigger: screening_mammogram
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 14610d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  maximum_age:
+    start: end - 27394d
+    end: trigger
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      breast_carcinoma_invasive_or_in_situ_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      breast_carcinoma_invasive_or_in_situ: (None, 0)
+  target:
+    start: gap.end
+    end: start + 640d
+    start_inclusive: false
+    end_inclusive: true
+    label: breast_carcinoma_invasive_or_in_situ

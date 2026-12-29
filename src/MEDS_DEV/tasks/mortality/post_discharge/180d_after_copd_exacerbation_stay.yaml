@@ -1,0 +1,61 @@
+metadata:
+  description:
+    "Death from any cause within 180 days after a hospital stay for an exacerbation of chronic obstructive pulmonary
+    disease (ICD-10-CM J44.0 or J44.1 coded in the stay), predicted at discharge. Patients who die in the stay are
+    excluded. Discharges followed by a death within the first day are left out, because some datasets record a death
+    only with its date, and a stay can be split in two at a transfer; the target window runs from day 1 to day 180. A
+    record that ends before the target window is over is labelled negative. Differences from the source: The
+    exacerbation is taken from the diagnosis codes of the stay in any position; the source studies selected admissions
+    for an exacerbation. Connors et al. (1996), the model behind this horizon, count from the hospital stay and
+    include deaths in the stay; the diagnosis is known only at discharge, so counting starts there. Connors et al.
+    include only patients with a PaCO2 of 50 mmHg or more; here every coded exacerbation counts. Deaths in the first
+    day after the discharge are left out here; the source counts from the discharge. Source literature: Bellou et al.
+    (2019). Prognostic models for outcome prediction in patients with chronic obstructive pulmonary disease:
+    systematic review and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6776831/
+    - https://pubmed.ncbi.nlm.nih.gov/8887592/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, HCB-WDD, MIMIC-III-CareVue, NWICU, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - MIMIC-IV
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  copd_exacerbation_j440_j441: ???
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      copd_exacerbation_j440_j441: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 179d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

@@ -1,0 +1,38 @@
+metadata:
+  description:
+    "Death within one year of an outpatient visit in patients with a heart failure diagnosis recorded up to the visit,
+    predicted at the end of the visit. Every visit is a prediction time. A record that ends before the target window
+    is over is labelled negative. Differences from the source: The source defines the heart failure cohort by codes it
+    does not list; the `heart_failure` predicate (ICD-10-CM I50, ICD-9-CM 428) is used. Source literature: Chandak et
+    al. (2026). EveryQuery: A Promptable Foundation Model for Clinical Prediction Tasks over Electronic Health
+    Records."
+  links:
+    - https://arxiv.org/html/2603.07900v3#A3.T5
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  outpatient_encounter_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  heart_failure: ???
+trigger: outpatient_encounter_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+      heart_failure: (1, None)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

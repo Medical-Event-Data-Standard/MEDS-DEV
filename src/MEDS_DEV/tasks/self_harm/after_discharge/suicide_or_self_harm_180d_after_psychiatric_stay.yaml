@@ -1,0 +1,58 @@
+metadata:
+  description:
+    "Suicide, self-harm or a suicide attempt within 180 days after a hospital stay with time on a psychiatric unit,
+    predicted at discharge. Discharges with such an event in the first day after them are excluded. A record that ends
+    before the target window is over is labelled negative. Differences from the source: Self-harm is taken from
+    diagnosis codes of the initial encounter; events that did not lead to care are not seen. The source studies
+    veterans admitted for an elevated suicide risk; here all psychiatric stays. In the source, attempts were found by
+    interview and chart review six months after enrolment during the stay; here coded self-harm, counted from
+    discharge. The review gives suicide or a suicide attempt as the outcome; the abstract of the source names attempts
+    only. Source literature: Seyedsalehi et al. (2025). Prediction models for self-harm and suicide: a systematic
+    review and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12513157/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  psychiatric_unit: ???
+  self_harm_active_treatment: ???
+  suicide_death: ???
+  suicide_or_self_harm:
+    expr: or(suicide_death, self_harm_active_treatment)
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      psychiatric_unit: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      suicide_or_self_harm: (None, 0)
+  target:
+    start: gap.end
+    end: start + 179d
+    start_inclusive: false
+    end_inclusive: true
+    label: suicide_or_self_harm

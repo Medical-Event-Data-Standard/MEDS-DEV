@@ -1,0 +1,51 @@
+metadata:
+  description:
+    "Complicated Clostridioides difficile infection: admission to the ICU, colectomy or death within 30 days of the
+    first positive stool test, predicted at that test. A record that ends before the target window is over is labelled
+    negative. Differences from the source: Two of the source studies judge whether the infection caused the event;
+    here every such event counts. Li et al. report predictions on each of the 3 days after the diagnosis; here at the
+    test. Patients already in the ICU are positive only if they are admitted again, have a colectomy or die. Diagnosis
+    codes are not used, because the code of the first episode is dated at discharge or repeated at follow-up. A first
+    episode has no positive test in the 84 days before, the rule of Escobar et al. in the same review. Source
+    literature: Tariq et al. (2024). Machine Learning-Based Prediction Models for Clostridioides difficile Infection:
+    A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC11196074/#T3
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC9938520/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6527086/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  icu_admission: ???
+  colectomy_operation: ???
+  positive_c_difficile_test: ???
+  c_difficile_complication:
+    expr: or(icu_admission, colectomy_operation, death)
+trigger: positive_c_difficile_test
+windows:
+  no_test_84d:
+    start: end - 84d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      positive_c_difficile_test: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: c_difficile_complication

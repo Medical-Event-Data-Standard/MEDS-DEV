@@ -195,6 +195,12 @@ predicates:
       {
         regex: "^(ICD10CM/I63|ICD9CM/(433[.]01|433[.]11|433[.]21|433[.]31|433[.]81|433[.]91|434))",
       }
+  # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
+  # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
+  ischemic_stroke_history_code:
+    code: { regex: "^(ICD10CM/(I69[.]3|Z86[.]73)|ICD9CM/(438|V12[.]54))" }
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke_history_code)
   acute_kidney_failure:
     code: { regex: "^(ICD10CM/N17|ICD9CM/(583[.]6|584))" }
   septicemia:
@@ -204,6 +210,10 @@ predicates:
       {
         regex: "^(ICD10CM/I26|ICD9CM/(415[.]0|415[.]11|415[.]12|415[.]13|415[.]19))",
       }
+  pulmonary_embolism_history_code:
+    code: { regex: "^(ICD10CM/Z86[.]711|ICD9CM/(V12[.]51|V12[.]55))" }
+  pulmonary_embolism_history:
+    expr: or(pulmonary_embolism, pulmonary_embolism_history_code)
   coronary_artery_disease:
     code: { regex: "^(ICD10CM/I25|ICD9CM/(412|414|429[.]2))" }
   type_2_diabetes:

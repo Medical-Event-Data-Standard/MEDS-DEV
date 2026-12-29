@@ -1,0 +1,63 @@
+metadata:
+  description:
+    "A troponin T of 0.03 ng/mL or more (fourth-generation assay) within 30 days after a noncardiac operation,
+    predicted at the end of the operation, in patients aged 45 or older. Patients with such a value in the 30 days
+    before are excluded. A patient whose troponin is not measured is a negative. Differences from the source: This is
+    the laboratory part of the criterion for myocardial injury after noncardiac surgery (MINS) and is not called MINS:
+    the source also requires a judgement that the rise is due to ischaemia (not sepsis, pulmonary embolism or
+    cardioversion), which no code records. The threshold holds only for the fourth-generation troponin T assay.
+    INSPIRE is left out, because its troponin T values reach below what that assay can measure. The source measured
+    troponin in every patient on the first three days; in routine care it is measured on suspicion. The source names
+    no prediction time and also counts injury during the operation; the end of the operation, and the exclusion of
+    raised values in the 30 days before, are choices made here. The source requires an overnight stay; that is not
+    applied. Source literature: Botto et al. (2014). Myocardial Injury after Noncardiac Surgery: A Large,
+    International, Prospective Cohort Study Establishing Diagnostic Criteria, Characteristics, Predictors, and 30-day
+    Outcomes."
+  links:
+    - https://air.unimi.it/bitstream/2434/662644/2/MINS%20paper%20Nov%207%2C%20%202013%20pjd.pdf
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MOVER
+  supported_datasets: []
+predicates:
+  operation_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  troponin_t_0_03_or_more: ???
+  cardiac_operation: ???
+trigger: operation_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  age_45:
+    start: end - 16437d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  before:
+    start: end - 30d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      troponin_t_0_03_or_more: (None, 0)
+      cardiac_operation: (None, 0)
+  target:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    label: troponin_t_0_03_or_more

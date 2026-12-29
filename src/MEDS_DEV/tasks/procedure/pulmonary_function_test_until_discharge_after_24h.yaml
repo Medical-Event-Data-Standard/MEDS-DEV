@@ -1,0 +1,47 @@
+metadata:
+  description:
+    "A pulmonary function test between hour 24 of a hospital admission and its end, predicted at hour 24. Admissions
+    with such an event in the first 24 hours, and admissions that end in the first 24 hours, are excluded. Differences
+    from the source: The source predicts at the end of the day of admission, not at hour 24. The source keeps children
+    aged 28 days or older at one hospital; all ages are used here. Source literature: Guo et al. (2026). PORTER:
+    Language-Grounded Event Representations for Portable Structured EHR Foundation Models."
+  links:
+    - https://arxiv.org/pdf/2606.24102v1#page=22
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): NWICU
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  pulmonary_function_test: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      pulmonary_function_test: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: pulmonary_function_test

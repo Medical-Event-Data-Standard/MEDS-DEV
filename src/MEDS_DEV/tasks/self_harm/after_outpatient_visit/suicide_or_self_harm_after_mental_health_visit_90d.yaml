@@ -1,0 +1,51 @@
+metadata:
+  description:
+    "Suicide, self-harm or a suicide attempt within 90 days after an outpatient visit to a mental-health service,
+    predicted at the visit, in patients aged 13 or older. Every visit is a row. A record that ends before the target
+    window is over is labelled negative. Differences from the source: Self-harm is taken from diagnosis codes of the
+    initial encounter; events that did not lead to care are not seen. Simon et al. include patients aged 13 or older;
+    the same age is used. They also count injuries, poisonings and deaths of undetermined intent; not counted here.
+    Self-harm on the day of the visit that is recorded after it counts. Source literature: Seyedsalehi et al. (2025).
+    Prediction models for self-harm and suicide: a systematic review and critical appraisal."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC12513157/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6167136/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  self_harm_active_treatment: ???
+  suicide_death: ???
+  suicide_or_self_harm:
+    expr: or(suicide_death, self_harm_active_treatment)
+  mental_health_visit: ???
+trigger: mental_health_visit
+windows:
+  minimum_age:
+    start: null
+    end: trigger - 4748d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    label: suicide_or_self_harm

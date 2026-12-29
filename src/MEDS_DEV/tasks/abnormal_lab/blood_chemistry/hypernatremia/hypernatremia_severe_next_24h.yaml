@@ -1,0 +1,58 @@
+metadata:
+  description:
+    "Severe hypernatremia: a sodium result of 160 mmol/L or more in hours 24 to 48 of a hospital admission, predicted
+    at hour 24. Admissions with such a value in the first 24 hours, admissions that end in the first 24 hours, and
+    admissions without a measurement in hours 24 to 48 are excluded. Patients younger than 18 are excluded, as in the
+    source. Source literature: Lee et al. (2026). Representation Before Training: A Practical Benchmark for Generative
+    Medical Event Model Tokenization."
+  links:
+    - https://arxiv.org/html/2604.16775v3#A1.T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, AUMCdb, BRATECA, HCB-WDD, HIRID, INSPECT-OMOP, INSPIRE, MIMIC-III-CareVue, MIMIC-IV, MOVER, NWICU, PICdb, SICdb, Zigong
+  supported_datasets:
+    - eICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  severe_hypernatremia: ???
+  sodium_measured: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      severe_hypernatremia: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      sodium_measured: (1, None)
+    label: severe_hypernatremia
+  age_18:
+    start: end - 6575d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)

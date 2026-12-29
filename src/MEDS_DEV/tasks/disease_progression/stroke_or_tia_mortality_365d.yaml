@@ -1,0 +1,60 @@
+metadata:
+  description:
+    "Death from any cause within 365 days of the first diagnosis of ischaemic stroke or transient ischaemic attack,
+    predicted at that diagnosis. A record that ends before the target window is over is labelled negative. Differences
+    from the source: The review does not state the prediction time; the first diagnosis is a choice made here.
+    Stahrenberg et al. include patients without atrial fibrillation only; that is not done here. Where codes are dated
+    at discharge, deaths in the first stay are not predicted. Later strokes of the same patient are not prediction
+    times. Source literature: Thompson et al. (2014). Formal and informal prediction of recurrent stroke and
+    myocardial infarction after stroke: a systematic review and evaluation of clinical prediction models in a new
+    cohort."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4022243/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3623028/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, EHRShot-OMOP, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  ischemic_stroke: ???
+  tia_g45: ???
+  ischemic_stroke_or_tia:
+    expr: or(ischemic_stroke, tia_g45)
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke)
+  ischemic_stroke_or_tia_history:
+    expr: or(ischemic_stroke_history, tia_g45)
+trigger: ischemic_stroke_or_tia
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      ischemic_stroke_or_tia_history: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

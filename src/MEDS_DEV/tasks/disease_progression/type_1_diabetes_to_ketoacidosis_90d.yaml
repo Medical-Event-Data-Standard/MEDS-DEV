@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "Diabetic ketoacidosis within 90 days of the first record of type 1 diabetes, predicted at that record. Patients
+    with ketoacidosis by then or on the following day are excluded, because the code for ketoacidosis is itself a code
+    of type 1 diabetes. A record that ends before the target window is over is labelled negative. Differences from the
+    source: The one-day blackout after the first record is a choice made here. The first record in a hospital database
+    is seldom the onset of the disease. The source gives patients without ketoacidosis a longer input window than
+    those with it; here the input ends at the first record for all. Source literature: Wu et al. (2026). PyHealth 2.0:
+    A Comprehensive Open-Source Toolkit for Accessible and Reproducible Clinical Deep Learning."
+  links:
+    - https://github.com/sunlabuiuc/PyHealth/blob/5f4aff6e1683031edf6c72bdc16c73163b331d1b/pyhealth/tasks/dka.py
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, HCB-WDD, INSPECT-OMOP, MIMIC-III-CareVue, MIMIC-IV, MOVER, NWICU, PICdb, SICdb
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  type_1_diabetes_any: ???
+  type_1_diabetes_ketoacidosis: ???
+trigger: type_1_diabetes_any
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      type_1_diabetes_any: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      type_1_diabetes_ketoacidosis: (None, 0)
+      death: (None, 0)
+  blackout:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      type_1_diabetes_ketoacidosis: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 89d
+    start_inclusive: false
+    end_inclusive: true
+    label: type_1_diabetes_ketoacidosis

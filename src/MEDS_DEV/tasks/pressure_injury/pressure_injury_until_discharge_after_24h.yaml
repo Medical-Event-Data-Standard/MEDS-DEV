@@ -1,0 +1,46 @@
+metadata:
+  description:
+    "A new pressure injury of stage 2 or higher charted between hour 24 of a hospital admission and discharge,
+    predicted at hour 24. Stays with one charted in the first 24 hours, and stays that end by then, are excluded.
+    Differences from the source: Only one of the reviewed studies has a stated time (Nakagami et al. 2021, first day
+    of the stay); hour 24 follows it. The review does not say which stages count; stage 2 or higher is a choice made
+    here. Source literature: Zhou et al. (2023). A systematic review of predictive models for hospital-acquired
+    pressure injury using machine learning."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC9912391/#nop21429-tbl-0001
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  pressure_injury_stage_2_or_more: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      pressure_injury_stage_2_or_more: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: pressure_injury_stage_2_or_more

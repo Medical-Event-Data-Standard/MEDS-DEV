@@ -1,0 +1,53 @@
+metadata:
+  description:
+    "All-cause hospital readmission after a hospital stay with a diagnosis of heart failure (ICD-10 I50), predicted at
+    discharge. The target window runs from day 1 to day 180 after discharge; discharges followed by an admission
+    within the first day are excluded. Any later admission counts, planned or not. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The age limit of some source models is
+    not applied. The diagnosis may be a secondary one; the source uses the principal diagnosis. Source literature:
+    Kansagara et al. (2011). Risk Prediction Models for Hospital Readmission: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC3603349/
+    - https://doi.org/10.1016/s0002-8703(00)90311-9
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): HCB-WDD, INSPIRE, MOVER, PICdb, SICdb
+  supported_datasets:
+    - ALOTT
+    - INSPECT-OMOP
+    - MC-MED
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  heart_failure: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      heart_failure: (1, None)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_admission: (None, 0)
+  target:
+    start: gap.end
+    end: start + 179d
+    start_inclusive: false
+    end_inclusive: true
+    label: hospital_admission

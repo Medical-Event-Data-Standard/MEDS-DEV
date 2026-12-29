@@ -1,0 +1,68 @@
+metadata:
+  description:
+    "A blood glucose below 70 mg/dL (3.9 mmol/L) between the end of the first operation of a hospital stay and
+    discharge, predicted when the patient leaves the operating room, in adults with type 2 diabetes recorded before
+    that time. An admission without any later glucose measurement is a negative. Differences from the source: The
+    review gives no horizon in time; the end of the stay follows from its wording (hypoglycaemia in the perioperative
+    period of hospitalisation, postoperative hypoglycaemia). The review does not state the prediction time. Leaving
+    the operating room is used because operation time is a predictor in Liu et al. 2023. Hypoglycaemia before the
+    operation does not exclude a patient. The two original studies (Liu et al. 2023, Han et al. 2022) include elective
+    surgery only, one of them only patients given insulin after it; here every first operation counts. Source
+    literature: Wei et al. (2026). Hypoglycaemia Risk Prediction Models for Type 2 Diabetes: A Systematic Review and
+    Meta-Analysis."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13125951/#edm270227-tbl-0001
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC10480020/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC9092794/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPIRE, MOVER
+  supported_datasets: []
+predicates:
+  operation_end: ???
+  type_2_diabetes: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  operation_in_stay: ???
+  hospital_discharge: ???
+  hospital_admission: ???
+  glucose_below_70: ???
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+trigger: operation_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      type_2_diabetes: (1, None)
+      death: (None, 0)
+  adult:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  stay_before:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      operation_in_stay: (None, 1)
+      hospital_discharge: (None, 0)
+  target:
+    start: trigger
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: glucose_below_70

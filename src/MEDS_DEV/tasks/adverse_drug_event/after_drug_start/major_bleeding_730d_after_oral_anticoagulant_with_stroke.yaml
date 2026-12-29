@@ -1,0 +1,74 @@
+metadata:
+  description:
+    "Major bleeding within 730 days of the first recorded oral anticoagulant in patients with atrial fibrillation and
+    an earlier ischaemic stroke or transient ischaemic attack, predicted at that drug start. Drug exposure means a
+    recorded dose, or else an order, prescription or dispensing of warfarin or a direct oral anticoagulant. Patients
+    with major bleeding before the start or in the 30 days after it are excluded; the 30 days keep out diagnoses dated
+    at the discharge of the stay in which the drug was started. A record that ends before the target window is over is
+    labelled negative. Differences from the source: Hilkens et al. count from the start of the study drug in a trial;
+    the review does not state the prediction time. The source does not exclude earlier bleeding; it is excluded here,
+    as in the other bleeding tasks, because old bleeds stay coded. Only the first recorded anticoagulant is a
+    prediction time (a choice made here); the trial also had patients who had used one before. The review is limited
+    to non-valvular atrial fibrillation without a reversible cause; that is not applied. Major bleeding is a list of
+    diagnoses, not the trial definition. Source literature: Borre et al. (2018). Predicting Thromboembolic and
+    Bleeding Event Risk in Patients with Non-Valvular Atrial Fibrillation: A Systematic Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6754740/#T39
+    - https://pubmed.ncbi.nlm.nih.gov/28931618/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV, MOVER, SICdb
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  ischemic_stroke: ???
+  tia_g45: ???
+  ischemic_stroke_or_tia:
+    expr: or(ischemic_stroke, tia_g45)
+  atrial_fibrillation: ???
+  major_bleeding: ???
+  oral_anticoagulant_drug: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  ischemic_stroke_history:
+    expr: or(ischemic_stroke, ischemic_stroke)
+  ischemic_stroke_or_tia_history:
+    expr: or(ischemic_stroke_history, tia_g45)
+  major_bleeding_history:
+    expr: or(major_bleeding, major_bleeding)
+trigger: oral_anticoagulant_drug
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      oral_anticoagulant_drug: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      atrial_fibrillation: (1, None)
+      ischemic_stroke_or_tia_history: (1, None)
+      major_bleeding_history: (None, 0)
+      death: (None, 0)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      major_bleeding: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 700d
+    start_inclusive: false
+    end_inclusive: true
+    label: major_bleeding

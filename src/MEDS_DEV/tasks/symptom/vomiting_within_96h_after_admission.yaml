@@ -1,0 +1,43 @@
+metadata:
+  description:
+    "Any vomiting within 96 hours of the prediction time in children admitted to an oncology or hematopoietic cell
+    transplantation service, predicted 24 hours after admission. Admissions that end in the first 24 hours are
+    excluded; vomiting before the prediction time does not exclude a patient. Differences from the source: The source
+    predicts at 08:30 on the morning after admission; here 24 hours after admission. Source literature: Yan et al.
+    (2025). Development and prospective evaluation of a machine learning model to predict vomiting among pediatric
+    cancer and hematopoietic cell transplant patients."
+  links:
+    - https://europepmc.org/article/PMC/PMC12577177
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  oncology_or_hct_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  vomiting: ???
+trigger: oncology_or_hct_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 96h
+    start_inclusive: false
+    end_inclusive: true
+    label: vomiting

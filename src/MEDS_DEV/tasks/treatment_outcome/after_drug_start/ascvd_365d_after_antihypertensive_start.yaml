@@ -1,0 +1,75 @@
+metadata:
+  description:
+    "Atherosclerotic cardiovascular disease (diagnosis codes of the source: coronary, cerebrovascular and peripheral
+    arterial disease) within 365 days of the first recorded antihypertensive drug in a patient with essential
+    hypertension on record, predicted at that drug start. Patients with an earlier record of the drug are excluded;
+    use before the record began is unknown. Patients with the outcome before the start or in the 30 days after it are
+    excluded, as are patients who died before the start. The 30 days are a choice made here, to keep out diagnoses
+    dated at the discharge of the stay in which the drug was started. A record that ends before the target window is
+    over is labelled negative. Differences from the source: The source predicts when a drug for the condition is
+    ordered; here at the first recorded one. The source gives no codes for the condition; here a diagnosis must be on
+    record by the drug start. The source names no exclusion of patients who already have the outcome, and its high
+    rates suggest that they count; here only the first event is predicted, because a repeated code cannot be told from
+    a new event. An outcome from the stay of the drug start still counts if it is dated at a discharge more than 30
+    days after the start. Source literature: Waxler et al. (2025). Generative Medical Event Models Improve with
+    Scale."
+  links:
+    - https://arxiv.org/pdf/2508.12104v3#page=50
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, EHRShot-OMOP, MIMIC-IV, MOVER, NWICU, SICdb
+  supported_datasets:
+    - INSPECT-OMOP
+predicates:
+  antihypertensive_drug: ???
+  antihypertensive_drug_history:
+    expr: or(antihypertensive_drug, antihypertensive_drug)
+  essential_hypertension: ???
+  ascvd_diagnosis: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  ascvd_diagnosis_history:
+    expr: or(ascvd_diagnosis, ascvd_diagnosis)
+trigger: antihypertensive_drug
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      antihypertensive_drug: (None, 0)
+  prior_use:
+    start: end - 45000d
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      antihypertensive_drug_history: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      ascvd_diagnosis_history: (None, 0)
+      death: (None, 0)
+      essential_hypertension: (1, None)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      ascvd_diagnosis: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 335d
+    start_inclusive: false
+    end_inclusive: true
+    label: ascvd_diagnosis

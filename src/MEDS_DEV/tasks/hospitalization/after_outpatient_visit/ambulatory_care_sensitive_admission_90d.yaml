@@ -1,0 +1,60 @@
+metadata:
+  description:
+    "Potentially avoidable hospital stay within 90 days after an outpatient visit in adults treated for an ambulatory
+    care sensitive condition in the past year, predicted at the end of the visit. Every outpatient visit is a
+    prediction time. The label is a hospital stay whose principal diagnosis is on the list of the AHRQ Prevention
+    Quality Indicators. A record that ends before the target window is over is labelled negative. Differences from the
+    source: The source (Gao et al. 2014) predicts once, at the start of a fiscal year; here at every outpatient visit.
+    The exclusions of the AHRQ indicators (transfers, dialysis access, cystic fibrosis, immune deficiency) are not
+    applied, and the amputation indicator is left out. The 2024 list is used; lists from the time of the study also
+    had dehydration and angina. The stay is dated by its principal diagnosis, usually at discharge, so a stay that
+    ends after the window is missed and one that began before the visit can count. Source literature: Wallace et al.
+    (2014). Risk Prediction Models to Predict Emergency Hospital Admission in Community-dwelling Adults: A Systematic
+    Review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC4219489/#T2
+    - https://pubmed.ncbi.nlm.nih.gov/24374413/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  outpatient_encounter_end: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  acsc_principal_admission: ???
+  acsc_diagnosis: ???
+trigger: outpatient_encounter_end
+windows:
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  age:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  target:
+    start: trigger
+    end: start + 90d
+    start_inclusive: false
+    end_inclusive: true
+    label: acsc_principal_admission
+  past_year:
+    start: end - 365d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      acsc_diagnosis: (1, None)

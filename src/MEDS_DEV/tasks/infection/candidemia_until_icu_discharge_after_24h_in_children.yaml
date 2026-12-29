@@ -1,0 +1,61 @@
+metadata:
+  description:
+    "Candida in a blood culture between hour 24 of a pediatric ICU stay and ICU discharge, predicted at hour 24, in
+    patients younger than 18. Stays with such a culture in the first 24 hours are excluded. Stays that end within the
+    first 24 hours are excluded. Differences from the source: The source is a matched case-control study that takes
+    the date of the first positive culture as its reference; neither the review nor the abstract states a prediction
+    time. Hour 24 of the ICU stay is a choice made here. The source follows the whole hospital stay; here the label
+    ends with the ICU stay. The dataset gives one time per culture, and it is not known whether that is the time of
+    collection or of the report; a culture taken before hour 24 and reported later could count as a later event.
+    Source literature: Liu et al. (2026). Systematic review of prediction models and meta-analysis of risk factors for
+    invasive fungal infection in children."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC13007128/#T1
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): PICdb
+  supported_datasets: []
+predicates:
+  icu_admission: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  candida_organism: ???
+  blood_culture_specimen: ???
+  candida_in_blood_culture:
+    expr: and(candida_organism, blood_culture_specimen)
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  child:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+      candida_in_blood_culture: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: true
+    label: candida_in_blood_culture

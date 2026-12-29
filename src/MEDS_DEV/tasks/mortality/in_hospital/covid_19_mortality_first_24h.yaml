@@ -1,0 +1,55 @@
+metadata:
+  description:
+    "In-hospital mortality of patients admitted with COVID-19, predicted 24 hours after hospital admission. The label
+    is death before the hospital discharge. Admissions that end in the first 24 hours are excluded. Differences from
+    the source: The review does not state when most of the models are used; the prediction is made at hospital
+    admission in some (Xie et al. 2020, Lu et al. 2020, Yuan et al. 2020). Here it is made at hour 24, so that the
+    test result is known. COVID-19 means a positive SARS-CoV-2 test from 14 days before to 24 hours after admission.
+    The review also lists 12-day and 30-day horizons and models without a stated period; only in-hospital death is
+    used. Source literature: Wynants et al. (2020). Prediction models for diagnosis and prognosis of covid-19:
+    systematic review and critical appraisal."
+  links:
+    - https://www.covprecise.org/wp-content/uploads/2020/05/2021-Wynants-et-al-Update-4-BMJ-LR-prediction-models.pdf
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MC-MED
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  discharge_or_death:
+    expr: or(hospital_discharge, death)
+  positive_sars_cov_2_test: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> discharge_or_death
+    start_inclusive: false
+    end_inclusive: true
+    label: death
+  covid_window:
+    start: end - 15d
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      positive_sars_cov_2_test: (1, None)

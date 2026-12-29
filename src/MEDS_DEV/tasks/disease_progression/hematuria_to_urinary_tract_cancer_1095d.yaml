@@ -1,0 +1,71 @@
+metadata:
+  description:
+    "Cancer of the kidney, renal pelvis, ureter, bladder or urethra within 1095 days of the first diagnosis of blood
+    in the urine, predicted at that diagnosis, in adults. Patients with such a cancer by then are excluded. A record
+    that ends before the target window is over is labelled negative. Differences from the source: The review is about
+    cancer already present but not yet found, so it gives no horizon; the paper of Jung et al. follows patients for 3
+    years after a urinalysis. The review names cancer of the kidney, bladder and ureter; renal pelvis, urethra and
+    in-situ cancer are added here. Jung et al. start at any microscopic urinalysis in outpatients and use the count of
+    red cells as a predictor; here a diagnosis of blood in the urine, so patients without it are not included. They
+    also exclude pregnancy, urinary tract infection and inpatients; that is not done here. At least 365 days of
+    earlier record are required, a choice made here. Source literature: Harrison et al. (2022). Risk prediction models
+    for symptomatic patients with bladder and kidney cancer: a systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8714528/
+    - https://pubmed.ncbi.nlm.nih.gov/21419446/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-III-CareVue, MIMIC-IV, MOVER, PICdb, SICdb
+  supported_datasets: []
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  gross_or_microscopic_hematuria: ???
+  urinary_tract_cancer: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  urinary_tract_cancer_history:
+    expr: or(urinary_tract_cancer, urinary_tract_cancer)
+trigger: gross_or_microscopic_hematuria
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      gross_or_microscopic_hematuria: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      urinary_tract_cancer_history: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 1095d
+    start_inclusive: false
+    end_inclusive: true
+    label: urinary_tract_cancer

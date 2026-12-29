@@ -1,0 +1,70 @@
+metadata:
+  description:
+    "Tracheostomy, dependence on a ventilator (ICD-10 Z43.0, Z93.0, J95.0, Z99.1) or death within 730 days of the
+    first recorded riluzole in a patient with amyotrophic lateral sclerosis (ICD-10 G12.21) on record, predicted at
+    that drug start. Patients with an earlier record of the drug are excluded; use before the record began is unknown.
+    Patients with the outcome before the start or in the 30 days after it are excluded, as are patients who died
+    before the start. The source leaves out the same 30 days. A record that ends before the target window is over is
+    labelled negative. Differences from the source: The source models the time to the event; here the label is whether
+    it happens in the window. The source gives no codes for the disease; here a diagnosis must be on record by the
+    drug start, so a patient first diagnosed in that same stay is left out where diagnoses are dated at discharge. An
+    outcome from the stay of the drug start still counts if it is dated at a discharge more than 30 days after the
+    start. Source literature: Zhang et al. (2026). A multimodal and temporal foundation model for virtual patient
+    representations at healthcare system scale."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=77
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): INSPECT-OMOP, MIMIC-IV
+  supported_datasets: []
+predicates:
+  riluzole_drug: ???
+  riluzole_drug_history:
+    expr: or(riluzole_drug, riluzole_drug)
+  amyotrophic_lateral_sclerosis: ???
+  tracheostomy_or_ventilator_dependence: ???
+  tracheostomy_ventilation_or_death:
+    expr: or(tracheostomy_or_ventilator_dependence, death)
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: riluzole_drug
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      riluzole_drug: (None, 0)
+  prior_use:
+    start: end - 45000d
+    end: trigger - 1d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      riluzole_drug_history: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      tracheostomy_ventilation_or_death: (None, 0)
+      death: (None, 0)
+      amyotrophic_lateral_sclerosis: (1, None)
+  blackout:
+    start: trigger
+    end: start + 30d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      tracheostomy_ventilation_or_death: (None, 0)
+  target:
+    start: blackout.end
+    end: start + 700d
+    start_inclusive: false
+    end_inclusive: true
+    label: tracheostomy_ventilation_or_death

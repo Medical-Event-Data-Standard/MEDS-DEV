@@ -1,0 +1,34 @@
+metadata:
+  description:
+    "Death within 15 years, predicted 5 days after ICU admission. Patients who die in the first 5 days are excluded. A
+    record that ends before the target window is over is labelled negative. Differences from the source: The source
+    uses the first 5 days in the ICU; patients discharged from the ICU earlier are kept, with their data up to day 5.
+    Source literature: Keuning et al. (2020). Mortality prediction models in the adult critically ill: A scoping
+    review."
+  links:
+    - https://doi.org/10.1111/aas.13527
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  icu_admission: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 5d
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      death: (None, 0)
+  target:
+    start: input.end
+    end: start + 5475d
+    start_inclusive: false
+    end_inclusive: true
+    label: death

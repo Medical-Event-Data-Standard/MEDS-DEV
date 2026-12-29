@@ -1,0 +1,48 @@
+metadata:
+  description:
+    "A new pressure injury of stage 2 or higher, charted by nursing staff between hour 24 of an ICU stay and ICU
+    discharge, predicted at hour 24. Stays with a charted pressure injury of that stage in the first 24 hours are
+    excluded, which also removes those present on admission. Stays that end within the first 24 hours are excluded.
+    Differences from the source: The review does not state when the models predict or which stages count. The hour and
+    the stage follow Cramer et al. 2019, one of the reviewed models (data of the first 24 hours, stage 2 or above,
+    recorded on day 2 or later). Injuries whose stage cannot be judged (unstageable, deep tissue) do not count. Source
+    literature: Zhou et al. (2023). A systematic review of predictive models for hospital-acquired pressure injury
+    using machine learning."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC9912391/#nop21429-tbl-0001
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - AUMCdb
+    - MIMIC-IV
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  pressure_injury_stage_2_or_more: ???
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+      pressure_injury_stage_2_or_more: (None, 0)
+  target:
+    start: in_stay.end
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: true
+    label: pressure_injury_stage_2_or_more

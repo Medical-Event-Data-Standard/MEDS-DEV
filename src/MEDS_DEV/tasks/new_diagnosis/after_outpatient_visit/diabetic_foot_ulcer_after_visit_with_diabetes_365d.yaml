@@ -1,0 +1,75 @@
+metadata:
+  description:
+    "First record of a foot ulcer within 365 days after an outpatient visit of an adult with diabetes, predicted at
+    the end of the visit. Patients with an earlier foot ulcer, or one on the first day after the visit, are excluded.
+    Every visit is a row. A record that ends before the target window is over is labelled negative. Differences from
+    the source: The review does not state the prediction time; an outpatient visit is used. The source models use one
+    time point per person. At least 365 days of earlier record are required, a choice made here. Boyko et al. exclude
+    people with a current ulcer only and use an earlier one as a predictor; here an earlier one excludes too, because
+    the codes of an ulcer do not tell an old one from a current one. ICD-10-CM has a code for a personal history of a
+    foot ulcer (Z86.31), which excludes as well; ICD-9-CM has none. Source literature: Beulens et al. (2021).
+    Prognostic models for predicting the risk of foot ulcer or amputation in people with type 2 diabetes: a systematic
+    review and external validation study."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8075833/#Tab1
+    - https://pubmed.ncbi.nlm.nih.gov/16731996/
+    - https://pubmed.ncbi.nlm.nih.gov/21186178/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - EHRShot-OMOP
+    - INSPECT-OMOP
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  outpatient_visit_end: ???
+  any_diabetes: ???
+  foot_ulcer_in_diabetes: ???
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  foot_ulcer_in_diabetes_history:
+    expr: or(foot_ulcer_in_diabetes, foot_ulcer_in_diabetes)
+trigger: outpatient_visit_end
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  minimum_age:
+    start: null
+    end: trigger - 6574d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      any_diabetes: (1, None)
+      foot_ulcer_in_diabetes_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      foot_ulcer_in_diabetes: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
+    start_inclusive: false
+    end_inclusive: true
+    label: foot_ulcer_in_diabetes

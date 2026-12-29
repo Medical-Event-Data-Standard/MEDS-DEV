@@ -1,0 +1,71 @@
+metadata:
+  description:
+    "Leukocytosis (a high white blood cell count) within 48 hours of the prediction time, which is 24 hours after ICU
+    admission. Stays with such a result in the first 24 hours of the ICU stay, and stays that end in the first 24
+    hours, are excluded. The threshold is the one in each dataset's `abnormally_high_wbc` predicate. Patients younger
+    than 18 are excluded, because this threshold is meant for adults. Differences from the source: The source does not
+    report its threshold; the dataset threshold (more than 11 x 10^9/L) is used. Stays without a white cell count in
+    the 48 hours are excluded. Source literature: Pollet and McDermott (2026). Rethinking How We Evaluate
+    Methodological Progress in Health AI."
+  links:
+    - https://arxiv.org/html/2609.18134v2#A4.T6
+    - https://arxiv.org/html/2609.18134v2#A4.T7
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, HCB-WDD, Zigong
+  # Unlisted (the outcome has only a date here and often falls on the day of the prediction, so it can lie before
+  # the prediction): ALOTT
+  supported_datasets:
+    - AUMCdb
+    - HIRID
+    - INSPECT-OMOP
+    - INSPIRE
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+    - eICU
+predicates:
+  icu_admission: ???
+  icu_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  abnormally_high_wbc: ???
+  wbc: ???
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+trigger: icu_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      icu_discharge: (None, 0)
+      death: (None, 0)
+      abnormally_high_wbc: (None, 0)
+  target:
+    start: in_stay.end
+    end: start + 48h
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      wbc: (1, None)
+    label: abnormally_high_wbc
+  age_18:
+    start: end - 6575d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)

@@ -1,0 +1,64 @@
+metadata:
+  description:
+    "Death or first invasive mechanical ventilation within 48 hours of the prediction time, which is 24 hours after
+    hospital admission. Admissions with ventilation in the first 24 hours, and admissions that end in the first 24
+    hours, are excluded. On datasets that record deaths only during the stay, a death after leaving within the window
+    is labelled negative. Differences from the source: The one model behind this outcome (Dziadzko et al. 2018) counts
+    death in hospital or the start of ventilation that goes on for 48 hours or longer, to leave out short ventilation
+    for operations and procedures, and predicts at random times or every 4 hours of the stay. Here every start of
+    invasive ventilation counts, also a short one for an operation, because ACES cannot test how long a state lasts;
+    the prediction time is hour 24. The review covers adult inpatients; all ages are used here. Stays need an infusion
+    or ICU procedure row in the first 24 hours, because some MIMIC-IV stays lack these rows and could only be negative
+    (see the MIMIC-IV README). This leaves only patients who are in the ICU in the first 24 hours. Source literature:
+    Gerry et al. (2020). Early warning scores for detecting deterioration in adult hospital patients: systematic
+    review and critical appraisal of methodology."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC7238890/
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC6206729/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets:
+    - ALOTT
+    - AUMCdb
+    - HIRID
+    - INSPECT-OMOP
+    - MIMIC-III-CareVue
+    - MIMIC-IV
+    - NWICU
+    - SICdb
+    - Zigong
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  death_or_ventilation:
+    expr: or(death, invasive_ventilation)
+  icu_treatment_record: ???
+  invasive_ventilation: ???
+trigger: hospital_admission
+windows:
+  input:
+    start: null
+    end: trigger + 24h
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+  in_stay:
+    start: trigger
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      hospital_discharge: (None, 0)
+      death: (None, 0)
+      death_or_ventilation: (None, 0)
+      icu_treatment_record: (1, None)
+  target:
+    start: in_stay.end
+    end: start + 48h
+    start_inclusive: false
+    end_inclusive: true
+    label: death_or_ventilation

@@ -1,0 +1,75 @@
+metadata:
+  description:
+    "Death or the start of extracorporeal membrane oxygenation from hour 24 to hour 72 after hospital admission in
+    children under 18 with suspected infection, predicted at hour 24. Suspected infection means a systemic
+    antimicrobial and a microbiology test, both in the first 24 hours. Differences from the source: The paper does not
+    name a prediction time; its scores use the first 24 hours, so the prediction is made then. Emergency visits that
+    do not lead to admission are not included; the source includes them. The source leaves out birth stays and
+    children below 37 weeks after conception. Here children admitted within a day of their birth are left out, which
+    also removes newborns brought from elsewhere on that day; prematurity is not checked. The source counts
+    oxygenation at any time of the stay and death within 72 hours; both are limited to 72 hours here. Children who die
+    or start oxygenation in the first 24 hours are left out, because the outcome has then already happened. Source
+    literature: Sanchez-Pinto et al. (2024). Development and Validation of the Phoenix Criteria for Pediatric Sepsis
+    and Septic Shock."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC10900964/
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP
+  supported_datasets: []
+predicates:
+  birth:
+    code:
+      regex: MEDS_BIRTH.*
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  hospital_admission: ???
+  hospital_discharge: ???
+  systemic_antimicrobial: ???
+  microbiology_test: ???
+  ecmo_start: ???
+  death_or_ecmo:
+    expr: or(death, ecmo_start)
+trigger: hospital_admission
+windows:
+  child:
+    start: end - 6574d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (1, None)
+  birth_stay:
+    start: end - 1d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      birth: (None, 0)
+  before:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  input:
+    start: trigger
+    end: start + 24h
+    start_inclusive: false
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      systemic_antimicrobial: (1, None)
+      microbiology_test: (1, None)
+      hospital_discharge: (None, 0)
+      ecmo_start: (None, 0)
+      death: (None, 0)
+  target:
+    start: input.end
+    end: start + 48h
+    start_inclusive: false
+    end_inclusive: true
+    label: death_or_ecmo

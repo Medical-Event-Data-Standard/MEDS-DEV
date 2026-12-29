@@ -1,0 +1,69 @@
+metadata:
+  description:
+    "First diagnosis of pancreatic cancer within 365 days after a hospital discharge, predicted at discharge, in
+    patients with an earlier symptom or related disease (such as abdominal pain, weight loss, jaundice, disease of the
+    pancreas or another digestive cancer). Patients need at least 730 days of record before the most recent of these
+    and an event in the 730 days before the discharge. Patients with an earlier diagnosis are excluded. A record that
+    ends before the target window is over is labelled negative. Differences from the source: The source evaluates this
+    disease only on outpatient and inpatient visits at Columbia; here the prediction is made at discharge, as in its
+    MIMIC-IV cohorts. FoMoH drops a discharge that is the last event of a record; here it is a negative. FoMoH gives
+    SNOMED concept sets; the ICD codes are a mapping made here. One at-risk record is enough; the source asks for
+    three records of a symptom or one digestive cancer. CT of the abdomen, also on the at-risk list, is left out.
+    Neoplasms of uncertain behaviour are not counted as outcome. Source literature: Jeanselme et al. (2025). FoMoH: A
+    clinically meaningful foundation model evaluation for structured electronic health records."
+  links:
+    - https://arxiv.org/html/2505.16941v4#A2
+    - https://github.com/reAIM-Lab/ehr_foundation_model_benchmark/tree/5fa217c4e3b74183d140e53fe3ed2dd7828009b1/src/ehr_foundation_model_benchmark/phenotypes/cohort_definitions
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): ALOTT, INSPECT-OMOP, MIMIC-III-CareVue, MIMIC-IV, MOVER, NWICU, PICdb, SICdb, Zigong, eICU
+  supported_datasets:
+    - EHRShot-OMOP
+predicates:
+  hospital_discharge: ???
+  pancreatic_cancer_c25: ???
+  pancreatic_cancer_at_risk: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  pancreatic_cancer_c25_history:
+    expr: or(pancreatic_cancer_c25, pancreatic_cancer_c25)
+trigger: hospital_discharge
+windows:
+  at_risk:
+    start: end <- pancreatic_cancer_at_risk
+    end: trigger - 1s
+    start_inclusive: true
+    end_inclusive: true
+  history:
+    start: null
+    end: at_risk.start - 730d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  recent_activity:
+    start: end - 730d
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      _ANY_EVENT: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      pancreatic_cancer_c25_history: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: pancreatic_cancer_c25

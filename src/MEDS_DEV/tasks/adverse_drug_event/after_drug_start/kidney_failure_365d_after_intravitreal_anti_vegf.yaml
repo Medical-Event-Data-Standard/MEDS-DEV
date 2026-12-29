@@ -1,0 +1,55 @@
+metadata:
+  description:
+    "Kidney failure (end-stage disease, chronic dialysis or a kidney transplant) within 365 days of the first recorded
+    injection of a VEGF inhibitor into the eye, predicted at that injection, in patients with at least 365 days of
+    earlier record. Drug exposure means the injection given in the clinic, from a procedure charge or an
+    administration record. Patients with kidney failure on record by then are excluded. A record that ends before the
+    target window is over is labelled negative. Differences from the source: The source lists the problem without
+    cohort definitions; drug and outcome are coded from their names. The 365 days of earlier record, the exclusion of
+    earlier kidney failure, and leaving out acute kidney injury are choices made here. In the source the time at risk
+    starts the next day; here events later on the same day count too. Source literature: Reps et al. (2025).
+    PLPBenchmarks: Benchmarks of clinical prediction models."
+  links:
+    - https://github.com/mi-erasmusmc/PlpBenchmarks/blob/862245b3c9ffafcd9b52584cf9a62ef3d6aa72bf/inst/extdata/Full_list_of_Benchmark_Problems.csv#L12
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): EHRShot-OMOP, INSPECT-OMOP, MIMIC-IV
+  supported_datasets: []
+predicates:
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  kidney_failure_with_replacement_therapy: ???
+  intravitreal_anti_vegf: ???
+trigger: intravitreal_anti_vegf
+windows:
+  prior_record:
+    start: null
+    end: trigger - 365d
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      _ANY_EVENT: (1, None)
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      intravitreal_anti_vegf: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      kidney_failure_with_replacement_therapy: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 365d
+    start_inclusive: false
+    end_inclusive: true
+    label: kidney_failure_with_replacement_therapy

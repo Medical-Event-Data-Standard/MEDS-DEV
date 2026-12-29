@@ -1,0 +1,47 @@
+metadata:
+  description:
+    "Heparin-induced thrombocytopenia within 14 days of the first recorded heparin, low-molecular-weight heparin or
+    fondaparinux, predicted at that drug start. Patients with an earlier record of the drug are excluded; use before
+    the record began is unknown. Patients with an earlier heparin-induced thrombocytopenia are excluded. The event
+    must be dated when it was diagnosed; a diagnosis code dated at discharge would reveal the stay and must not be
+    mapped. A record that ends before the target window is over is labelled negative. Differences from the source: The
+    source models the time to the event; here the label is whether it happens in the window. The source uses ICD-10
+    D75.82, which most hospitals date at discharge; the time of diagnosis is needed instead. The gap of 1 day of the
+    source is left out, because a dated diagnosis needs none. Source literature: Zhang et al. (2026). A multimodal and
+    temporal foundation model for virtual patient representations at healthcare system scale."
+  links:
+    - https://arxiv.org/pdf/2604.18570v2#page=85
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  heparin_drug: ???
+  heparin_induced_thrombocytopenia_at_diagnosis_time: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+trigger: heparin_drug
+windows:
+  first:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: false
+    has:
+      heparin_drug: (None, 0)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      heparin_induced_thrombocytopenia_at_diagnosis_time: (None, 0)
+      death: (None, 0)
+  target:
+    start: trigger
+    end: start + 14d
+    start_inclusive: false
+    end_inclusive: true
+    label: heparin_induced_thrombocytopenia_at_diagnosis_time

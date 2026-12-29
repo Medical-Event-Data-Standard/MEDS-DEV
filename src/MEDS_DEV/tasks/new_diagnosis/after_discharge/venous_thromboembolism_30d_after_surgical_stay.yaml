@@ -1,0 +1,63 @@
+metadata:
+  description:
+    "First recorded venous thromboembolism (pulmonary embolism or deep vein thrombosis) from day 1 to day 30 after a
+    hospital stay with a surgical operation, predicted at discharge. The source models count 30 days from the
+    operation and are partly meant for use before it (Rogers et al. 2007; Shaikh et al. 2016). Thromboses during the
+    stay are coded at discharge and cannot be predicted within the stay, so only the time after the discharge is
+    asked. The question here is who needs protection against thrombosis after going home, not the risk of the
+    operation as a whole. Patients with the outcome on record by the discharge or in the first day after it, and
+    patients who died in hospital, are excluded. A record that ends before the target window is over is labelled
+    negative. Differences from the source: Patients with an earlier thromboembolism are excluded; the source models
+    use it as a risk factor. The operations of the source models differ (general, vascular, urological, plastic); any
+    operation counts. Source literature: Pandor et al. (2021). Risk assessment models for venous thromboembolism in
+    hospitalised adult patients: a systematic review."
+  links:
+    - https://pmc.ncbi.nlm.nih.gov/articles/PMC8323381/#T1
+    - https://doi.org/10.1097/SLA.0b013e3181b7fca6
+  contacts:
+    - name: Robin van de Water
+      github_username: rvandewater
+  supported_datasets: []
+predicates:
+  hospital_admission: ???
+  hospital_discharge: ???
+  acute_dvt_or_pe: ???
+  surgical_operation: ???
+  death:
+    code:
+      regex: MEDS_DEATH.*
+  # No earlier record of the disease. Defaults to the disease's own codes (or() needs two members); a dataset with
+  # codes for the disease in the past adds them.
+  acute_dvt_or_pe_history:
+    expr: or(acute_dvt_or_pe, acute_dvt_or_pe)
+trigger: hospital_discharge
+windows:
+  stay:
+    start: end <- hospital_admission
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      surgical_operation: (1, None)
+  input:
+    start: null
+    end: trigger
+    start_inclusive: true
+    end_inclusive: true
+    index_timestamp: end
+    has:
+      acute_dvt_or_pe_history: (None, 0)
+      death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      acute_dvt_or_pe: (None, 0)
+  target:
+    start: gap.end
+    end: start + 29d
+    start_inclusive: false
+    end_inclusive: true
+    label: acute_dvt_or_pe
