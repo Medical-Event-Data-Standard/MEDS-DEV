@@ -2,12 +2,14 @@ metadata:
   description:
     "Death from any cause within 365 days after the first hospital stay with a diagnosis of heart failure or
     cardiomyopathy (ICD-10 I11.0, I13.0, I13.2, I42 or I50, any position), predicted at discharge, in adults. Patients
-    with such a diagnosis before the stay are excluded, as are deaths in the stay. A record that ends before the
-    target window is over is labelled negative. Differences from the source: An earlier diagnosis from any setting
-    excludes the patient; the source uses the first diagnosis in hospital. The source merges stays less than 24 hours
-    apart; here the discharge of the first of them is the prediction time. Source literature: Dippel et al. (2026).
-    Trajectory-guided discharge stratification for heart failure using short-context electronic health record sequence
-    modeling."
+    with such a diagnosis before the stay are excluded, as are deaths in the stay. Discharges followed by a death
+    within the first day are left out, because some datasets record a death only with its date, and a stay can be
+    split in two at a transfer; the target window runs from day 1 to day 365. A record that ends before the target
+    window is over is labelled negative. Differences from the source: An earlier diagnosis from any setting excludes
+    the patient; the source uses the first diagnosis in hospital. The source merges stays less than 24 hours apart;
+    here the discharge of the first of them is the prediction time. Deaths in the first day after the discharge are
+    left out here; the source counts from the discharge. Source literature: Dippel et al. (2026). Trajectory-guided
+    discharge stratification for heart failure using short-context electronic health record sequence modeling."
   links:
     - https://arxiv.org/abs/2511.16839
     - https://github.com/dipfa/tgds-hf/blob/f5f0100bc1ed4ffda459eaa3e430c1dc32c67230/src/odyssey/data/seq/labels/generate_task_labels.py
@@ -61,9 +63,16 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
-  target:
+  gap:
     start: trigger
-    end: start + 365d
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
+  target:
+    start: gap.end
+    end: start + 364d
     start_inclusive: false
     end_inclusive: true
     label: death
