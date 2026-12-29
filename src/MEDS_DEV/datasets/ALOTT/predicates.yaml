@@ -839,14 +839,6 @@ predicates:
   # Predicates of the literature tasks this dataset is listed for that no entry above defines.
   # <x>_history_code holds the codes for the disease in the past (such as ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM
   # V10 to V15, 412, 438). It extends the exclusion of patients who had the disease before, never a label.
-  # abdominal_ultrasound: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset
-  # codes: public item dictionaries and the datasets' code metadata
-  abdominal_ultrasound:
-    code:
-      any:
-        - ORDER//ORDERED//Imaging//10200790
-        - ORDER//ORDERED//Imaging//10229137
-        - ORDER//ORDERED//Imaging//10202375
   # acute_dvt_or_pe: Claude (from "DVT and/or PE"): pulmonary embolism and acute deep vein thrombosis of the limbs
   acute_dvt_or_pe:
     code:
@@ -933,7 +925,8 @@ predicates:
         - MEDICATION//MAR//POSACONAZOLE IVPB 300 MG//New Bag//mg
         - MEDICATION//MAR//VORICONAZOLE 200 MG PO TABS//Given//mg
         - MEDICATION//MAR//VORICONAZOLE IVPB DOSE =< 600 MG//New Bag//mg
-  # antineoplastic_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
+  # antineoplastic_drug: ATC class: Claude, for the AHFS category of Guo et al. (code list not published); without
+  # celecoxib, which ATC lists in L01 although it is given as a painkiller
   antineoplastic_drug:
     code:
       any:
@@ -944,8 +937,6 @@ predicates:
         - MEDICATION//MAR//CARBOPLATIN INFUSION (BY AUC FOR GOG)//New Bag//mg
         - MEDICATION//MAR//CARBOPLATIN INFUSION (BY AUC)//New Bag//mg
         - MEDICATION//MAR//CARMUSTINE INFUSION//New Bag//mg
-        - MEDICATION//MAR//CELECOXIB 100 MG PO CAPS//Given//mg
-        - MEDICATION//MAR//CELECOXIB 200 MG PO CAPS//Given//mg
         - MEDICATION//MAR//CISPLATIN CHEMO INFUSION//New Bag//mg
         - MEDICATION//MAR//CYCLOPHOSPHAMIDE 50 MG PO CAPS (ONCOLOGY INDICATIONS)//Given//mg
         - MEDICATION//MAR//CYCLOPHOSPHAMIDE INFUSION (ONCOLOGY INDICATIONS)//New Bag//mg
@@ -994,29 +985,6 @@ predicates:
   # datasets' code metadata
   any_extubation:
     code: FLOWSHEET//18401
-  # bilirubin_2_or_more: Threshold: GenHPF mimiciv.py bins (<1.2, 1.2-2, 2-6, 6-12, >=12 mg/dL). LOINC codes and
-  # dataset codes: Claude, from LOINC and the datasets' code metadata
-  bilirubin_2_or_more:
-    code:
-      any:
-        - LAB//RESULT//688//BILIRUBIN TOTAL
-        - LAB//RESULT//688//BILIRUBIN, TOTAL
-        - LAB//RESULT//682//BILIRUBIN TOTAL
-    value_min: 2
-    value_min_inclusive: true
-    value_max: 200
-    value_max_inclusive: false
-  # bilirubin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
-  bilirubin_measured:
-    code:
-      any:
-        - LAB//RESULT//688//BILIRUBIN TOTAL
-        - LAB//RESULT//688//BILIRUBIN, TOTAL
-        - LAB//RESULT//682//BILIRUBIN TOTAL
-    value_min: 0
-    value_min_inclusive: false
-    value_max: 200
-    value_max_inclusive: false
   # broad_spectrum_antibiotic: Drug list: Kim et al. 2020 (J Korean Med Sci 35:e241, Table 2, broad-spectrum
   # antibacterial agents predominantly used for hospital-onset infections in adults, based on the CDC NHSN group of
   # that name), because the source names no drugs; ATC codes: Claude; imipenem by name: ATC has it only in
@@ -1051,22 +1019,6 @@ predicates:
       any:
         - Positive
         - POSITIVE
-  # chest_radiograph: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
-  # public item dictionaries and the datasets' code metadata
-  chest_radiograph:
-    code:
-      any:
-        - ORDER//ORDERED//Imaging//10200676
-        - ORDER//ORDERED//Imaging//33480
-        - ORDER//ORDERED//Imaging//10240951
-        - ORDER//ORDERED//Imaging//10267570
-        - ORDER//ORDERED//Imaging//10200677
-        - ORDER//ORDERED//Imaging//33476
-        - ORDER//ORDERED//Imaging//10267094
-  # comfort_measures_only: McDermott et al. use the MIMIC-Extract CMO flag (code status); Dataset codes: public item
-  # dictionaries and the datasets' code metadata
-  comfort_measures_only:
-    code: ORDER//ORDERED//Code Status//517
   # crrt: MIMIC-IV items: Lee et al. (227290, 225802); Dataset codes: public item dictionaries and the datasets'
   # code metadata; standard codes: Claude (CPT 90945/90947 are dialysis other than hemodialysis and include
   # peritoneal dialysis; ICD-9-CM has no code for it, 39.95 is any hemodialysis)
@@ -1075,42 +1027,6 @@ predicates:
       any:
         - ORDER//ORDERED//Dialysis//293
         - ORDER//ORDERED//Dialysis//10247574
-  # ct_abdomen: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
-  # item dictionaries and the datasets' code metadata
-  ct_abdomen:
-    code:
-      any:
-        - ORDER//ORDERED//Imaging//10258320
-        - ORDER//ORDERED//Imaging//10258322
-        - ORDER//ORDERED//Imaging//10258324
-        - ORDER//ORDERED//Imaging//33888
-        - ORDER//ORDERED//Imaging//10258314
-        - ORDER//ORDERED//Imaging//10258316
-        - ORDER//ORDERED//Imaging//10258318
-        - ORDER//ORDERED//Imaging//10232839
-        - ORDER//ORDERED//Imaging//10258326
-        - ORDER//ORDERED//Imaging//10258330
-  # ct_chest: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
-  # item dictionaries and the datasets' code metadata
-  ct_chest:
-    code:
-      any:
-        - ORDER//ORDERED//Imaging//10258270
-        - ORDER//ORDERED//Imaging//10258273
-        - ORDER//ORDERED//Imaging//10258275
-        - ORDER//ORDERED//Imaging//10227421
-        - ORDER//ORDERED//Imaging//10258277
-        - ORDER//ORDERED//Imaging//10258326
-        - ORDER//ORDERED//Imaging//10258330
-  # ct_head: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
-  # item dictionaries and the datasets' code metadata
-  ct_head:
-    code:
-      any:
-        - ORDER//ORDERED//Imaging//33770
-        - ORDER//ORDERED//Imaging//33772
-        - ORDER//ORDERED//Imaging//33774
-        - ORDER//ORDERED//Imaging//10231478
   # dexamethasone: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
   dexamethasone:
     code:
@@ -1128,28 +1044,11 @@ predicates:
         - MEDICATION//MAR//DEXAMETHASONE SODIUM PHOSPHATE 4 MG/ML IJ SOLN//Given//mg
         - MEDICATION//MAR//ONDANSETRON / DEXAMETHASONE IVPB//New Bag//mg
         - MEDICATION//MAR//dexamethasone (DECADRON) injection//Given//mg
-  # dnr_order: McDermott et al. use the MIMIC-Extract DNR flag (code status); Dataset codes: public item
-  # dictionaries and the datasets' code metadata
-  dnr_order:
-    code:
-      any:
-        - ORDER//ORDERED//Code Status//521
-        - ORDER//ORDERED//Code Status//517
   # drug_documented: Every code of a drug administration; every drug code where the dataset does not tell
   # administrations apart
   drug_documented:
     code:
       regex: ^MEDICATION//MAR//.+//(?:Given|New Bag)(?://|$)
-  # echocardiogram: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
-  # public item dictionaries and the datasets' code metadata
-  echocardiogram:
-    code:
-      any:
-        - ORDER//ORDERED//Echocardiography//507
-        - ORDER//ORDERED//Echocardiography//501
-        - ORDER//ORDERED//Echocardiography//481
-        - ORDER//ORDERED//Echocardiography//10257157
-        - ORDER//ORDERED//Imaging//10230847
   # fentanyl: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
   fentanyl:
     code:
@@ -1179,51 +1078,6 @@ predicates:
     code: FLOWSHEET//999666812
     value_min: 2
     value_min_inclusive: false
-  # glucose_above_180: Threshold: ICareFM (Supplement A.5.1). LOINC codes and dataset codes: Claude, from LOINC and
-  # the datasets' code metadata
-  glucose_above_180:
-    code:
-      any:
-        - LAB//RESULT//33387//BKR GLUCOSE
-        - LAB//RESULT//33387//GLUCOSE
-        - LAB//RESULT//10201908//BKR GLUCOSE
-        - LAB//RESULT//10201113//BKR GLUCOSE
-        - LAB//RESULT//678//BKR GLUCOSE
-        - LAB//RESULT//10201908//GLUCOSE
-        - LAB//RESULT//892//BKR GLUCOSE
-        - LAB//RESULT//10201113//GLUCOSE
-        - LAB//RESULT//678//GLUCOSE
-        - LAB//RESULT//682//BKR GLUCOSE
-        - LAB//RESULT//892//GLUCOSE
-        - LAB//RESULT//10201892//BKR GLUCOSE
-        - LAB//RESULT//682//GLUCOSE
-        - LAB//RESULT//10201892//GLUCOSE
-    value_min: 180
-    value_min_inclusive: false
-    value_max: 3000
-    value_max_inclusive: false
-  # glucose_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
-  glucose_measured:
-    code:
-      any:
-        - LAB//RESULT//33387//BKR GLUCOSE
-        - LAB//RESULT//33387//GLUCOSE
-        - LAB//RESULT//10201908//BKR GLUCOSE
-        - LAB//RESULT//10201113//BKR GLUCOSE
-        - LAB//RESULT//678//BKR GLUCOSE
-        - LAB//RESULT//10201908//GLUCOSE
-        - LAB//RESULT//892//BKR GLUCOSE
-        - LAB//RESULT//10201113//GLUCOSE
-        - LAB//RESULT//678//GLUCOSE
-        - LAB//RESULT//682//BKR GLUCOSE
-        - LAB//RESULT//892//GLUCOSE
-        - LAB//RESULT//10201892//BKR GLUCOSE
-        - LAB//RESULT//682//GLUCOSE
-        - LAB//RESULT//10201892//GLUCOSE
-    value_min: 0
-    value_min_inclusive: false
-    value_max: 3000
-    value_max_inclusive: false
   # hba1c_above_6_5: Threshold: Steinberg et al. (Table 1). LOINC codes and dataset codes: Claude, from LOINC and
   # the datasets' code metadata
   hba1c_above_6_5:
@@ -1245,36 +1099,11 @@ predicates:
     value_min_inclusive: false
     value_max: 30
     value_max_inclusive: false
-  # hemodialysis: MIMIC-IV items: Lee et al. (226499, 225441); Dataset codes: public item dictionaries and the
-  # datasets' code metadata; standard codes: Claude (from the procedure name)
-  hemodialysis:
-    code: ORDER//ORDERED//Dialysis//301
-  # hemoglobin_measured: LOINC codes and dataset codes: Claude, from LOINC and the datasets' code metadata
-  hemoglobin_measured:
-    code:
-      any:
-        - LAB//RESULT//10281581//HEMOGLOBIN
-        - LAB//RESULT//10201249//HEMOGLOBIN
-        - LAB//RESULT//1696//HEMOGLOBIN (HGB)
-        - LAB//RESULT//10201247//HEMOGLOBIN
-        - LAB//RESULT//10201249//HEMOGLOBIN (HGB)
-        - LAB//RESULT//10201247//HEMOGLOBIN (HGB)
-        - LAB//RESULT//1692//HEMOGLOBIN
-        - LAB//RESULT//1692//HEMOGLOBIN (HGB)
-    value_min: 0
-    value_min_inclusive: false
-    value_max: 30
-    value_max_inclusive: false
   # icu_treatment_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event;
   # Dataset codes: public item dictionaries and the datasets' code metadata
   icu_treatment_record:
     code:
       regex: ^(HOSPITAL_ADMISSION|ICU_ADMISSION|ADMISSION)
-  # imaging_order: Lyu et al. (TWICE, Table 5): imaging or echocardiography order; Dataset codes: public item
-  # dictionaries and the datasets' code metadata
-  imaging_order:
-    code:
-      regex: ^ORDER//ORDERED//(Imaging|Echocardiography)//
   # infusion_record: MIMIC-IV: any row of inputevents or procedureevents; elsewhere the admission event; Dataset
   # codes: public item dictionaries and the datasets' code metadata
   infusion_record:
@@ -1285,32 +1114,6 @@ predicates:
   # Claude (from the procedure name)
   invasive_ventilation:
     code: FLOWSHEET//18399
-  # lab_anemia_severe: Threshold: Guo et al. (femr-on-sk label_sql.py) and Lemmon et al. (Methods). LOINC codes and
-  # dataset codes: Claude, from LOINC and the datasets' code metadata
-  lab_anemia_severe:
-    code:
-      any:
-        - LAB//RESULT//10281581//HEMOGLOBIN
-        - LAB//RESULT//10201249//HEMOGLOBIN
-        - LAB//RESULT//1696//HEMOGLOBIN (HGB)
-        - LAB//RESULT//10201247//HEMOGLOBIN
-        - LAB//RESULT//10201249//HEMOGLOBIN (HGB)
-        - LAB//RESULT//10201247//HEMOGLOBIN (HGB)
-        - LAB//RESULT//1692//HEMOGLOBIN
-        - LAB//RESULT//1692//HEMOGLOBIN (HGB)
-    value_min: 0
-    value_min_inclusive: false
-    value_max: 7
-    value_max_inclusive: false
-  # lumbar_puncture: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes:
-  # public item dictionaries and the datasets' code metadata
-  lumbar_puncture:
-    code:
-      any:
-        - ORDER//ORDERED//Procedures//10256539
-        - ORDER//ORDERED//Procedures//10258576
-        - ORDER//ORDERED//Imaging//10200770
-        - ORDER//ORDERED//Imaging//10228986
   # morphine: ATC class: Claude, for the AHFS category of Guo et al. (code list not published)
   morphine:
     code:
@@ -1329,18 +1132,6 @@ predicates:
         - MEDICATION//MAR//MORPHINE SULFATE ER 60 MG PO TAB ER//Given//mg
         - MEDICATION//MAR//Morphine Sulfate (PF) injection//Given//mg
         - MEDICATION//MAR//morphine (PF) injection//Given//mg
-  # mri_brain: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
-  # item dictionaries and the datasets' code metadata
-  mri_brain:
-    code:
-      any:
-        - ORDER//ORDERED//Imaging//33950
-        - ORDER//ORDERED//Imaging//33946
-        - ORDER//ORDERED//Imaging//33948
-        - ORDER//ORDERED//Imaging//10258994
-        - ORDER//ORDERED//Imaging//10258996
-        - ORDER//ORDERED//Imaging//10259002
-        - ORDER//ORDERED//Imaging//10252834
   # noninvasive_ventilation: MIMIC-IV item 225794 (MDS-ICU, Table 9: Non-invasive Ventilation); Dataset codes:
   # public item dictionaries and the datasets' code metadata; standard codes: Claude (from the procedure name)
   noninvasive_ventilation:
@@ -1374,17 +1165,6 @@ predicates:
         MG PO TABS//Given//mg|fentaNYL \(SUBLIMAZE\) injection//Given//mcg|m(?:eperidine \(DEMEROL\) injection//Given//mg|orphine
         \(PF\) injection//Given//mg)|oxyCODONE \(ROXICODONE\) (?:oral solution//Given//mg|tablet//Given//(?:UNK|mg))|traMADol
         \(ULTRAM\) tablet//Given//mg))$)'
-  # pet_scan: Claude (CPT codes from the procedure name, the source publishes no code list); Dataset codes: public
-  # item dictionaries and the datasets' code metadata
-  pet_scan:
-    code:
-      any:
-        - ORDER//ORDERED//Imaging//10200414
-        - ORDER//ORDERED//Imaging//10200410
-        - ORDER//ORDERED//Imaging//10200413
-        - ORDER//ORDERED//Imaging//10200401
-        - ORDER//ORDERED//Imaging//10200428
-        - ORDER//ORDERED//Imaging//10216154
   # planned_extubation: MIMIC-IV item 227194 (Extubation; items 225468 and 225477 are the unplanned ones); Dataset
   # codes: public item dictionaries and the datasets' code metadata
   planned_extubation:
@@ -1397,13 +1177,6 @@ predicates:
         - ORDER//ORDERED//Nursing//7956
         - ORDER//ORDERED//Nursing//7960
         - ORDER//ORDERED//Nursing//10290733
-  # red_cell_transfusion: Dataset codes: public item dictionaries and the datasets' code metadata; standard codes:
-  # Claude (from the procedure name)
-  red_cell_transfusion:
-    code:
-      any:
-        - ORDER//ORDERED//Nursing//7996
-        - ORDER//ORDERED//Nursing//10290734
   # sedative_infusion: Drug list: the sedation group of the Common Longitudinal ICU data Format (CLIF, mCIDE table
   # of continuous medications), because the source names no drugs; item ids: Dataset codes: public item dictionaries
   # and the datasets' code metadata
@@ -1419,4 +1192,8 @@ predicates:
       regex:
         ^MEDICATION//MAR//(NOREPINEPHRINE|EPINEPHRINE|PHENYLEPHRINE|VASOPRESSIN|DOPAMINE).*//(New Bag|Rate Change|Rate
         Verify|Restarted)//(mcg/kg/min|mcg/min|Units/min|units/min)$
+  # ventilatory_support_or_death: without non-invasive ventilation, which is recorded here only as an order with a
+  # date and no time of day
+  ventilatory_support_or_death:
+    expr: or(invasive_ventilation, death)
   # END generated: literature tasks
