@@ -17,11 +17,11 @@ metadata:
   # hours before the end of the ICU stay, which is too inexact for this task, MEDS-DEV pull request 741): AUMCdb
   # Unlisted (drugs, diagnoses, deaths and most laboratory results have a date but no time of day, so an hourly
   # prediction would read later events): CDSL
+  # Unlisted (the outcome has only a date here and often falls on the day of the prediction, so it can lie before
+  # the prediction): EHRShot-OMOP, INSPECT-OMOP
   supported_datasets:
     - ALOTT
-    - EHRShot-OMOP
     - HIRID
-    - INSPECT-OMOP
     - INSPIRE
     - MIMIC-III-CareVue
     - MIMIC-IV

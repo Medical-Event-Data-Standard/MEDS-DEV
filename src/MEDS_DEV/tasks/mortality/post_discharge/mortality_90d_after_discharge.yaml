@@ -1,7 +1,10 @@
 metadata:
   description:
     "Death within 90 days of a hospital discharge, predicted at discharge. Discharges at which the patient is already
-    dead are excluded. A record that ends before the target window is over is labelled negative. Source literature:
+    dead are excluded. Discharges followed by a death within the first day are left out, because some datasets record
+    a death only with its date, and a stay can be split in two at a transfer; the target window runs from day 1 to day
+    90. A record that ends before the target window is over is labelled negative. Differences from the source: Deaths
+    in the first day after the discharge are left out here; the source counts from the discharge. Source literature:
     Pollet and McDermott (2026). Rethinking How We Evaluate Methodological Progress in Health AI."
   links:
     - https://arxiv.org/html/2609.18134v2#A4.T6
@@ -34,9 +37,16 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
+  gap:
+    start: trigger
+    end: start + 1d
+    start_inclusive: false
+    end_inclusive: true
+    has:
+      death: (None, 0)
   target:
-    start: input.end
-    end: start + 90d
+    start: gap.end
+    end: start + 89d
     start_inclusive: false
     end_inclusive: true
     label: death
