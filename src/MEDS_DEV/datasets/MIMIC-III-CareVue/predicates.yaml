@@ -257,11 +257,11 @@ predicates:
   essential_hypertension_history:
     expr: or(essential_hypertension, essential_hypertension_history_code)
   hypothyroidism_history_code:
-    code: { regex: "^(DIAGNOSIS//ICD//9CM//2440)" }
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(2440|2441))" }
   hypothyroidism_history:
     expr: or(hypothyroidism, hypothyroidism_history_code)
   peripheral_artery_disease_history_code:
-    code: { regex: "^(DIAGNOSIS//ICD//9CM//2507)" }
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(2507|4409))" }
   peripheral_artery_disease_history:
     expr: or(peripheral_artery_disease, peripheral_artery_disease_history_code)
 

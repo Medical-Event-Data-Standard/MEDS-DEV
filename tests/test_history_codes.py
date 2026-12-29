@@ -47,14 +47,17 @@ def _editions(dataset: str, name: str) -> set[str]:
 
 # the same disease under another code, by ICD edition
 SAME_DISEASE = {
-    "alzheimer_disease": {"10": ["F03"], "9": ["294.2"]},
+    "alzheimer_disease": {"10": ["F03"], "9": ["290.0", "294.2"]},
     "aortic_stenosis": {"9": ["424.1"]},
     "asthma": {"9": ["493.2"]},
     "chronic_respiratory_failure": {"10": ["J96.2", "Z99.81"], "9": ["518.84", "V46.2"]},
     "end_stage_renal_disease": {"10": ["Z94.0", "Z99.2"], "9": ["V42.0", "V45.1"]},
     "essential_hypertension": {"10": ["I11", "I12", "I13"], "9": ["402", "403", "404"]},
-    "hypothyroidism": {"10": ["E89.0"], "9": ["244.0"]},
-    "peripheral_artery_disease": {"10": ["E11.51", "I70.9"], "9": ["250.7"]},
+    "hypothyroidism": {"10": ["E89.0"], "9": ["244.0", "244.1"]},
+    "peripheral_artery_disease": {
+        "10": ["E10.51", "E10.52", "E11.51", "E11.52", "E13.51", "E13.52", "I70.9"],
+        "9": ["250.7", "440.9"],
+    },
     "pyelonephritis": {"10": ["N12"], "9": ["590.8"]},
 }
 

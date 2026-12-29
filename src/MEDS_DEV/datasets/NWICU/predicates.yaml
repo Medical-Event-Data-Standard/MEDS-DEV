@@ -522,7 +522,10 @@ predicates:
   hypothyroidism_history:
     expr: or(hypothyroidism, hypothyroidism_history_code)
   peripheral_artery_disease_history_code:
-    code: { regex: "^(DIAGNOSIS//ICD//10CM//(E1151|I709))" }
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//(E1051|E1052|E1151|E1152|E1351|E1352|I709))",
+      }
   peripheral_artery_disease_history:
     expr: or(peripheral_artery_disease, peripheral_artery_disease_history_code)
   pyelonephritis_history_code:

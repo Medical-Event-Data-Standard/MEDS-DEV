@@ -808,12 +808,18 @@ predicates:
   essential_hypertension_history:
     expr: or(essential_hypertension, essential_hypertension_history_code)
   hypothyroidism_history_code:
-    code: SNOMED//27059002//start
+    code:
+      any:
+        - SNOMED//237527007//start
+        - SNOMED//27059002//start
   hypothyroidism_history:
     expr: or(hypothyroidism, hypothyroidism_history_code)
   peripheral_artery_disease_history_code:
     code:
       any:
+        - SNOMED//127014009//start
+        - SNOMED//421365002//start
+        - SNOMED//421895002//start
         - SNOMED//422166005//start
         - SNOMED//698816006//start
   peripheral_artery_disease_history:

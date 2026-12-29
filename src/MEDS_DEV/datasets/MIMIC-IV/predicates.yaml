@@ -597,14 +597,16 @@ predicates:
       }
 
   # Codes that show the same disease under another code, so that a later first code of its own is no new case. Some are
-  # wider: unspecified dementia (F03, 294.2) before Alzheimer disease, aortic valve disorders (424.1), pyelonephritis
-  # or nephritis not specified as acute or chronic (N12, 590.8), atherosclerosis without a site (I70.9). Others name a
-  # form, a stage or the treatment: chronic obstructive asthma (493.2), hypertension with heart or kidney disease (I11
-  # to I13, 402 to 404), hypothyroidism after surgery (E89.0, 244.0), diabetes with peripheral angiopathy (E11.51,
-  # 250.7), acute on chronic respiratory failure and long-term oxygen (J96.2, Z99.81, 518.84, V46.2), dialysis and a
-  # transplanted kidney (Z99.2, Z94.0, V45.1, V42.0). They extend the exclusion only, never the label.
+  # wider: dementia without a type (F03, 294.2, 290.0) before Alzheimer disease, aortic valve disorders (424.1),
+  # pyelonephritis or nephritis not specified as acute or chronic (N12, 590.8), atherosclerosis without a site (I70.9,
+  # 440.9). Others name a form, a stage or the treatment: chronic obstructive asthma (493.2), hypertension with heart or
+  # kidney disease (I11 to I13, 402 to 404), hypothyroidism after surgery or another treatment (E89.0, 244.0, 244.1),
+  # diabetes with peripheral angiopathy (E10.51, E10.52, E11.51, E11.52, E13.51, E13.52, 250.7), acute on chronic
+  # respiratory failure and long-term oxygen (J96.2, Z99.81, 518.84, V46.2), dialysis and a transplanted kidney (Z99.2,
+  # Z94.0, V45.1, V42.0). They extend the exclusion only, never the label.
   alzheimer_disease_history_code:
-    code: { regex: "^(DIAGNOSIS//ICD//10CM//F03|DIAGNOSIS//ICD//9CM//2942)" }
+    code:
+      { regex: "^(DIAGNOSIS//ICD//10CM//F03|DIAGNOSIS//ICD//9CM//(2900|2942))" }
   alzheimer_disease_history:
     expr: or(alzheimer_disease, alzheimer_disease_history_code)
   aortic_stenosis_history_code:
@@ -637,13 +639,16 @@ predicates:
   essential_hypertension_history:
     expr: or(essential_hypertension, essential_hypertension_history_code)
   hypothyroidism_history_code:
-    code: { regex: "^(DIAGNOSIS//ICD//10CM//E890|DIAGNOSIS//ICD//9CM//2440)" }
+    code:
+      {
+        regex: "^(DIAGNOSIS//ICD//10CM//E890|DIAGNOSIS//ICD//9CM//(2440|2441))",
+      }
   hypothyroidism_history:
     expr: or(hypothyroidism, hypothyroidism_history_code)
   peripheral_artery_disease_history_code:
     code:
       {
-        regex: "^(DIAGNOSIS//ICD//10CM//(E1151|I709)|DIAGNOSIS//ICD//9CM//2507)",
+        regex: "^(DIAGNOSIS//ICD//10CM//(E1051|E1052|E1151|E1152|E1351|E1352|I709)|DIAGNOSIS//ICD//9CM//(2507|4409))",
       }
   peripheral_artery_disease_history:
     expr: or(peripheral_artery_disease, peripheral_artery_disease_history_code)
