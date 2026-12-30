@@ -115,8 +115,9 @@ the same day (see Caveats). The listed tasks are:
     `new_diagnosis/after_admission/pulmonary_embolism_90d` and 5 of the 7
     `mortality/fixed_horizon/*_after_first_24h_of_icu` tasks. Before the per-split rule, the 7 ICU tasks and 13
     `disease_progression` tasks gave the same counts on both conversions; the other `disease_progression` tasks differ
-    by less than 2% of their samples, and `pulmonary_embolism_90d` has 10% more positives, because date-only and
-    billing diagnoses of a stay now come after its admission;
+    by less than 2% of their samples, and `pulmonary_embolism_90d` had 10% more positives, because date-only and
+    billing diagnoses of a stay now come after its admission (counted before the task left out admissions with an
+    embolism in the first 24 hours);
 - 88 tasks that need `hospital_discharge`, which `INSPECT` can't define: 11 `abnormal_lab`, 3 hospital length of
     stay, 5 hospital readmission, and 69 new-diagnosis-after-discharge tasks;
 - 8 more ICU tasks, which need `icu_discharge` or `hospital_discharge`: 2 ICU length of stay, 2 ICU transfer, 2 ICU
