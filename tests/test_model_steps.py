@@ -386,3 +386,26 @@ def test_model_config(tmp_path: Path):
         plan_from_cfg(
             make_cfg(tmp_path, model_config=str(tmp_path / "missing.yaml"), **kw), graph, Path("model_dir")
         )
+
+
+def test_model_seed(tmp_path: Path):
+    """`model_seed` reaches every step as {model_seed} (0 by default); a negative seed fails."""
+    graph = parse_step_graph(
+        {
+            "profile": "supervised",
+            "steps": {
+                "preprocess_data": "echo pre {model_seed} > {step_dir}/s.txt",
+                "train_supervised": "echo fit seed={model_seed} {labels_dir} > {step_dir}/s.txt",
+                "predict_supervised": "echo pred {train_supervised_dir} {split} > {step_dir}/p.txt",
+            },
+        }
+    )
+    kw = {"task_name": "t1", "labels_dir": "/labels/t1", "task_criteria_path": "/c.yaml"}
+
+    planned = plan_from_cfg(make_cfg(tmp_path, **kw), graph, Path("model_dir"))
+    assert [p.command.split()[2] for p in planned[:2]] == ["0", "seed=0"]
+    planned = plan_from_cfg(make_cfg(tmp_path, model_seed=2, **kw), graph, Path("model_dir"))
+    assert [p.command.split()[2] for p in planned[:2]] == ["2", "seed=2"]
+
+    with pytest.raises(ValueError, match="model_seed must be a nonnegative integer"):
+        plan_from_cfg(make_cfg(tmp_path, model_seed=-1, **kw), graph, Path("model_dir"))

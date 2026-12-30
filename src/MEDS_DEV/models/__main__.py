@@ -128,7 +128,30 @@ def plan_from_cfg(
         shared_root=shared_root,
         step_dirs=step_dirs,
         model_config=model_config_path(cfg.get("model_config", None)),
+        model_seed=model_seed(cfg.get("model_seed", None)),
     )
+
+
+def model_seed(seed: int | str | None) -> int:
+    """The run's `model_seed`: a nonnegative integer, 0 when not set.
+
+    Examples:
+        >>> model_seed(None), model_seed(3), model_seed("7")
+        (0, 3, 7)
+        >>> model_seed(-1)
+        Traceback (most recent call last):
+            ...
+        ValueError: model_seed must be a nonnegative integer, got -1.
+        >>> model_seed("x")
+        Traceback (most recent call last):
+            ...
+        ValueError: model_seed must be a nonnegative integer, got 'x'.
+    """
+    if seed is None:
+        return 0
+    if isinstance(seed, bool) or not str(seed).isdigit():
+        raise ValueError(f"model_seed must be a nonnegative integer, got {seed!r}.")
+    return int(seed)
 
 
 def model_config_path(model_config: str | None) -> str | None:
