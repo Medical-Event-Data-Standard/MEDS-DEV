@@ -2,19 +2,20 @@ metadata:
   description:
     "Pulmonary embolism diagnosed within 90 days of a hospital admission, predicted at admission. This is the pulmonary-embolism
     part of hospital-associated venous thromboembolism; deep vein thrombosis is not included. Admissions at which the patient
-    is already dead are excluded. A record that ends before the target window is over is labelled negative. Source literature:
+    is already dead are excluded, and so are admissions with a pulmonary embolism recorded in the first 24 hours, because it
+    was probably the reason for the admission. The target window runs from hour 24 to day 90. A record that ends before the target window is over is labelled negative. Source literature:
     Pandor et al. (2021). Risk assessment models for venous thromboembolism in hospitalised adult patients: a systematic review."
   links:
     - https://pmc.ncbi.nlm.nih.gov/articles/PMC8323381/#T1
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (fewer than 10 positives or negatives in a split, ACES 0.8.2): MC-MED
   supported_datasets:
     - ALOTT
     - INSPECT
     - INSPECT-OMOP
     - INSPIRE
-    - MC-MED
     - MIMIC-III-CareVue
     - MIMIC-IV
     - MOVER
@@ -35,9 +36,16 @@ windows:
     index_timestamp: end
     has:
       death: (None, 0)
-  target:
+  first_day:
     start: trigger
-    end: start + 90d
+    end: start + 24h
+    start_inclusive: true
+    end_inclusive: true
+    has:
+      pulmonary_embolism: (None, 0)
+  target:
+    start: first_day.end
+    end: start + 89d
     start_inclusive: false
     end_inclusive: true
     label: pulmonary_embolism
