@@ -106,8 +106,8 @@ ACES 0.8.2 cohort has at least 10 positive and 10 negative labels (the rule of #
     `length_of_stay/icu/{shorter_than_3d_after_24h,discharge_in_2h_to_24h_hourly}`,
     `mortality/decompensation/icu_hourly_24h` and `readmission/icu/30d`.
 
-Fewer than 10 positives or negatives in a split, so not listed: the other 24 `disease_progression` tasks that
-`EHRShot` supports, and `mortality/fixed_horizon/{1d,2d,3d,7d}_after_first_24h_of_icu`.
+Fewer than 10 positives or negatives in a split, so not listed: 24 other `disease_progression` tasks (7 of them are
+listed for `EHRShot`), and `mortality/fixed_horizon/{1d,2d,3d,7d}_after_first_24h_of_icu`.
 
 | ICU task (ACES 0.8.2)                                 | Positive rate |
 | ----------------------------------------------------- | ------------: |
