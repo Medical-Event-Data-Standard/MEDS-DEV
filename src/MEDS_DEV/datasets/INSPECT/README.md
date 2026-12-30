@@ -17,7 +17,7 @@ Taken from the [INSPECT website](https://som-shahlab.github.io/inspect-website/)
 - **Permitted use**: Non-commercial research use only.[1][3]
 - **Distribution**: The EHR tables are distributed through Stanford's Redivis platform; the CT images
     through the Stanford AIMI shared datasets portal.[1][3]
-- **Dataset DOI**: [10.71718/aqrb-et67](https://doi.org/10.71718/aqrb-et67).[3]
+- **Dataset DOI**: [10.71718/tme3-kj32](https://doi.org/10.71718/tme3-kj32).[3]
 
 ## Supported Tasks
 
