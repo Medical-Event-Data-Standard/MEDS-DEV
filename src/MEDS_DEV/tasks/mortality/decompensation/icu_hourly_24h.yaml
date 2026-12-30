@@ -1,20 +1,20 @@
 metadata:
   description:
     "Decompensation: death within the next 24 hours, predicted every hour of the ICU stay, starting at ICU admission
-    and stopping at ICU discharge. One row per hour, so a stay contributes many rows. Needs ACES 0.8 or later (`trigger` with
-    `every` and `until`). Source literature: Harutyunyan et al. (2019). Multitask learning and benchmarking with clinical
-    time series data. Sheikhalishahi et al. (2020). Benchmarking machine learning models on multi-centre eICU critical care
-    dataset."
+    and stopping at ICU discharge or death. ICU stays without a recorded discharge of their own are left out. One row
+    per hour, so a stay contributes many rows. Needs ACES 0.8 or later (`trigger` with `every` and `until`). Source
+    literature: Harutyunyan et al. (2019). Multitask learning and benchmarking with clinical time series data.
+    Sheikhalishahi et al. (2020). Benchmarking machine learning models on multi-centre eICU critical care dataset."
   links:
     - https://github.com/YerevaNN/mimic3-benchmarks/blob/master/mimic3benchmark/scripts/create_decompensation.py#L11
     - https://github.com/mostafaalishahi/eICU_Benchmark/blob/82dcd1e511c616a18a2f97f71dec84939c5a6abf/data_extraction/utils.py#L463-L494
   contacts:
     - name: Robin van de Water
       github_username: rvandewater
+  # Unlisted (the death has a date but no reliable time, so its recorded hour is off by up to a day, as long as the
+  # window; CDSL also dates labs and medications without a time, #699): AUMCdb, CDSL
   supported_datasets:
     - ALOTT
-    - AUMCdb
-    - CDSL
     - EHRShot-OMOP
     - HIRID
     - INSPECT-OMOP
@@ -43,6 +43,17 @@ windows:
     start_inclusive: true
     end_inclusive: true
     index_timestamp: end
+    # No hour after the recorded death: it often lies hours before the ICU discharge that ends the trigger
+    has:
+      death: (None, 0)
+  rest_of_stay:
+    # The stay has its own discharge: without one, its hours would run to the end of the record
+    start: trigger
+    end: start -> icu_discharge
+    start_inclusive: false
+    end_inclusive: false
+    has:
+      icu_admission: (None, 0)
   target:
     start: trigger
     end: start + 24h
