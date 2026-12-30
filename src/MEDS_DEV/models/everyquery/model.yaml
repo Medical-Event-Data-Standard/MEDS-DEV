@@ -18,21 +18,26 @@ profile: zero_shot_direct
 steps:
   # Each step publishes its artifact as a new subdirectory of its {step_dir}.
   # A demo run uses demo_config.yaml (a small model, trained briefly); a full run uses full_config.yaml
-  # (EveryQuery's own defaults, with no external training logger).
+  # (EveryQuery's own defaults, with no external training logger). Every step reads the copy preprocess_data
+  # writes, so the three steps share one configuration.
 
   # Tensorizes the dataset and builds the code ontology. The vocabulary is fitted on the train split.
   # A demo run uses one polars thread: with more, EveryQuery's preprocessing needs about 15 GB of memory on
   # the eICU demo (5 GB with one), which is more than a standard CI machine has.
+  # shard_plan.py first writes the configuration every step reads, {preprocess_data_dir}/config.yaml: the demo
+  # or full configuration, plus re-sharding when the dataset's largest shard holds more than 9,000,000
+  # measurements (EveryQuery holds a whole shard in memory; see shard_plan.py). Smaller shards: unchanged.
   preprocess_data: |-
-    CONFIG="config_file={model_dir}/$([ "{demo}" = "True" ] && echo demo || echo full)_config.yaml"
+    python {model_dir}/shard_plan.py "{dataset_dir}" \
+        "{model_dir}/$([ "{demo}" = "True" ] && echo demo || echo full)_config.yaml" "{step_dir}/config.yaml" 9000000
     if [ "{demo}" = "True" ]; then export POLARS_MAX_THREADS=1; fi
     everyquery preprocess_data --profile zero_shot_direct \
         "external_meds_dir={dataset_dir}" "external_predicates_file={predicates_path}" \
-        "output_data_dir={step_dir}/data" $CONFIG
+        "output_data_dir={step_dir}/data" "config_file={step_dir}/config.yaml"
 
   # Self-supervised: samples query sequences on the train and tuning splits, then trains the model.
   pretrain: |-
-    CONFIG="config_file={model_dir}/$([ "{demo}" = "True" ] && echo demo || echo full)_config.yaml"
+    CONFIG="config_file={preprocess_data_dir}/config.yaml"
     everyquery pretrain --profile zero_shot_direct \
         "input_data_dir={preprocess_data_dir}/data" \
         "output_pretrained_algorithm_dir={step_dir}/pretrained" $CONFIG
@@ -40,7 +45,7 @@ steps:
   # Translates the task into queries, scores them and decodes them. The labels are only attached to the
   # predictions, for evaluation, after the probabilities are final.
   predict_zero_shot_direct: |-
-    CONFIG="config_file={model_dir}/$([ "{demo}" = "True" ] && echo demo || echo full)_config.yaml"
+    CONFIG="config_file={preprocess_data_dir}/config.yaml"
     everyquery predict_zero_shot_direct --profile zero_shot_direct \
         "input_data_dir={preprocess_data_dir}/data" \
         "input_pretrained_algorithm_dir={pretrain_dir}/pretrained" \
