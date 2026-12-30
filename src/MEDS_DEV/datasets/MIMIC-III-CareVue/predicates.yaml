@@ -244,3 +244,43 @@ predicates:
   # Diagnosis groups no ICD-9-CM entry defines yet, from the ICD-9-CM chapters.
   hyperlipidemia:
     code: { regex: "^DIAGNOSIS//ICD//9CM//272[0-4]" }
+
+  # Codes that show the same disease under another code (a wider one, a form or stage of it, or its treatment), so
+  # that a later first code of its own is no new case. They extend the exclusion only, never the label; MIMIC-IV
+  # explains the choice of codes.
+  end_stage_renal_disease_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(V420|V451))" }
+  end_stage_renal_disease_history:
+    expr: or(end_stage_renal_disease, end_stage_renal_disease_history_code)
+  essential_hypertension_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(402|403|404))" }
+  essential_hypertension_history:
+    expr: or(essential_hypertension, essential_hypertension_history_code)
+  hypothyroidism_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(2440|2441))" }
+  hypothyroidism_history:
+    expr: or(hypothyroidism, hypothyroidism_history_code)
+  peripheral_artery_disease_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(2507|4409))" }
+  peripheral_artery_disease_history:
+    expr: or(peripheral_artery_disease, peripheral_artery_disease_history_code)
+
+  # Codes that say the person had the disease before (ICD-9-CM V12, 412, 438).
+  # Without them a patient known only by such a code counts as a new case. They extend the 'new' exclusion only, never
+  # the label; MIMIC-IV explains the choice of codes.
+  acute_myocardial_infarction_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//412)" }
+  acute_myocardial_infarction_history:
+    expr: or(acute_myocardial_infarction, acute_myocardial_infarction_history_code)
+  acute_myocardial_infarction_i21_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//412)" }
+  acute_myocardial_infarction_i21_history:
+    expr: or(acute_myocardial_infarction_i21, acute_myocardial_infarction_i21_history_code)
+  pneumonia_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//V1261)" }
+  pneumonia_history:
+    expr: or(pneumonia, pneumonia_history_code)
+  stroke_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//9CM//(438|V1254))" }
+  stroke_history:
+    expr: or(stroke, stroke_history_code)

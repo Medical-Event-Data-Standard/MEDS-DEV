@@ -740,7 +740,7 @@ predicates:
   essential_hypertension_pmh:
     code: { regex: "^(PMH//ICD//10CM//I10|PMH//ICD//9CM//401)" }
   essential_hypertension_history:
-    expr: or(essential_hypertension, essential_hypertension_pmh)
+    expr: or(essential_hypertension, essential_hypertension_pmh, essential_hypertension_history_code)
   acute_lymphocytic_leukemia_pmh:
     code: { regex: "^(PMH//ICD//10CM//C91[.]0|PMH//ICD//9CM//204[.]0)" }
   acute_lymphocytic_leukemia_history:
@@ -767,7 +767,7 @@ predicates:
   alzheimer_disease_pmh:
     code: { regex: "^(PMH//ICD//10CM//G30|PMH//ICD//9CM//331[.]0)" }
   alzheimer_disease_history:
-    expr: or(alzheimer_disease, alzheimer_disease_pmh)
+    expr: or(alzheimer_disease, alzheimer_disease_pmh, alzheimer_disease_history_code)
   amyotrophic_lateral_sclerosis_pmh:
     code: { regex: "^(PMH//ICD//10CM//G12[.]21|PMH//ICD//9CM//335[.]20)" }
   amyotrophic_lateral_sclerosis_history:
@@ -782,7 +782,7 @@ predicates:
         regex: "^(PMH//ICD//10CM//(I35[.]0|Q23[.]0)|PMH//ICD//9CM//(746[.]3|747[.]22))",
       }
   aortic_stenosis_history:
-    expr: or(aortic_stenosis, aortic_stenosis_pmh)
+    expr: or(aortic_stenosis, aortic_stenosis_pmh, aortic_stenosis_history_code)
   aplastic_anemia_pmh:
     code:
       {
@@ -793,7 +793,7 @@ predicates:
   asthma_pmh:
     code: { regex: "^(PMH//ICD//10CM//J45|PMH//ICD//9CM//(493[.]8|493[.]9))" }
   asthma_history:
-    expr: or(asthma, asthma_pmh)
+    expr: or(asthma, asthma_pmh, asthma_history_code)
   atrial_fibrillation_pmh:
     code: { regex: "^(PMH//ICD//10CM//I48|PMH//ICD//9CM//427[.]3)" }
   atrial_fibrillation_history:
@@ -943,7 +943,7 @@ predicates:
         regex: "^(PMH//ICD//10CM//E03|PMH//ICD//9CM//(244[.]8|244[.]9|246[.]8))",
       }
   hypothyroidism_history:
-    expr: or(hypothyroidism, hypothyroidism_pmh)
+    expr: or(hypothyroidism, hypothyroidism_pmh, hypothyroidism_history_code)
   immune_thrombocytopenia_pmh:
     code: { regex: "^(PMH//ICD//10CM//D69[.]3|PMH//ICD//9CM//287[.]31)" }
   immune_thrombocytopenia_history:
@@ -1053,7 +1053,7 @@ predicates:
         regex: "^(PMH//ICD//10CM//(I70[.]2|I73[.]9)|PMH//ICD//9CM//(440[.]2|443[.]9))",
       }
   peripheral_artery_disease_history:
-    expr: or(peripheral_artery_disease, peripheral_artery_disease_pmh)
+    expr: or(peripheral_artery_disease, peripheral_artery_disease_pmh, peripheral_artery_disease_history_code)
   peripheral_neuropathy_pmh:
     code: { regex: "^(PMH//ICD//10CM//G62[.]9)" }
   peripheral_neuropathy_history:
@@ -1077,7 +1077,7 @@ predicates:
   pyelonephritis_pmh:
     code: { regex: "^(PMH//ICD//10CM//(N10|N11)|PMH//ICD//9CM//590[.]1)" }
   pyelonephritis_history:
-    expr: or(pyelonephritis, pyelonephritis_pmh)
+    expr: or(pyelonephritis, pyelonephritis_pmh, pyelonephritis_history_code)
   retinal_detachment_pmh:
     code:
       {
@@ -1146,7 +1146,7 @@ predicates:
   end_stage_renal_disease_pmh:
     code: { regex: "^(PMH//ICD//10CM//N18[.]6|PMH//ICD//9CM//585[.]6)" }
   end_stage_renal_disease_history:
-    expr: or(end_stage_renal_disease, end_stage_renal_disease_pmh)
+    expr: or(end_stage_renal_disease, end_stage_renal_disease_pmh, end_stage_renal_disease_history_code)
 
   # FoMoH phenotypes (tasks/new_diagnosis/after_discharge/fomoh): ICD lists from the FoMoH MIMIC-IV translation
   # and concept-set exports, rewritten in this dataset's spelling; prefixes only where no known code under them
@@ -1241,6 +1241,53 @@ predicates:
       }
   steatotic_liver_disease_history:
     expr: or(steatotic_liver_disease, steatotic_liver_disease_pmh)
+
+  # Codes that show the same disease under another code (a wider one, a form or stage of it, or its treatment), so
+  # that a later first code of its own is no new case. They extend the exclusion only, never the label; MIMIC-IV
+  # explains the choice of codes.
+  alzheimer_disease_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//F03|ED_DIAGNOSIS//ICD//9CM//(290[.]0|294[.]2)|PMH//ICD//10CM//F03|PMH//ICD//9CM//(290[.]0|294[.]2))",
+      }
+  aortic_stenosis_history_code:
+    code: { regex: "^(ED_DIAGNOSIS//ICD//9CM//424[.]1|PMH//ICD//9CM//424[.]1)" }
+  asthma_history_code:
+    code: { regex: "^(ED_DIAGNOSIS//ICD//9CM//493[.]2|PMH//ICD//9CM//493[.]2)" }
+  chronic_respiratory_failure_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//(J96[.]2|Z99[.]81)|ED_DIAGNOSIS//ICD//9CM//(518[.]84|V46[.]2)|PMH//ICD//10CM//(J96[.]2|Z99[.]81)|PMH//ICD//9CM//(518[.]84|V46[.]2))",
+      }
+  chronic_respiratory_failure_pmh:
+    code: { regex: "^(PMH//ICD//10CM//J96[.]1|PMH//ICD//9CM//518[.]83)" }
+  chronic_respiratory_failure_history:
+    expr: or(chronic_respiratory_failure, chronic_respiratory_failure_pmh, chronic_respiratory_failure_history_code)
+  end_stage_renal_disease_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//(Z94[.]0|Z99[.]2)|ED_DIAGNOSIS//ICD//9CM//(V42[.]0|V45[.]1)|PMH//ICD//10CM//(Z94[.]0|Z99[.]2)|PMH//ICD//9CM//(V42[.]0|V45[.]1))",
+      }
+  essential_hypertension_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//(I11|I12|I13)|ED_DIAGNOSIS//ICD//9CM//(402|403|404)|PMH//ICD//10CM//(I11|I12|I13)|PMH//ICD//9CM//(402|403|404))",
+      }
+  hypothyroidism_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//E89[.]0|ED_DIAGNOSIS//ICD//9CM//(244[.]0|244[.]1)|PMH//ICD//10CM//E89[.]0|PMH//ICD//9CM//(244[.]0|244[.]1))",
+      }
+  peripheral_artery_disease_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//(E10[.]51|E10[.]52|E11[.]51|E11[.]52|E13[.]51|E13[.]52|I70[.]9)|ED_DIAGNOSIS//ICD//9CM//(250[.]7|440[.]9)|PMH//ICD//10CM//(E10[.]51|E10[.]52|E11[.]51|E11[.]52|E13[.]51|E13[.]52|I70[.]9)|PMH//ICD//9CM//(250[.]7|440[.]9))",
+      }
+  pyelonephritis_history_code:
+    code:
+      {
+        regex: "^(ED_DIAGNOSIS//ICD//10CM//N12|ED_DIAGNOSIS//ICD//9CM//590[.]8|PMH//ICD//10CM//N12|PMH//ICD//9CM//590[.]8)",
+      }
 
   # Codes that say the person had the disease before (ICD-10-CM Z85 to Z87, I25.2, I69; ICD-9-CM V10, V12, V54.13,
   # 412, 438).

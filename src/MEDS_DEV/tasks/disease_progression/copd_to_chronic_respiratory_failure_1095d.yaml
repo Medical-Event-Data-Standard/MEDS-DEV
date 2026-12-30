@@ -21,6 +21,10 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # No earlier record of the outcome. Defaults to the outcome's own codes (or() needs two members); a dataset with other
+  # codes that show it (acute on chronic failure, long-term oxygen) adds them.
+  chronic_respiratory_failure_history:
+    expr: or(chronic_respiratory_failure, chronic_respiratory_failure)
 trigger: chronic_obstructive_pulmonary_disease
 windows:
   first:
@@ -37,7 +41,7 @@ windows:
     end_inclusive: true
     index_timestamp: end
     has:
-      chronic_respiratory_failure: (None, 0)
+      chronic_respiratory_failure_history: (None, 0)
       # Audit 2026-11: a patient who died at or before the prediction time is not a candidate (a definition fix, not
       # censoring); on MIMIC-IV progression tasks death codes were a shortcut.
       death: (None, 0)

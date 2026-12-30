@@ -224,6 +224,28 @@ predicates:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//L40)" }
   pyelonephritis:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//(N10|N11))" }
+
+  # Codes that show the same disease under another code (a wider one, a form or stage of it, or its treatment), so
+  # that a later first code of its own is no new case. They extend the exclusion only, never the label; MIMIC-IV
+  # explains the choice of codes. The codes here have three characters, so hypothyroidism after surgery (E89.0) is not
+  # named; E14 is diabetes of no given type, which ICD-10-CM does not have.
+  alzheimer_disease_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//F03)" }
+  alzheimer_disease_history:
+    expr: or(alzheimer_disease, alzheimer_disease_history_code)
+  essential_hypertension_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//(I11|I12|I13))" }
+  essential_hypertension_history:
+    expr: or(essential_hypertension, essential_hypertension_history_code)
+  pyelonephritis_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//N12)" }
+  pyelonephritis_history:
+    expr: or(pyelonephritis, pyelonephritis_history_code)
+  type_2_diabetes_history_code:
+    code: { regex: "^(DIAGNOSIS//ICD//10CM//E14)" }
+  type_2_diabetes_history:
+    expr: or(type_2_diabetes, type_2_diabetes_history_code)
+
   rheumatoid_arthritis:
     code: { regex: "^(DIAGNOSIS//ICD//10CM//M05)" }
   secondary_malignant_neoplasm:
