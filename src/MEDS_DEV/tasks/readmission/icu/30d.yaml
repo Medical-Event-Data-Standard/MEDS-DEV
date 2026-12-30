@@ -1,8 +1,8 @@
 metadata:
   description:
     "ICU readmission within 30 days of an ICU discharge, predicted at ICU discharge. Discharges at which the patient
-    is already dead are excluded. Readmissions during the same hospital stay count. Source literature: McDermott et al. (2021).
-    A comprehensive EHR timeseries pre-training benchmark."
+    is already dead are excluded. Readmissions during the same hospital stay count. At eICU, only stays
+    marked as readmissions count, not moves between units. Source literature: McDermott et al. (2021). A comprehensive EHR timeseries pre-training benchmark."
   links:
     - https://github.com/mmcdermott/comprehensive_MTL_EHR/blob/95bf1f6cea37299f6275df3a9066e19031173b3e/latent_patient_trajectories/representation_learner/extractors.py#L444-L464
   contacts:
@@ -26,6 +26,10 @@ predicates:
   death:
     code:
       regex: MEDS_DEATH.*
+  # What counts as a return. Defaults to any ICU admission (or() needs two members); a dataset that records moves
+  # between units as new ICU stays names the real returns.
+  icu_return:
+    expr: or(icu_admission, icu_admission)
 trigger: icu_discharge
 windows:
   input:
@@ -41,4 +45,4 @@ windows:
     end: start + 30d
     start_inclusive: false
     end_inclusive: true
-    label: icu_admission
+    label: icu_return

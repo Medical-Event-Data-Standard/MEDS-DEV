@@ -2,7 +2,8 @@ metadata:
   description:
     "Another ICU admission later in the same hospital stay, predicted 12 hours after ICU admission, with a 12 hour
     gap. The target window runs from hour 24 of the ICU stay to the hospital discharge or death. Patients who leave hospital,
-    die, or are readmitted to the ICU in the first 24 hours are excluded. Source literature: Hur et al. (2024). GenHPF: General
+    die, or are readmitted to the ICU in the first 24 hours are excluded. At eICU, only stays
+    marked as readmissions count as another admission, not moves between units. Source literature: Hur et al. (2024). GenHPF: General
     Healthcare Predictive Framework for Multi-Task Multi-Source Learning."
   links:
     - https://github.com/hoon9405/GenHPF/blob/07c2068baf771db44f3cabde4a8372c8b80a00c3/src/genhpf/scripts/preprocess/genhpf/ehrs/ehr.py#L194-L200
@@ -29,6 +30,10 @@ predicates:
       regex: MEDS_DEATH.*
   discharge_or_death:
     expr: or(hospital_discharge, death)
+  # What counts as a return. Defaults to any ICU admission (or() needs two members); a dataset that records moves
+  # between units as new ICU stays names the real returns.
+  icu_return:
+    expr: or(icu_admission, icu_admission)
 trigger: icu_admission
 windows:
   input:
@@ -59,4 +64,4 @@ windows:
     end: start -> discharge_or_death
     start_inclusive: false
     end_inclusive: true
-    label: icu_admission
+    label: icu_return

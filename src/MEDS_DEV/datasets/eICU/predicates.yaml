@@ -12,6 +12,10 @@ predicates:
     code: { regex: "^ICU_ADMISSION//.*" }
   icu_discharge:
     code: { regex: "^ICU_DISCHARGE//.*" }
+  # eICU starts a new unit stay at every move, e.g. to a step-down unit. The last part of the code is the type of the stay
+  # (unitstaytype: admit, readmit, stepdown/other, transfer); only `readmit` is a return to the ICU.
+  icu_return:
+    code: { regex: "^ICU_ADMISSION//.*//readmit$" }
 
   creatinine:
     code: LAB//RESULT//creatinine//mg/dL
