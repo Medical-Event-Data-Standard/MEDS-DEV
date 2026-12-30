@@ -11,7 +11,8 @@ entry points that create virtual environments, run commands, and collect outputs
 The core abstractions are:
 
 - **Datasets** (`src/MEDS_DEV/datasets/`): Each has a `dataset.yaml` (ETL commands),
-    `predicates.yaml` (ACES predicates), and `requirements.txt`.
+    `predicates.yaml` (ACES predicates), and `requirements.txt`. An optional `subgroups.yaml` names the
+    codes for sex, race and ethnicity, with group names from `datasets/subgroup_names.yaml`.
 - **Tasks** (`src/MEDS_DEV/tasks/`): ACES task configuration YAML files defining cohort
     extraction criteria. Tasks reference predicates that are overridden per-dataset.
 - **Models** (`src/MEDS_DEV/models/`): Each has a `model.yaml` (train/predict shell commands
@@ -200,7 +201,8 @@ models is filtered by compatibility.
     `commands` (with `build_full` and `build_demo` using `{temp_dir}`, `{raw_input_dir}`, and `{output_dir}`
     placeholders)
 3. `predicates.yaml` contains ACES-syntax predicates for task extraction
-4. Access policy must be one of: `public_with_approval`, `public_unrestricted`, `institutional`,
+4. `subgroups.yaml` (optional) maps codes to patient groups; see `src/MEDS_DEV/datasets/README.md`
+5. Access policy must be one of: `public_with_approval`, `public_unrestricted`, `institutional`,
     `private_single_use`, `other`
 
 ### Adding a New Task

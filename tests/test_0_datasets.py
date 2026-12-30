@@ -106,6 +106,32 @@ def test_dataset_predicate_codes_covered(demo_dataset: NAME_AND_DIR):
     )
 
 
+@pytest.mark.integration
+def test_dataset_subgroups_match_demo(demo_dataset: NAME_AND_DIR):
+    dataset_name, demo_dataset_dir = demo_dataset
+    subgroups_path = DATASETS[dataset_name]["subgroups"]
+    if subgroups_path is None:
+        pytest.skip(f"Dataset {dataset_name} has no subgroups file")
+
+    subgroups = OmegaConf.to_container(OmegaConf.load(subgroups_path), resolve=True)
+    codes = (
+        pl.scan_parquet([str(path) for path in (demo_dataset_dir / "data").rglob("*.parquet")])
+        .select(pl.col("code").unique())
+        .collect()
+    )
+    for attribute, groups in subgroups.items():
+        matches = codes.select(
+            "code",
+            n=pl.sum_horizontal(
+                PlainPredicateConfig(code=matcher["code"]).MEDS_eval_expr().fill_null(False).cast(pl.Int32)
+                for matcher in groups.values()
+            ),
+        ).filter(pl.col("n") > 0)
+        assert len(matches), f"No code of the {dataset_name} demo matches a group of {attribute}"
+        doubles = matches.filter(pl.col("n") > 1)["code"].to_list()
+        assert not doubles, f"{dataset_name}: codes in more than one group of {attribute}: {doubles}"
+
+
 def test_select_build_command():
     commands = {"build_full": "full-cmd", "build_demo": "demo-cmd"}
 

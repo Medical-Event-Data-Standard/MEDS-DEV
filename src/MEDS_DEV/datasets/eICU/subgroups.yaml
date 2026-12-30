@@ -1,0 +1,25 @@
+# Patient groups for reporting model results per group. See ../README.md. ACES does not read this file.
+# The race field also holds ethnicity. Patients recorded as Hispanic are in `ethnicity: hispanic` and have no
+# known race. Patients in the race groups may be Hispanic too.
+# A subject in this dataset is a hospital stay, so one person can count more than once.
+sex:
+  female: { code: "GENDER//Female" }
+  male: { code: "GENDER//Male" }
+  other: { code: "GENDER//Other" }
+  unknown:
+    code:
+      any:
+        - "GENDER//"
+        - "GENDER//Unknown"
+race:
+  white: { code: "RACE//Caucasian" }
+  black: { code: "RACE//African American" }
+  asian: { code: "RACE//Asian" }
+  american_indian_alaska_native: { code: "RACE//Native American" }
+  unknown:
+    code:
+      any:
+        - "RACE//"
+        - "RACE//Other/Unknown"
+ethnicity:
+  hispanic: { code: "RACE//Hispanic" }

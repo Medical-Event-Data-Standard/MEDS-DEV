@@ -102,6 +102,9 @@ class DatasetMetadata(Metadata):
 dataset_files = files("MEDS_DEV.datasets")
 CFG_YAML = files("MEDS_DEV.configs") / "_build_dataset.yaml"
 
+# The attributes and group names that the `subgroups.yaml` files of all datasets share.
+SUBGROUP_NAMES_YAML = dataset_files / "subgroup_names.yaml"
+
 DATASETS = {}
 for path in dataset_files.rglob("*/dataset.yaml"):
     dataset_name = path.relative_to(dataset_files).parent.with_suffix("").as_posix()
@@ -109,10 +112,12 @@ for path in dataset_files.rglob("*/dataset.yaml"):
     spec = OmegaConf.to_object(OmegaConf.load(path))
     requirements_path = path.parent / "requirements.txt"
     predicates_path = path.parent / "predicates.yaml"
+    subgroups_path = path.parent / "subgroups.yaml"
     DATASETS[dataset_name] = {
         "metadata": DatasetMetadata(**spec["metadata"]),
         "commands": spec.get("commands", None),
         "predicates": predicates_path if predicates_path.exists() else None,
+        "subgroups": subgroups_path if subgroups_path.exists() else None,
         "requirements": requirements_path if requirements_path.exists() else None,
     }
 
@@ -139,4 +144,4 @@ DEMO_DATASETS = {
     demo_name(name): name for name, dataset in DATASETS.items() if "build_demo" in (dataset["commands"] or {})
 }
 
-__all__ = ["CFG_YAML", "DATASETS", "DEMO_DATASETS", "DEMO_SUFFIX", "demo_name"]
+__all__ = ["CFG_YAML", "DATASETS", "DEMO_DATASETS", "DEMO_SUFFIX", "SUBGROUP_NAMES_YAML", "demo_name"]

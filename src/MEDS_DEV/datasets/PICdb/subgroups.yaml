@@ -1,0 +1,13 @@
+# Patient groups for reporting model results per group. See ../README.md. ACES does not read this file.
+# ETHNICITY holds the ethnic groups of China, so it has its own attribute. Groups with very few patients are
+# left out.
+sex:
+  female: { code: "GENDER//F" }
+  male: { code: "GENDER//M" }
+chinese_ethnic_group:
+  han: { code: "ETHNICITY//Han ethnic" }
+  minority:
+    code:
+      any:
+        - "ETHNICITY//Miao ethnic"
+        - "ETHNICITY//Others"
