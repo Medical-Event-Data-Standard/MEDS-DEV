@@ -9,7 +9,8 @@ metadata:
     directory. The `predict_supervised` step will load the trained checkpoint
     `checkpoints/checkpoint_best.pt` and output predictions for the test subset (specified by
     `split`; e.g., `held_out`) in its `predictions.parquet` file, which should be compatible with
-    the meds-eval pipeline.
+    the meds-eval pipeline. Events are encoded with up to 256 tokens (GenHPF's default is 128); longer
+    events are truncated.
   links:
     - https://arxiv.org/abs/2207.09858
   contacts:
@@ -28,6 +29,7 @@ steps:
       "--metadata_dir={step_dir}/metadata" \
       "--output_dir={step_dir}/data" \
       "--workers=32" \
+      "--max_event_length=256" \
       "--debug={demo}" \
       "--skip-if-exists"
 
@@ -36,6 +38,7 @@ steps:
       "dataset.data={step_dir}/data" \
       "checkpoint.save_dir={step_dir}/checkpoints" \
       "common.debug={demo}" \
+      "+model.encoder_max_seq_len=256" \
       "--config-dir={model_dir}" \
       "--config-name=genhpf_train"
 
@@ -49,6 +52,7 @@ steps:
       "checkpoint.load_checkpoint={train_supervised_dir}/checkpoints/checkpoint_best.pt" \
       "dataset.test_subset={split}" \
       "common.debug={demo}" \
+      "+model.encoder_max_seq_len=256" \
       "--config-dir={model_dir}" \
       "--config-name=genhpf_predict"
 
