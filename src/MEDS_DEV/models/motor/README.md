@@ -6,7 +6,7 @@ thousands of future events (a piecewise-exponential time-to-event head). This im
 ([zilinjing/femr_chao_meds_v3](https://github.com/zilinjing/femr_chao_meds_v3)), a FEMR-based MOTOR codebase.
 
 Both models below run the [`meds-algorithm-motor`](https://pypi.org/project/meds-algorithm-motor/) package
-(pinned to `0.1.10`, [source](https://github.com/florian6973/meds-algorithm-motor)), built with the
+(pinned to `0.1.12`, [source](https://github.com/florian6973/meds-algorithm-motor)), built with the
 [MEDS algorithm template](https://github.com/McDermottHealthAI/MEDS_algorithm_template). The package vendors
 ORA `5adf7c6` with two later FEMR fixes applied; its README lists every source file and change. These
 directories hold no code: each `model.yaml` calls the package's `motor` command with one profile.
@@ -57,3 +57,7 @@ steps, every step on CPU if no GPU is visible). It is a smoke test, not a scient
 - The linear probe standardises the frozen representation with the train split's statistics (ORA passes it
     raw) and runs up to 5000 lbfgs iterations. A probe that still does not converge is scored, not refused,
     and its convergence report is kept in the step summaries (since `0.1.3`).
+- MOTOR (ORA) needs every subject's birth date. A dataset with no `MEDS_BIRTH` event at all (ALOTT) gets a
+    synthetic birth per subject at midnight the day before its first timed event, so age-based features measure
+    time since the first record (`preprocess.missing_birth: synthesize_if_absent`, since `0.1.12`). A dataset
+    with births is used unchanged: its few subjects without one are left out of pretraining, as before.
